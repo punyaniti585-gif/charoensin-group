@@ -124,12 +124,70 @@ export const foundationGallery = {
   close: "ปิด",
   prev: "ภาพก่อนหน้า",
   next: "ภาพถัดไป",
+  /** The 4 real projects. `pillar` = index into foundationImpact.pillars,
+      `frame` = card frame colour in the stacked deck. */
   items: [
-    { src: foundationPhotos.hospital, caption: "อาคารภูมิสิริมังคลานุสรณ์", place: "รพ.จุฬาลงกรณ์ สภากาชาดไทย" },
-    { src: foundationPhotos.temple, caption: "สร้างศาลาการเปรียญ", place: "ศาสนสถาน" },
-    { src: foundationPhotos.ventilator, caption: "มอบเครื่องช่วยหายใจ", place: "สาธารณสุข" },
-    { src: foundationPhotos.school, caption: "สนับสนุนการศึกษาเด็ก", place: "โรงเรียน" },
+    { src: foundationPhotos.hospital, caption: "อาคารภูมิสิริมังคลานุสรณ์", place: "รพ.จุฬาลงกรณ์ สภากาชาดไทย", amount: 15_000_000, pillar: 2, frame: "#111e46" },
+    { src: foundationPhotos.temple, caption: "สร้างศาลาการเปรียญ", place: "ศาสนสถาน", amount: 6_000_000, pillar: 1, frame: "#C8A96A" },
+    { src: foundationPhotos.ventilator, caption: "มอบเครื่องช่วยหายใจ", place: "สาธารณสุข", amount: 1_000_000, pillar: 2, frame: "#a28757" },
+    { src: foundationPhotos.school, caption: "สนับสนุนการศึกษาเด็ก", place: "โรงเรียน", amount: 500_000, pillar: 0, frame: "#E6D9BF" },
   ],
+};
+
+/* --------------------------------------------------------------------------
+   Activity shots for the walls, trails and polaroid board.
+   Only 4 real foundation photos exist so far, so each appears in 3 crops
+   (object-position + zoom) to keep repeats from reading as copies. Add new
+   photos here (and a caption index) when more activity images arrive.
+   -------------------------------------------------------------------------- */
+export type ActivityShot = {
+  src: string;
+  /** index into foundationGallery.items (caption, place, amount) */
+  item: number;
+  pos: string;
+  zoom: number;
+};
+
+const CROPS: { pos: string; zoom: number }[] = [
+  { pos: "50% 50%", zoom: 1 },
+  { pos: "30% 25%", zoom: 1.35 },
+  { pos: "70% 75%", zoom: 1.6 },
+];
+
+export const activityShots: ActivityShot[] = CROPS.flatMap((crop) =>
+  foundationGallery.items.map((it, i) => ({ src: it.src, item: i, ...crop })),
+);
+
+/** Hero pillar row: short name + area (order matches foundationImpact.pillars) */
+export const foundationHeroPillars = [
+  { name: "โรงเรียน", area: "ด้านการศึกษา" },
+  { name: "วัด", area: "ด้านศาสนาและวัฒนธรรม" },
+  { name: "โรงพยาบาล", area: "ด้านสาธารณสุข" },
+  { name: "บ้านพักและสถานสงเคราะห์", area: "ด้านสังคมสงเคราะห์" },
+];
+
+export const foundationDeck = {
+  lead: "ทุกการบริจาคได้รับการบันทึก และตรวจสอบได้",
+  title: "การให้",
+  accent: "ครั้งล่าสุด",
+  view: "ดูโครงการ",
+  next: "ถัดไป",
+  seal: "ให้ · แบ่งปัน · ส่งต่อ · มูลนิธิวงษ์เจริญสิน · พ.ศ. 2551 · ",
+};
+
+export const foundationWall = {
+  eyebrow: "ช่วงเวลาแห่งการให้",
+  title: "ผู้คน สถานที่ และพิธีเล็ก ๆ",
+  toc: "โครงการ",
+  readMore: "อ่านต่อ",
+  close: "ปิด",
+};
+
+export const foundationBoard = {
+  eyebrow: "บันทึกจากพื้นที่",
+  title: "ผู้คนและพื้นที่",
+  accent: "ที่เราได้ไปพบ",
+  lead: "ภาพจากกิจกรรมเพื่อสังคมของมูลนิธิ ทั้งโรงพยาบาล วัด และโรงเรียน",
 };
 
 export const foundationContact = {

@@ -1,6 +1,10 @@
 import type { LanguageCode } from "@/data/languages";
 import {
   foundationAbout,
+  foundationBoard,
+  foundationDeck,
+  foundationHeroPillars,
+  foundationWall,
   foundationContact,
   foundationGallery,
   foundationHero,
@@ -32,6 +36,9 @@ const th = {
     cta: foundationHero.cta,
     badges: foundationHero.badges.map((b) => ({ label: b.label })),
     scroll: foundationHero.scroll,
+    pillars: foundationHeroPillars,
+    replay: "เล่นซ้ำ",
+    skip: "ข้าม",
   },
   about: {
     eyebrow: foundationAbout.eyebrow,
@@ -66,6 +73,9 @@ const th = {
     next: foundationGallery.next,
     items: foundationGallery.items.map((i) => ({ caption: i.caption, place: i.place })),
   },
+  deck: { ...foundationDeck },
+  wall: { ...foundationWall },
+  board: { ...foundationBoard },
   contact: { ...foundationContact },
 };
 
@@ -83,6 +93,14 @@ const en: DeepPartial<FoundationDict> = {
     cta: "Explore our work",
     badges: [{ label: "years of giving" }, { label: "baht donated" }],
     scroll: "Scroll",
+    pillars: [
+      { name: "Schools", area: "Education" },
+      { name: "Temples", area: "Religion and culture" },
+      { name: "Hospitals", area: "Public health" },
+      { name: "Care homes and shelters", area: "Social welfare" },
+    ],
+    replay: "Replay",
+    skip: "Skip",
   },
   about: {
     eyebrow: "About the foundation",
@@ -140,6 +158,27 @@ const en: DeepPartial<FoundationDict> = {
       { caption: "Supporting children's education", place: "School" },
     ],
   },
+  deck: {
+    lead: "Every donation is recorded and verifiable.",
+    title: "Our latest",
+    accent: "giving",
+    view: "View project",
+    next: "Next",
+    seal: "Give · Share · Pass it on · Wongcharoensin Foundation · Est. 2008 · ",
+  },
+  wall: {
+    eyebrow: "Moments of giving",
+    title: "People, places and small ceremonies",
+    toc: "Projects",
+    readMore: "Read more",
+    close: "Close",
+  },
+  board: {
+    eyebrow: "Notes from the field",
+    title: "The people and places",
+    accent: "we have met",
+    lead: "Photos from the foundation's community work — hospitals, temples and schools.",
+  },
   contact: {
     eyebrow: "Be part of it",
     title: "Pass on",
@@ -162,6 +201,14 @@ const zhCN: DeepPartial<FoundationDict> = {
     cta: "了解我们的工作",
     badges: [{ label: "年的付出" }, { label: "泰铢捐赠" }],
     scroll: "向下滚动",
+    pillars: [
+      { name: "学校", area: "教育" },
+      { name: "寺庙", area: "宗教与文化" },
+      { name: "医院", area: "公共卫生" },
+      { name: "养老院与福利院", area: "社会福利" },
+    ],
+    replay: "重播",
+    skip: "跳过",
   },
   about: {
     eyebrow: "关于基金会",
@@ -202,6 +249,27 @@ const zhCN: DeepPartial<FoundationDict> = {
       { caption: "支持儿童教育", place: "学校" },
     ],
   },
+  deck: {
+    lead: "每一笔捐赠均有记录、可供查核。",
+    title: "最新的",
+    accent: "付出",
+    view: "查看项目",
+    next: "下一个",
+    seal: "给予 · 分享 · 传递 · 陳振誠集團公益基金会 · 2008 · ",
+  },
+  wall: {
+    eyebrow: "付出的时刻",
+    title: "人、地方与温暖的仪式",
+    toc: "项目",
+    readMore: "了解更多",
+    close: "关闭",
+  },
+  board: {
+    eyebrow: "来自现场",
+    title: "我们遇见的",
+    accent: "人与地方",
+    lead: "基金会公益活动的照片——医院、寺庙与学校。",
+  },
   contact: {
     eyebrow: "成为其中一员",
     title: "传递",
@@ -224,6 +292,14 @@ const zhTW: DeepPartial<FoundationDict> = {
     cta: "了解我們的工作",
     badges: [{ label: "年的付出" }, { label: "泰銖捐贈" }],
     scroll: "向下捲動",
+    pillars: [
+      { name: "學校", area: "教育" },
+      { name: "寺廟", area: "宗教與文化" },
+      { name: "醫院", area: "公共衛生" },
+      { name: "養老院與福利院", area: "社會福利" },
+    ],
+    replay: "重播",
+    skip: "略過",
   },
   about: {
     eyebrow: "關於基金會",
@@ -264,6 +340,27 @@ const zhTW: DeepPartial<FoundationDict> = {
       { caption: "支持兒童教育", place: "學校" },
     ],
   },
+  deck: {
+    lead: "每一筆捐贈皆有紀錄、可供查核。",
+    title: "最新的",
+    accent: "付出",
+    view: "查看專案",
+    next: "下一個",
+    seal: "給予 · 分享 · 傳遞 · 陳振誠集團公益基金會 · 2008 · ",
+  },
+  wall: {
+    eyebrow: "付出的時刻",
+    title: "人、地方與溫暖的儀式",
+    toc: "專案",
+    readMore: "了解更多",
+    close: "關閉",
+  },
+  board: {
+    eyebrow: "來自現場",
+    title: "我們遇見的",
+    accent: "人與地方",
+    lead: "基金會公益活動的照片——醫院、寺廟與學校。",
+  },
   contact: {
     eyebrow: "成為其中一員",
     title: "傳遞",
@@ -286,6 +383,14 @@ const ja: DeepPartial<FoundationDict> = {
     cta: "活動を見る",
     badges: [{ label: "年の支援" }, { label: "バーツの寄付" }],
     scroll: "スクロール",
+    pillars: [
+      { name: "学校", area: "教育" },
+      { name: "寺院", area: "宗教・文化" },
+      { name: "病院", area: "公衆衛生" },
+      { name: "福祉施設", area: "社会福祉" },
+    ],
+    replay: "もう一度",
+    skip: "スキップ",
   },
   about: {
     eyebrow: "財団について",
@@ -325,6 +430,27 @@ const ja: DeepPartial<FoundationDict> = {
       { caption: "人工呼吸器の寄贈", place: "公衆衛生" },
       { caption: "子どもの教育支援", place: "学校" },
     ],
+  },
+  deck: {
+    lead: "すべての寄付は記録され、検証可能です。",
+    title: "最新の",
+    accent: "支援",
+    view: "プロジェクトを見る",
+    next: "次へ",
+    seal: "与える · 分かち合う · つなぐ · ウォンチャルンシン財団 · 2008 · ",
+  },
+  wall: {
+    eyebrow: "寄付の瞬間",
+    title: "人、場所、ささやかな式典",
+    toc: "プロジェクト",
+    readMore: "詳しく見る",
+    close: "閉じる",
+  },
+  board: {
+    eyebrow: "現場から",
+    title: "出会った",
+    accent: "人と場所",
+    lead: "病院、寺院、学校 — 財団の社会貢献活動の写真です。",
   },
   contact: {
     eyebrow: "一緒に",

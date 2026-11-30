@@ -461,3 +461,6 @@ html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP",
 @keyframes foundation-marquee {
   to { transform: translateX(-50%); }
 }
+@keyframes foundation-spin {
+  to { transform: rotate(360deg); }
+}
