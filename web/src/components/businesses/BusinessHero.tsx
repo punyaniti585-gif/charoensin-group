@@ -6,6 +6,7 @@ import { ArrowDown } from "lucide-react";
 import type { BusinessPageData } from "@/data/businesses-data";
 import { luxEase } from "./motion";
 import HeroStage3D from "./HeroStage3D";
+import HeroRipples, { type HeroRipplesHandle } from "./HeroRipples";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useT } from "@/i18n";
 
@@ -24,6 +25,14 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
   const reduce = useReducedMotion();
   const { t } = useT();
   const sectionRef = useRef<HTMLElement>(null);
+  const ripplesRef = useRef<HeroRipplesHandle>(null);
+
+  // Click on empty hero space → ripple at the pointer (links / buttons keep working)
+  const onHeroClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest("a, button, [role=button], input, select, textarea")) return;
+    const box = sectionRef.current?.getBoundingClientRect();
+    if (box) ripplesRef.current?.drop(e.clientX - box.left, e.clientY - box.top);
+  };
 
   // 0 → 1 while the hero scrolls from its top to fully out of view
   const { scrollYProgress } = useScroll({
@@ -42,8 +51,11 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
   return (
     <section
       ref={sectionRef}
+      onClick={onHeroClick}
       className="relative w-full bg-[#F7F1E7] overflow-hidden flex items-center py-10 sm:py-12 lg:py-10 lg:min-h-[calc(100svh-4.1rem)]"
     >
+      <HeroRipples ref={ripplesRef} enabled={reduce === false} />
+
       {/* Blueprint grid ambience */}
       <div
         aria-hidden="true"
