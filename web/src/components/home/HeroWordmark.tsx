@@ -21,7 +21,10 @@ import { useHomeCopy, useT } from "@/i18n";
      component remounts — so it replays — on every load / bfcache restore.
    ========================================================================== */
 
-const REVEAL_AT = 1.9; // s after first paint (frame has opened by then)
+/** s after the intro starts: the splash frame has fully opened (OPEN_AT 1.2 + 0.9) */
+const REVEAL_AT = 2.15;
+/** s after mount when the splash was skipped (back from another page) */
+const REVEAL_FAST = 0.15;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const scriptV: Variants = {
@@ -33,9 +36,12 @@ const charV: Variants = {
   show: { y: "0%", opacity: 1, transition: { duration: 0.55, ease: EASE } },
 };
 
-export default function HeroWordmark({ replay, reduce }: { replay: boolean; reduce: boolean }) {
-  // Seconds until the reveal should start (client-side, at mount)
+export default function HeroWordmark({ replay, fast = false, reduce }: { replay: boolean; fast?: boolean; reduce: boolean }) {
+  // Seconds until the reveal should start (client-side, at mount):
+  // splash skipped → almost at once; intro restarted at mount → full wait;
+  // first page load → full wait minus the time already elapsed.
   const [delay] = useState(() => {
+    if (fast) return REVEAL_FAST;
     if (replay || typeof performance === "undefined") return REVEAL_AT;
     return Math.max(0.15, REVEAL_AT - performance.now() / 1000);
   });
