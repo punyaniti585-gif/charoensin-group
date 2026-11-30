@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
-import { coreValuesData, CoreValueItem } from "@/data/about-data";
+import { aboutV2Data, coreValuesData } from "@/data/about-data";
 import { csgEase } from "@/components/ui/MotionWrapper";
+import { useAboutCopy, useT } from "@/i18n";
 import {
   ShieldCheck,
   HeartHandshake,
@@ -13,19 +13,32 @@ import {
   Users2,
   FileText,
   ExternalLink,
-  Sparkles,
+  Scale,
+  Handshake,
+  Leaf,
   ZoomIn,
   X,
+  type LucideIcon,
 } from "lucide-react";
+import { WRAP } from "./layout";
+
+type PhilosophySet = "employees" | "partners";
+
+const PARTNER_ICONS: Record<string, LucideIcon> = {
+  scale: Scale,
+  shield: ShieldCheck,
+  handshake: Handshake,
+  users: Users2,
+  leaf: Leaf,
+};
+const EMPLOYEE_ICONS = [ShieldCheck, HeartHandshake, Mountain, Users2];
 
 export default function CoreValues() {
   const shouldReduceMotion = useReducedMotion();
-  const [isMounted, setIsMounted] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const [set, setSet] = useState<PhilosophySet>("employees");
+  const { copy } = useAboutCopy();
+  const { t } = useT();
 
   // Lightbox: close on Escape + lock page scroll while open
   useEffect(() => {
@@ -42,49 +55,108 @@ export default function CoreValues() {
     };
   }, [isLightboxOpen]);
 
-  const { values, oldPhoto, oldPhotoCaption, codeOfConduct } = coreValuesData;
+  const { oldPhoto, codeOfConduct } = coreValuesData;
+  const oldPhotoCaption = copy.values.photoCaption;
 
-  const valueIcons = [ShieldCheck, HeartHandshake, Mountain, Users2];
+  /** The cards for the selected set, already translated */
+  const cards =
+    set === "employees"
+      ? copy.values.items.map((v, i) => ({
+          key: `e${i}`,
+          Icon: EMPLOYEE_ICONS[i % EMPLOYEE_ICONS.length],
+          title: v.title,
+          sub: v.titleEn,
+          text: v.description,
+        }))
+      : copy.conduct.principles.map((p, i) => ({
+          key: `p${i}`,
+          Icon: PARTNER_ICONS[aboutV2Data.conductPrinciples[i]?.icon] ?? ShieldCheck,
+          title: p.title,
+          sub: "",
+          text: p.text,
+        }));
+  const setLabel = set === "employees" ? t("สำหรับพนักงาน") : t("สำหรับคู่ค้า");
+  const subtitle =
+    set === "employees"
+      ? copy.values.subtitle
+      : t("หลักการที่เรายึดถือในการทำงานร่วมกับคู่ค้า ลูกค้า และพันธมิตรทุกราย เพื่อความสัมพันธ์ที่โปร่งใส เป็นธรรม และเติบโตไปด้วยกัน");
+  const tabs: { id: PhilosophySet; label: string }[] = [
+    { id: "employees", label: t("ปรัชญาสำหรับพนักงาน") },
+    { id: "partners", label: t("ปรัชญาสำหรับคู่ค้า") },
+  ];
+  const fade = shouldReduceMotion ? 0 : 20;
 
   return (
     <>
-    <section
-      id="values"
-      className="relative w-full py-12 md:py-16 bg-[#FCFBF9] overflow-hidden scroll-mt-28"
-    >
-      {/* Background Subtle Ambience */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[550px] bg-radial from-[#CCA369]/10 via-transparent to-transparent blur-3xl" />
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header (Clean Title without tag badge) */}
+    <section id="values" className="relative w-full bg-[#FAF8F3] pb-10 lg:pb-12 overflow-hidden scroll-mt-20">
+      <div className={WRAP}>
+        {/* Philosophy block: header + photo + cards fit one desktop screen (under the 5rem bar) */}
+        <div className="flex flex-col gap-4 py-10 lg:h-[calc(100vh-5rem)] lg:min-h-[600px] lg:py-10 xl:py-12 lg:[@media(max-height:820px)]:py-6 lg:[@media(max-height:820px)]:gap-3">
+        {/* Header: segmented toggle above the heading */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: fade }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease: csgEase }}
-          className="text-center max-w-3xl mx-auto mb-8 sm:mb-10"
+          className="shrink-0 text-center max-w-3xl mx-auto"
         >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit text-[#1F1F1F] tracking-tight">
-            {coreValuesData.title}
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base font-sarabun text-[#6B5A3A] max-w-xl mx-auto">
-            4 หลักคุณธรรมสำคัญที่สืบทอดจากรุ่นสู่รุ่น เป็นเข็มทิศนำทางในการทำงานและการสร้างสัมพันธ์กับทุกภาคส่วน
-          </p>
+          <div
+            role="tablist"
+            aria-label={t("เลือกกลุ่มปรัชญา")}
+            className="relative mx-auto mb-4 lg:[@media(max-height:820px)]:mb-2.5 inline-grid grid-cols-2 rounded-full border border-[#C8A96A]/40 bg-white p-1 shadow-[0_8px_24px_-16px_rgba(17,30,70,0.4)]"
+          >
+            {tabs.map((tab) => {
+              const on = tab.id === set;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setSet(tab.id)}
+                  className={`relative z-10 rounded-full px-4 sm:px-6 py-2.5 font-kanit text-sm sm:text-[15px] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
+                    on ? "text-[#C8A96A]" : "text-[#111e46]/70 hover:text-[#111e46]"
+                  }`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="philosophy-pill"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#111e46]"
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
+          <h2 className="mt-1.5 text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold font-kanit text-[#111e46] tracking-tight">{copy.values.title}</h2>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={set}
+              initial={{ opacity: 0, y: fade / 2 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -fade / 2 }}
+              transition={{ duration: 0.3, ease: csgEase }}
+              className="mt-2 text-sm sm:text-base font-sarabun text-[#111e46]/65 max-w-2xl mx-auto lg:line-clamp-2 lg:[@media(max-height:820px)]:hidden"
+            >
+              {subtitle}
+            </motion.p>
+          </AnimatePresence>
         </motion.div>
 
-        {/* Bento Grid: 4 Core Values Cards + Historic Team Photograph */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch mb-8 sm:mb-10">
-          {/* Historical Team Photograph (Left 5 Cols) */}
+        {/* Historic photo (left) + philosophy cards (right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch lg:flex-1 lg:min-h-0">
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
+            initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: csgEase }}
             role="button"
             tabIndex={0}
-            aria-label={`ดูภาพขยาย: ${oldPhotoCaption}`}
+            aria-label={`${t("ดูภาพขยาย")}: ${oldPhotoCaption}`}
             onClick={() => setIsLightboxOpen(true)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -92,130 +164,103 @@ export default function CoreValues() {
                 setIsLightboxOpen(true);
               }
             }}
-            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#CCA369]/40 shadow-[0_12px_36px_rgba(107,90,58,0.12)] bg-[#1F1F1F] min-h-[300px] lg:min-h-[480px] flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F1E7]"
+            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(17,30,70,0.45)] bg-[#111e46] min-h-[300px] lg:min-h-0 lg:h-full flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
           >
             <Image
               src={oldPhoto}
               alt={oldPhotoCaption}
               fill
-              sizes="(max-width: 1024px) 100vw, 500px"
-              className="object-cover object-center filter contrast-[1.05] sepia-[0.15] transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              sizes="(max-width: 1024px) 100vw, 560px"
+              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-
-            {/* Zoom affordance (top-right corner) */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#111e46]/90 via-[#111e46]/25 to-transparent" />
             <span
               aria-hidden="true"
-              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/45 backdrop-blur-xs border border-white/30 text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:bg-[#CCA369] group-hover:border-[#CCA369] group-hover:text-[#1F1F1F] group-hover:scale-110"
+              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/45 border border-white/30 text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
             >
               <ZoomIn className="w-4 h-4" />
             </span>
-            <div className="relative p-6 sm:p-8 text-white z-10">
-              <span className="text-xs uppercase font-inter tracking-[0.2em] text-[#CCA369] font-bold block mb-1">
-                HISTORIC HERITAGE
-              </span>
-              <h3 className="text-xl sm:text-2xl font-bold font-kanit text-white leading-snug">
-                พลังแห่งความผูกพันและวัฒนธรรมเจริญสิน
-              </h3>
+            <div className="relative p-6 xl:p-7 text-white z-10">
+              <span className="text-xs uppercase font-inter tracking-[0.2em] text-[#C8A96A] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
+              <h3 className="text-xl sm:text-2xl font-semibold font-kanit text-white leading-snug">{t("พลังแห่งความผูกพันและวัฒนธรรมเจริญสิน")}</h3>
               <p className="mt-2 text-xs sm:text-sm font-sarabun text-white/85 leading-relaxed">
-                รากฐานความสำเร็จตลอดกว่า 9 ทศวรรษ เกิดจากหัวใจของบุคลากรทุกคนที่ยึดถือคุณธรรมร่วมกันเสมือนครอบครัว
+                {t("รากฐานความสำเร็จตลอดกว่า 9 ทศวรรษ เกิดจากหัวใจของบุคลากรทุกคนที่ยึดถือคุณธรรมร่วมกันเสมือนครอบครัว")}
               </p>
             </div>
           </motion.div>
 
-          {/* 4 Pillars Grid (Right 7 Cols) */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-            {values.map((v: CoreValueItem, idx: number) => {
-              const IconComp = valueIcons[idx % valueIcons.length];
-              return (
-                <motion.div
-                  key={v.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: idx * 0.1, ease: csgEase }}
-                  className="group p-6 sm:p-7 rounded-3xl bg-white/90 backdrop-blur-md border border-[#CCA369]/35 hover:border-[#CCA369] shadow-xs hover:shadow-[0_10px_30px_rgba(107,90,58,0.1)] transition-all duration-300 flex flex-col justify-between"
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={set}
+              role="tabpanel"
+              initial={{ opacity: 0, y: fade }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -fade / 2 }}
+              transition={{ duration: 0.35, ease: csgEase }}
+              className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 lg:h-full lg:min-h-0 lg:auto-rows-fr"
+            >
+              {cards.map(({ key, Icon, title, sub, text }, idx) => (
+                <div
+                  key={key}
+                  className={`group min-h-0 p-5 xl:p-6 lg:[@media(max-height:820px)]:p-4 rounded-3xl bg-white border border-[#C8A96A]/35 hover:border-[#C8A96A] transition-colors duration-300 flex flex-col justify-between ${
+                    cards.length % 2 === 1 && idx === cards.length - 1 ? "sm:col-span-2" : ""
+                  }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-2xl bg-[#FAF7F2] border border-[#CCA369]/30 flex items-center justify-center text-[#6B5A3A] group-hover:scale-110 group-hover:bg-[#6B5A3A] group-hover:text-white transition-all duration-300">
-                        <IconComp className="w-5 h-5" />
+                    <div className="flex items-center justify-between mb-3 lg:[@media(max-height:820px)]:mb-2 gap-3">
+                      <div className="w-10 h-10 lg:[@media(max-height:820px)]:w-8 lg:[@media(max-height:820px)]:h-8 rounded-2xl bg-[#FAF8F3] border border-[#C8A96A]/30 flex items-center justify-center text-[#111e46] transition-transform duration-300 group-hover:scale-110">
+                        <Icon className="w-5 h-5" />
                       </div>
-                      <span className="font-playfair text-xl font-bold text-[#CCA369]">
-                        {v.number}
+                      <span className="flex items-center gap-2">
+                        <span className="font-playfair text-sm text-[#C8A96A]">{String(idx + 1).padStart(2, "0")}</span>
+                        <span className="rounded-full bg-[#111e46]/[0.06] px-3 py-1 font-kanit text-[11px] text-[#111e46]/70">{setLabel}</span>
                       </span>
                     </div>
-
-                    <h4 className="text-lg sm:text-xl font-bold font-kanit text-[#1F1F1F] group-hover:text-[#6B5A3A] transition-colors">
-                      {v.title}
-                    </h4>
-                    <span className="text-[11px] font-inter uppercase text-[#9A7B3E] font-semibold tracking-wider block mt-0.5 mb-2.5">
-                      {v.titleEn}
-                    </span>
-                    <p className="text-xs sm:text-sm font-sarabun text-[#1F1F1F]/80 leading-relaxed">
-                      {v.description}
-                    </p>
+                    <h4 className="text-lg sm:text-xl lg:[@media(max-height:820px)]:text-base font-semibold font-kanit text-[#111e46]">{title}</h4>
+                    {sub && (
+                      <span className="text-[11px] font-inter uppercase text-[#9A7B3E] font-semibold tracking-wider block mt-0.5">{sub}</span>
+                    )}
+                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-sm lg:[@media(max-height:820px)]:text-[13px] font-sarabun text-[#111e46]/75 leading-relaxed lg:[@media(max-height:820px)]:leading-snug">{text}</p>
                   </div>
-
-                  <div className="mt-5 pt-3 border-t border-[#CCA369]/20 flex items-center justify-between text-[10px] font-mono text-[#6B5A3A]/70 uppercase">
-                    <span>CORE PHILOSOPHY</span>
-                    <span>PILLAR {v.number}</span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* ----------------------------------------------------
-            CODE OF CONDUCT (จรรยาบรรณธุรกิจ)
-           ---------------------------------------------------- */}
+        </div>
+
+        {/* Code of conduct */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: fade }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: csgEase }}
-          className="relative rounded-3xl overflow-hidden border-2 border-[#CCA369]/40 bg-white/95 shadow-[0_16px_40px_rgba(107,90,58,0.1)]"
+          className="relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 bg-white"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            {/* Image (4 Cols) */}
             <div className="lg:col-span-5 relative h-56 sm:h-72 lg:h-full min-h-[240px]">
-              <Image
-                src={codeOfConduct.image}
-                alt={codeOfConduct.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 500px"
-                className="object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-black/50 via-transparent to-transparent" />
+              <Image src={codeOfConduct.image} alt={copy.conduct.title} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-center" />
+              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#111e46]/50 via-transparent to-transparent" />
             </div>
-
-            {/* Description & Action (7 Cols) */}
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF7F2] border border-[#CCA369]/40 text-[#6B5A3A] text-xs font-semibold tracking-wider font-kanit">
-                <FileText className="w-3.5 h-3.5 text-[#CCA369]" />
-                <span>{codeOfConduct.eyebrow}</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F3] border border-[#C8A96A]/40 text-[#111e46] text-xs font-semibold tracking-wider font-kanit">
+                <FileText className="w-3.5 h-3.5 text-[#C8A96A]" />
+                <span>{copy.conduct.eyebrow}</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#1F1F1F]">
-                {codeOfConduct.title}
-              </h3>
-              <p className="text-xs sm:text-sm md:text-base font-sarabun text-[#1F1F1F]/85 leading-relaxed">
-                {codeOfConduct.description}
-              </p>
-
+              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#111e46]">{copy.conduct.title}</h3>
+              <p className="text-sm md:text-base font-sarabun text-[#111e46]/80 leading-relaxed">{copy.conduct.description}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={codeOfConduct.externalHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#6B5A3A] hover:bg-[#52442B] text-white font-kanit text-xs sm:text-sm font-medium shadow-sm transition-all duration-200"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111e46] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#111e46] font-kanit text-sm font-medium transition-colors duration-200"
                 >
-                  <span>เอกสารจรรยาบรรณทางธุรกิจฉบับเต็ม</span>
+                  <span>{copy.conduct.linkText}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <span className="text-xs font-sarabun text-[#6B5A3A]">
-                  (คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)
-                </span>
+                <span className="text-xs font-sarabun text-[#111e46]/55">{t("(คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)")}</span>
               </div>
             </div>
           </div>
@@ -248,9 +293,9 @@ export default function CoreValues() {
               e.stopPropagation();
               setIsLightboxOpen(false);
             }}
-            aria-label="ปิดภาพขยาย"
+            aria-label={t("ปิดภาพขยาย")}
             autoFocus
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-[#CCA369] border border-white/30 hover:border-[#CCA369] text-white hover:text-[#1F1F1F] flex items-center justify-center transition-all duration-200 cursor-pointer"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-[#C8A96A] border border-white/30 hover:border-[#C8A96A] text-white hover:text-[#111e46] flex items-center justify-center transition-all duration-200 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

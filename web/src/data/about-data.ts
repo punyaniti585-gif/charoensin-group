@@ -425,68 +425,25 @@ export const leadershipData = {
   titleEn: "Leadership Team",
   subtitle:
     "คณะกรรมการและผู้บริหารกลุ่มบริษัทเจริญสิน ผู้ทรงคุณวุฒิและประสบการณ์ที่ร่วมกันขับเคลื่อนองค์กรสู่อนาคต",
+  /* Names, titles and photo order from the V.3 reference (visionbyclaude). */
   groupChairman: {
-    name: "ดร.ทนง พิทยะ",
-    role: "ประธานกรรมการกลุ่มบริษัทเจริญสิน",
+    name: "รัตนชัย วงศ์เจริญสิน",
+    role: "ประธานกลุ่มเจริญสิน",
     image: "/img/about/b1.webp",
-    bio: "อดีตรัฐมนตรีว่าการกระทรวงการคลัง และอดีตรัฐมนตรีว่าการกระทรวงพาณิชย์ ผู้ทรงคุณวุฒิระดับประเทศด้านเศรษฐกิจและการเงิน",
   } as LeaderPerson,
   viceChairmen: [
-    {
-      name: "นายภุชงค์ วงษ์เจริญสิน",
-      role: "รองประธานกรรมการ",
-      image: "/img/about/b2.webp",
-      bio: "ผู้บริหารระดับสูงผู้ร่วมบุกเบิกและวางรากฐานการเติบโตของกลุ่มบริษัทเจริญสินในหลากหลายสายธุรกิจ",
-    },
-    {
-      name: "นายสมเกียรติ วงษ์เจริญสิน",
-      role: "รองประธานกรรมการ",
-      image: "/img/about/b3.webp",
-      bio: "ผู้บริหารระดับสูงผู้มีความเชี่ยวชาญด้านการพัฒนาอสังหาริมทรัพย์และกลยุทธ์การลงทุน",
-    },
-    {
-      name: "นายสุวัชชัย วงษ์เจริญสิน",
-      role: "รองประธานกรรมการ",
-      image: "/img/about/b4.webp",
-      bio: "ผู้บริหารระดับสูงผู้เชี่ยวชาญด้านอุตสาหกรรมการผลิต การส่งออก และมาตรฐานระดับสากล",
-    },
+    { name: "ธวัชชัย วงศ์เจริญสิน", role: "รองประธาน", image: "/img/about/b2.webp" },
+    { name: "มานิตย์ วงศ์เจริญสิน", role: "รองประธาน", image: "/img/about/b3.webp" },
+    { name: "วิวัฒน์ วงศ์เจริญสิน", role: "รองประธาน / ประธานเจ้าหน้าที่บริหาร", image: "/img/about/b4.webp" },
   ] as LeaderPerson[],
   executiveDirectors: [
-    {
-      name: "นายสิทธิชัย วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b5.webp",
-    },
-    {
-      name: "นายชลทิศ วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b6.webp",
-    },
-    {
-      name: "นายวีรชัย วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b7.webp",
-    },
-    {
-      name: "นายปิยะ วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b8.webp",
-    },
-    {
-      name: "นายบุญเกียรติ วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b9.webp",
-    },
-    {
-      name: "นายวรวัฒน์ วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b10.webp",
-    },
-    {
-      name: "นายพรวิช วงษ์เจริญสิน",
-      role: "กรรมการ",
-      image: "/img/about/b11.webp",
-    },
+    { name: "นุชนภา วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b5.webp" },
+    { name: "ดร.กิตติชัย วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b6.webp" },
+    { name: "ภูวสิษฐ์ วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b7.webp" },
+    { name: "วุฒิชัย วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b8.webp" },
+    { name: "สุวัชชัย วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b9.webp" },
+    { name: "ณัฐกิตติ์ วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b10.webp" },
+    { name: "ดร.อิสระ วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b11.webp" },
   ] as LeaderPerson[],
   advisorsDescription:
     "คณะที่ปรึกษาผู้ทรงคุณวุฒิระดับประเทศหลากหลายสาขา ทั้งด้านสิ่งแวดล้อม ความมั่นคง ยุทธศาสตร์ กฎหมาย และการตรวจสอบภายใน ร่วมให้คำแนะนำเพื่อการบริหารที่โปร่งใสและมีประสิทธิภาพ",
@@ -510,7 +467,7 @@ export const leadershipData = {
       desc: "ผู้เชี่ยวชาญด้านยุทธศาสตร์ การวางแผน และการพัฒนานวัตกรรมองค์กร",
     },
     {
-      name: "ศิรัช ตามสกุล",
+      name: "ศิรัส ตามสกุล",
       role: "ที่ปรึกษา",
       image: "/img/about/a4.webp",
       desc: "ผู้เชี่ยวชาญด้านกฎหมายธุรกิจ การค้าต่างประเทศ และการกำกับดูแลกิจการที่ดี",
@@ -528,4 +485,55 @@ export const leadershipData = {
       desc: "ผู้เชี่ยวชาญด้านการพัฒนาบุคลากร วัฒนธรรมองค์กร และการบริหารทรัพยากรมนุษย์",
     },
   ] as AdvisoryPerson[],
+};
+
+/* --------------------------------------------------------------------------
+   Timeline range + partner principles (from About V.2)
+   -------------------------------------------------------------------------- */
+
+export interface ConductPrinciple {
+  id: string;
+  icon: "scale" | "shield" | "handshake" | "users" | "leaf";
+  title: string;
+  text: string;
+}
+
+export const aboutV2Data = {
+  /** Timeline years shown in the sticky timeline. 2475 is told in the hero
+      intro; Caltree Farm waits for a confirmed year. */
+  timelineFrom: 2488,
+  /** DRAFT — not supplied by the client yet; based on the existing code of
+      conduct summary. Replace with the official 5 principles once confirmed. */
+  conductPrinciples: [
+    {
+      id: "c1",
+      icon: "scale",
+      title: "ซื่อสัตย์และโปร่งใส",
+      text: "ดำเนินธุรกิจอย่างซื่อตรง เปิดเผยข้อมูลที่ถูกต้องครบถ้วน และตรวจสอบได้",
+    },
+    {
+      id: "c2",
+      icon: "shield",
+      title: "ต่อต้านการทุจริตคอร์รัปชัน",
+      text: "ไม่เรียก รับ หรือให้สินบนในทุกรูปแบบ และปฏิบัติตามกฎหมายอย่างเคร่งครัด",
+    },
+    {
+      id: "c3",
+      icon: "handshake",
+      title: "เป็นธรรมต่อคู่ค้าและลูกค้า",
+      text: "แข่งขันอย่างเสรีและเป็นธรรม เคารพสัญญา และรักษาความลับทางการค้า",
+    },
+    {
+      id: "c4",
+      icon: "users",
+      title: "เคารพสิทธิและดูแลบุคลากร",
+      text: "ปฏิบัติต่อทุกคนอย่างเท่าเทียม ดูแลความปลอดภัย และส่งเสริมการเติบโตของพนักงาน",
+    },
+    {
+      id: "c5",
+      icon: "leaf",
+      title: "รับผิดชอบต่อสังคมและสิ่งแวดล้อม",
+      text: "ลดผลกระทบต่อสิ่งแวดล้อม และร่วมสร้างคุณค่าให้ชุมชนอย่างยั่งยืน",
+    },
+  ] as ConductPrinciple[],
 };

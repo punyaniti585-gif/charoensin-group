@@ -9,6 +9,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { aboutHeroData } from "@/data/about-data";
+import { useT } from "@/i18n";
 import {
   ArrowUpRight,
   Compass,
@@ -54,8 +55,12 @@ function HeroTypography({
   decorative = false,
 }: HeroTypographyProps) {
   const isDesktop = variant === "desktop";
-  const phrases = aboutHeroData.headline.split(" ");
-  const [subBefore, subAfter] = aboutHeroData.subheadline.split(SHIMMER_PHRASE);
+  const { t } = useT();
+  const headline = t(aboutHeroData.headline);
+  const subheadline = t(aboutHeroData.subheadline);
+  const shimmer = t(SHIMMER_PHRASE);
+  const phrases = headline.split(" ");
+  const [subBefore, subAfter] = subheadline.split(shimmer);
   const hasShimmer = subAfter !== undefined;
 
   const headlineType = isDesktop
@@ -84,7 +89,7 @@ function HeroTypography({
       <div className={isDesktop ? "max-w-5xl" : undefined}>
         <Heading
           className={headlineClass}
-          aria-label={decorative ? undefined : aboutHeroData.headline}
+          aria-label={decorative ? undefined : headline}
         >
           {phrases.map((phrase, i) => (
             <React.Fragment key={phrase}>
@@ -133,19 +138,20 @@ function HeroTypography({
                 isDesktop && !dark ? "" : "[--shimmer-base:#6B5A3A]"
               }`}
             >
-              {SHIMMER_PHRASE}
+              {shimmer}
             </span>
             {subAfter}
           </>
         ) : (
-          aboutHeroData.subheadline
+          subheadline
         )}
       </motion.p>
     </>
   );
 }
 
-export default function AboutHero() {
+export default function AboutHero({ showDock = true }: { showDock?: boolean } = {}) {
+  const { t } = useT();
   const shouldReduceMotion = useReducedMotion();
   const [isMounted, setIsMounted] = useState(false);
   const [showFloatingDock, setShowFloatingDock] = useState(false);
@@ -207,12 +213,13 @@ export default function AboutHero() {
   const lightInkOpacity = useTransform(scrollYProgress, TONE_RANGE, [0, 1]);
   const darkInkOpacity = useTransform(scrollYProgress, TONE_RANGE, [1, 0]);
   const enableScrollFx = isMounted && !shouldReduceMotion;
+  const dockOn = showDock && showFloatingDock;
 
   // 5 Jump to Section items
   const navJumps = [
-    { id: "01", label: "วิสัยทัศน์", href: "#vision", icon: Compass },
-    { id: "02", label: "พันธกิจ", href: "#mission", icon: Shield },
-    { id: "03", label: "ประวัติความเป็นมา", href: "#history", icon: Landmark },
+    { id: "01", label: "ประวัติความเป็นมา", href: "#history", icon: Landmark },
+    { id: "02", label: "วิสัยทัศน์", href: "#vision", icon: Compass },
+    { id: "03", label: "พันธกิจ", href: "#mission", icon: Shield },
     { id: "04", label: "ค่านิยมองค์กร", href: "#values", icon: Award },
     { id: "05", label: "ผู้นำของเรา", href: "#leadership", icon: Users },
   ];
@@ -222,6 +229,9 @@ export default function AboutHero() {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
+    // The tabbed page (AboutTabs) handles /about#… links first: it switches
+    // the tab and scrolls, so do nothing more here.
+    if (e.defaultPrevented) return;
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) {
@@ -286,7 +296,7 @@ export default function AboutHero() {
                           {jump.id}
                         </span>
                         <span className="font-kanit text-xs font-medium text-[#1F1F1F] truncate block">
-                          {jump.label}
+                          {t(jump.label)}
                         </span>
                       </div>
                     </div>
@@ -438,7 +448,7 @@ export default function AboutHero() {
                           {jump.id}
                         </span>
                         <span className="font-kanit text-[13px] font-medium text-white group-hover:text-[#E6C786] truncate block">
-                          {jump.label}
+                          {t(jump.label)}
                         </span>
                       </div>
                     </div>
@@ -460,16 +470,16 @@ export default function AboutHero() {
       <motion.div
         initial={false}
         animate={
-          showFloatingDock ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }
+          dockOn ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }
         }
         transition={{
           duration: shouldReduceMotion ? 0 : 0.35,
           ease: revealEase,
         }}
-        aria-hidden={!showFloatingDock}
-        inert={!showFloatingDock}
+        aria-hidden={!dockOn}
+        inert={!dockOn}
         className={`fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] sm:max-w-max px-2 ${
-          showFloatingDock ? "" : "pointer-events-none"
+          dockOn ? "" : "pointer-events-none"
         }`}
       >
         <div className="flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-full bg-[#1A1816]/95 border border-[#CCA369]/45 shadow-[0_12px_36px_rgba(0,0,0,0.55)] overflow-x-auto no-scrollbar">
@@ -488,7 +498,7 @@ export default function AboutHero() {
                 className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 text-xs sm:text-[13px] font-kanit font-normal transition-all shrink-0 hover:border hover:border-[#CCA369]/40"
               >
                 <IconComponent className="w-3.5 h-3.5 text-[#CCA369]" />
-                <span>{jump.label}</span>
+                <span>{t(jump.label)}</span>
               </a>
             );
           })}

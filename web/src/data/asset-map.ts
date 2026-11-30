@@ -339,6 +339,7 @@ export const navigationMenu = [
       { label: "ประวัติความเป็นมา", href: "/about#history" },
       { label: "ค่านิยมองค์กร", href: "/about#values" },
       { label: "ผู้นำของเรา", href: "/about#leadership" },
+      { label: "ดาวน์โหลด", href: "/downloads" },
     ],
   },
   {

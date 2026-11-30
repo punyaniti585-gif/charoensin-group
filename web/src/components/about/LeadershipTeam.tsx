@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   leadershipData,
@@ -9,6 +9,9 @@ import {
   AdvisoryPerson,
 } from "@/data/about-data";
 import { csgEase } from "@/components/ui/MotionWrapper";
+import { useAboutCopy, useT } from "@/i18n";
+import { WRAP } from "./layout";
+import PopPortrait from "./PopPortrait";
 import {
   Users,
   Crown,
@@ -18,6 +21,100 @@ import {
   Award,
 } from "lucide-react";
 
+type Openable = (LeaderPerson | AdvisoryPerson) & { categoryTag?: string };
+
+/** Section label above a row of people */
+function RowTitle({ title }: { title: string }) {
+  return (
+    <div className="mb-8 flex items-center justify-center gap-3">
+      <span aria-hidden className="h-px w-10 bg-[#C8A96A]/60" />
+      <h4 className="font-kanit text-lg font-semibold text-[#111e46] sm:text-xl">{title}</h4>
+      <span aria-hidden className="h-px w-10 bg-[#C8A96A]/60" />
+    </div>
+  );
+}
+
+/** Where the modal grows from: offset of the clicked card's centre from the
+    viewport centre, and its width relative to the modal */
+export type Origin = { x: number; y: number; scale: number };
+
+/** One person — the V.1 (feat/02-about) card frame with the V.3 pop-out portrait.
+    Hover / focus (transform + opacity only): the card lifts, a gold frame and
+    glow fade in, a gold highlight line draws across the top and the
+    "คลิกเพื่อดูประวัติ" cue appears. Click opens the profile, which grows out
+    of this card. */
+function Person({
+  p,
+  tag,
+  size,
+  sizes,
+  big = false,
+  rounded = "rounded-2xl",
+  onOpen,
+}: {
+  p: LeaderPerson | AdvisoryPerson;
+  tag: string;
+  size: string;
+  sizes: string;
+  big?: boolean;
+  rounded?: string;
+  onOpen: (person: Openable, origin: Origin) => void;
+}) {
+  const reduce = useReducedMotion();
+  const { t } = useT();
+  const [on, setOn] = useState(false);
+  const open = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const modalW = Math.min(448, window.innerWidth - 32);
+    onOpen(
+      { ...p, categoryTag: tag },
+      { x: r.left + r.width / 2 - window.innerWidth / 2, y: r.top + r.height / 2 - window.innerHeight / 2, scale: r.width / modalW },
+    );
+  };
+  return (
+    <motion.button
+      type="button"
+      onMouseEnter={() => setOn(true)}
+      onMouseLeave={() => setOn(false)}
+      onFocus={() => setOn(true)}
+      onBlur={() => setOn(false)}
+      onClick={(e) => open(e.currentTarget)}
+      animate={{ y: on && !reduce ? -6 : 0 }}
+      transition={{ type: "spring", stiffness: 320, damping: 26 }}
+      className={`group relative flex h-full w-full cursor-pointer flex-col items-center overflow-hidden ${rounded} border ${big ? "border-2 border-[#C8A96A]/40 bg-white/95 px-6 pb-6 pt-8 sm:px-8" : "border-[#C8A96A]/35 bg-white px-4 pb-5 pt-6"} text-center shadow-[0_8px_24px_-14px_rgba(107,90,58,0.3)] focus-visible:outline-none`}
+    >
+      {/* gold frame + glow (fades in) */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 ${rounded} border-2 border-[#C8A96A] shadow-[0_18px_45px_rgba(107,90,58,0.2)] ring-4 ring-[#C8A96A]/20 transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"}`}
+      />
+      {/* gold highlight line across the top (draws out from the centre) */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-center bg-gradient-to-r from-[#C8A96A] via-[#E6C786] to-[#9A7B3E] transition-transform duration-500 ease-out ${on ? "scale-x-100" : "scale-x-0"}`}
+      />
+      <PopPortrait src={p.image} alt={p.name} className={`${size} relative`} sizes={sizes} lift={on} priority={big} />
+      {big && (
+        <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/40 bg-[#FAF7F2] px-3 py-1 font-kanit text-[11px] font-semibold tracking-wider text-[#6B5A3A]">
+          <Crown className="h-3 w-3 text-[#C8A96A]" />
+          GROUP CHAIRMAN
+        </span>
+      )}
+      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#111e46] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}>{p.name}</span>
+      <span className={`relative mt-0.5 font-kanit font-medium text-[#6B5A3A] ${big ? "text-sm sm:text-base" : "text-xs sm:text-sm"}`}>{p.role}</span>
+      {/* "click for profile" cue: always on the chairman card (as V.1), on hover elsewhere */}
+      <span
+        className={`relative mt-3 flex items-center gap-1 font-kanit text-[11px] text-[#9A7B3E] transition-[opacity,transform] duration-300 ${
+          big || on ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+        }`}
+      >
+        <Sparkles className="h-3 w-3 text-[#C8A96A]" />
+        {t("คลิกเพื่อดูประวัติ")}
+      </span>
+    </motion.button>
+  );
+}
+
 export default function LeadershipTeam() {
   const shouldReduceMotion = useReducedMotion();
   const [isMounted, setIsMounted] = useState(false);
@@ -26,6 +123,12 @@ export default function LeadershipTeam() {
   const [selectedPerson, setSelectedPerson] = useState<
     ((LeaderPerson | AdvisoryPerson) & { categoryTag?: string }) | null
   >(null);
+  /** where the profile modal grows from / shrinks back to (the clicked card) */
+  const [origin, setOrigin] = useState<Origin>({ x: 0, y: 24, scale: 0.88 });
+  const openPerson = (person: Openable, o: Origin) => {
+    setOrigin(o);
+    setSelectedPerson(person);
+  };
 
   useEffect(() => {
     setIsMounted(true);
@@ -61,18 +164,21 @@ export default function LeadershipTeam() {
   } = leadershipData;
 
   const isAnyHovered = hoveredId !== null;
+  const { copy } = useAboutCopy();
+  const { t } = useT();
+  const B = copy.board;
+  /** Translated name / role / bio, falling back to the Thai data */
+  const chairmanT = { ...groupChairman, ...B.chairman };
+  const viceT = viceChairmen.map((p, i) => ({ ...p, ...B.vice[i] }));
+  const directorsT = executiveDirectors.map((p, i) => ({ ...p, ...B.directors[i] }));
+  const advisorsT = advisors.map((p, i) => ({ ...p, ...B.advisors[i] }));
 
   return (
     <section
       id="leadership"
-      className="relative w-full py-12 md:py-16 bg-gradient-to-b from-[#FCFBF9] via-white to-[#FCFBF9] overflow-hidden scroll-mt-28"
+      className="relative w-full py-14 md:py-20 bg-[#FAF8F3] overflow-hidden scroll-mt-28"
     >
-      {/* Decorative Gold Elements */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 right-1/4 w-[650px] h-[650px] bg-radial from-[#CCA369]/10 via-transparent to-transparent blur-3xl" />
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={WRAP}>
         {/* Section Header (Clean Title without tag badge) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -81,29 +187,37 @@ export default function LeadershipTeam() {
           transition={{ duration: 0.7, ease: csgEase }}
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-10"
         >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit text-[#1F1F1F] tracking-tight">
-            {leadershipData.title}
+          <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{B.kicker.toUpperCase()}</p>
+          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#111e46] tracking-tight">
+            {B.title}
           </h2>
-          <p className="mt-2.5 text-sm sm:text-base font-sarabun text-[#6B5A3A] max-w-xl mx-auto">
-            คณะผู้นำองค์กรและคณะที่ปรึกษาผู้ทรงคุณวุฒิ ผู้ขับเคลื่อนกลุ่มบริษัทเจริญสินด้วยวิสัยทัศน์ที่ก้าวไกลและธรรมาภิบาลระดับสากล
+          <p className="mt-3 text-sm sm:text-base font-sarabun text-[#111e46]/65 max-w-2xl mx-auto">
+            {B.subtitle}
           </p>
 
-          {/* Luxury Tab Switcher */}
-          <div className="mt-6 inline-flex p-1.5 rounded-full bg-white/90 border border-[#CCA369]/35 shadow-xs">
+          {/* Luxury Tab Switcher (V.1) — navy pill slides to the active tab */}
+          <div className="mt-6 inline-flex p-1.5 rounded-full bg-white/90 border border-[#C8A96A]/35 shadow-xs">
             <button
               type="button"
               onClick={() => {
                 setActiveTab("board");
                 setHoveredId(null);
               }}
-              className={`flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-all duration-300 cursor-pointer ${
-                activeTab === "board"
-                  ? "bg-[#6B5A3A] text-white shadow-xs"
-                  : "text-[#1F1F1F]/80 hover:text-[#6B5A3A]"
+              aria-pressed={activeTab === "board"}
+              className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
+                activeTab === "board" ? "text-white" : "text-[#111e46]/80 hover:text-[#111e46]"
               }`}
             >
-              <Crown className="w-3.5 h-3.5" />
-              <span>คณะกรรมการบริษัท ({1 + viceChairmen.length + executiveDirectors.length})</span>
+              {activeTab === "board" && (
+                <motion.span
+                  layoutId="leadership-tab-pill"
+                  aria-hidden
+                  className="absolute inset-0 rounded-full bg-[#111e46] shadow-xs"
+                  transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <Crown className="relative w-3.5 h-3.5" />
+              <span className="relative">{B.boardLabel} ({1 + viceChairmen.length + executiveDirectors.length})</span>
             </button>
             <button
               type="button"
@@ -111,14 +225,21 @@ export default function LeadershipTeam() {
                 setActiveTab("advisors");
                 setHoveredId(null);
               }}
-              className={`flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-all duration-300 cursor-pointer ${
-                activeTab === "advisors"
-                  ? "bg-[#6B5A3A] text-white shadow-xs"
-                  : "text-[#1F1F1F]/80 hover:text-[#6B5A3A]"
+              aria-pressed={activeTab === "advisors"}
+              className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
+                activeTab === "advisors" ? "text-white" : "text-[#111e46]/80 hover:text-[#111e46]"
               }`}
             >
-              <ShieldAlert className="w-3.5 h-3.5" />
-              <span>คณะที่ปรึกษา ({advisors.length})</span>
+              {activeTab === "advisors" && (
+                <motion.span
+                  layoutId="leadership-tab-pill"
+                  aria-hidden
+                  className="absolute inset-0 rounded-full bg-[#111e46] shadow-xs"
+                  transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <ShieldAlert className="relative w-3.5 h-3.5" />
+              <span className="relative">{B.advisorsLabel} ({advisors.length})</span>
             </button>
           </div>
         </motion.div>
@@ -133,190 +254,33 @@ export default function LeadershipTeam() {
             transition={{ duration: 0.5, ease: csgEase }}
             className="space-y-8 sm:space-y-12"
           >
-            {/* 1. Group Chairman Feature Card (Centerpiece) */}
-            <div className="flex justify-center">
-              {(() => {
-                const id = "board-chairman";
-                const isHovered = hoveredId === id;
-                const cardScale = shouldReduceMotion ? 1 : isHovered ? 1.04 : 1;
-                const cardOpacity = isAnyHovered ? (isHovered ? 1 : 0.45) : 1;
-
-                return (
-                  <motion.div
-                    animate={{
-                      scale: cardScale,
-                      opacity: cardOpacity,
-                    }}
-                    transition={{ duration: 0.28, ease: csgEase }}
-                    onMouseEnter={() => setHoveredId(id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    onClick={() =>
-                      setSelectedPerson({
-                        ...groupChairman,
-                        categoryTag: "GROUP CHAIRMAN",
-                      })
-                    }
-                    className={`relative w-full max-w-md p-6 sm:p-8 rounded-3xl bg-white/95 backdrop-blur-md text-center flex flex-col items-center cursor-pointer transition-all duration-300 ${
-                      isHovered
-                        ? "border-2 border-[#CCA369] shadow-[0_20px_50px_rgba(107,90,58,0.22)] z-20 ring-4 ring-[#CCA369]/20"
-                        : "border-2 border-[#CCA369]/40 shadow-[0_12px_40px_rgba(107,90,58,0.1)] z-1"
-                    }`}
-                  >
-                    <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden shadow-md bg-[#F7F1E7] mb-5">
-                      {/* Portrait scaled 1.15 from the top + nudged down 6%: the suit runs past
-                          the circle and is clipped flush along its bottom curve; ~7% headroom */}
-                      <Image
-                        src={groupChairman.image}
-                        alt={groupChairman.name}
-                        fill
-                        sizes="(max-width: 640px) 144px, 176px"
-                        className={`object-cover object-top origin-top translate-y-[6%] transition-transform duration-500 ${
-                          isHovered ? "scale-[1.18]" : "scale-[1.15]"
-                        }`}
-                      />
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF7F2] border border-[#CCA369]/40 text-[#6B5A3A] text-[11px] font-semibold tracking-wider font-kanit mb-2">
-                      <Crown className="w-3 h-3 text-[#CCA369]" />
-                      <span>GROUP CHAIRMAN</span>
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-bold font-kanit text-[#1F1F1F]">
-                      {groupChairman.name}
-                    </h3>
-                    <span className="text-xs sm:text-sm font-kanit font-medium text-[#6B5A3A] mt-1">
-                      {groupChairman.role}
-                    </span>
-                    <span className="text-[11px] font-kanit text-[#9A7B3E] mt-3 opacity-75 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#CCA369]" />
-                      คลิกเพื่อดูประวัติ
-                    </span>
-                  </motion.div>
-                );
-              })()}
+            {/* V.1 card frames (equal size per row) with the V.3 pop-out portraits */}
+            {/* Group chairman */}
+            <div className="mx-auto flex w-full max-w-sm justify-center">
+              <Person p={chairmanT} tag="GROUP CHAIRMAN" size="w-48 sm:w-56" sizes="224px" big rounded="rounded-3xl" onOpen={openPerson} />
             </div>
 
-            {/* 2. Vice Chairmen Row (3 Members) */}
+            {/* Vice chairmen (3) */}
             <div>
-              <div className="flex items-center justify-between pb-3 mb-6 border-b border-[#CCA369]/25">
-                <h4 className="text-lg sm:text-xl font-bold font-kanit text-[#1F1F1F] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#CCA369]" />
-                  <span>รองประธานและผู้บริหารระดับสูง</span>
-                </h4>
-                <span className="text-xs font-mono text-[#6B5A3A]">VICE CHAIRMEN & CEO</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 relative">
-                {viceChairmen.map((person: LeaderPerson, idx: number) => {
-                  const id = `board-vc-${idx}`;
-                  const isHovered = hoveredId === id;
-                  const cardScale = shouldReduceMotion ? 1 : isHovered ? 1.04 : 1;
-                  const cardOpacity = isAnyHovered ? (isHovered ? 1 : 0.45) : 1;
-
-                  return (
-                    <motion.div
-                      key={person.name}
-                      animate={{
-                        scale: cardScale,
-                        opacity: cardOpacity,
-                      }}
-                      transition={{ duration: 0.28, ease: csgEase }}
-                      onMouseEnter={() => setHoveredId(id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                      onClick={() =>
-                        setSelectedPerson({
-                          ...person,
-                          categoryTag: "VICE CHAIRMAN & CEO",
-                        })
-                      }
-                      className={`p-5 sm:p-6 rounded-3xl bg-white/90 backdrop-blur-md text-center flex flex-col items-center cursor-pointer transition-all duration-300 ${
-                        isHovered
-                          ? "border-2 border-[#CCA369] shadow-[0_18px_45px_rgba(107,90,58,0.2)] z-20 ring-4 ring-[#CCA369]/20"
-                          : "border border-[#CCA369]/35 shadow-xs z-1"
-                      }`}
-                    >
-                      <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden shadow-sm bg-[#F7F1E7] mb-4">
-                        {/* Portrait scaled 1.15 from the top + nudged down 6%: the suit runs past
-                            the circle and is clipped flush along its bottom curve; ~7% headroom */}
-                        <Image
-                          src={person.image}
-                          alt={person.name}
-                          fill
-                          sizes="128px"
-                          className={`object-cover object-top origin-top translate-y-[6%] transition-transform duration-500 ${
-                            isHovered ? "scale-[1.18]" : "scale-[1.15]"
-                          }`}
-                        />
-                      </div>
-                      <h5 className="text-base sm:text-lg font-bold font-kanit text-[#1F1F1F]">
-                        {person.name}
-                      </h5>
-                      <span className="text-xs font-kanit font-medium text-[#6B5A3A] mt-1">
-                        {person.role}
-                      </span>
-                    </motion.div>
-                  );
-                })}
+              <RowTitle title={t("รองประธานกรรมการ")} />
+              <div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
+                {viceT.map((person: LeaderPerson) => (
+                  <div key={person.image} className="flex">
+                    <Person p={person} tag="VICE CHAIRMAN" size="w-40 sm:w-40 lg:w-48" sizes="192px" rounded="rounded-3xl" onOpen={openPerson} />
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* 3. Executive Directors Grid (7 Members) */}
+            {/* Directors (7): 4 on the first row, 3 centred on the second */}
             <div>
-              <div className="flex items-center justify-between pb-3 mb-6 border-b border-[#CCA369]/25">
-                <h4 className="text-lg sm:text-xl font-bold font-kanit text-[#1F1F1F] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#CCA369]" />
-                  <span>คณะกรรมการบริหาร (Executive Directors)</span>
-                </h4>
-                <span className="text-xs font-mono text-[#6B5A3A]">7 DIRECTORS</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 relative">
-                {executiveDirectors.map((person: LeaderPerson, idx: number) => {
-                  const id = `board-ed-${idx}`;
-                  const isHovered = hoveredId === id;
-                  const cardScale = shouldReduceMotion ? 1 : isHovered ? 1.04 : 1;
-                  const cardOpacity = isAnyHovered ? (isHovered ? 1 : 0.45) : 1;
-
-                  return (
-                    <motion.div
-                      key={person.name}
-                      animate={{
-                        scale: cardScale,
-                        opacity: cardOpacity,
-                      }}
-                      transition={{ duration: 0.28, ease: csgEase }}
-                      onMouseEnter={() => setHoveredId(id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                      onClick={() =>
-                        setSelectedPerson({
-                          ...person,
-                          categoryTag: "EXECUTIVE DIRECTOR",
-                        })
-                      }
-                      className={`p-4 sm:p-5 rounded-2xl bg-white/85 backdrop-blur-md text-center flex flex-col items-center cursor-pointer transition-all duration-300 ${
-                        isHovered
-                          ? "border-2 border-[#CCA369] shadow-[0_16px_40px_rgba(107,90,58,0.18)] z-20 ring-4 ring-[#CCA369]/20"
-                          : "border border-[#CCA369]/30 shadow-2xs z-1"
-                      }`}
-                    >
-                      <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-2xs bg-[#F7F1E7] mb-3">
-                        {/* Portrait scaled 1.15 from the top + nudged down 6%: the suit runs past
-                            the circle and is clipped flush along its bottom curve; ~7% headroom */}
-                        <Image
-                          src={person.image}
-                          alt={person.name}
-                          fill
-                          sizes="96px"
-                          className={`object-cover object-top origin-top translate-y-[6%] transition-transform duration-500 ${
-                            isHovered ? "scale-[1.18]" : "scale-[1.15]"
-                          }`}
-                        />
-                      </div>
-                      <h6 className="text-xs sm:text-sm font-bold font-kanit text-[#1F1F1F] line-clamp-1">
-                        {person.name}
-                      </h6>
-                      <span className="text-[11px] font-kanit text-[#6B5A3A] mt-0.5">
-                        {person.role}
-                      </span>
-                    </motion.div>
-                  );
-                })}
+              <RowTitle title={t("กรรมการบริษัท")} />
+              <div className="mx-auto flex max-w-[1100px] flex-wrap justify-center gap-4 sm:gap-6">
+                {directorsT.map((person: LeaderPerson) => (
+                  <div key={person.image} className="flex w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)]">
+                    <Person p={person} tag="EXECUTIVE DIRECTOR" size="w-28 sm:w-32 lg:w-40" sizes="160px" onOpen={openPerson} />
+                  </div>
+                ))}
               </div>
             </div>
           </motion.div>
@@ -333,67 +297,22 @@ export default function LeadershipTeam() {
             className="space-y-8"
           >
             {/* Description Banner */}
-            <div className="p-6 rounded-3xl bg-white/90 backdrop-blur-md border border-[#CCA369]/40 shadow-xs max-w-4xl mx-auto text-center">
+            <div className="p-6 rounded-3xl bg-white/90 backdrop-blur-md border border-[#C8A96A]/40 shadow-xs max-w-4xl mx-auto text-center">
               <span className="text-xs uppercase font-inter font-bold text-[#9A7B3E] tracking-widest block mb-1">
                 DISTINGUISHED ADVISORS
               </span>
-              <p className="text-xs sm:text-sm md:text-base font-sarabun text-[#1F1F1F]/85 leading-relaxed">
-                {advisorsDescription}
+              <p className="text-xs sm:text-sm md:text-base font-sarabun text-[#111e46]/80 leading-relaxed">
+                {B.advisorsDescription || advisorsDescription}
               </p>
             </div>
 
-            {/* 6 Advisors Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6 relative">
-              {advisors.map((person: AdvisoryPerson, idx: number) => {
-                const id = `advisor-${idx}`;
-                const isHovered = hoveredId === id;
-                const cardScale = shouldReduceMotion ? 1 : isHovered ? 1.04 : 1;
-                const cardOpacity = isAnyHovered ? (isHovered ? 1 : 0.45) : 1;
-
-                return (
-                  <motion.div
-                    key={person.name}
-                    animate={{
-                      scale: cardScale,
-                      opacity: cardOpacity,
-                    }}
-                    transition={{ duration: 0.28, ease: csgEase }}
-                    onMouseEnter={() => setHoveredId(id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    onClick={() =>
-                      setSelectedPerson({
-                        ...person,
-                        categoryTag: "DISTINGUISHED ADVISOR",
-                      })
-                    }
-                    className={`p-4 sm:p-5 rounded-2xl bg-white/90 backdrop-blur-md text-center flex flex-col items-center cursor-pointer transition-all duration-300 ${
-                      isHovered
-                        ? "border-2 border-[#CCA369] shadow-[0_16px_40px_rgba(107,90,58,0.18)] z-20 ring-4 ring-[#CCA369]/20"
-                        : "border border-[#CCA369]/35 shadow-2xs z-1"
-                    }`}
-                  >
-                    <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-2xs bg-[#F7F1E7] mb-3">
-                      {/* Portrait scaled 1.15 from the top + nudged down 6%: the suit runs past
-                          the circle and is clipped flush along its bottom curve; ~7% headroom */}
-                      <Image
-                        src={person.image}
-                        alt={person.name}
-                        fill
-                        sizes="96px"
-                        className={`object-cover object-top origin-top translate-y-[6%] transition-transform duration-500 ${
-                          isHovered ? "scale-[1.18]" : "scale-[1.15]"
-                        }`}
-                      />
-                    </div>
-                    <h6 className="text-xs sm:text-sm font-bold font-kanit text-[#1F1F1F] line-clamp-2 min-h-[32px] flex items-center justify-center">
-                      {person.name}
-                    </h6>
-                    <span className="text-[11px] font-kanit text-[#6B5A3A] mt-1">
-                      {person.role}
-                    </span>
-                  </motion.div>
-                );
-              })}
+            {/* 6 advisors (same V.3 frameless style) */}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-6">
+              {advisorsT.map((person: AdvisoryPerson) => (
+                <div key={person.image} className="flex">
+                  <Person p={person} tag="DISTINGUISHED ADVISOR" size="w-24 sm:w-28 lg:w-32" sizes="128px" onOpen={openPerson} />
+                </div>
+              ))}
             </div>
           </motion.div>
         )}
@@ -402,9 +321,13 @@ export default function LeadershipTeam() {
       {/* ========================================================
           CENTER FOCUS EXPAND MODAL (เมื่อคลิกที่การ์ด)
          ======================================================== */}
+      {/* Portal to <body>: the page content sits in a z-10 layer, so the overlay
+          must leave it to cover the sticky Navbar as well */}
+      {isMounted &&
+        createPortal(
       <AnimatePresence>
         {selectedPerson && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6">
             {/* Backdrop: Dark Transparent & Blurred Background */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -412,63 +335,47 @@ export default function LeadershipTeam() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               onClick={() => setSelectedPerson(null)}
-              className="fixed inset-0 bg-[#1F1F1F]/45 backdrop-blur-sm cursor-pointer"
+              className="fixed inset-0 bg-[#111e46]/45 backdrop-blur-sm cursor-pointer"
             />
 
             {/* Modal Focus Card */}
             <motion.div
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.88, y: 20 }
-              }
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.9, y: 16 }
-              }
-              transition={{ duration: 0.35, ease: csgEase }}
-              className="relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#FAF7F2] via-white to-[#F7F1E7] border-2 border-[#CCA369]/70 shadow-[0_24px_60px_rgba(0,0,0,0.3)] p-6 sm:p-8 z-10 overflow-hidden"
+              /* card → modal: starts at the clicked card (position + size) and
+                 grows to the centre; closes back into it. Transform + opacity. */
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: origin.x, y: origin.y, scale: origin.scale }}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: origin.x, y: origin.y, scale: origin.scale }}
+              transition={{ duration: 0.45, ease: csgEase, opacity: { duration: 0.25 } }}
+              className="relative z-10 my-auto flex w-full max-w-md max-h-[85vh] flex-col overflow-hidden rounded-3xl bg-gradient-to-b from-[#FAF7F2] via-white to-[#F7F1E7] border-2 border-[#C8A96A]/70 shadow-[0_24px_60px_rgba(0,0,0,0.3)]"
             >
               {/* Top Accent Gold Bar */}
-              <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#CCA369] via-[#E6C786] to-[#9A7B3E]" />
+              <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C8A96A] via-[#E6C786] to-[#9A7B3E]" />
 
               {/* Close Button (X) */}
               <button
                 type="button"
                 onClick={() => setSelectedPerson(null)}
-                aria-label="ปิดหน้าต่าง"
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-[#6B5A3A] text-[#6B5A3A] hover:text-white border border-[#CCA369]/40 flex items-center justify-center transition-all duration-200 shadow-xs cursor-pointer z-20"
+                aria-label={t("ปิด")}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white hover:bg-[#111e46] text-[#111e46] hover:text-white border border-[#C8A96A]/60 flex items-center justify-center transition-colors duration-200 shadow-md cursor-pointer z-20"
               >
                 <X className="w-4 h-4" />
               </button>
 
               {/* Modal Content */}
-              <div className="flex flex-col items-center text-center pt-2">
+              <div className="min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center text-center px-6 pb-6 pt-8 sm:px-8 sm:pb-8">
                 {/* Person Portrait with Luxury Gold Halo */}
-                <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden shadow-xl bg-[#F7F1E7] mb-5 ring-4 ring-[#CCA369]/30">
-                  {/* Portrait scaled 1.15 from the top + nudged down 6%: the suit runs past
-                      the circle and is clipped flush along its bottom curve; ~7% headroom */}
-                  <Image
-                    src={selectedPerson.image}
-                    alt={selectedPerson.name}
-                    fill
-                    sizes="176px"
-                    className="object-cover object-top origin-top scale-[1.15] translate-y-[6%]"
-                  />
-                </div>
+                <PopPortrait src={selectedPerson.image} alt={selectedPerson.name} className="w-36 sm:w-40 mb-4" sizes="160px" />
 
                 {/* Category Pill Tag */}
                 {selectedPerson.categoryTag && (
-                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#CCA369]/50 text-[#6B5A3A] text-xs font-semibold tracking-wider font-kanit mb-3 shadow-2xs">
-                    <Award className="w-3.5 h-3.5 text-[#CCA369]" />
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#C8A96A]/50 text-[#6B5A3A] text-xs font-semibold tracking-wider font-kanit mb-3 shadow-2xs">
+                    <Award className="w-3.5 h-3.5 text-[#C8A96A]" />
                     <span>{selectedPerson.categoryTag}</span>
                   </div>
                 )}
 
                 {/* Person Name */}
-                <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#1F1F1F]">
+                <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#111e46]">
                   {selectedPerson.name}
                 </h3>
 
@@ -478,27 +385,29 @@ export default function LeadershipTeam() {
                 </span>
 
                 {/* Thin CI Divider */}
-                <div className="w-16 h-1 bg-[#CCA369] rounded-full my-4" />
+                <div className="w-16 h-1 bg-[#C8A96A] rounded-full my-4" />
 
                 {/* Bio / Description */}
-                <p className="text-sm sm:text-base font-sarabun text-[#1F1F1F]/85 leading-relaxed max-w-md">
+                <p className="text-sm sm:text-base font-sarabun text-[#111e46]/85 leading-relaxed max-w-md">
                   {"bio" in selectedPerson && selectedPerson.bio
                     ? selectedPerson.bio
                     : "desc" in selectedPerson && selectedPerson.desc
                     ? selectedPerson.desc
-                    : "กรรมการและผู้บริหารระดับสูงกลุ่มบริษัทเจริญสิน ร่วมขับเคลื่อนและกำกับดูแลองค์กรด้วยความซื่อสัตย์ โปร่งใส และธรรมาภิบาลเพื่อการเติบโตอย่างยั่งยืน"}
+                    : t("กรรมการและผู้บริหารระดับสูงกลุ่มบริษัทเจริญสิน ร่วมขับเคลื่อนและกำกับดูแลองค์กรด้วยความซื่อสัตย์ โปร่งใส และธรรมาภิบาลเพื่อการเติบโตอย่างยั่งยืน")}
                 </p>
 
                 {/* Corporate Footer Stamp */}
-                <div className="mt-6 pt-4 border-t border-[#CCA369]/25 w-full flex items-center justify-center gap-2 text-[11px] font-mono text-[#9A7B3E] uppercase tracking-wider">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#CCA369]" />
+                <div className="mt-6 pt-4 border-t border-[#C8A96A]/25 w-full flex items-center justify-center gap-2 text-[11px] font-mono text-[#9A7B3E] uppercase tracking-wider">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C8A96A]" />
                   <span>CHAROENSIN GROUP LEADERSHIP</span>
                 </div>
               </div>
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
     </section>
   );
 }
