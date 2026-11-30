@@ -65,9 +65,11 @@ const PLACEMENT = [
 
 /** Intro timeline (seconds) — the frame finishes opening at OPEN_AT + 0.9 (photo settles by +1.1) */
 const OPEN_AT = 1.2;
-/** Set after the first HeroStage mount in this JS session: later mounts come
-    from client-side navigation (the first one is the page load). */
-let heroMountedBefore = false;
+/** sessionStorage key: the splash has played once in this tab */
+const INTRO_SEEN_KEY = "csg_hero_intro_seen";
+/** True when this render comes from client-side navigation (NavMemory has
+    already marked the session booted); false during the first page load. */
+const isSoftNav = () => typeof window !== "undefined" && (window as Window & { __csgBooted?: boolean }).__csgBooted === true;
 const INTRO_END_MS = 2400;
 
 export default function HeroStage() {
@@ -78,14 +80,28 @@ export default function HeroStage() {
   const [stage2, setStage2] = useState(false);
   /** Intro: re-keyed on every mount / bfcache restore so it always replays */
   const [animKey, setAnimKey] = useState(0);
-  const [introDone, setIntroDone] = useState(false);
+  /**
+   * Splash policy
+   * • Full page load (first visit, F5): play the navy splash; the wordmark
+   *   waits until the frame has fully opened.
+   * • Back to "/" via the Navbar after the splash has played in this tab
+   *   (sessionStorage): skip it — the building shows at once and the type
+   *   enters 0.15s later.
+   * • Arriving at "/" by navigation before ever seeing the splash: play it.
+   */
+  const [softNav] = useState(isSoftNav);
+  const [skipSplash] = useState(() => {
+    if (!isSoftNav()) return false;
+    try {
+      return window.sessionStorage.getItem(INTRO_SEEN_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [introDone, setIntroDone] = useState(skipSplash);
   /** Mounted by client-side navigation (Navbar → หน้าแรก) rather than a page
       load: the CSS intro restarts from 0 on mount, so the wordmark must time
       itself from mount too (not from the original page load). */
-  const [clientNav] = useState(() => heroMountedBefore);
-  useEffect(() => {
-    heroMountedBefore = true;
-  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = React.useCallback(() => setMenuOpen(false), []);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -128,6 +144,18 @@ export default function HeroStage() {
   }, [animKey, introDone]);
 
   const showIntro = !reduce && !introDone;
+
+  // Remember that the splash has played in this tab (it ends with introDone)
+  useEffect(() => {
+    if (!introDone || skipSplash) return;
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, "true");
+    } catch {
+      /* private mode: the splash simply plays again next time */
+    }
+  }, [introDone, skipSplash]);
+  /** Act 1 entrance delays: after the splash, or almost at once when it was skipped */
+  const enter = (sec: number) => (skipSplash ? "0.05s" : `${sec}s`);
 
   const rootRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -468,7 +496,7 @@ export default function HeroStage() {
          <div key={`act1-${animKey}`} className="absolute inset-0">
           {/* V.3 scrims (fade in as the frame opens): thin dark grades at the
               top, bottom and left — the building stays clear in the middle */}
-          <div aria-hidden className="hero-shade hero-fade absolute inset-0" style={{ animationDelay: "1.5s" }} />
+          <div aria-hidden className="hero-shade hero-fade absolute inset-0" style={{ animationDelay: enter(1.5) }} />
 
           {/* Top corners: CSG logo (left) + ติดต่อเรา / MENU (right), V.3 --pad.
               The navbar is hidden during Act 1, so these sit right at the top. */}
@@ -476,7 +504,7 @@ export default function HeroStage() {
             <div className="flex items-center justify-between gap-3">
               <div
                 className="hero-drop inline-flex items-center rounded-full border border-white/20 bg-[#2A2D34]/75 backdrop-blur-md px-4 py-2 sm:px-5 sm:py-2.5 shadow-md"
-                style={{ animationDelay: "2s" }}
+                style={{ animationDelay: enter(2) }}
               >
                 <span className="relative block h-6 sm:h-7 lg:h-8 aspect-[1490/351]">
                   {/* White version of the wordmark (static filter, no repaint cost) */}
@@ -488,7 +516,7 @@ export default function HeroStage() {
               <Link
                 href={heroCopy.contactHref}
                 className="hero-drop pointer-events-auto hidden sm:inline-flex items-center rounded-full border border-white/20 bg-[#2A2D34]/75 backdrop-blur-md px-5 py-3 font-kanit text-[14px] text-white shadow-md transition-[background-color,border-color,color] duration-300 hover:border-[#cfc29f]/60 hover:bg-[#2A2D34]/90 hover:text-[#cfc29f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfc29f]"
-                style={{ animationDelay: "2s" }}
+                style={{ animationDelay: enter(2) }}
               >
                 {tx.contact}
               </Link>
@@ -500,7 +528,7 @@ export default function HeroStage() {
                 aria-haspopup="dialog"
                 aria-expanded={menuOpen}
                 className="hero-drop group pointer-events-auto inline-flex items-center gap-3 rounded-full border border-white/20 bg-[#2A2D34]/75 backdrop-blur-md px-5 py-2.5 sm:py-3 text-white shadow-md transition-[background-color,border-color] duration-300 hover:border-[#cfc29f]/60 hover:bg-[#2A2D34]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfc29f]"
-                style={{ animationDelay: "2s" }}
+                style={{ animationDelay: enter(2) }}
               >
                 <span className="font-inter text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.22em] transition-colors duration-300 group-hover:text-[#cfc29f]">{tx.menu}</span>
                 <span aria-hidden className="flex w-5 flex-col items-end gap-[5px]">
@@ -513,7 +541,7 @@ export default function HeroStage() {
           </div>
 
           {/* V.3 wordmark (bottom-left): italic kicker + per-letter gold-sweep reveal */}
-          <HeroWordmark replay={animKey > 0 || clientNav} reduce={reduce} />
+          <HeroWordmark replay={animKey > 0 || softNav} fast={skipSplash && animKey === 0} reduce={reduce} />
          </div>
         </div>
       </div>
