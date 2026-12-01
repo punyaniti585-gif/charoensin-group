@@ -88,22 +88,24 @@ export default function CoreValues() {
 
   return (
     <>
-    <section id="values" className="relative w-full bg-[#FAF8F3] pb-10 lg:pb-12 overflow-hidden scroll-mt-20">
+    <section id="values" className="relative w-full pb-10 lg:pb-12 overflow-clip scroll-mt-24">
       <div className={WRAP}>
         {/* Philosophy block: header + photo + cards fit one desktop screen (under the 5rem bar) */}
-        <div className="flex flex-col gap-4 py-10 lg:h-[calc(100vh-5rem)] lg:min-h-[600px] lg:py-10 xl:py-12 lg:[@media(max-height:820px)]:py-6 lg:[@media(max-height:820px)]:gap-3">
-        {/* Header: segmented toggle above the heading */}
+        <div className="flex flex-col gap-3 pb-6 pt-8 lg:pb-4 lg:pt-5 lg:[@media(max-height:820px)]:pt-3">
+        {/* Header: eyebrow → title → toggle → one-line subtitle */}
         <motion.div
           initial={{ opacity: 0, y: fade }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease: csgEase }}
-          className="shrink-0 text-center max-w-3xl mx-auto"
+          className="shrink-0 text-center max-w-4xl mx-auto"
         >
+          <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
+          <h2 className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#1F1D1A] tracking-tight">{copy.values.title}</h2>
           <div
             role="tablist"
             aria-label={t("เลือกกลุ่มปรัชญา")}
-            className="relative mx-auto mb-4 lg:[@media(max-height:820px)]:mb-2.5 inline-grid grid-cols-2 rounded-full border border-[#C8A96A]/40 bg-white p-1 shadow-[0_8px_24px_-16px_rgba(17,30,70,0.4)]"
+            className="relative mx-auto mt-3 inline-grid grid-cols-2 rounded-full border border-[#C8A96A]/40 bg-white p-1 shadow-[0_8px_24px_-16px_rgba(31,29,26,0.4)]"
           >
             {tabs.map((tab) => {
               const on = tab.id === set;
@@ -115,13 +117,13 @@ export default function CoreValues() {
                   aria-selected={on}
                   onClick={() => setSet(tab.id)}
                   className={`relative z-10 rounded-full px-4 sm:px-6 py-2.5 font-kanit text-sm sm:text-[15px] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
-                    on ? "text-[#C8A96A]" : "text-[#111e46]/70 hover:text-[#111e46]"
+                    on ? "text-[#B5924C]" : "text-[#5C564E] hover:text-[#1F1D1A]"
                   }`}
                 >
                   {on && (
                     <motion.span
                       layoutId="philosophy-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-[#111e46]"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#1F1D1A]"
                       transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -130,9 +132,6 @@ export default function CoreValues() {
               );
             })}
           </div>
-
-          <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
-          <h2 className="mt-1.5 text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold font-kanit text-[#111e46] tracking-tight">{copy.values.title}</h2>
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={set}
@@ -140,7 +139,7 @@ export default function CoreValues() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -fade / 2 }}
               transition={{ duration: 0.3, ease: csgEase }}
-              className="mt-2 text-sm sm:text-base font-sarabun text-[#111e46]/65 max-w-2xl mx-auto lg:line-clamp-2 lg:[@media(max-height:820px)]:hidden"
+              className="mt-2 text-sm sm:text-base font-sarabun text-[#5C564E] max-w-4xl mx-auto lg:line-clamp-1 lg:[@media(max-height:820px)]:hidden"
             >
               {subtitle}
             </motion.p>
@@ -148,7 +147,7 @@ export default function CoreValues() {
         </motion.div>
 
         {/* Historic photo (left) + philosophy cards (right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch lg:flex-1 lg:min-h-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
           <motion.div
             initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -164,7 +163,7 @@ export default function CoreValues() {
                 setIsLightboxOpen(true);
               }
             }}
-            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(17,30,70,0.45)] bg-[#111e46] min-h-[300px] lg:min-h-0 lg:h-full flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
+            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(31,29,26,0.45)] bg-[#1F1D1A] min-h-[300px] lg:sticky lg:top-28 lg:h-[min(520px,calc(100vh-21rem))] lg:min-h-[340px] lg:self-start flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
           >
             <Image
               src={oldPhoto}
@@ -173,7 +172,7 @@ export default function CoreValues() {
               sizes="(max-width: 1024px) 100vw, 560px"
               className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111e46]/90 via-[#111e46]/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1F1D1A]/90 via-[#1F1D1A]/25 to-transparent" />
             <span
               aria-hidden="true"
               className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/45 border border-white/30 text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
@@ -193,36 +192,44 @@ export default function CoreValues() {
             <motion.div
               key={set}
               role="tabpanel"
-              initial={{ opacity: 0, y: fade }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -fade / 2 }}
-              transition={{ duration: 0.35, ease: csgEase }}
-              className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 lg:h-full lg:min-h-0 lg:auto-rows-fr"
+              initial="hidden"
+              animate="show"
+              exit="exit"
+              variants={{
+                hidden: { opacity: 1 },
+                show: { opacity: 1, transition: { staggerChildren: shouldReduceMotion ? 0 : 0.06 } },
+                exit: { opacity: 0, transition: { duration: 0.18 } },
+              }}
+              className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
               {cards.map(({ key, Icon, title, sub, text }, idx) => (
-                <div
+                <motion.div
                   key={key}
-                  className={`group min-h-0 p-5 xl:p-6 lg:[@media(max-height:820px)]:p-4 rounded-3xl bg-white border border-[#C8A96A]/35 hover:border-[#C8A96A] transition-colors duration-300 flex flex-col justify-between ${
+                  variants={{
+                    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 22 },
+                    show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: csgEase } },
+                  }}
+                  className={`group min-h-0 p-4 lg:[@media(max-height:820px)]:p-3.5 rounded-3xl bg-white border border-[#C8A96A]/35 hover:border-[#C8A96A] transition-colors duration-300 flex flex-col justify-between ${
                     cards.length % 2 === 1 && idx === cards.length - 1 ? "sm:col-span-2" : ""
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3 lg:[@media(max-height:820px)]:mb-2 gap-3">
-                      <div className="w-10 h-10 lg:[@media(max-height:820px)]:w-8 lg:[@media(max-height:820px)]:h-8 rounded-2xl bg-[#FAF8F3] border border-[#C8A96A]/30 flex items-center justify-center text-[#111e46] transition-transform duration-300 group-hover:scale-110">
+                      <div className="w-10 h-10 lg:[@media(max-height:820px)]:w-8 lg:[@media(max-height:820px)]:h-8 rounded-2xl bg-[#FAF8F3] border border-[#C8A96A]/30 flex items-center justify-center text-[#1F1D1A] transition-transform duration-300 group-hover:scale-110">
                         <Icon className="w-5 h-5" />
                       </div>
                       <span className="flex items-center gap-2">
                         <span className="font-playfair text-sm text-[#C8A96A]">{String(idx + 1).padStart(2, "0")}</span>
-                        <span className="rounded-full bg-[#111e46]/[0.06] px-3 py-1 font-kanit text-[11px] text-[#111e46]/70">{setLabel}</span>
+                        <span className="rounded-full bg-[#1F1D1A]/[0.06] px-3 py-1 font-kanit text-[11px] text-[#5C564E]">{setLabel}</span>
                       </span>
                     </div>
-                    <h4 className="text-lg sm:text-xl lg:[@media(max-height:820px)]:text-base font-semibold font-kanit text-[#111e46]">{title}</h4>
+                    <h4 className="text-lg sm:text-xl lg:[@media(max-height:820px)]:text-base font-semibold font-kanit text-[#1F1D1A]">{title}</h4>
                     {sub && (
                       <span className="text-[11px] font-inter uppercase text-[#9A7B3E] font-semibold tracking-wider block mt-0.5">{sub}</span>
                     )}
-                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-sm lg:[@media(max-height:820px)]:text-[13px] font-sarabun text-[#111e46]/75 leading-relaxed lg:[@media(max-height:820px)]:leading-snug">{text}</p>
+                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-sm lg:[@media(max-height:820px)]:text-[13px] font-sarabun text-[#5C564E] leading-relaxed lg:[@media(max-height:820px)]:leading-snug">{text}</p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </motion.div>
           </AnimatePresence>
@@ -241,26 +248,26 @@ export default function CoreValues() {
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5 relative h-56 sm:h-72 lg:h-full min-h-[240px]">
               <Image src={codeOfConduct.image} alt={copy.conduct.title} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-center" />
-              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#111e46]/50 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#1F1D1A]/50 via-transparent to-transparent" />
             </div>
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F3] border border-[#C8A96A]/40 text-[#111e46] text-xs font-semibold tracking-wider font-kanit">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F3] border border-[#C8A96A]/40 text-[#1F1D1A] text-xs font-semibold tracking-wider font-kanit">
                 <FileText className="w-3.5 h-3.5 text-[#C8A96A]" />
                 <span>{copy.conduct.eyebrow}</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#111e46]">{copy.conduct.title}</h3>
-              <p className="text-sm md:text-base font-sarabun text-[#111e46]/80 leading-relaxed">{copy.conduct.description}</p>
+              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#1F1D1A]">{copy.conduct.title}</h3>
+              <p className="text-sm md:text-base font-sarabun text-[#5C564E] leading-relaxed">{copy.conduct.description}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={codeOfConduct.externalHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111e46] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#111e46] font-kanit text-sm font-medium transition-colors duration-200"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F1D1A] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#1F1D1A] font-kanit text-sm font-medium transition-colors duration-200"
                 >
                   <span>{copy.conduct.linkText}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <span className="text-xs font-sarabun text-[#111e46]/55">{t("(คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)")}</span>
+                <span className="text-xs font-sarabun text-[#5C564E]">{t("(คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)")}</span>
               </div>
             </div>
           </div>
@@ -295,7 +302,7 @@ export default function CoreValues() {
             }}
             aria-label={t("ปิดภาพขยาย")}
             autoFocus
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-[#C8A96A] border border-white/30 hover:border-[#C8A96A] text-white hover:text-[#111e46] flex items-center justify-center transition-all duration-200 cursor-pointer"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-[#C8A96A] border border-white/30 hover:border-[#C8A96A] text-white hover:text-[#1F1D1A] flex items-center justify-center transition-all duration-200 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

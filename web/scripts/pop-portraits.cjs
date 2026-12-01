@@ -1,5 +1,6 @@
 // Pop-out portrait cut-outs for /about (V.3 photos → transparent WebP)
 // ---------------------------------------------------------------------------
+// To redo ดร.อิสระ (b11, new source with a beige disc drawn in): EXTRA_BG=220,209,193 OPEN=6 node scripts/pop-portraits.cjs public/img/about public/img/about/pop b11
 // Usage (from web/):
 //   node scripts/pop-portraits.cjs public/img/about public/img/about/pop b1 b2 … a6 thanong
 //
@@ -22,14 +23,17 @@ sharp.cache(false);
 const fs = require("fs");
 const [srcDir, outDir, ...names] = process.argv.slice(2);
 const RATIO = Number(process.env.RATIO || 1.38);
-const OUTW = 480;
+const OUTW = 640; // cap only — smaller circles keep their native size
 
 async function cut(name) {
-  const { data, info } = await sharp(`${srcDir}/${name}.webp`).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(`${srcDir}/${name}.webp`).flatten({ background: "#F7F2E8" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, N = W * H;
   const px = (k) => [data[k * 3], data[k * 3 + 1], data[k * 3 + 2]];
   const ref = px(2 * W + 2);
-  const near = (c, t) => Math.abs(c[0] - ref[0]) + Math.abs(c[1] - ref[1]) + Math.abs(c[2] - ref[2]) < t;
+  const dist3 = (c, r) => Math.abs(c[0] - r[0]) + Math.abs(c[1] - r[1]) + Math.abs(c[2] - r[2]);
+  // EXTRA_BG="r,g,b": a second backdrop colour (e.g. a beige disc already drawn in the photo)
+  const extra = process.env.EXTRA_BG ? process.env.EXTRA_BG.split(",").map(Number) : null;
+  const near = (c, t) => dist3(c, ref) < t || (extra !== null && dist3(c, extra) < t);
 
   // 1. background flood
   const bg = new Uint8Array(N), q = [];
@@ -70,8 +74,9 @@ async function cut(name) {
   const cream = new Uint8Array(N);
   for (let k = 0; k < N; k++) {
     const x = k % W, y = (k / W) | 0, c = px(k);
-    const onRing = Math.abs(Math.hypot(x + 0.5 - cx, y + 0.5 - cy) - R) <= 4;
-    cream[k] = (near(c, 24) && c[0] - c[2] >= 5) || (onRing && near(c, 45)) ? 1 : 0;
+    const onRing = Math.abs(Math.hypot(x + 0.5 - cx, y + 0.5 - cy) - R) <= 5;
+    // on the rim: also the soft anti-aliased blend between a drawn disc and the backdrop
+    cream[k] = (near(c, 24) && c[0] - c[2] >= 5) || (onRing && near(c, extra ? 70 : 45)) ? 1 : 0;
   }
   // distance-limited erosion via two-pass chamfer distance to the nearest non-cream pixel
   const dist = new Float32Array(N); for (let k = 0; k < N; k++) dist[k] = cream[k] ? 1e9 : 0;
@@ -162,14 +167,15 @@ async function cut(name) {
   const ext = await sharp(a2, { raw: { width: W, height: H, channels: 4 } })
     .extend({ ...pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
   const buf = await sharp(ext).extract({ left: left + pad.left, top: top + pad.top, width: cw, height: ch })
-    .resize(OUTW, Math.round(OUTW * RATIO)).webp({ quality: 86, alphaQuality: 92 }).toBuffer();
+    /* native resolution: never upscale (upscaling is what blurred the modal) */
+    .resize(Math.min(cw, OUTW), Math.round(Math.min(cw, OUTW) * RATIO)).webp({ quality: 86, alphaQuality: 92 }).toBuffer();
   fs.writeFileSync(`${outDir}/${name}.webp`, buf);
 
   // report: head clearance (first opaque row) and whether the head touches the top
   const o = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let first = -1, firstCount = 0;
   for (let y = 0; y < o.info.height && first < 0; y++) { let c = 0; for (let x = 0; x < o.info.width; x++) if (o.data[(y * o.info.width + x) * 4 + 3] > 40) c++; if (c) { first = y; firstCount = c; } }
-  const headroom = first / OUTW;
+  const headroom = first / Math.min(cw, OUTW);
   return { name, R: +R.toFixed(1), headroom: +headroom.toFixed(3), cutAtTop: first === 0 && firstCount > 20, needRatio: +(RATIO - headroom + 0.03).toFixed(3) };
 }
 

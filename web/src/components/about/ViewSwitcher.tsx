@@ -2,18 +2,25 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { History, Compass, Crown } from "lucide-react";
-export type ViewId = "history" | "vision" | "leadership";
-export const VIEW_ORDER: ViewId[] = ["history", "vision", "leadership"];
+import { History, Eye, Compass, Gem, Crown } from "lucide-react";
+
+/** The five sections of /about, in page order */
+export type ViewId = "history" | "vision" | "mission" | "values" | "leadership";
+export const VIEW_ORDER: ViewId[] = ["history", "vision", "mission", "values", "leadership"];
 
 const ICONS: Record<ViewId, React.ComponentType<{ className?: string }>> = {
   history: History,
-  vision: Compass,
+  vision: Eye,
+  mission: Compass,
+  values: Gem,
   leadership: Crown,
 };
 
-/** Segmented tab bar for the three About views. `variant="bar"` sits under
-    the hero; `variant="pill"` is the compact floating one. */
+/** Section switcher for /about: the bar under the hero (`bar`) and the floating
+    pill (`pill`). Each button scrolls to its section and the active one follows
+    the scroll-spy. In the pill every button carries a thin gold reading-progress
+    line (`data-prog`), driven straight from the scroll handler in AboutTabs
+    (scaleX, no re-render). */
 export default function ViewSwitcher({
   view,
   onChange,
@@ -29,13 +36,12 @@ export default function ViewSwitcher({
 }) {
   const pill = variant === "pill";
   return (
-    <div
-      role="tablist"
+    <nav
       aria-label={ariaLabel}
       className={
         pill
-          ? "flex items-center gap-1 rounded-full border border-[#C8A96A]/40 bg-[#111e46] p-1.5 shadow-[0_18px_40px_-18px_rgba(17,30,70,0.7)]"
-          : "flex w-full flex-col gap-1.5 rounded-[1.5rem] border border-[#C8A96A]/30 bg-white p-1.5 sm:flex-row"
+          ? "no-scrollbar flex max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-full border border-[#C8A96A]/40 bg-[#1F1D1A] p-1.5 shadow-[0_18px_40px_-18px_rgba(31,29,26,0.7)]"
+          : "no-scrollbar flex w-full gap-1 overflow-x-auto rounded-[1.5rem] border border-[#C8A96A]/30 bg-white p-1.5"
       }
     >
       {VIEW_ORDER.map((id) => {
@@ -45,29 +51,35 @@ export default function ViewSwitcher({
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={active}
-            aria-controls="about-view-panel"
+            aria-current={active ? "true" : undefined}
             onClick={() => onChange(id)}
-            className={`relative flex items-center justify-center gap-2 rounded-full font-kanit transition-colors duration-300 ${
+            className={`relative flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full font-kanit transition-colors duration-300 ${
               pill
-                ? `px-3.5 py-2 text-[13px] sm:px-4 ${active ? "text-[#111e46]" : "text-white/75 hover:text-white"}`
-                : `flex-1 px-5 py-3.5 text-[15px] lg:text-base ${active ? "text-white" : "text-[#111e46]/70 hover:text-[#111e46]"}`
+                ? `px-3 py-2.5 text-[13px] sm:px-4 sm:text-sm ${active ? "text-[#1F1D1A]" : "text-white/80 hover:text-white"}`
+                : `flex-1 px-4 py-3 text-sm lg:text-[15px] ${active ? "text-white" : "text-[#5C564E] hover:text-[#1F1D1A]"}`
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`about-switch-${variant}`}
-                className={`absolute inset-0 rounded-full ${pill ? "bg-[#C8A96A]" : "bg-[#111e46]"}`}
+                className={`absolute inset-0 rounded-full ${pill ? "bg-[#B5924C]" : "bg-[#1F1D1A]"}`}
                 transition={{ type: "spring", stiffness: 380, damping: 34 }}
                 aria-hidden
               />
             )}
-            <Icon className={`relative h-4 w-4 shrink-0 ${!pill && active ? "text-[#C8A96A]" : ""}`} />
+            <Icon className={`relative h-4 w-4 shrink-0 ${pill ? "hidden sm:block" : ""} ${!pill && active ? "text-[#C8A96A]" : ""}`} />
             <span className="relative whitespace-nowrap">{labels[id]}</span>
+            {pill && (
+              <span
+                aria-hidden
+                data-prog={id}
+                className={`absolute inset-x-3 bottom-1 h-[2px] origin-left rounded-full ${active ? "bg-[#1F1D1A]/70" : "bg-[#C8A96A]"}`}
+                style={{ transform: "scaleX(0)" }}
+              />
+            )}
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 }

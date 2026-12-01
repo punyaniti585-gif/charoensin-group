@@ -10,6 +10,7 @@ import {
 } from "framer-motion";
 import { aboutHeroData } from "@/data/about-data";
 import { useT } from "@/i18n";
+import "./about.css";
 import {
   ArrowUpRight,
   Compass,
@@ -70,17 +71,17 @@ function HeroTypography({
   const dark = isDesktop && ink === "dark";
 
   const headlineClass = !isDesktop
-    ? `${headlineType} text-[#1F1F1F]`
+    ? `${headlineType} text-[#1F1D1A]`
     : dark
-    ? `${headlineType} text-[#2B2418] drop-shadow-[0_1px_10px_rgba(255,250,240,0.7)]`
-    : `${headlineType} text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] drop-shadow-[0_4px_28px_rgba(0,0,0,0.85)]`;
+    ? `${headlineType} text-[#1F1D1A] drop-shadow-[0_1px_14px_rgba(250,248,243,0.9)]`
+    : `${headlineType} text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] drop-shadow-[0_4px_28px_rgba(0,0,0,0.6)]`;
 
   const subBase = "text-base md:text-xl font-kanit font-normal max-w-2xl leading-relaxed";
   const subClass = !isDesktop
-    ? "text-sm xs:text-base text-[#6B5A3A] font-kanit font-normal leading-relaxed max-w-md mx-auto"
+    ? "text-sm xs:text-base text-[#8a6d35] font-kanit font-medium leading-relaxed max-w-md mx-auto"
     : dark
-    ? `${subBase} text-[#6B5A3A] drop-shadow-[0_1px_10px_rgba(255,250,240,0.7)]`
-    : `${subBase} text-[#F7F1E7] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] drop-shadow-[0_3px_16px_rgba(0,0,0,0.8)]`;
+    ? `${subBase} font-medium text-[#8a6d35] drop-shadow-[0_1px_10px_rgba(250,248,243,0.9)]`
+    : `${subBase} font-medium text-[#E6C786] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] drop-shadow-[0_3px_16px_rgba(0,0,0,0.8)]`;
 
   const Heading = decorative ? motion.div : motion.h1;
 
@@ -208,6 +209,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
 
   // Desktop text tone: dark bronze layer (over the cream base) crossfades to
   // the white + shadow layer once the photo is revealed behind the text.
+  // Ink swap (V.1): charcoal over the cream base → white once the photo is revealed.
   // Opacity only — the text itself is painted once.
   const TONE_RANGE = [0.02, 0.18];
   const lightInkOpacity = useTransform(scrollYProgress, TONE_RANGE, [0, 1]);
@@ -220,7 +222,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
     { id: "01", label: "ประวัติความเป็นมา", href: "#history", icon: Landmark },
     { id: "02", label: "วิสัยทัศน์", href: "#vision", icon: Compass },
     { id: "03", label: "พันธกิจ", href: "#mission", icon: Shield },
-    { id: "04", label: "ค่านิยมองค์กร", href: "#values", icon: Award },
+    { id: "04", label: "ปรัชญาการทำงาน", href: "#values", icon: Award },
     { id: "05", label: "ผู้นำของเรา", href: "#leadership", icon: Users },
   ];
 
@@ -260,7 +262,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center filter contrast-[1.02] saturate-[1.08] brightness-[0.98]"
+            className="object-cover object-center filter contrast-[1.02] saturate-[1.08] brightness-[0.98] csg-kenburns"
           />
           {/* Subtle bottom fade to blend with cream surface */}
           <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#F7F1E7] to-transparent pointer-events-none" />
@@ -285,17 +287,17 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                     key={`mob-${jump.id}`}
                     href={jump.href}
                     onClick={(e) => handleScrollTo(e, jump.href)}
-                    className="shrink-0 snap-center min-w-[145px] p-3 rounded-2xl bg-white/95 border border-[#CCA369]/35 shadow-xs flex items-center justify-between active:scale-95 transition-all text-left"
+                    className="shrink-0 snap-center min-w-[150px] p-3 rounded-2xl bg-[#1F1D1A]/90 border border-[#C8A96A]/40 shadow-xs flex items-center justify-between active:scale-95 transition-transform text-left"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-xl bg-[#FAF7F2] border border-[#CCA369]/30 flex items-center justify-center text-[#6B5A3A] shrink-0">
+                      <div className="w-7 h-7 rounded-xl bg-white/10 border border-[#C8A96A]/40 flex items-center justify-center text-[#C8A96A] shrink-0">
                         <IconComponent className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-[10px] font-mono text-[#9A7B3E] block leading-none">
                           {jump.id}
                         </span>
-                        <span className="font-kanit text-xs font-medium text-[#1F1F1F] truncate block">
+                        <span className="font-kanit text-xs font-medium text-white truncate block">
                           {t(jump.label)}
                         </span>
                       </div>
@@ -373,12 +375,13 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                   fill
                   priority
                   sizes="100vw"
-                  className="object-cover object-center filter contrast-[1.03] saturate-[1.08] brightness-[0.92]"
+                  className="object-cover object-center filter contrast-[1.03] saturate-[1.08] brightness-[0.97] csg-kenburns"
                 />
 
-                {/* Light, Natural Overlay to Keep Building Colors Bright & Vivid */}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-black/35 pointer-events-none" />
-                <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#161412]/85 via-[#161412]/40 to-transparent pointer-events-none" />
+                {/* Full-colour photo stays clear: a soft black gradient only at the top
+                    (white headline) and a dark band behind the five cards (V.1) */}
+                <div className="absolute inset-x-0 top-0 h-[60%] bg-gradient-to-b from-black/55 via-black/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#161412]/75 via-[#161412]/35 to-transparent pointer-events-none" />
               </motion.div>
             </motion.div>
           </div>
@@ -402,12 +405,10 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                   <HeroTypography variant="desktop" ink="dark" decorative reduceMotion={!!shouldReduceMotion} />
                 </motion.div>
               )}
-              {/* Light ink layer (real heading) — fades in over the photo */}
+              {/* Light ink layer (real heading) — fades in over the full-colour photo */}
               <motion.div
                 style={enableScrollFx ? { opacity: lightInkOpacity } : undefined}
-                className={`flex flex-col items-center will-change-[opacity] ${
-                  enableScrollFx ? "absolute inset-0" : ""
-                }`}
+                className={`flex flex-col items-center will-change-[opacity] ${enableScrollFx ? "absolute inset-0" : ""}`}
               >
                 <HeroTypography variant="desktop" ink="light" reduceMotion={!!shouldReduceMotion} />
               </motion.div>
@@ -421,10 +422,10 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
             {/* Desktop Scroll Hint moved directly above the Jump Cards */}
             <motion.div
               style={{ opacity: hintOpacity }}
-              className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#CCA369] font-kanit font-light select-none bg-black/55 px-3.5 py-1 rounded-full border border-[#CCA369]/30 shadow-xs"
+              className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#C8A96A] font-kanit font-light select-none bg-black/55 px-3.5 py-1 rounded-full border border-[#C8A96A]/30 shadow-xs"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#CCA369] animate-pulse" />
-              <span>เลื่อนหน้าจอเพื่อสัมผัสมุมมองจริง</span>
+              <span>{t("เลื่อนหน้าจอเพื่อสัมผัสมุมมองจริง")}</span>
               <ChevronDown className="w-3.5 h-3.5 animate-bounce text-[#CCA369]" />
             </motion.div>
 
@@ -437,23 +438,23 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                     key={jump.id}
                     href={jump.href}
                     onClick={(e) => handleScrollTo(e, jump.href)}
-                    className="group p-3 sm:p-3.5 rounded-2xl bg-[#1A1816]/88 hover:bg-[#25211B] border border-[#CCA369]/35 hover:border-[#CCA369] shadow-lg hover:shadow-[0_8px_24px_rgba(204,163,105,0.22)] -translate-y-0 hover:-translate-y-1 transition-all duration-300 flex items-center justify-between"
+                    className="group p-3 sm:p-3.5 rounded-2xl bg-[#1F1D1A]/85 backdrop-blur-md border border-[#C8A96A]/40 hover:border-[#C8A96A] shadow-lg -translate-y-0 hover:-translate-y-1 transition-[transform,border-color] duration-300 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-white/10 border border-[#CCA369]/40 flex items-center justify-center shrink-0 text-[#CCA369] group-hover:bg-[#CCA369] group-hover:text-[#161412] transition-colors duration-300">
+                      <div className="w-8 h-8 rounded-xl bg-white/10 border border-[#C8A96A]/40 flex items-center justify-center shrink-0 text-[#C8A96A] group-hover:bg-[#C8A96A] group-hover:text-[#1F1D1A] transition-colors duration-300">
                         <IconComponent className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 text-left">
                         <span className="text-[10px] font-mono text-[#CCA369]/80 block leading-none mb-0.5">
                           {jump.id}
                         </span>
-                        <span className="font-kanit text-[13px] font-medium text-white group-hover:text-[#E6C786] truncate block">
+                        <span className="font-kanit text-[13px] font-medium text-white truncate block">
                           {t(jump.label)}
                         </span>
                       </div>
                     </div>
 
-                    <ArrowUpRight className="w-4 h-4 text-[#CCA369] group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300 shrink-0 ml-1.5" />
+                    <ArrowUpRight className="w-4 h-4 text-[#C8A96A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300 shrink-0 ml-1.5" />
                   </a>
                 );
               })}

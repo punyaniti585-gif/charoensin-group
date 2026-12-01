@@ -119,7 +119,7 @@ export default function VisionAndMission() {
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
-      className="relative w-full bg-[#FAF8F3] py-14 md:py-20 scroll-mt-28"
+      className="relative w-full py-14 md:py-20 scroll-mt-28"
     >
       <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24`}>
         {/* ---- Arch + pop-out figures ---- */}
@@ -149,7 +149,7 @@ export default function VisionAndMission() {
             </motion.div>
             <motion.span
               variants={fadeUp(0.8)}
-              className="absolute right-0 top-[31%] z-10 rounded-full bg-[#111e46]/90 px-3 py-1 font-kanit text-[11px] tracking-wide text-[#E4CC94] sm:text-xs"
+              className="absolute right-0 top-[31%] z-10 rounded-full bg-[#1F1D1A]/90 px-3 py-1 font-kanit text-[11px] tracking-wide text-[#E4CC94] sm:text-xs"
             >
               {v.aiBadge}
             </motion.span>
@@ -164,14 +164,14 @@ export default function VisionAndMission() {
           </motion.div>
           <motion.h2
             variants={fadeUp(0.68)}
-            className="mt-4 font-kanit text-4xl font-semibold leading-tight tracking-tight text-[#111e46] sm:text-5xl lg:text-6xl"
+            className="mt-4 font-kanit text-4xl font-semibold leading-tight tracking-tight text-[#1F1D1A] sm:text-5xl lg:text-6xl"
           >
             {v.title}
           </motion.h2>
           <motion.span variants={rule(0.82)} className="mt-6 block h-[2px] w-20 origin-left bg-[#C8A96A]" aria-hidden />
           <motion.p
             variants={fadeUp(0.92)}
-            className="mt-6 font-sarabun text-lg leading-[1.8] text-[#111e46]/85 sm:text-xl lg:text-2xl"
+            className="mt-6 font-sarabun text-lg leading-[1.8] text-[#5C564E] sm:text-xl lg:text-2xl"
           >
             {v.lead}
           </motion.p>

@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useAboutCopy } from "@/i18n";
-import ViewSwitcher, { type ViewId } from "./ViewSwitcher";
+import { useAboutCopy, useT } from "@/i18n";
+import ViewSwitcher, { VIEW_ORDER, type ViewId } from "./ViewSwitcher";
 import HistoryTimeline from "./HistoryTimeline";
 import VisionAndMission from "./VisionAndMission";
 import MissionCompass from "./MissionCompass";
@@ -12,166 +12,157 @@ import ChairmanMessage from "./ChairmanMessage";
 import LeadershipTeam from "./LeadershipTeam";
 
 /* ==========================================================================
-   /about — three tabbed views (V.2 view switcher)
+   /about — one continuous page, five sections, anchor scroll-spy
    --------------------------------------------------------------------------
-   1. ประวัติความเป็นมา (default) — sticky era timeline พ.ศ. 2488 → present
-   2. วิสัยทัศน์ พันธกิจ และค่านิยม — vision, mission compass, philosophy
-   3. ผู้นำของเรา — honorary chairman's message, chairman, board
-   The bar sits under the V.1 hero (whose 5 jump cards open the matching tab); once it scrolls away a compact pill
-   floats at the bottom (hidden over the footer). Switching fades the old view
-   out, jumps to the top of the content while nothing is on screen, and fades
-   the new one in. The view lives in the URL hash, and the site menu's
-   /about#… links open the matching view and section.
+   Under the V.1 hero, in order:
+     #history     ประวัติความเป็นมา — sticky scroll timeline (2488 → ปัจจุบัน)
+     #vision      วิสัยทัศน์ — pop-out arch
+     #mission     พันธกิจ — scroll-pinned compass
+     #values      ปรัชญาการทำงาน — employee / partner toggle
+     #leadership  ผู้นำของเรา — honorary chairman's message, board, advisors
+   then the footer. Section cards alternate warm cream / champagne cream with
+   a thin gold edge. The bar under the hero and the floating pill list the
+   five sections: a button smooth-scrolls to its section; one rAF-throttled
+   scroll handler marks the section being read as active and fills a thin
+   gold reading-progress line under each pill button (scaleX, no re-render).
    ========================================================================== */
 
-const NAV_OFFSET = 80;
-
-const HASH_MAP: Record<string, { view: ViewId; target: string }> = {
-  history: { view: "history", target: "top" },
-  vision: { view: "vision", target: "top" },
-  mission: { view: "vision", target: "mission" },
-  values: { view: "vision", target: "values" },
-  leadership: { view: "leadership", target: "top" },
-  chairman: { view: "leadership", target: "top" },
-  board: { view: "leadership", target: "leadership" },
-};
-
-const isAboutPath = (p: string) => p.replace(/\/+$/, "") === "/about";
-
-/** Rounded section card, as on the home page */
-export function Frame({ children, bare = false }: { children: React.ReactNode; bare?: boolean }) {
+/** Rounded section card; tones alternate #FAF8F3 ↔ #F3EDE0 */
+export function Frame({ children, tone = "cream" }: { children: React.ReactNode; tone?: "cream" | "champagne" }) {
   return (
-    <div className={`w-full overflow-clip rounded-[1.75rem] ${bare ? "" : "border border-[#a28757]/20 bg-[#FAF8F3]"}`}>
+    <div
+      className={`w-full overflow-clip rounded-[1.75rem] border border-[#C8A96A]/30 ${
+        tone === "champagne" ? "bg-[#F3EDE0]" : "bg-[#FAF8F3]"
+      }`}
+    >
       {children}
     </div>
   );
 }
 
+/** Where the section starts reading (fraction of the viewport from the top) */
+const READ_LINE = 0.42;
+
 export default function AboutTabs() {
   const { copy } = useAboutCopy();
+  const { t } = useT();
   const reduce = useReducedMotion();
-  const [view, setView] = useState<ViewId>("history");
-  const viewRef = useRef<ViewId>("history");
-  const pending = useRef<string | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<ViewId>("history");
   const barRef = useRef<HTMLDivElement>(null);
   const [barGone, setBarGone] = useState(false);
   const [footerIn, setFooterIn] = useState(false);
 
-  const flushScroll = useCallback(
-    (smooth: boolean) => {
-      const target = pending.current;
-      pending.current = null;
-      if (!target) return;
-      const el = target === "top" ? barRef.current : document.getElementById(target);
+  const labels: Record<ViewId, string> = {
+    history: t("ประวัติความเป็นมา"),
+    vision: t("วิสัยทัศน์"),
+    mission: t("พันธกิจ"),
+    values: t("ปรัชญาการทำงาน"),
+    leadership: t("ผู้นำของเรา"),
+  };
+  const short: Record<ViewId, string> = {
+    history: t("ประวัติ"),
+    vision: t("วิสัยทัศน์"),
+    mission: t("พันธกิจ"),
+    values: t("ปรัชญา"),
+    leadership: t("ผู้นำ"),
+  };
+
+  const go = useCallback(
+    (id: ViewId) => {
+      const el = document.getElementById(id);
       if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET - (target === "top" ? 8 : 0);
-      window.scrollTo({ top, behavior: smooth && !reduce ? "smooth" : "auto" });
+      setActive(id);
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      window.history.replaceState(window.history.state, "", `#${id}`);
     },
     [reduce],
   );
 
-  const go = useCallback(
-    (next: ViewId, target = "top") => {
-      pending.current = target;
-      const hash = target === "top" ? next : Object.keys(HASH_MAP).find((k) => HASH_MAP[k].target === target) ?? next;
-      window.history.replaceState(window.history.state, "", `#${hash}`);
-      if (next === viewRef.current) {
-        flushScroll(true);
-        return;
-      }
-      viewRef.current = next;
-      setView(next);
-    },
-    [flushScroll],
-  );
-
-  // Initial view from the hash, and /about#… links clicked while on the page
+  // One scroll handler (once per frame): scroll-spy, pill progress lines, pill visibility.
   useEffect(() => {
-    const fromHash = () => {
-      const hit = HASH_MAP[window.location.hash.replace("#", "")];
-      if (hit) go(hit.view, hit.target);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      const line = vh * READ_LINE;
+      let current: ViewId = "history";
+      for (const id of VIEW_ORDER) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= line) current = id;
+        const p = Math.min(1, Math.max(0, (line - r.top) / Math.max(1, r.height)));
+        document.querySelectorAll<HTMLElement>(`[data-prog="${id}"]`).forEach((s) => {
+          s.style.transform = `scaleX(${p.toFixed(3)})`;
+        });
+      }
+      setActive((prev) => (prev === current ? prev : current));
+      const bar = barRef.current;
+      if (bar) setBarGone(bar.getBoundingClientRect().bottom < 0);
+      const footer = document.querySelector("footer");
+      if (footer) setFooterIn(footer.getBoundingClientRect().top < vh);
     };
-    fromHash();
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank") return;
-      const url = new URL(a.href, window.location.href);
-      const hit = HASH_MAP[url.hash.replace("#", "")];
-      if (url.origin !== window.location.origin || !isAboutPath(url.pathname) || !hit) return;
-      e.preventDefault();
-      go(hit.view, hit.target);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
     };
-    window.addEventListener("hashchange", fromHash);
-    document.addEventListener("click", onClick, true);
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    // the pill mounts later (AnimatePresence) — refresh its lines when it appears
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true, subtree: true });
     return () => {
-      window.removeEventListener("hashchange", fromHash);
-      document.removeEventListener("click", onClick, true);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      mo.disconnect();
     };
-  }, [go]);
+  }, []);
 
-  // Floating pill once the bar has scrolled above the viewport; hidden over the footer
+  // Deep links (/about#mission, #values, #leadership …): the pinned compass and
+  // timeline set their heights after mount, which moves everything below, so
+  // land on the anchor again once the layout has settled.
   useEffect(() => {
-    const bar = barRef.current;
-    const footer = document.querySelector("footer");
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        if (en.target === bar) setBarGone(!en.isIntersecting && en.boundingClientRect.top < 0);
-        else setFooterIn(en.isIntersecting);
-      }
-    });
-    if (bar) io.observe(bar);
-    if (footer) io.observe(footer);
-    return () => io.disconnect();
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const tm = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 400);
+    return () => window.clearTimeout(tm);
   }, []);
 
   const pillShown = barGone && !footerIn;
 
   return (
     <>
-      <div ref={barRef} className="mx-auto w-full max-w-4xl scroll-mt-24">
-        <ViewSwitcher view={view} onChange={go} labels={copy.nav.views} ariaLabel={copy.nav.label} variant="bar" />
+      <div ref={barRef} className="mx-auto w-full max-w-5xl">
+        <ViewSwitcher view={active} onChange={go} labels={labels} ariaLabel={copy.nav.label} variant="bar" />
       </div>
 
-      <div ref={contentRef} id="about-view-panel" role="tabpanel">
-        <AnimatePresence mode="wait" initial={false} onExitComplete={() => flushScroll(false)}>
-          <motion.div
-            key={view}
-            className="flex flex-col gap-2 sm:gap-3"
-            initial={{ opacity: 0, y: reduce ? 0 : 18 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } }}
-            exit={{ opacity: 0, transition: { duration: 0.22, ease: "easeIn" } }}
-          >
-            {view === "history" && (
-              <Frame>
-                <HistoryTimeline />
-              </Frame>
-            )}
-            {view === "vision" && (
-              <>
-                <Frame>
-                  <VisionAndMission />
-                </Frame>
-                {/* sticky stage: no clipping wrapper, the stage is its own rounded card */}
-                <MissionCompass />
-                <Frame>
-                  <CoreValues />
-                </Frame>
-              </>
-            )}
-            {view === "leadership" && (
-              <>
-                <Frame>
-                  <ChairmanMessage />
-                </Frame>
-                <Frame>
-                  <LeadershipTeam />
-                </Frame>
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
+      {/* 1 — ประวัติความเป็นมา */}
+      <Frame tone="cream">
+        <HistoryTimeline />
+      </Frame>
+
+      {/* 2 — วิสัยทัศน์ */}
+      <div id="vision-mission" className="flex flex-col gap-2 sm:gap-3">
+        <Frame tone="champagne">
+          <VisionAndMission />
+        </Frame>
+        {/* 3 — พันธกิจ (sticky stage: no clipping wrapper, the stage is its own rounded card) */}
+        <MissionCompass />
+        {/* 4 — ปรัชญาการทำงาน */}
+        <Frame tone="cream">
+          <CoreValues />
+        </Frame>
+      </div>
+
+      {/* 5 — ผู้นำของเรา */}
+      <div id="leadership" className="flex scroll-mt-24 flex-col gap-2 sm:gap-3">
+        <Frame tone="champagne">
+          <ChairmanMessage />
+        </Frame>
+        <Frame tone="cream">
+          <LeadershipTeam />
+        </Frame>
       </div>
 
       {/* Floating pill (outside every transformed wrapper, so `fixed` works) */}
@@ -185,7 +176,7 @@ export default function AboutTabs() {
               exit={{ opacity: 0, y: 24, scale: 0.96 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             >
-              <ViewSwitcher view={view} onChange={go} labels={copy.nav.short} ariaLabel={copy.nav.label} variant="pill" />
+              <ViewSwitcher view={active} onChange={go} labels={short} ariaLabel={copy.nav.label} variant="pill" />
             </motion.div>
           )}
         </AnimatePresence>

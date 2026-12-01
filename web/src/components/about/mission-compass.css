@@ -39,6 +39,8 @@
   background: linear-gradient(180deg, var(--gold-40) 0, var(--gold-10) 42%, var(--gold-10) 58%, var(--gold-40) 100%);
 }
 .csg-mission { --head-h: 8.5rem; }
+/* room after the pinned stage, so the next heading (ปรัชญาการทำงาน) never sits under the floating pill */
+.csg-mission { padding-bottom: 6rem; }
 .csg-mission .vw-m-head { position: absolute; left: 50%; top: 1.75rem; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; }
 .csg-mission .vw-eyebrow-end { display: block; }
 .csg-mission .vw-m-title { margin: 0; font: 400 clamp(1.75rem, 3.5vw, 3rem)/1.12 var(--font-head); color: var(--charcoal); }

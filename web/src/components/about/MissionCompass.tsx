@@ -22,7 +22,7 @@ const N = 6, CX = 800, CY = 580, VBH = 1160, RO = 300, RIN = 118, RING = 342;
    dial fills the box: 1600 × 800 units, top edge at CY − 400. */
 const VB_CROP_H = 800, VB_Y = CY - VB_CROP_H / 2;
 const DESKTOP_VB = `0 ${VB_Y} 1600 ${VB_CROP_H}`;
-const FILLS = ["#E1D7C4", "#D1C3A6", "#C2AF89", "#B39B6B", "#6B5A3A", "#172844"];
+const FILLS = ["#E1D7C4", "#D1C3A6", "#C2AF89", "#B39B6B", "#6B5A3A", "#1F1D1A"]; // 06 = V.1 charcoal
 const INK = ["#6B5A3A", "#6B5A3A", "#1F1F1F", "#1F1F1F", "#F0EBE1", "#D9CBAA"];
 const DIRS = ["N", "ENE", "ESE", "S", "WSW", "WNW"];
 const ICONS = [
@@ -364,7 +364,7 @@ export default function MissionCompass() {
                     </g>
                   </g>
                 </g>
-                <path className="vw-hl" d={segPath(k)} fill="none" stroke="#6B5A3A" strokeWidth="3" strokeLinejoin="round" />
+                <path className="vw-hl" d={segPath(k)} fill="none" stroke="#B5924C" strokeWidth="4" strokeLinejoin="round" />
               </g>
             );
           })}

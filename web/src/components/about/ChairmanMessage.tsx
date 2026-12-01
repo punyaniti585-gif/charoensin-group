@@ -61,7 +61,7 @@ export default function ChairmanMessage() {
   return (
     <section
       id="chairman"
-      className="relative w-full pt-4 md:pt-6 pb-12 md:pb-16 bg-[#FCFBF9] overflow-hidden scroll-mt-28"
+      className="relative w-full pt-4 md:pt-6 pb-12 md:pb-16 overflow-hidden scroll-mt-28"
     >
       {/* Decorative Gold Radial Glow */}
       <div className="absolute inset-0 pointer-events-none">
@@ -94,7 +94,7 @@ export default function ChairmanMessage() {
                 priority
               />
 
-              <h3 className="text-xl sm:text-2xl font-bold font-kanit text-[#111e46]">
+              <h3 className="text-xl sm:text-2xl font-bold font-kanit text-[#1F1D1A]">
                 {chairmanMessage.name}
               </h3>
               <span className="text-sm font-kanit font-medium text-[#6B5A3A] mt-0.5">
@@ -110,12 +110,12 @@ export default function ChairmanMessage() {
 
             {/* Right: Chairman's Letter Body (Clean Title without tag badge) */}
             <div className="lg:col-span-8 space-y-4">
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-kanit text-[#111e46] tracking-tight">
+              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-kanit text-[#1F1D1A] tracking-tight">
                 {chairmanMessage.title}
               </h3>
               <div className="w-16 h-1 bg-gradient-to-r from-[#C8A96A] to-[#E6C786] rounded-full mb-4" />
 
-              <div className="space-y-3.5 text-sm sm:text-base font-sarabun text-[#111e46]/85 leading-relaxed">
+              <div className="space-y-3.5 text-sm sm:text-base font-sarabun text-[#5C564E] leading-relaxed">
                 {chairmanMessage.paragraphs.map((p, idx) => (
                   <p key={`chair-p-${idx}`}>{p}</p>
                 ))}
