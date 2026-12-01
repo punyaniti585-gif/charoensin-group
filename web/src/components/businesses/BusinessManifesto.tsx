@@ -15,7 +15,7 @@ export default function BusinessManifesto({ manifesto }: Props) {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative w-full bg-white py-16 sm:py-20 lg:py-24 border-y border-[#CCA369]/20 overflow-hidden">
+    <section className="relative w-full bg-white py-16 sm:py-20 lg:py-24 overflow-hidden">
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.p
           initial={reduce ? false : { opacity: 0, y: 12 }}

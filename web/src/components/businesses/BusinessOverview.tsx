@@ -9,6 +9,11 @@ import FloatingJumpBar from "./FloatingJumpBar";
 
 const STATS_ID = "business-stats";
 
+/** Rounded section card on the page background — same frame as / and /about */
+function Frame({ children }: { children: React.ReactNode }) {
+  return <div className="w-full overflow-clip rounded-[1.75rem] border border-[#C8A96A]/30">{children}</div>;
+}
+
 /**
  * 03. ธุรกิจของเรา — page body (Option A: Editorial Chapters)
  *
@@ -20,13 +25,26 @@ const STATS_ID = "business-stats";
 export default function BusinessOverview({ data }: { data: BusinessPageData }) {
   return (
     <>
-      <BusinessHero hero={data.hero} ctaTargetId={STATS_ID} />
-      <BusinessStats id={STATS_ID} stats={data.stats} />
-      <BusinessManifesto manifesto={data.manifesto} />
-      <BusinessIndex groups={data.groups} />
-      {data.groups.map((group, i) => (
-        <BusinessChapter key={group.id} group={group} index={i} />
-      ))}
+      {/* Near full-width frames with an even gap, like the home page and /about */}
+      <div className="flex flex-col gap-2 p-2 pt-3 sm:gap-3 sm:p-3 sm:pt-4">
+        <Frame>
+          <BusinessHero hero={data.hero} ctaTargetId={STATS_ID} />
+        </Frame>
+        <Frame>
+          <BusinessStats id={STATS_ID} stats={data.stats} />
+        </Frame>
+        <Frame>
+          <BusinessManifesto manifesto={data.manifesto} />
+        </Frame>
+        <Frame>
+          <BusinessIndex groups={data.groups} />
+        </Frame>
+        {data.groups.map((group, i) => (
+          <Frame key={group.id}>
+            <BusinessChapter group={group} index={i} />
+          </Frame>
+        ))}
+      </div>
       <FloatingJumpBar groups={data.groups} revealAfterId={STATS_ID} />
     </>
   );
