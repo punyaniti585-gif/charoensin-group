@@ -147,6 +147,12 @@ export default function Navbar() {
         }`}
       >
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-9 flex items-center justify-end gap-6 text-xs md:text-sm">
+          <Link
+            href="/downloads"
+            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+          >
+            {tm("ดาวน์โหลดเอกสาร")}
+          </Link>
           {careersItem && (
             <div
               className="relative"
@@ -260,32 +266,40 @@ export default function Navbar() {
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 8, scale: 0.98 }}
                           transition={{ duration: 0.3, ease: easeCurve }}
-                          className="fixed left-0 right-0 top-full mt-1 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pointer-events-auto"
+                          className="fixed left-0 right-0 top-full mt-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 pointer-events-auto"
                         >
-                          <div className="bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#B39B6B]/30 p-6 md:p-8 backdrop-blur-xl">
-                            <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#F2EFE9]">
+                          {/* Cream panel, capped to the viewport so all 5 pillars (05 has 7 companies) fit one screen */}
+                          <div className="bg-[#FAF8F3] rounded-2xl shadow-2xl border border-[#C8A96A]/40 px-5 py-4 xl:px-6 xl:py-5 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain">
+                            <div className="flex items-end justify-between gap-4 pb-3 mb-3 border-b border-[#C8A96A]/30">
                               <div>
-                                <span className="text-xs uppercase tracking-widest text-[#6B5A3A] font-semibold font-inter">
+                                <span className="text-[11px] uppercase tracking-widest text-[#9A7B3E] font-semibold font-inter">
                                   Charoensin Group Businesses
                                 </span>
-                                <h3 className="text-xl font-semibold text-[#1F1F1F] font-kanit">
-                                  {tm("5 เสาหลักกลุ่มธุรกิจเจริญสิน")}
+                                <h3 className="text-xl font-semibold text-[#1F1D1A] font-kanit">
+                                  <Link
+                                    href={item.href}
+                                    onClick={() => setActiveMega(null)}
+                                    className="hover:text-[#9A7B3E] transition-colors"
+                                  >
+                                    {tm("5 เสาหลักกลุ่มธุรกิจเจริญสิน")}
+                                  </Link>
                                 </h3>
                               </div>
+                              {/* Affiliate companies dropdown (from feat/03-businesses) */}
                               <AffiliatesMenu variant="mega" onNavigate={() => setActiveMega(null)} />
                             </div>
 
-                            <div className="grid grid-cols-5 gap-6">
+                            <div className="grid grid-cols-5 gap-2 xl:gap-4">
                               {businessCategories.map((cat) => (
                                 <div
                                   key={cat.key}
-                                  className="group/cat flex flex-col p-3 rounded-xl transition-all duration-200 hover:bg-[#F2EFE9]/50"
+                                  className="group/cat flex flex-col p-2 xl:p-3 rounded-xl transition-colors duration-200 hover:bg-[#F3EDE0]/60"
                                 >
-                                  <div className="flex items-center gap-2 mb-2">
-                                    <span className="w-5 h-5 rounded-full bg-[#B39B6B]/20 text-[#6B5A3A] text-xs font-bold flex items-center justify-center">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <span className="w-5 h-5 rounded-full bg-[#C8A96A]/25 text-[#6B5A3A] text-xs font-bold flex items-center justify-center shrink-0">
                                       {cat.number}
                                     </span>
-                                    <h4 className="text-sm font-semibold text-[#1F1F1F] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
+                                    <h4 className="text-sm font-semibold text-[#1F1D1A] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
                                       <Link
                                         href={`/businesses#${cat.key}`}
                                         onClick={() => setActiveMega(null)}
@@ -295,28 +309,30 @@ export default function Navbar() {
                                       </Link>
                                     </h4>
                                   </div>
-                                  <p className="text-[11px] text-[#1F1F1F]/70 mb-3 line-clamp-2 leading-relaxed">
-                                    {cat.description}
+                                  <p className="text-[12px] text-[#5C564E] mb-2 line-clamp-2 min-h-[2.4rem] leading-snug">
+                                    {tm(cat.description)}
                                   </p>
 
-                                  <div className="flex flex-col gap-2 mt-auto pt-2 border-t border-[#F2EFE9]">
+                                  {/* Borderless logos (multiply drops the white of jpg logos into the cream) */}
+                                  <div className="flex flex-col gap-y-0.5 pt-1.5 border-t border-[#C8A96A]/30">
                                     {cat.companies.map((company) => (
                                       <Link
                                         key={company.id}
                                         href={companyHref(company.id)}
                                         onClick={() => setActiveMega(null)}
                                         title={tm(company.nameTh)}
-                                        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white transition-shadow group/item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
+                                        className="flex items-center gap-2.5 px-1.5 py-1 rounded-lg hover:bg-white/70 transition-colors group/item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
                                       >
-                                        <div className="relative w-7 h-7 rounded border border-gray-200 bg-white overflow-hidden shrink-0">
+                                        <div className="relative h-10 w-14 xl:w-16 shrink-0">
                                           <Image
                                             src={company.logo}
                                             alt={company.nameTh}
                                             fill
-                                            className="object-contain p-0.5"
+                                            sizes="64px"
+                                            className="object-contain mix-blend-multiply"
                                           />
                                         </div>
-                                        <span className="text-xs text-[#1F1F1F]/85 line-clamp-1 group-hover/item:text-[#6B5A3A] transition-colors">
+                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#1F1D1A] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
                                           {company.shortName || tm(company.nameTh)}
                                         </span>
                                       </Link>
@@ -536,12 +552,13 @@ export default function Navbar() {
                                     onClick={() => setMobileOpen(false)}
                                     className="flex items-center gap-2 text-xs text-[#1F1F1F]/80 hover:text-[#6B5A3A] py-0.5"
                                   >
-                                    <div className="relative w-5 h-5 shrink-0 rounded bg-white border border-gray-200 overflow-hidden">
+                                    <div className="relative w-8 h-6 shrink-0">
                                       <Image
                                         src={c.logo}
                                         alt={c.nameTh}
                                         fill
-                                        className="object-contain p-0.5"
+                                        sizes="32px"
+                                        className="object-contain mix-blend-multiply"
                                       />
                                     </div>
                                     <span className="line-clamp-1">{c.shortName || tm(c.nameTh)}</span>
