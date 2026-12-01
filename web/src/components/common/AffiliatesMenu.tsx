@@ -6,20 +6,40 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { getAffiliates } from "@/data/businesses-data";
+import { companyHref, getAffiliates } from "@/data/businesses-data";
+import { businessCategories } from "@/data/asset-map";
 import { useT } from "@/i18n";
 
 const AFFILIATES = getAffiliates();
+
+/** Hero list: every company in the 5 groups (same list as the mega menu) */
+const ALL_COMPANIES = businessCategories.flatMap((cat) =>
+  cat.companies.map((c) => ({
+    id: c.id,
+    shortName: c.shortName,
+    nameTh: c.nameTh,
+    nameEn: c.nameEn,
+    logo: c.logo,
+    number: cat.number,
+    group: cat.key,
+    href: companyHref(c.id, cat.key),
+  })),
+);
+
+/** Event the /businesses chapters listen to: open a company tab in place */
+export const OPEN_COMPANY_EVENT = "csg:open-company";
+export type OpenCompanyDetail = { id: string; group: string };
 const ease = [0.22, 1, 0.36, 1] as const;
 const noopSubscribe = () => () => {};
 
 /**
- * "บริษัทในเครือ ▾" — the 13 affiliate companies, each linking to its
- * /businesses/[slug] summary page.
- *  - variant "mega": inside the Navbar mega menu; opens on hover or click,
- *    2-column list, panel drops down from the button.
- *  - variant "hero": outline button on the /businesses hero; opens on click,
- *    2–3 columns with logos. Rendered in a portal (the hero clips overflow).
+ * "บริษัทในเครือ ▾"
+ *  - variant "mega": inside the Navbar mega menu; the 13 affiliate companies
+ *    linking to /businesses/[slug]; opens on hover or click, 2 columns.
+ *  - variant "hero": outline button on the /businesses hero; every company
+ *    of the 5 groups in a wide 4-column logo grid (hero container width),
+ *    kept inside the viewport without scrolling. Picking one opens that
+ *    company's tab on this page (no reload). Portal: the hero clips overflow.
  * Esc or a click outside closes; Esc returns focus to the button.
  */
 export default function AffiliatesMenu({
@@ -48,26 +68,39 @@ export default function AffiliatesMenu({
     if (refocus) buttonRef.current?.focus();
   }, []);
 
-  // Hero panel: fixed position under the button, kept in place on scroll / resize
+  // Hero panel: hero-container width (max-w-6xl), under the button; moved up
+  // when it would run past the bottom of the screen. Re-placed on scroll / resize.
   const place = useCallback(() => {
     const b = buttonRef.current?.getBoundingClientRect();
     if (!b) return;
     const vw = window.innerWidth;
-    const width = Math.min(760, vw - 32);
-    const left = Math.max(16, Math.min(b.left, vw - width - 16));
-    setPos({ top: b.bottom + 10, left, width });
+    const vh = window.innerHeight;
+    const width = Math.min(1152, vw - 32);
+    const left = (vw - width) / 2;
+    const h = panelRef.current?.offsetHeight ?? 0;
+    let top = b.bottom + 10;
+    if (h && top + h > vh - 12) {
+      // not enough room below: open above the button if it fits, else clamp into view
+      const above = b.top - 10 - h;
+      top = above >= 12 ? above : Math.max(12, vh - 12 - h);
+    }
+    setPos({ top, left, width });
   }, []);
 
+  const placed = pos !== null;
   useLayoutEffect(() => {
     if (!hero || !open) return;
     place();
+    // second pass once the panel exists and has a height
+    const raf = requestAnimationFrame(place);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, { passive: true });
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place);
     };
-  }, [hero, open, place]);
+  }, [hero, open, place, placed]);
 
   useEffect(() => {
     if (!open) return;
@@ -102,22 +135,45 @@ export default function AffiliatesMenu({
     transition: { duration: 0.25, ease },
   };
 
+  // Hero: open the company tab in place and keep the URL shareable
+  const onHeroPick = (e: React.MouseEvent, c: (typeof ALL_COMPANIES)[number]) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    setOpen(false);
+    history.replaceState(null, "", c.href);
+    window.dispatchEvent(new CustomEvent<OpenCompanyDetail>(OPEN_COMPANY_EVENT, { detail: { id: c.id, group: c.group } }));
+  };
+
+  const heroList = (
+    <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-0.5">
+      {ALL_COMPANIES.map((c) => (
+        <li key={c.id}>
+          <a
+            href={c.href}
+            onClick={(e) => onHeroPick(e, c)}
+            title={name(c.nameTh, c.nameEn)}
+            className="group flex items-center gap-2.5 py-2 px-3 rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+          >
+            <span className="relative w-7 h-7 rounded-md overflow-hidden bg-white border border-[#CCA369]/40 shrink-0">
+              <Image src={c.logo} alt="" fill sizes="28px" className="object-contain p-0.5" />
+            </span>
+            <span className="min-w-0 flex-1 truncate font-kanit text-[13px] font-medium text-[#111e46]">{c.shortName}</span>
+            <span className="shrink-0 font-playfair text-xs text-[#a28757]">{c.number}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+
   const list = (
-    <ul className={`grid gap-1 ${hero ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2"}`}>
+    <ul className="grid gap-1 grid-cols-2">
       {AFFILIATES.map((a) => (
         <li key={a.id}>
           <Link
             href={a.href}
             onClick={onPick}
-            className={`group flex items-center gap-2.5 rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
-              hero ? "p-2" : "px-2.5 py-2"
-            }`}
+            className="group flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
           >
-            {hero && (
-              <span className="relative w-9 h-9 rounded-lg overflow-hidden bg-white border border-[#CCA369]/30 shrink-0">
-                <Image src={a.logo} alt="" fill sizes="36px" className="object-contain p-0.5" />
-              </span>
-            )}
             <span className="min-w-0 font-kanit text-[13px] leading-snug text-[#1F1F1F]/85 group-hover:text-[#111e46] transition-colors">
               {name(a.label)}
             </span>
@@ -130,9 +186,9 @@ export default function AffiliatesMenu({
   const panelBody = (
     <>
       <p className="px-2 pb-2 mb-1 border-b border-[#CCA369]/30 font-inter text-[11px] uppercase tracking-[0.2em] text-[#9A7B3E]">
-        {t("บริษัทในเครือ")} · {AFFILIATES.length}
+        {t("บริษัทในเครือ")} · {hero ? ALL_COMPANIES.length : AFFILIATES.length}
       </p>
-      {list}
+      {hero ? heroList : list}
     </>
   );
 
@@ -173,7 +229,7 @@ export default function AffiliatesMenu({
                 id={panelId}
                 {...motionProps}
                 style={{ top: pos.top, left: pos.left, width: pos.width }}
-                className="fixed z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 sm:p-4 shadow-[0_24px_60px_rgba(17,30,70,0.18)]"
+                className="fixed z-[60] max-h-[calc(100svh-24px)] overflow-y-auto rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 sm:p-4 shadow-[0_24px_60px_rgba(17,30,70,0.18)]"
               >
                 {panelBody}
               </motion.div>

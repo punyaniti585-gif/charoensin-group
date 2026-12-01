@@ -8,6 +8,7 @@ import { ArrowRight, Clock3, ExternalLink } from "lucide-react";
 import { companyPhotos, type BusinessGroup, type Company } from "@/data/businesses-data";
 import { useT } from "@/i18n";
 import { luxEase } from "./motion";
+import { OPEN_COMPANY_EVENT, type OpenCompanyDetail } from "@/components/common/AffiliatesMenu";
 import Lightbox, { ZoomBadge } from "./Lightbox";
 
 interface Props {
@@ -40,6 +41,21 @@ export default function BusinessChapter({ group, index }: Props) {
     setActiveId(want);
     // The browser scrolled to #group before hydration; re-anchor once laid out
     requestAnimationFrame(() => document.getElementById(group.id)?.scrollIntoView({ block: "start" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Same-page pick from the hero "บริษัทในเครือ" dropdown: open the tab (if the
+  // company has one) and smooth-scroll to this group
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const { id, group: groupId } = (e as CustomEvent<OpenCompanyDetail>).detail;
+      if (groupId !== group.id) return;
+      if (ready.some((c) => c.id === id)) setActiveId(id);
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById(group.id)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    };
+    window.addEventListener(OPEN_COMPANY_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_COMPANY_EVENT, onOpen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
