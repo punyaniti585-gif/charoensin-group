@@ -199,3 +199,26 @@ export const foundationContact = {
   facebook: "Facebook",
   under: "ภายใต้การดูแลของ กลุ่มบริษัทเจริญสิน",
 };
+
+/* --------------------------------------------------------------------------
+   Page copy for the single-layout page (hero counters, mission stack,
+   curved showcase, activity board + lightbox).
+   -------------------------------------------------------------------------- */
+export const foundationMission = {
+  eyebrow: "พันธกิจของมูลนิธิ",
+  title: "สี่เสาหลัก",
+  accent: "แห่งการให้",
+  prev: "ก่อนหน้า",
+  next: "ถัดไป",
+  noProjects: "โครงการต่อเนื่องทั่วประเทศ",
+};
+
+export const foundationShowcase = {
+  eyebrow: "ไฮไลต์โครงการ",
+  title: "โครงการ",
+  accent: "เพื่อสังคม",
+  hint: "ลากหรือกดลูกศรเพื่อเลื่อน · แตะการ์ดเพื่อดูรายละเอียด",
+  open: "ดูรายละเอียด",
+  donated: "ยอดสนับสนุน",
+  more: "ภาพเพิ่มเติม",
+};

@@ -9,6 +9,8 @@ import {
   foundationGallery,
   foundationHero,
   foundationImpact,
+  foundationMission,
+  foundationShowcase,
 } from "@/data/foundation-data";
 
 /* ==========================================================================
@@ -77,6 +79,8 @@ const th = {
   wall: { ...foundationWall },
   board: { ...foundationBoard },
   contact: { ...foundationContact },
+  mission: { ...foundationMission },
+  showcase: { ...foundationShowcase },
 };
 
 export type FoundationDict = typeof th;
@@ -188,6 +192,8 @@ const en: DeepPartial<FoundationDict> = {
     facebook: "Facebook",
     under: "Under the care of Charoensin Group",
   },
+  mission: { eyebrow: "Our mission", title: "Four pillars", accent: "of giving", prev: "Previous", next: "Next", noProjects: "Ongoing projects nationwide" },
+  showcase: { eyebrow: "Project highlights", title: "Projects", accent: "for society", hint: "Drag or use the arrows · tap a card for details", open: "View details", donated: "Contribution", more: "More photos" },
 };
 
 const zhCN: DeepPartial<FoundationDict> = {
@@ -279,6 +285,8 @@ const zhCN: DeepPartial<FoundationDict> = {
     facebook: "Facebook",
     under: "由陳振誠集團监督",
   },
+  mission: { eyebrow: "基金会使命", title: "四大支柱", accent: "传递善意", prev: "上一个", next: "下一个", noProjects: "全国持续开展的项目" },
+  showcase: { eyebrow: "项目亮点", title: "公益", accent: "项目", hint: "拖动或点击箭头浏览 · 点击卡片查看详情", open: "查看详情", donated: "捐助金额", more: "更多照片" },
 };
 
 const zhTW: DeepPartial<FoundationDict> = {
@@ -370,6 +378,8 @@ const zhTW: DeepPartial<FoundationDict> = {
     facebook: "Facebook",
     under: "由陳振誠集團監督",
   },
+  mission: { eyebrow: "基金會使命", title: "四大支柱", accent: "傳遞善意", prev: "上一個", next: "下一個", noProjects: "全國持續進行的計畫" },
+  showcase: { eyebrow: "計畫亮點", title: "公益", accent: "計畫", hint: "拖曳或點擊箭頭瀏覽 · 點擊卡片查看詳情", open: "查看詳情", donated: "捐助金額", more: "更多照片" },
 };
 
 const ja: DeepPartial<FoundationDict> = {
@@ -461,6 +471,8 @@ const ja: DeepPartial<FoundationDict> = {
     facebook: "Facebook",
     under: "チャルンシン・グループが運営",
   },
+  mission: { eyebrow: "財団の使命", title: "4つの柱", accent: "つなぐ想い", prev: "前へ", next: "次へ", noProjects: "全国で継続中のプロジェクト" },
+  showcase: { eyebrow: "プロジェクトハイライト", title: "社会貢献", accent: "プロジェクト", hint: "ドラッグまたは矢印で移動 · カードをタップして詳細へ", open: "詳細を見る", donated: "支援額", more: "その他の写真" },
 };
 
 export const foundationDict: { th: FoundationDict } & Partial<Record<LanguageCode, DeepPartial<FoundationDict>>> = {

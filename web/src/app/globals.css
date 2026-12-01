@@ -457,14 +457,6 @@ html[lang="zh-CN"] { --stack-display: var(--g), var(--nf-noto-sc), "Noto Serif S
 html[lang="zh-TW"] { --stack-display: var(--g), var(--nf-noto-tc), "Noto Serif TC", "PMingLiU", serif; }
 html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP", "Yu Mincho", serif; }
 
-/* Foundation page: supported-organisations marquee (two copies → -50%) */
-@keyframes foundation-marquee {
-  to { transform: translateX(-50%); }
-}
-@keyframes foundation-spin {
-  to { transform: rotate(360deg); }
-}
-
 /* /about affiliate logos (AboutAffiliates) — V.3 frameless strip + spotlight.
    Hovering or focusing one logo dims the rest (opacity only). */
 .aff-logo img { mix-blend-mode: multiply; }
