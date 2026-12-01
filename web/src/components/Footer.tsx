@@ -54,7 +54,7 @@ const footerSections = [
       { label: "ค่านิยมและปรัชญาองค์กร", href: "/about#values", isExternal: false },
       { label: "คณะผู้บริหารและผู้นำของเรา", href: "/about#leadership", isExternal: false },
       { label: "ดาวน์โหลดเอกสาร", href: "/downloads", isExternal: false },
-      { label: "มูลนิธิวงษ์เจริญสิน", href: "https://csgok.sfinsulations.com/wongcharoensinfoundation2026/", isExternal: true },
+      { label: "มูลนิธิวงษ์เจริญสิน", href: "/foundation/", isExternal: false },
     ],
   },
   {
