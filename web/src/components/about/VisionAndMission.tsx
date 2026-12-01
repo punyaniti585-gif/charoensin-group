@@ -149,7 +149,7 @@ export default function VisionAndMission() {
             </motion.div>
             <motion.span
               variants={fadeUp(0.8)}
-              className="absolute right-0 top-[31%] z-10 rounded-full bg-[#1F1D1A]/90 px-3 py-1 font-kanit text-[11px] tracking-wide text-[#E4CC94] sm:text-xs"
+              className="absolute right-0 top-[31%] z-10 rounded-full bg-[#111e46]/90 px-3 py-1 font-kanit text-[11px] tracking-wide text-[#E4CC94] sm:text-xs"
             >
               {v.aiBadge}
             </motion.span>
@@ -164,7 +164,7 @@ export default function VisionAndMission() {
           </motion.div>
           <motion.h2
             variants={fadeUp(0.68)}
-            className="mt-4 font-kanit text-4xl font-semibold leading-tight tracking-tight text-[#1F1D1A] sm:text-5xl lg:text-6xl"
+            className="mt-4 font-kanit text-4xl font-semibold leading-tight tracking-tight text-[#111e46] sm:text-5xl lg:text-6xl"
           >
             {v.title}
           </motion.h2>
