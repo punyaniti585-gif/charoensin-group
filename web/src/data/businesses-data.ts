@@ -15,6 +15,8 @@
  * a fetch without touching the UI.
  */
 
+import { businessesLink } from "./site-links";
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -156,15 +158,6 @@ export const businessGroups: BusinessGroup[] = [
         ],
         website: "https://www.marnipattaya.com/th/",
         status: "ready",
-      },
-      {
-        id: "csp",
-        slug: "charoensin-pattana",
-        nameTh: "บริษัท เจริญสิน พัฒนา จำกัด",
-        nameEn: "Charoensin Pattana Co., Ltd.",
-        shortName: "เจริญสิน พัฒนา",
-        logo: "/img/เจริญสิน แอสเสท (หรือ CSA).jpg",
-        status: "pending",
       },
     ],
   },
@@ -488,12 +481,16 @@ export function getCompanyBySlug(slug: string) {
   return getAllCompanies().find((e) => e.company.slug === slug);
 }
 
-const slugById = new Map(getAllCompanies().map((e) => [e.company.id, e.company.slug]));
+const groupByCompanyId = new Map(getAllCompanies().map((e) => [e.company.id, e.group.id]));
 
-/** Summary page URL for a company id (falls back to the businesses page) */
-export function companyHref(id: string): string {
-  const slug = slugById.get(id);
-  return slug ? `/businesses/${slug}` : "/businesses";
+/**
+ * Businesses page URL for a company id: `?company=<id>` opens its tab and
+ * `#<group>` scrolls to its group (see BusinessChapter). Unknown ids fall
+ * back to the businesses page, at `fallbackGroup` when given.
+ */
+export function companyHref(id: string, fallbackGroup?: string): string {
+  const group = groupByCompanyId.get(id);
+  return group ? businessesLink({ company: id, group }) : businessesLink({ group: fallbackGroup });
 }
 
 /** The 13 affiliate companies ("บริษัทในเครือ" list), in display order */
