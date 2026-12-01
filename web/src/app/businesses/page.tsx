@@ -14,7 +14,7 @@ export default async function BusinessesPage() {
   const data = await getBusinessPageData();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F1E7] text-[#1F1F1F] selection:bg-[#B39B6B]/20 selection:text-[#6B5A3A]">
+    <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#1F1F1F] selection:bg-[#B39B6B]/20 selection:text-[#6B5A3A]">
       <Navbar />
       <main className="flex-1 flex flex-col">
         <BusinessOverview data={data} />

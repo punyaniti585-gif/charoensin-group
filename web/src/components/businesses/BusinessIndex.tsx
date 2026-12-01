@@ -19,9 +19,9 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
   return (
     <section
       id="groups"
-      className="relative w-full bg-[#F7F1E7] py-16 sm:py-20 lg:py-24 scroll-mt-20"
+      className="relative w-full bg-[#FAF8F3] py-16 sm:py-20 lg:py-24 scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8 lg:mb-12">
           <div>
             <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold">

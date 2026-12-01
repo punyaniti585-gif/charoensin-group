@@ -18,7 +18,7 @@ export default function BusinessStats({ stats, id }: Props) {
       aria-label="ศักยภาพกลุ่มธุรกิจเจริญสิน"
       className="relative w-full bg-white py-12 sm:py-14 lg:py-16 scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
         <StatsHoverGrid stats={stats} />
       </div>
     </section>

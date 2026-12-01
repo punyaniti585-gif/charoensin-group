@@ -72,10 +72,10 @@ export default function BusinessChapter({ group, index }: Props) {
       id={group.id}
       aria-labelledby={`${group.id}-title`}
       className={`relative w-full py-16 sm:py-20 lg:py-24 scroll-mt-16 ${
-        flip ? "bg-white" : "bg-[#F7F1E7]"
+        flip ? "bg-white" : "bg-[#FAF8F3]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* ================= Header ================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* The in-view trigger sits on this UNCLIPPED wrapper: browsers treat a

@@ -85,7 +85,7 @@ export default function HeroStage3D({
     <>
       {/* ---------- Desktop: 3D stage ---------- */}
       <div
-        className="hidden lg:block relative h-[clamp(380px,60vh,540px)]"
+        className="hidden lg:block relative h-[clamp(400px,62vh,600px)]"
         style={{ perspective: "1800px", perspectiveOrigin: "60% 40%" }}
       >
         <AmbientGlow reduce={!!reduce} className="-inset-[18%]" />
