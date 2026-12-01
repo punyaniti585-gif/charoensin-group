@@ -20,6 +20,7 @@ import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useMenuT } from "@/i18n";
 import { companyHref } from "@/data/businesses-data";
+import { businessesLink } from "@/data/site-links";
 
 const easeCurve = [0.16, 1, 0.3, 1] as const;
 
@@ -275,7 +276,7 @@ export default function Navbar() {
                                 <span className="text-[11px] uppercase tracking-widest text-[#9A7B3E] font-semibold font-inter">
                                   Charoensin Group Businesses
                                 </span>
-                                <h3 className="text-xl font-semibold text-[#1F1D1A] font-kanit">
+                                <h3 className="text-xl font-semibold text-[#111e46] font-kanit">
                                   <Link
                                     href={item.href}
                                     onClick={() => setActiveMega(null)}
@@ -299,9 +300,9 @@ export default function Navbar() {
                                     <span className="w-5 h-5 rounded-full bg-[#C8A96A]/25 text-[#6B5A3A] text-xs font-bold flex items-center justify-center shrink-0">
                                       {cat.number}
                                     </span>
-                                    <h4 className="text-sm font-semibold text-[#1F1D1A] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
+                                    <h4 className="text-sm font-semibold text-[#111e46] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
                                       <Link
-                                        href={`/businesses#${cat.key}`}
+                                        href={businessesLink({ group: cat.key })}
                                         onClick={() => setActiveMega(null)}
                                         className="hover:underline underline-offset-4 decoration-[#CCA369]"
                                       >
@@ -318,7 +319,7 @@ export default function Navbar() {
                                     {cat.companies.map((company) => (
                                       <Link
                                         key={company.id}
-                                        href={companyHref(company.id)}
+                                        href={companyHref(company.id, cat.key)}
                                         onClick={() => setActiveMega(null)}
                                         title={tm(company.nameTh)}
                                         className="flex items-center gap-2.5 px-1.5 py-1 rounded-lg hover:bg-white/70 transition-colors group/item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
@@ -332,7 +333,7 @@ export default function Navbar() {
                                             className="object-contain mix-blend-multiply"
                                           />
                                         </div>
-                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#1F1D1A] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
+                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#111e46] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
                                           {company.shortName || tm(company.nameTh)}
                                         </span>
                                       </Link>
@@ -536,6 +537,13 @@ export default function Navbar() {
 
                       {isExpanded && (
                         <div className="pl-3 mt-2 space-y-4">
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileOpen(false)}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#111e46] px-4 py-1.5 font-kanit text-sm text-white"
+                          >
+                            {tm("ดูธุรกิจทั้งหมด")} →
+                          </Link>
                           {businessCategories.map((cat) => (
                             <div key={cat.key} className="space-y-1.5">
                               <span className="text-xs font-bold text-[#6B5A3A] flex items-center gap-1.5">
@@ -548,7 +556,7 @@ export default function Navbar() {
                                 {cat.companies.map((c) => (
                                   <Link
                                     key={c.id}
-                                    href={companyHref(c.id)}
+                                    href={companyHref(c.id, cat.key)}
                                     onClick={() => setMobileOpen(false)}
                                     className="flex items-center gap-2 text-xs text-[#1F1F1F]/80 hover:text-[#6B5A3A] py-0.5"
                                   >

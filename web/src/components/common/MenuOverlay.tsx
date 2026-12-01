@@ -36,7 +36,7 @@ const MENU: MenuEntry[] = navigationMenu.map((item) => {
   if (item.isMega && item.megaType === "business") {
     groups = businessCategories.map((cat) => ({
       title: `${cat.number} ${cat.titleTh}`,
-      links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id) })),
+      links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id, cat.key) })),
     }));
   } else if (item.isMega && item.megaType === "governance" && "governanceCategories" in item) {
     groups = (item.governanceCategories ?? []).map((g) => ({ title: g.title, links: g.items }));

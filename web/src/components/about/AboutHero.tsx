@@ -71,9 +71,9 @@ function HeroTypography({
   const dark = isDesktop && ink === "dark";
 
   const headlineClass = !isDesktop
-    ? `${headlineType} text-[#1F1D1A]`
+    ? `${headlineType} text-[#111e46]`
     : dark
-    ? `${headlineType} text-[#1F1D1A] drop-shadow-[0_1px_14px_rgba(250,248,243,0.9)]`
+    ? `${headlineType} text-[#111e46] drop-shadow-[0_1px_14px_rgba(250,248,243,0.9)]`
     : `${headlineType} text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] drop-shadow-[0_4px_28px_rgba(0,0,0,0.6)]`;
 
   const subBase = "text-base md:text-xl font-kanit font-normal max-w-2xl leading-relaxed";
@@ -287,7 +287,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                     key={`mob-${jump.id}`}
                     href={jump.href}
                     onClick={(e) => handleScrollTo(e, jump.href)}
-                    className="shrink-0 snap-center min-w-[150px] p-3 rounded-2xl bg-[#1F1D1A]/90 border border-[#C8A96A]/40 shadow-xs flex items-center justify-between active:scale-95 transition-transform text-left"
+                    className="shrink-0 snap-center min-w-[150px] p-3 rounded-2xl bg-[#111e46]/90 border border-[#C8A96A]/40 shadow-xs flex items-center justify-between active:scale-95 transition-transform text-left"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="w-7 h-7 rounded-xl bg-white/10 border border-[#C8A96A]/40 flex items-center justify-center text-[#C8A96A] shrink-0">
@@ -381,7 +381,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                 {/* Full-colour photo stays clear: a soft black gradient only at the top
                     (white headline) and a dark band behind the five cards (V.1) */}
                 <div className="absolute inset-x-0 top-0 h-[60%] bg-gradient-to-b from-black/55 via-black/25 to-transparent pointer-events-none" />
-                <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#161412]/75 via-[#161412]/35 to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#111e46]/75 via-[#111e46]/35 to-transparent pointer-events-none" />
               </motion.div>
             </motion.div>
           </div>
@@ -438,10 +438,10 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                     key={jump.id}
                     href={jump.href}
                     onClick={(e) => handleScrollTo(e, jump.href)}
-                    className="group p-3 sm:p-3.5 rounded-2xl bg-[#1F1D1A]/85 backdrop-blur-md border border-[#C8A96A]/40 hover:border-[#C8A96A] shadow-lg -translate-y-0 hover:-translate-y-1 transition-[transform,border-color] duration-300 flex items-center justify-between"
+                    className="group p-3 sm:p-3.5 rounded-2xl bg-[#111e46]/88 backdrop-blur-md border border-[#C8A96A]/40 hover:border-[#C8A96A] shadow-lg -translate-y-0 hover:-translate-y-1 transition-[transform,border-color] duration-300 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-white/10 border border-[#C8A96A]/40 flex items-center justify-center shrink-0 text-[#C8A96A] group-hover:bg-[#C8A96A] group-hover:text-[#1F1D1A] transition-colors duration-300">
+                      <div className="w-8 h-8 rounded-xl bg-white/10 border border-[#C8A96A]/40 flex items-center justify-center shrink-0 text-[#C8A96A] group-hover:bg-[#C8A96A] group-hover:text-[#111e46] transition-colors duration-300">
                         <IconComponent className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 text-left">
