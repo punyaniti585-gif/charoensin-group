@@ -414,7 +414,8 @@ export const coreValuesData = {
       "กลุ่มบริษัทเจริญสินมุ่งมั่นดำเนินธุรกิจด้วยความรับผิดชอบ โปร่งใส และเป็นธรรมตามหลักธรรมาภิบาลสากล พร้อมดูแลผู้มีส่วนได้เสียทุกฝ่ายอย่างเท่าเทียม",
     image: "/img/about/ethics.webp",
     linkText: "อ่านจรรยาบรรณธุรกิจฉบับเต็ม",
-    externalHref: "https://csgok.sfinsulations.com/codeofconduct/",
+    /** Governance tab of the download centre (selects the tab and highlights the code of conduct) */
+    href: "/downloads#governance",
   },
 };
 

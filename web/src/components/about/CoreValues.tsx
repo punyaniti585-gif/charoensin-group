@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import { aboutV2Data, coreValuesData } from "@/data/about-data";
 import { csgEase } from "@/components/ui/MotionWrapper";
@@ -12,7 +13,7 @@ import {
   Mountain,
   Users2,
   FileText,
-  ExternalLink,
+  ArrowRight,
   Scale,
   Handshake,
   Leaf,
@@ -258,15 +259,13 @@ export default function CoreValues() {
               <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#1F1D1A]">{copy.conduct.title}</h3>
               <p className="text-sm md:text-base font-sarabun text-[#5C564E] leading-relaxed">{copy.conduct.description}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                <a
-                  href={codeOfConduct.externalHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F1D1A] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#1F1D1A] font-kanit text-sm font-medium transition-colors duration-200"
+                <Link
+                  href={codeOfConduct.href}
+                  className="group/cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F1D1A] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#1F1D1A] font-kanit text-sm font-medium transition-colors duration-200"
                 >
                   <span>{copy.conduct.linkText}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+                </Link>
                 <span className="text-xs font-sarabun text-[#5C564E]">{t("(คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)")}</span>
               </div>
             </div>

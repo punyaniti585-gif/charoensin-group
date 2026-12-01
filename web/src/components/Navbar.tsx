@@ -147,6 +147,12 @@ export default function Navbar() {
         }`}
       >
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-9 flex items-center justify-end gap-6 text-xs md:text-sm">
+          <Link
+            href="/downloads"
+            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+          >
+            {tm("ดาวน์โหลดเอกสาร")}
+          </Link>
           {careersItem && (
             <div
               className="relative"

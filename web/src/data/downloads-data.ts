@@ -1,13 +1,18 @@
 /* ==========================================================================
    /downloads — documents published by Charoensin Group
    --------------------------------------------------------------------------
-   Thai text is the phrase-table key (see src/i18n/phrases-about.ts).
-   `href: null` = file not supplied yet → the card shows "เร็วๆ นี้".
-   To publish a PDF: put it in /public/docs/ and set href to "/docs/<file>.pdf"
-   (kind: "pdf"). External pages use kind: "web".
+   Thai text is the phrase-table key (see src/i18n/phrases-downloads.ts and
+   phrases-about.ts).
+   `href: null` = file not supplied yet → the card shows "เร็วๆ นี้" and no size.
+   To publish a file: put it in /public/docs/, set href to "/docs/<file>"
+   and fill in `size` (e.g. "4.2 MB") — never guess a size.
+   External pages use kind: "web".
+   Deep links: /downloads#corporate | #governance | #reports select that tab;
+   #governance also highlights the code of conduct (see HIGHLIGHT_ON_HASH).
    ========================================================================== */
 
-export type DownloadKind = "pdf" | "web";
+export type DownloadKind = "pdf" | "zip" | "web";
+export type DownloadCategoryId = "corporate" | "governance" | "reports";
 
 export interface DownloadItem {
   id: string;
@@ -17,20 +22,23 @@ export interface DownloadItem {
   desc: string;
   href: string | null;
   kind: DownloadKind;
+  /** Real file size, only once the file exists */
+  size?: string;
 }
 
 export interface DownloadCategory {
-  id: string;
-  number: string;
+  id: DownloadCategoryId;
+  /** English eyebrow */
+  eyebrow: string;
   title: string;
   items: DownloadItem[];
 }
 
 export const downloadCategories: DownloadCategory[] = [
   {
-    id: "profile",
-    number: "01",
-    title: "ข้อมูลองค์กร",
+    id: "corporate",
+    eyebrow: "CORPORATE & BRAND",
+    title: "ข้อมูลองค์กรและแบรนด์",
     items: [
       {
         id: "company-profile",
@@ -39,25 +47,26 @@ export const downloadCategories: DownloadCategory[] = [
         href: null,
         kind: "pdf",
       },
+      {
+        id: "pillars-brochure",
+        title: "โบรชัวร์ 5 เสาหลักธุรกิจ",
+        desc: "สรุปธุรกิจทั้ง 5 กลุ่ม ผลิตภัณฑ์ และบริษัทในเครือของกลุ่มบริษัทเจริญสิน",
+        href: null,
+        kind: "pdf",
+      },
+      {
+        id: "ci-kit",
+        title: "ชุดโลโก้และอัตลักษณ์องค์กร (CI)",
+        desc: "ไฟล์โลโก้ สีประจำองค์กร และแนวทางการใช้งานสำหรับสื่อและพันธมิตร",
+        href: null,
+        kind: "zip",
+      },
     ],
   },
   {
-    id: "annual-reports",
-    number: "02",
-    title: "รายงานประจำปี",
-    items: [2568, 2567, 2566].map((y) => ({
-      id: `annual-${y}`,
-      title: "รายงานประจำปี {y}",
-      yearBE: y,
-      desc: "ผลการดำเนินงาน ทิศทางธุรกิจ และกิจกรรมสำคัญของกลุ่มบริษัทประจำปี",
-      href: null,
-      kind: "pdf" as const,
-    })),
-  },
-  {
-    id: "policies",
-    number: "03",
-    title: "นโยบายและเอกสารกำกับดูแล",
+    id: "governance",
+    eyebrow: "GOVERNANCE & ETHICS",
+    title: "ธรรมาภิบาลและจรรยาบรรณ",
     items: [
       {
         id: "code-of-conduct",
@@ -65,6 +74,20 @@ export const downloadCategories: DownloadCategory[] = [
         desc: "หลักจรรยาบรรณที่ผู้บริหาร พนักงาน และคู่ค้าทุกคนยึดถือในการดำเนินธุรกิจ",
         href: "https://csgok.sfinsulations.com/codeofconduct/",
         kind: "web",
+      },
+      {
+        id: "anti-corruption",
+        title: "นโยบายต่อต้านคอร์รัปชัน",
+        desc: "แนวปฏิบัติในการป้องกันและต่อต้านการทุจริตคอร์รัปชันทุกรูปแบบ",
+        href: null,
+        kind: "pdf",
+      },
+      {
+        id: "supplier-guide",
+        title: "คู่มือคู่ค้า",
+        desc: "มาตรฐานและแนวทางการทำงานร่วมกันระหว่างกลุ่มบริษัทและคู่ค้า",
+        href: null,
+        kind: "pdf",
       },
       {
         id: "hr-policy",
@@ -82,6 +105,33 @@ export const downloadCategories: DownloadCategory[] = [
       },
     ],
   },
+  {
+    id: "reports",
+    eyebrow: "REPORTS & SUSTAINABILITY",
+    title: "รายงานประจำปีและความยั่งยืน",
+    items: [
+      ...[2568, 2567, 2566].map((y) => ({
+        id: `annual-${y}`,
+        title: "รายงานประจำปี {y}",
+        yearBE: y,
+        desc: "ผลการดำเนินงาน ทิศทางธุรกิจ และกิจกรรมสำคัญของกลุ่มบริษัทประจำปี",
+        href: null,
+        kind: "pdf" as const,
+      })),
+      {
+        id: "foundation-sustainability",
+        title: "รายงานความยั่งยืน มูลนิธิวงษ์เจริญสิน",
+        desc: "กิจกรรมเพื่อสังคม การศึกษา และสิ่งแวดล้อมของมูลนิธิวงษ์เจริญสิน",
+        href: null,
+        kind: "pdf",
+      },
+    ],
+  },
 ];
+
+/** Hash → document to highlight when the page opens on that tab */
+export const HIGHLIGHT_ON_HASH: Partial<Record<DownloadCategoryId, string>> = {
+  governance: "code-of-conduct",
+};
 
 export const downloadsContactHref = "https://csgok.sfinsulations.com/contact-us-2026-greenshift/";
