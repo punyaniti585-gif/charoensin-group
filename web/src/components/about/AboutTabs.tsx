@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useAboutCopy, useT } from "@/i18n";
 import ViewSwitcher, { VIEW_ORDER, type ViewId } from "./ViewSwitcher";
@@ -21,8 +21,9 @@ import LeadershipTeam from "./LeadershipTeam";
      #values      ปรัชญาการทำงาน — employee / partner toggle
      #leadership  ผู้นำของเรา — honorary chairman's message, board, advisors
    then the footer. Section cards alternate warm cream / champagne cream with
-   a thin gold edge. The bar under the hero and the floating pill list the
-   five sections: a button smooth-scrolls to its section; one rAF-throttled
+   a thin gold edge. The hero's five jump cards lead in; once the timeline
+   reaches the reading line, the floating pill lists the five sections
+   (until the footer): a button smooth-scrolls to its section; one rAF-throttled
    scroll handler marks the section being read as active and fills a thin
    gold reading-progress line under each pill button (scaleX, no re-render).
    ========================================================================== */
@@ -48,17 +49,9 @@ export default function AboutTabs() {
   const { t } = useT();
   const reduce = useReducedMotion();
   const [active, setActive] = useState<ViewId>("history");
-  const barRef = useRef<HTMLDivElement>(null);
-  const [barGone, setBarGone] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [footerIn, setFooterIn] = useState(false);
 
-  const labels: Record<ViewId, string> = {
-    history: t("ประวัติความเป็นมา"),
-    vision: t("วิสัยทัศน์"),
-    mission: t("พันธกิจ"),
-    values: t("ปรัชญาการทำงาน"),
-    leadership: t("ผู้นำของเรา"),
-  };
   const short: Record<ViewId, string> = {
     history: t("ประวัติ"),
     vision: t("วิสัยทัศน์"),
@@ -97,8 +90,9 @@ export default function AboutTabs() {
         });
       }
       setActive((prev) => (prev === current ? prev : current));
-      const bar = barRef.current;
-      if (bar) setBarGone(bar.getBoundingClientRect().bottom < 0);
+      // the pill takes over from the hero's jump cards once the timeline is being read
+      const first = document.getElementById(VIEW_ORDER[0]);
+      if (first) setPastHero(first.getBoundingClientRect().top <= line);
       const footer = document.querySelector("footer");
       if (footer) setFooterIn(footer.getBoundingClientRect().top < vh);
     };
@@ -129,14 +123,10 @@ export default function AboutTabs() {
     return () => window.clearTimeout(tm);
   }, []);
 
-  const pillShown = barGone && !footerIn;
+  const pillShown = pastHero && !footerIn;
 
   return (
     <>
-      <div ref={barRef} className="mx-auto w-full max-w-5xl">
-        <ViewSwitcher view={active} onChange={go} labels={labels} ariaLabel={copy.nav.label} variant="bar" />
-      </div>
-
       {/* 1 — ประวัติความเป็นมา */}
       <Frame tone="cream">
         <HistoryTimeline />

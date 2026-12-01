@@ -11,16 +11,16 @@ export const metadata: Metadata = {
 };
 
 /* /about — V.1 building hero on top, then three tabbed views
-   (วิสัยทัศน์ พันธกิจ และค่านิยม · ประวัติความเป็นมา · ผู้นำของเรา),
+   (history → vision → mission → values → leadership, one continuous page),
    then straight into the footer (no affiliate logo grid on this page). */
 export default function AboutPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#1F1D1A] selection:bg-[#C8A96A]/25">
       <Navbar />
       <main className="flex-1 flex flex-col">
-        {/* V.1 hero: building photo, headline, 5 jump cards (the tab pill replaces its floating dock) */}
+        {/* V.1 hero: building photo, headline, 5 jump cards — the only menu above the timeline; the floating pill takes over below */}
         <AboutHero showDock={false} />
-        <div className="relative z-10 flex flex-col gap-2 bg-[#F4F0E8] p-2 sm:gap-3 sm:p-3">
+        <div className="relative z-10 flex flex-col gap-2 bg-[#F4F0E8] p-2 pt-3 sm:gap-3 sm:p-3 sm:pt-4">
           <AboutTabs />
         </div>
       </main>

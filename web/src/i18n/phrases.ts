@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@/data/languages";
 import { aboutPhraseDict } from "./phrases-about";
+import { affiliatePhrases } from "./phrases-affiliates";
 
 /* ==========================================================================
    Content & UI phrases — keyed by the Thai source text
@@ -632,10 +633,10 @@ const ja: Phrases = {
 };
 
 export const phraseDict: Partial<Record<LanguageCode, Phrases>> = {
-  en: { ...en, ...aboutPhraseDict.en },
-  "zh-CN": { ...zhCN, ...aboutPhraseDict["zh-CN"] },
-  "zh-TW": { ...zhTW, ...aboutPhraseDict["zh-TW"] },
-  ja: { ...ja, ...aboutPhraseDict.ja },
+  en: { ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en },
+  "zh-CN": { ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"] },
+  "zh-TW": { ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"] },
+  ja: { ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja },
 };
 
 /** Brand names that must never fall back to English "Charoensin…" in Chinese */
