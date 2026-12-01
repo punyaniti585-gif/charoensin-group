@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Globe, Clock3 } from "lucide-react";
@@ -27,6 +27,17 @@ export default function BusinessChapter({ group, index }: Props) {
   const [activeId, setActiveId] = useState(ready[0]?.id);
   const active = ready.find((c) => c.id === activeId) ?? ready[0];
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Deep link: /businesses/?company=marni#real-estate opens that company's tab
+  // (the Navbar mega-menu builds these links via companyHref)
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("company");
+    if (!want || !ready.some((c) => c.id === want)) return;
+    setActiveId(want);
+    // The browser scrolled to #group before hydration; re-anchor once laid out
+    requestAnimationFrame(() => document.getElementById(group.id)?.scrollIntoView({ block: "start" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
