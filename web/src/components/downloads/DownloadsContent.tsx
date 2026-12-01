@@ -25,7 +25,7 @@ import { WRAP } from "@/components/about/layout";
    Download / Open. Hover lifts the card (transform) and turns the edge gold.
    Hash deep links: #corporate / #governance / #reports select that tab;
    #governance also scrolls to and highlights the code of conduct.
-   Palette: #FAF8F3 · #F3EDE0 · #1F1D1A · #C8A96A (same as /about).
+   Palette: #FAF8F3 · #F3EDE0 · #111e46 · #C8A96A (same as /about).
    ========================================================================== */
 
 type Tab = "all" | DownloadCategoryId;
@@ -70,7 +70,7 @@ function PrimaryAction({ item, className = "" }: { item: DownloadItem; className
     <a
       href={item.href}
       {...(web ? { target: "_blank", rel: "noopener noreferrer" } : { download: "" })}
-      className={`${base} bg-[#1F1D1A] text-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#1F1D1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
+      className={`${base} bg-[#111e46] text-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
     >
       {web ? <ArrowUpRight className="h-4 w-4" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
       {web ? t("เปิดเอกสาร") : t("ดาวน์โหลดไฟล์")}
@@ -108,7 +108,7 @@ function ItemCard({
       className="scroll-mt-48"
     >
       <article
-        className={`group relative flex h-full flex-col rounded-3xl border bg-white p-6 shadow-[0_18px_40px_-30px_rgba(31,29,26,0.35)] transition-[transform,border-color] duration-300 ease-out will-change-transform hover:-translate-y-1.5 hover:border-[#C8A96A] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        className={`group relative flex h-full flex-col rounded-3xl border bg-white p-6 shadow-[0_18px_40px_-30px_rgba(17,30,70,0.35)] transition-[transform,border-color] duration-300 ease-out will-change-transform hover:-translate-y-1.5 hover:border-[#C8A96A] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
           highlighted ? "border-[#C8A96A] ring-2 ring-[#C8A96A] ring-offset-2 ring-offset-[#FAF8F3]" : ready ? "border-[#C8A96A]/35" : "border-dashed border-[#C8A96A]/50"
         }`}
       >
@@ -118,20 +118,20 @@ function ItemCard({
           </span>
           <span
             className={`rounded-full px-3 py-1 font-kanit text-[11px] font-medium tracking-wide ${
-              ready ? "bg-[#1F1D1A] text-[#C8A96A]" : "bg-[#F3EDE0] text-[#5C564E]"
+              ready ? "bg-[#111e46] text-[#C8A96A]" : "bg-[#F3EDE0] text-[#5C564E]"
             }`}
           >
             {ready ? kindLabel(item) : t("เร็วๆ นี้")}
           </span>
         </div>
-        <h3 className="mt-5 font-kanit text-lg font-semibold leading-snug text-[#1F1D1A]">{title(item)}</h3>
+        <h3 className="mt-5 font-kanit text-lg font-semibold leading-snug text-[#111e46]">{title(item)}</h3>
         <p className="mt-1 font-kanit text-xs tracking-wide text-[#9A7B3E]">{meta}</p>
         <p className="mt-2 line-clamp-3 font-sarabun text-sm leading-relaxed text-[#5C564E]">{t(item.desc)}</p>
         <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
           <button
             type="button"
             onClick={(e) => onPreview(item, e.currentTarget)}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C8A96A] px-4 py-2.5 font-kanit text-sm font-medium text-[#1F1D1A] transition-colors duration-200 hover:bg-[#F3EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C8A96A] px-4 py-2.5 font-kanit text-sm font-medium text-[#111e46] transition-colors duration-200 hover:bg-[#F3EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
           >
             <Eye className="h-4 w-4" aria-hidden />
             {t("ดูตัวอย่าง")}
@@ -194,7 +194,7 @@ function PreviewModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
         >
-          <button type="button" aria-label={t("ปิด")} tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[#1F1D1A]/60" />
+          <button type="button" aria-label={t("ปิด")} tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[#111e46]/60" />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -206,7 +206,7 @@ function PreviewModal({
             className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-[1.75rem] border border-[#C8A96A]/50 bg-[#FAF8F3] shadow-2xl"
           >
             {/* Cover */}
-            <div className="relative flex items-center gap-4 rounded-t-[1.75rem] bg-[#1F1D1A] px-6 py-6 sm:px-7">
+            <div className="relative flex items-center gap-4 rounded-t-[1.75rem] bg-[#111e46] px-6 py-6 sm:px-7">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#C8A96A]/40 bg-white/5 text-[#C8A96A]">
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
@@ -231,12 +231,12 @@ function PreviewModal({
             </div>
             <div className="px-6 py-6 sm:px-7">
               <p className="font-kanit text-xs tracking-wide text-[#9A7B3E]">{t("รายละเอียดเอกสาร")}</p>
-              <p className="mt-2 font-sarabun text-base leading-relaxed text-[#1F1D1A]">{t(item.desc)}</p>
+              <p className="mt-2 font-sarabun text-base leading-relaxed text-[#111e46]">{t(item.desc)}</p>
               <dl className="mt-5 divide-y divide-[#C8A96A]/25 rounded-2xl border border-[#C8A96A]/30 bg-white">
                 {rows.map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-4 px-4 py-2.5 font-kanit text-sm">
                     <dt className="text-[#5C564E]">{k}</dt>
-                    <dd className="text-right font-medium text-[#1F1D1A]">{v}</dd>
+                    <dd className="text-right font-medium text-[#111e46]">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -244,7 +244,7 @@ function PreviewModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex items-center justify-center rounded-full border border-[#C8A96A] px-4 py-2.5 font-kanit text-sm font-medium text-[#1F1D1A] transition-colors hover:bg-[#F3EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                  className="inline-flex items-center justify-center rounded-full border border-[#C8A96A] px-4 py-2.5 font-kanit text-sm font-medium text-[#111e46] transition-colors hover:bg-[#F3EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                 >
                   {t("ปิด")}
                 </button>
@@ -351,7 +351,7 @@ export default function DownloadsContent() {
   return (
     <div className="flex flex-col gap-2 p-2 sm:gap-3 sm:p-3">
       {/* Header card — charcoal */}
-      <section className="relative overflow-hidden rounded-[1.75rem] bg-[#1F1D1A] text-white">
+      <section className="relative overflow-hidden rounded-[1.75rem] bg-[#111e46] text-white">
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full border border-[#C8A96A]/20" />
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-[260px] w-[260px] rounded-full border border-[#C8A96A]/15" />
         <div className={`${WRAP} py-14 sm:py-18 lg:py-20`}>
@@ -379,7 +379,7 @@ export default function DownloadsContent() {
         {/* Sticky toolbar: tabs + search */}
         <div ref={toolbarRef} className="sticky top-[68px] z-30 scroll-mt-24 lg:top-20">
           <div className={`${WRAP} pt-4 sm:pt-5`}>
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#C8A96A]/40 bg-[#FAF8F3]/95 p-2.5 shadow-[0_12px_30px_-24px_rgba(31,29,26,0.5)] backdrop-blur-md lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#C8A96A]/40 bg-[#FAF8F3]/95 p-2.5 shadow-[0_12px_30px_-24px_rgba(17,30,70,0.5)] backdrop-blur-md lg:flex-row lg:items-center">
               <nav aria-label={t("หมวดเอกสาร")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 lg:pb-0 [scrollbar-width:none]">
                 {TABS.map((id) => {
                   const on = tab === id;
@@ -393,13 +393,13 @@ export default function DownloadsContent() {
                       aria-pressed={on}
                       onClick={() => pickTab(id)}
                       className={`relative shrink-0 rounded-full px-4 py-2 font-kanit text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
-                        on ? "text-[#C8A96A]" : "text-[#5C564E] hover:text-[#1F1D1A]"
+                        on ? "text-[#C8A96A]" : "text-[#5C564E] hover:text-[#111e46]"
                       }`}
                     >
                       {on && (
                         <motion.span
                           layoutId="dl-tab"
-                          className="absolute inset-0 rounded-full bg-[#1F1D1A]"
+                          className="absolute inset-0 rounded-full bg-[#111e46]"
                           transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
                         />
                       )}
@@ -419,7 +419,7 @@ export default function DownloadsContent() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`${t("ค้นหาชื่อเอกสาร")}…`}
-                  className="w-full rounded-full border border-[#C8A96A]/50 bg-white py-2 pl-10 pr-9 font-kanit text-sm text-[#1F1D1A] placeholder:text-[#8a8178] focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/40 [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full rounded-full border border-[#C8A96A]/50 bg-white py-2 pl-10 pr-9 font-kanit text-sm text-[#111e46] placeholder:text-[#8a8178] focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/40 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {query && (
                   <button
@@ -440,11 +440,11 @@ export default function DownloadsContent() {
           {total === 0 && (
             <div className="rounded-3xl border border-dashed border-[#C8A96A]/50 bg-white/60 px-6 py-14 text-center">
               <Search className="mx-auto h-6 w-6 text-[#C8A96A]" aria-hidden />
-              <p className="mt-3 font-kanit text-lg text-[#1F1D1A]">{t("ไม่พบเอกสารที่ค้นหา")}</p>
+              <p className="mt-3 font-kanit text-lg text-[#111e46]">{t("ไม่พบเอกสารที่ค้นหา")}</p>
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="mt-4 rounded-full border border-[#C8A96A] px-4 py-2 font-kanit text-sm text-[#1F1D1A] hover:bg-[#F3EDE0]"
+                className="mt-4 rounded-full border border-[#C8A96A] px-4 py-2 font-kanit text-sm text-[#111e46] hover:bg-[#F3EDE0]"
               >
                 {t("ล้างการค้นหา")}
               </button>
@@ -459,7 +459,7 @@ export default function DownloadsContent() {
                     <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                     {c.eyebrow}
                   </p>
-                  <h2 className="mt-1.5 font-kanit text-2xl sm:text-3xl font-semibold text-[#1F1D1A]">{t(c.title)}</h2>
+                  <h2 className="mt-1.5 font-kanit text-2xl sm:text-3xl font-semibold text-[#111e46]">{t(c.title)}</h2>
                 </div>
                 <span className="shrink-0 font-kanit text-sm text-[#5C564E]">{tf("{n} รายการ", { n: c.items.length })}</span>
               </div>
@@ -476,7 +476,7 @@ export default function DownloadsContent() {
           {/* Contact */}
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#C8A96A]/40 bg-[#F3EDE0] p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
-              <h2 className="font-kanit text-xl sm:text-2xl font-semibold text-[#1F1D1A]">{t("ต้องการเอกสารเพิ่มเติม?")}</h2>
+              <h2 className="font-kanit text-xl sm:text-2xl font-semibold text-[#111e46]">{t("ต้องการเอกสารเพิ่มเติม?")}</h2>
               <p className="mt-1.5 font-sarabun text-sm sm:text-base text-[#5C564E]">
                 {t("ติดต่อฝ่ายสื่อสารองค์กรของกลุ่มบริษัทเจริญสิน เพื่อขอรับเอกสารที่ไม่มีในหน้านี้")}
               </p>
@@ -485,7 +485,7 @@ export default function DownloadsContent() {
               href={downloadsContactHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#1F1D1A] px-6 py-3 font-kanit text-sm text-[#C8A96A] transition-colors hover:bg-[#C8A96A] hover:text-[#1F1D1A]"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#111e46] px-6 py-3 font-kanit text-sm text-[#C8A96A] transition-colors hover:bg-[#C8A96A] hover:text-[#111e46]"
             >
               {t("ติดต่อเรา")}
               <ArrowUpRight className="h-4 w-4" />

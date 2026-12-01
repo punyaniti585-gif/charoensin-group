@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function DownloadsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#1F1D1A] selection:bg-[#C8A96A]/25">
+    <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#111e46] selection:bg-[#C8A96A]/25">
       <Navbar />
       <main className="flex-1">
         <DownloadsContent />

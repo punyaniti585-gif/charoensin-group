@@ -40,7 +40,7 @@ export default function ViewSwitcher({
       aria-label={ariaLabel}
       className={
         pill
-          ? "no-scrollbar flex max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-full border border-[#C8A96A]/40 bg-[#1F1D1A] p-1.5 shadow-[0_18px_40px_-18px_rgba(31,29,26,0.7)]"
+          ? "no-scrollbar flex max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-full border border-[#C8A96A]/40 bg-[#111e46] p-1.5 shadow-[0_18px_40px_-18px_rgba(17,30,70,0.7)]"
           : "no-scrollbar flex w-full gap-1 overflow-x-auto rounded-[1.5rem] border border-[#C8A96A]/30 bg-white p-1.5"
       }
     >
@@ -55,14 +55,14 @@ export default function ViewSwitcher({
             onClick={() => onChange(id)}
             className={`relative flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full font-kanit transition-colors duration-300 ${
               pill
-                ? `px-3 py-2.5 text-[13px] sm:px-4 sm:text-sm ${active ? "text-[#1F1D1A]" : "text-white/80 hover:text-white"}`
-                : `flex-1 px-4 py-3 text-sm lg:text-[15px] ${active ? "text-white" : "text-[#5C564E] hover:text-[#1F1D1A]"}`
+                ? `px-3 py-2.5 text-[13px] sm:px-4 sm:text-sm ${active ? "text-[#111e46]" : "text-white/80 hover:text-white"}`
+                : `flex-1 px-4 py-3 text-sm lg:text-[15px] ${active ? "text-white" : "text-[#5C564E] hover:text-[#111e46]"}`
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`about-switch-${variant}`}
-                className={`absolute inset-0 rounded-full ${pill ? "bg-[#B5924C]" : "bg-[#1F1D1A]"}`}
+                className={`absolute inset-0 rounded-full ${pill ? "bg-[#B5924C]" : "bg-[#111e46]"}`}
                 transition={{ type: "spring", stiffness: 380, damping: 34 }}
                 aria-hidden
               />
@@ -73,7 +73,7 @@ export default function ViewSwitcher({
               <span
                 aria-hidden
                 data-prog={id}
-                className={`absolute inset-x-3 bottom-1 h-[2px] origin-left rounded-full ${active ? "bg-[#1F1D1A]/70" : "bg-[#C8A96A]"}`}
+                className={`absolute inset-x-3 bottom-1 h-[2px] origin-left rounded-full ${active ? "bg-[#111e46]/70" : "bg-[#C8A96A]"}`}
                 style={{ transform: "scaleX(0)" }}
               />
             )}

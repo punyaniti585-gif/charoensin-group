@@ -47,29 +47,19 @@ const STEP_VH = 60;
 const HOLD_VH = 25;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Logo eras (2518 Pangolin, 2532 CS Asset, 2537 CPL) get a dressed frame so
-    they sit with the archive photos: champagne → warm-cream gradient, a thin
-    gold architectural arch, the logo on a white plate, and the year badge. */
+/** Logo eras (2518 Pangolin, 2532 CS Asset, 2537 CPL): just the logo, large
+    (~76% of the frame width) and centred on flat light cream — no arch, no
+    plate — plus the year badge. multiply drops the logo files' white box. */
 function LogoFrame({ era, badge, priority }: { era: Era; badge: string; priority: boolean }) {
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(135deg,#EFE3C9_0%,#FAF8F3_52%,#E9DCC2_100%)]">
-      <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        <g fill="none" stroke="#C8A96A" strokeOpacity="0.4" strokeWidth="1" vectorEffect="non-scaling-stroke">
-          <path d="M28 300 V96 Q28 30 94 30 H306 Q372 30 372 96 V300" />
-          <path d="M46 300 V104 Q46 50 100 50 H300 Q354 50 354 104 V300" />
-          <line x1="96" y1="50" x2="96" y2="300" />
-          <line x1="304" y1="50" x2="304" y2="300" />
-          <line x1="46" y1="262" x2="354" y2="262" />
-        </g>
-      </svg>
+    <div className="absolute inset-0 overflow-hidden bg-[#FAF8F3]">
       <div className="absolute inset-0 grid place-items-center">
-        <div className="relative h-[46%] w-[58%] rounded-2xl bg-white/95 p-4 shadow-[0_18px_40px_-22px_rgba(107,90,58,0.55)] ring-1 ring-[#C8A96A]/30">
-          <div className="relative h-full w-full">
-            <Image src={era.src} alt={era.title} fill sizes="400px" className="object-contain" priority={priority} />
-          </div>
+        <div className="relative h-[64%] w-[76%]">
+          {/* -trim.webp: same logo with the square file padding cut off, so it really fills ~76% */}
+          <Image src={era.src.replace(/\.webp$/, "-trim.webp")} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" priority={priority} />
         </div>
       </div>
-      <span className="absolute right-3 top-3 rounded-full bg-[#1F1D1A] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
+      <span className="absolute right-3 top-3 rounded-full bg-[#111e46] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
         {badge}
       </span>
     </div>
@@ -163,14 +153,14 @@ export default function HistoryTimeline() {
                 <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                 {copy.timeline.kicker}
               </p>
-              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-tight text-[#1F1D1A]">
+              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-tight text-[#111e46]">
                 {copy.timeline.title}
               </h2>
             </div>
 
             {/* Photo + card */}
             <div className="grid min-h-0 grid-cols-1 items-center gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-              <div className="relative h-[24svh] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(31,29,26,0.45)] sm:h-[30svh] lg:h-[min(48vh,540px)] lg:rounded-[24px]">
+              <div className="relative h-[24svh] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(17,30,70,0.45)] sm:h-[30svh] lg:h-[min(48vh,540px)] lg:rounded-[24px]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={era.id}
@@ -195,7 +185,7 @@ export default function HistoryTimeline() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: reduce ? 0 : -60 }}
                       transition={{ duration: dur(0.7), ease: EASE }}
-                      className="block whitespace-nowrap font-playfair text-[5rem] leading-[0.85] tracking-tight text-[#1F1D1A]/[0.08] sm:text-[7rem] lg:text-[clamp(8rem,13vw,13.5rem)]"
+                      className="block whitespace-nowrap font-playfair text-[5rem] leading-[0.85] tracking-tight text-[#111e46]/[0.08] sm:text-[7rem] lg:text-[clamp(8rem,13vw,13.5rem)]"
                     >
                       {year}
                     </motion.span>
@@ -211,8 +201,8 @@ export default function HistoryTimeline() {
                     transition={{ duration: dur(0.45), ease: EASE }}
                     className="relative flex max-h-[34svh] flex-col rounded-[20px] border border-[#C8A96A]/30 bg-white/85 p-5 sm:max-h-[36svh] sm:p-7 lg:max-h-[52vh] lg:rounded-[24px] xl:p-9"
                   >
-                    <span className="inline-block self-start rounded-full bg-[#1F1D1A] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
-                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#1F1D1A] sm:text-2xl xl:text-3xl">{era.title}</h3>
+                    <span className="inline-block self-start rounded-full bg-[#111e46] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
+                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#111e46] sm:text-2xl xl:text-3xl">{era.title}</h3>
                     {/* long eras scroll inside the card instead of overflowing the pinned screen */}
                     <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px]">
                       {era.description}
@@ -224,7 +214,7 @@ export default function HistoryTimeline() {
 
             {/* Year-dot rail */}
             <div className="relative px-1 pb-7 pt-2 lg:pb-9" role="tablist" aria-label={copy.timeline.title}>
-              <div className="relative mx-[0.5625rem] h-px bg-[#1F1D1A]/15">
+              <div className="relative mx-[0.5625rem] h-px bg-[#111e46]/15">
                 <motion.div className="absolute inset-0 origin-left bg-[#C8A96A]" style={{ scaleX: rail }} />
               </div>
               <ol className="absolute inset-x-1 top-[calc(0.5rem-0.5625rem)] flex justify-between">
@@ -242,13 +232,13 @@ export default function HistoryTimeline() {
                         initial={false}
                         animate={{ scale: i === active ? 1.4 : 1, opacity: i <= active ? 1 : 0.5 }}
                         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24 }}
-                        className={`block h-[1.125rem] w-[1.125rem] rounded-full border-2 border-[#C8A96A] group-focus-visible:ring-2 group-focus-visible:ring-[#1F1D1A]/40 ${
+                        className={`block h-[1.125rem] w-[1.125rem] rounded-full border-2 border-[#C8A96A] group-focus-visible:ring-2 group-focus-visible:ring-[#111e46]/40 ${
                           i <= active ? "bg-[#C8A96A]" : "bg-white"
                         }`}
                       />
                       <span
                         className={`whitespace-nowrap font-kanit text-[11px] transition-colors duration-300 sm:text-sm ${
-                          i === active ? "font-semibold text-[#1F1D1A]" : "text-[#1F1D1A]/40 group-hover:text-[#5C564E]"
+                          i === active ? "font-semibold text-[#111e46]" : "text-[#111e46]/40 group-hover:text-[#5C564E]"
                         }`}
                       >
                         {yearLabel(e.be)}
