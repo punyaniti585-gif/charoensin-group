@@ -9,6 +9,7 @@ import {
   Noto_Serif_JP,
 } from "next/font/google";
 import "./globals.css";
+import NavMemory from "@/components/common/NavMemory";
 
 /* Font variables are named --nf-* (next/font); globals.css builds the
    per-language stacks (--stack-head / --stack-body / --stack-display) from
@@ -82,6 +83,7 @@ export default function RootLayout({
       className={`${kanit.variable} ${sarabun.variable} ${inter.variable} ${garamond.variable} ${notoSC.variable} ${notoTC.variable} ${notoJP.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sarabun text-csg-dark bg-white">
+        <NavMemory />
         {children}
       </body>
     </html>

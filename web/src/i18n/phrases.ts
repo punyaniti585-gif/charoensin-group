@@ -1,4 +1,7 @@
 import type { LanguageCode } from "@/data/languages";
+import { aboutPhraseDict } from "./phrases-about";
+import { affiliatePhrases } from "./phrases-affiliates";
+import { downloadPhrases } from "./phrases-downloads";
 
 /* ==========================================================================
    Content & UI phrases — keyed by the Thai source text
@@ -149,6 +152,7 @@ const en: Phrases = {
   "ซีเอสเจ รับเบอร์ชีท": "CSJ Rubber Sheet",
   "มาร์นิ": "Marni",
   "มาร์นี่ พัทยา": "Marni Pattaya",
+  "ดูธุรกิจทั้งหมด": "View all businesses",
   "ซี เอส รับเบอร์ อินดัสทรี่": "CS Rubber Industry",
   "ลุยจิ บาตานี (Luigi Batani)": "Luigi Batani",
   "ซงเม่า นันวูเว่น": "Song Mao Nonwoven",
@@ -318,6 +322,7 @@ const zhCN: Phrases = {
   "มูลนิธิร่วมเจริญสิน": "陳振誠集團公益基金会",
   "เจริญสิน แอสเสท": "陳振誠资产",
   "เจริญสิน พัฒนา": "陳振誠发展",
+  "ดูธุรกิจทั้งหมด": "查看全部业务",
   "เจริญสิน แคปปิตอล": "陳振誠资本",
   "บริษัท เจริญสิน แอสเสท จำกัด": "陳振誠资产有限公司",
   "บริษัท เจริญสิน พัฒนา จำกัด": "陳振誠发展有限公司",
@@ -459,6 +464,7 @@ const zhTW: Phrases = {
   "มูลนิธิร่วมเจริญสิน": "陳振誠集團公益基金會",
   "เจริญสิน แอสเสท": "陳振誠資產",
   "เจริญสิน พัฒนา": "陳振誠發展",
+  "ดูธุรกิจทั้งหมด": "查看全部業務",
   "เจริญสิน แคปปิตอล": "陳振誠資本",
   "บริษัท เจริญสิน แอสเสท จำกัด": "陳振誠資產有限公司",
   "บริษัท เจริญสิน พัฒนา จำกัด": "陳振誠發展有限公司",
@@ -600,6 +606,7 @@ const ja: Phrases = {
   "มูลนิธิร่วมเจริญสิน": "チャルンシン財団",
   "เจริญสิน แอสเสท": "チャルンシン・アセット",
   "เจริญสิน พัฒนา": "チャルンシン・パッタナー",
+  "ดูธุรกิจทั้งหมด": "すべての事業を見る",
   "เจริญสิน แคปปิตอล": "チャルンシン・キャピタル",
   "บริษัท เจริญสิน แอสเสท จำกัด": "チャルンシン・アセット株式会社",
   "บริษัท เจริญสิน พัฒนา จำกัด": "チャルンシン・パッタナー株式会社",
@@ -630,7 +637,12 @@ const ja: Phrases = {
   "กลุ่มบริษัทเจริญสิน — Charoensin Group": "チャルンシン・グループ",
 };
 
-export const phraseDict: Partial<Record<LanguageCode, Phrases>> = { en, "zh-CN": zhCN, "zh-TW": zhTW, ja };
+export const phraseDict: Partial<Record<LanguageCode, Phrases>> = {
+  en: { ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en },
+  "zh-CN": { ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"] },
+  "zh-TW": { ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"] },
+  ja: { ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja },
+};
 
 /** Brand names that must never fall back to English "Charoensin…" in Chinese */
 export const ZH_BRAND = "陳振誠集團";

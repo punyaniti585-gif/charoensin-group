@@ -4,6 +4,8 @@
  * Optimized for Next.js Static Export (using local paths instead of external URLs).
  */
 
+import { SITE_LINKS } from "./site-links";
+
 export interface CompanyAsset {
   id: string;
   nameTh: string;
@@ -57,11 +59,11 @@ export const businessCategories = [
         category: "real-estate" as const,
       },
       {
-        id: "csp",
-        nameTh: "บริษัท เจริญสิน พัฒนา จำกัด",
-        nameEn: "Charoensin Pattana Co., Ltd.",
-        shortName: "CSP",
-        logo: "/img/เจริญสิน แอสเสท (หรือ CSA).jpg",
+        id: "marni",
+        nameTh: "โรงแรม มาร์นี่ พัทยา",
+        nameEn: "Marni Pattaya",
+        shortName: "MARNI",
+        logo: "/img/MARNI.jpg",
         category: "real-estate" as const,
       },
     ],
@@ -339,19 +341,20 @@ export const navigationMenu = [
       { label: "ประวัติความเป็นมา", href: "/about#history" },
       { label: "ค่านิยมองค์กร", href: "/about#values" },
       { label: "ผู้นำของเรา", href: "/about#leadership" },
+      { label: "ดาวน์โหลด", href: "/downloads" },
     ],
   },
   {
     id: "03",
     label: "ธุรกิจของเรา",
-    href: "/businesses",
+    href: SITE_LINKS.businesses,
     isMega: true,
     megaType: "business" as const,
   },
   {
     id: "04",
     label: "มูลนิธิ",
-    href: "/foundation",
+    href: SITE_LINKS.foundation,
     isMega: false,
   },
   {

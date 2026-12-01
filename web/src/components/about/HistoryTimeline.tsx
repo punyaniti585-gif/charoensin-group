@@ -1,597 +1,256 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
   AnimatePresence,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
 } from "framer-motion";
-import { historyTimelineData, TimelineRowItem } from "@/data/about-data";
-import { csgEase } from "@/components/ui/MotionWrapper";
-import { Sparkles, Info, Award } from "lucide-react";
+import { aboutV2Data, historyTimelineData } from "@/data/about-data";
+import { useAboutCopy, useT } from "@/i18n";
 
-export default function HistoryTimeline() {
-  const shouldReduceMotion = useReducedMotion();
-  const [isMounted, setIsMounted] = useState(false);
+/* ==========================================================================
+   History — sticky scroll timeline (พ.ศ. 2488 → ปัจจุบัน)
+   --------------------------------------------------------------------------
+   The wrapper is (one screen + one step per era) tall; inside it a stage is
+   pinned at `top-20 h-[calc(100vh-5rem)]` (mobile: under the shorter bar).
+   Scrolling picks the era: the photo crossfades with a slight zoom, the large
+   faint year rises, the card fades up, and the rail's gold line grows. After
+   the last era the wrapper ends, so the page scrolls on to the footer.
+   Clicking a year dot scrolls to that era. Transform / opacity only;
+   reduced motion → eras swap instantly.
+   ========================================================================== */
 
-  // Rotating states for banner ("Succeed" <-> "Charoensin") and end callout
-  const [bannerWordIdx, setBannerWordIdx] = useState(0);
-  const [calloutWordIdx, setCalloutWordIdx] = useState(0);
+type Era = {
+  id: string;
+  /** Buddhist-era year, or null for the present-day era */
+  be: number | null;
+  src: string;
+  isLogo: boolean;
+  title: string;
+  description: string;
+};
 
-  // Parallax + Slow Zoom banner container ref
-  const bannerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: bannerScroll } = useScroll({
-    target: bannerRef,
-    offset: ["start end", "end start"],
-  });
+/** Same rows as the dictionary's timeline.steps (same filter, same order) */
+const ROWS = historyTimelineData.rows.filter(
+  (r) => r.type === "content" && /^\d+$/.test(r.yearNumber ?? "") && Number(r.yearNumber) >= aboutV2Data.timelineFrom,
+);
 
-  // Timeline rail container ref
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: timelineScroll } = useScroll({
-    target: timelineRef,
-    offset: ["start 75%", "end 85%"],
-  });
+const PRESENT_IMAGE = "/img/Modern%20Chareonsin%20Group%20Entrance.jpg";
+/** Scroll distance per era, in viewport heights */
+const STEP_VH = 60;
+/** Extra scroll after the last era before the pin releases */
+const HOLD_VH = 25;
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-  // Parallax and Slow Zoom transforms for banner (GPU-friendly transform properties)
-  const bannerImgY = useTransform(bannerScroll, [0, 1], ["-8%", "8%"]);
-  const bannerScale = useTransform(bannerScroll, [0, 1], [1, 1.18]);
-  const bannerTextY = useTransform(bannerScroll, [0, 1], ["10%", "-10%"]);
-
-  // Moving head indicator top position
-  const lineHeadTop = useTransform(timelineScroll, [0, 1], ["0%", "100%"]);
-
-  useEffect(() => {
-    setIsMounted(true);
-
-    // Ticker intervals: rotate banner words between "Succeed" and "Charoensin" every 2.8s
-    const bannerInterval = setInterval(() => {
-      setBannerWordIdx(
-        (prev) => (prev + 1) % historyTimelineData.banner.rotatingWords.length
-      );
-    }, 2800);
-
-    const calloutInterval = setInterval(() => {
-      setCalloutWordIdx(
-        (prev) =>
-          (prev + 1) % historyTimelineData.endCallout.rotatingWords.length
-      );
-    }, 2800);
-
-    return () => {
-      clearInterval(bannerInterval);
-      clearInterval(calloutInterval);
-    };
-  }, []);
-
-  const { banner, intro, rows, endCallout } = historyTimelineData;
-
+/** Logo eras (2518 Pangolin, 2532 CS Asset, 2537 CPL): just the logo, large
+    (~76% of the frame width) and centred on flat light cream — no arch, no
+    plate — plus the year badge. multiply drops the logo files' white box. */
+function LogoFrame({ era, badge, priority }: { era: Era; badge: string; priority: boolean }) {
   return (
-    <section className="relative w-full bg-[#F7F1E7]">
-      {/* ========================================================
-          PART 1: FULL-SCREEN PARALLAX BANNER (MONOCHROME + SLOW ZOOM)
-          "History of buildings" with rotating "Succeed" / "Charoensin"
-         ======================================================== */}
-      <div
-        ref={bannerRef}
-        className="relative w-full min-h-[70vh] sm:min-h-[80vh] lg:min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#161412] text-white border-y border-[#CCA369]/30"
-      >
-        {/* Parallax + Slow Zoom Background Image (Monochrome Tone) */}
-        <motion.div
-          style={{
-            y: shouldReduceMotion ? 0 : bannerImgY,
-            scale: shouldReduceMotion ? 1 : bannerScale,
-          }}
-          className="absolute inset-0 -top-[12%] -bottom-[12%] w-full h-[124%] will-change-transform"
-        >
-          <Image
-            src={banner.image}
-            alt={banner.imageAlt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center filter grayscale contrast-[1.1] brightness-[0.9]"
-          />
-        </motion.div>
-
-        {/* Light overlay so the building photo stays visible */}
-        <div className="absolute inset-0 bg-black/35 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#161412]/55 via-transparent to-[#161412]/40 pointer-events-none" />
-
-        {/* Foreground Content with Gentle Counter-Parallax */}
-        <motion.div
-          style={{ y: shouldReduceMotion ? 0 : bannerTextY }}
-          className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-3 sm:space-y-5 will-change-transform"
-        >
-          {/* Eyebrow Kicker: หัวข้อเล็ก 'ประวัติความเป็นมา' */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: csgEase }}
-            className="flex items-center justify-center gap-3 sm:gap-4"
-          >
-            <div className="w-8 sm:w-16 h-px bg-gradient-to-r from-transparent to-[#CCA369]" />
-            <span className="font-kanit text-xs sm:text-sm uppercase tracking-[0.28em] text-[#E6C786] font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-              {banner.kicker}
-            </span>
-            <div className="w-8 sm:w-16 h-px bg-gradient-to-l from-transparent to-[#CCA369]" />
-          </motion.div>
-
-          {/* Main Title: ตัวอักษรใหญ่ 'History of buildings' */}
-          <motion.h2
-            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: csgEase }}
-            className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-playfair font-normal tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] leading-tight"
-          >
-            {banner.title}
-          </motion.h2>
-
-          {/* Dynamic Rotating Word: สีทอง (#CCA369 ตัวเอียง) สลับคำอัตโนมัติอย่างนุ่มนวลระหว่าง Succeed และ Charoensin */}
-          <div className="h-16 sm:h-24 flex items-center justify-center overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={bannerWordIdx}
-                initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -28 }}
-                transition={{ duration: 0.5, ease: csgEase }}
-                className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-playfair italic font-medium text-[#CCA369] tracking-wide inline-block drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
-              >
-                {banner.rotatingWords[bannerWordIdx]}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-
-          <div className="pt-2">
-            <span className="text-xs sm:text-sm font-kanit text-white/90 tracking-widest font-light drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-              กลุ่มบริษัทเจริญสิน · รากฐานอุตสาหกรรมไทยสู่สากล
-            </span>
-          </div>
-        </motion.div>
+    <div className="absolute inset-0 overflow-hidden bg-[#FAF8F3]">
+      <div className="absolute inset-0 grid place-items-center">
+        <div className="relative h-[64%] w-[76%]">
+          {/* -trim.webp: same logo with the square file padding cut off, so it really fills ~76% */}
+          <Image src={era.src.replace(/\.webp$/, "-trim.webp")} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" priority={priority} />
+        </div>
       </div>
-
-      {/* ========================================================
-          PART 2: VERTICAL TIMELINE SECTION (id="history")
-          Scroll-Drawn Rail + Milestone Pins + History Nodes
-         ======================================================== */}
-      <div
-        id="history"
-        className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16 pb-6 md:pb-8 scroll-mt-28"
-      >
-        {/* Timeline Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 sm:pb-12 border-b border-[#CCA369]/30">
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: csgEase }}
-            className="lg:col-span-8 space-y-3"
-          >
-            <p className="text-base sm:text-lg font-sarabun text-[#1F1F1F]/85 leading-relaxed font-normal">
-              {intro.paragraph}
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1, ease: csgEase }}
-            className="lg:col-span-4 lg:text-right"
-          >
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-kanit font-bold text-[#6B5A3A] tracking-tight leading-none">
-              <span>{intro.titleLine1}</span>
-              <br />
-              <span className="text-[#CCA369]">{intro.titleLine2}</span>
-            </h2>
-          </motion.div>
-        </div>
-
-        {/* Lead-in Golden Dot & Dashed Line Guide leading down to Year 2475 */}
-        <div className="flex flex-col items-center justify-center my-6 sm:my-8 relative z-20">
-          <motion.div
-            initial={shouldReduceMotion ? false : { scale: 0, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, ease: csgEase }}
-            className="w-3 h-3 rounded-full bg-[#E6C786] border-[1.5px] border-[#6B5A3A] shadow-[0_0_6px_rgba(204,163,105,0.6)] flex items-center justify-center relative"
-          >
-            <span className="w-1 h-1 rounded-full bg-[#6B5A3A]" />
-            <span className="absolute -inset-1 rounded-full border border-[#CCA369]/50 animate-ping opacity-50" />
-          </motion.div>
-          <div className="w-px h-8 sm:h-10 border-l border-dashed border-[#CCA369]/60 my-1" />
-          <span className="text-[11px] font-mono tracking-widest text-[#9A7B3E] font-semibold uppercase bg-white/95 px-3 py-1 rounded-full border border-[#CCA369]/35 shadow-2xs">
-            พ.ศ. 2475 · จุดเริ่มต้นประวัติศาสตร์
-          </span>
-        </div>
-
-        {/* ------------------------------------------------------
-            SCROLL-DRAWN TIMELINE RAIL & 14 ALTERNATING ROWS
-           ------------------------------------------------------ */}
-        <div ref={timelineRef} className="relative mt-6 sm:mt-8">
-          {/* Central Vertical Golden Rail Line (Background Track) */}
-          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 -translate-x-1/2 w-px bg-[#CCA369]/25" />
-
-          {/* Dynamic Scroll-Drawn Golden Line */}
-          {isMounted && (
-            <>
-              <motion.div
-                style={{
-                  scaleY: shouldReduceMotion ? 1 : timelineScroll,
-                  originY: 0,
-                }}
-                className="absolute left-6 md:left-1/2 top-0 bottom-0 -translate-x-1/2 w-[1px] bg-gradient-to-b from-[#CCA369] via-[#E6C786] to-[#9A7B3E] shadow-[0_0_6px_rgba(204,163,105,0.5)] z-10 will-change-transform"
-              />
-
-              {/* Glowing Head Indicator riding the leading edge of the drawn line */}
-              {!shouldReduceMotion && (
-                <motion.div
-                  style={{
-                    top: lineHeadTop,
-                  }}
-                  className="absolute left-6 md:left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#E6C786] shadow-[0_0_8px_rgba(204,163,105,0.7)] z-25 pointer-events-none will-change-transform flex items-center justify-center"
-                >
-                  <span className="w-1 h-1 rounded-full bg-[#6B5A3A]" />
-                  <span className="absolute inset-0 rounded-full bg-[#CCA369] animate-ping opacity-50" />
-                </motion.div>
-              )}
-            </>
-          )}
-
-          {/* Timeline Nodes / Rows */}
-          <div className="space-y-10 sm:space-y-16 relative z-20">
-            {rows.map((row, idx) => (
-              <TimelineRowNode
-                key={row.id}
-                row={row}
-                idx={idx}
-                shouldReduceMotion={!!shouldReduceMotion}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* ========================================================
-            PART 3: ROTATING CALLOUT 'เจริญสินมุ่งมั่นสู่ ISO / Green'
-            Positioned closely below timeline (tight vertical spacing)
-           ======================================================== */}
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: csgEase }}
-          className="my-6 pt-6 border-t border-[#CCA369]/30 text-center"
-        >
-          <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 py-3.5 px-6 sm:py-4.5 sm:px-8 rounded-2xl bg-white/90 backdrop-blur-md border border-[#CCA369]/40 shadow-[0_8px_30px_rgba(107,90,58,0.08)] max-w-3xl mx-auto">
-            <span className="text-lg sm:text-xl md:text-2xl font-kanit font-semibold text-[#1F1F1F]">
-              {endCallout.prefix}
-            </span>
-
-            {/* Vertical Masked Text Transition */}
-            <div className="relative h-8 sm:h-10 flex items-center justify-center overflow-hidden min-w-[200px] sm:min-w-[260px]">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={calloutWordIdx}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.45, ease: csgEase }}
-                  className="relative text-xl sm:text-2xl md:text-3xl font-playfair font-bold text-[#6B5A3A] italic whitespace-nowrap inline-block"
-                >
-                  {endCallout.rotatingWords[calloutWordIdx]}
-                  {/* Golden underline running beneath keyword */}
-                  <motion.span
-                    initial={{ width: 0 }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: 0.5, delay: 0.1 }}
-                    className="absolute -bottom-1 left-0 h-[2px] bg-gradient-to-r from-[#CCA369] via-[#E6C786] to-[#9A7B3E] rounded-full"
-                  />
-                </motion.span>
-              </AnimatePresence>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
+      <span className="absolute right-3 top-3 rounded-full bg-[#111e46] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
+        {badge}
+      </span>
+    </div>
   );
 }
 
-/**
- * Individual Node / Row on the Timeline
- * - Desktop: alternates left / right around center rail
- * - Mobile (< md): aligned to left rail (left-6), card padded with pl-14
- */
-function TimelineRowNode({
-  row,
-  idx,
-  shouldReduceMotion,
-}: {
-  row: TimelineRowItem;
-  idx: number;
-  shouldReduceMotion: boolean;
-}) {
-  const isLeft = row.align === "left";
-  const [isColorRevealed, setIsColorRevealed] = useState(false);
-  const is2475 = idx === 0 || row.yearNumber === "2475";
+function Visual({ era, badge, priority = false }: { era: Era; badge: string; priority?: boolean }) {
+  if (era.isLogo) return <LogoFrame era={era} badge={badge} priority={priority} />;
+  return <Image src={era.src} alt={era.title} fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" priority={priority} />;
+}
+
+export default function HistoryTimeline() {
+  const { lang, copy } = useAboutCopy();
+  const { t } = useT();
+  const reduce = useReducedMotion();
+
+  const eras: Era[] = [
+    ...ROWS.map((r, i) => ({
+      id: r.id,
+      be: Number(r.yearNumber),
+      src: r.images[0] ?? r.logo ?? "",
+      isLogo: !!r.isLogo,
+      title: copy.timeline.steps[i]?.title ?? r.title ?? "",
+      description: copy.timeline.steps[i]?.description ?? r.description ?? "",
+    })),
+    {
+      id: "present",
+      be: null,
+      src: PRESENT_IMAGE,
+      isLogo: false,
+      title: t("5 กลุ่มธุรกิจเจริญสินในวันนี้"),
+      description: t(
+        "วันนี้กลุ่มบริษัทเจริญสินดำเนินธุรกิจครอบคลุม 5 กลุ่มหลัก ได้แก่ อสังหาริมทรัพย์ หนังและรองเท้า สิ่งทอ เคมีภัณฑ์ และธุรกิจอื่นๆ ในเครือ พร้อมเติบโตอย่างยั่งยืนด้วยนวัตกรรมและการบริหารจัดการยุคใหม่",
+      ),
+    },
+  ];
+  const n = eras.length;
+  /** Thai: Buddhist era; other languages: Gregorian; present: "ปัจจุบัน" */
+  const yearLabel = (be: number | null) => (be === null ? t("ปัจจุบัน") : String(lang === "th" ? be : be - 543));
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const rail = useMotionValue(0);
+
+  /** Scroll position where the stage pins, and the px length of one step */
+  const metrics = useCallback(() => {
+    const wrap = wrapRef.current, stage = stageRef.current;
+    if (!wrap || !stage) return null;
+    const pinTop = parseFloat(getComputedStyle(stage).top) || 0;
+    const start = wrap.getBoundingClientRect().top + window.scrollY - pinTop;
+    return { start, step: (STEP_VH / 100) * window.innerHeight };
+  }, []);
+
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const m = metrics();
+    if (!m) return;
+    const d = y - m.start;
+    const i = Math.min(n - 1, Math.max(0, Math.round(d / m.step)));
+    setActive((prev) => (prev === i ? prev : i));
+    rail.set(n > 1 ? Math.min(1, Math.max(0, d / (m.step * (n - 1)))) : 1);
+  });
+
+  const jumpTo = (i: number) => {
+    const m = metrics();
+    if (!m) return;
+    window.scrollTo({ top: m.start + i * m.step + 1, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  const era = eras[active];
+  const year = yearLabel(era.be);
+  const pill = era.be === null ? year : `${copy.timeline.eraLabel} ${year}`;
+  const dur = (s: number) => (reduce ? 0 : s);
 
   return (
-    <div
-      className={`relative grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center ${
-        isLeft ? "" : "md:flex-row-reverse"
-      }`}
-    >
-      {/* --------------------------------------------------------
-          Central Golden Node Pin (Rotated Diamond & Double Pulse)
-         -------------------------------------------------------- */}
-      <motion.div
-        initial={shouldReduceMotion ? false : { scale: 0, opacity: 0 }}
-        whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{
-          duration: 0.5,
-          ease: csgEase,
-        }}
-        className="absolute left-6 md:left-1/2 top-6 md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center justify-center will-change-transform"
+    <section id="history" className="relative w-full scroll-mt-24">
+      <div
+        ref={wrapRef}
+        className="relative"
+        style={{ height: `calc(100svh - 5rem + ${(n - 1) * STEP_VH + HOLD_VH}svh)` }}
       >
-        {/* Special Double Golden Ring Pulse for Founding Year 2475 */}
-        {is2475 && (
-          <span className="absolute -inset-1.5 rounded-full border border-[#CCA369]/50 animate-ping opacity-50" />
-        )}
-
         <div
-          className={`rounded-full bg-white border-[1.5px] flex items-center justify-center transition-all duration-300 hover:scale-125 ${
-            is2475
-              ? "w-5 h-5 border-[#CCA369] shadow-[0_0_8px_rgba(204,163,105,0.6)] ring-2 ring-[#CCA369]/25"
-              : "w-3 h-3 border-[#CCA369] shadow-[0_0_5px_rgba(204,163,105,0.5)]"
-          }`}
+          ref={stageRef}
+          className="sticky top-[68px] h-[calc(100svh-68px)] lg:top-20 lg:h-[calc(100vh-5rem)] overflow-hidden"
         >
-          {/* Inner Golden Diamond / Dot */}
-          <div
-            className={`transition-all ${
-              is2475
-                ? "w-2 h-2 rotate-45 bg-[#CCA369] rounded-[1px]"
-                : "w-1 h-1 rounded-full bg-[#6B5A3A]"
-            }`}
-          />
-        </div>
-      </motion.div>
-
-      {/* --------------------------------------------------------
-          LEFT SIDE COLUMN (Content or Gallery)
-         -------------------------------------------------------- */}
-      <motion.div
-        initial={
-          shouldReduceMotion
-            ? false
-            : { opacity: 0, x: isLeft ? -28 : 28 }
-        }
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.65, ease: csgEase }}
-        className={`pl-14 md:pl-0 will-change-transform ${
-          isLeft
-            ? "md:pr-10 md:text-right md:order-1"
-            : "md:pl-10 md:text-left md:order-2"
-        }`}
-      >
-        {row.type === "content" ? (
-          /* Content Card (Year + Title + Description) */
-          <div
-            className={`group relative p-6 sm:p-7 rounded-3xl bg-white/92 backdrop-blur-md transition-all duration-300 hover:shadow-xl hover:border-[#CCA369]/70 ${
-              is2475
-                ? "border-2 border-[#CCA369] shadow-[0_12px_36px_rgba(204,163,105,0.18)] bg-gradient-to-br from-white via-white to-[#FAF7F2]"
-                : "border border-[#CCA369]/35 shadow-[0_8px_30px_rgba(107,90,58,0.08)]"
-            }`}
-          >
-            {/* Special Badge for Year 2475 */}
-            {is2475 && (
-              <div
-                className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-kanit font-semibold bg-[#6B5A3A] text-white shadow-xs"
-              >
-                <Award className="w-3.5 h-3.5 text-[#CCA369]" />
-                <span>จุดเริ่มต้นประวัติศาสตร์ พ.ศ. 2475</span>
-              </div>
-            )}
-
-            {/* Year Header in Playfair Display */}
-            {row.year && (
-              <div
-                className={`flex items-baseline gap-2 mb-2 ${
-                  isLeft ? "md:justify-end" : "md:justify-start"
-                }`}
-              >
-                <span
-                  className={`text-3xl sm:text-4xl font-playfair font-bold transition-colors ${
-                    is2475
-                      ? "text-[#CCA369] group-hover:text-[#6B5A3A]"
-                      : "text-[#6B5A3A] group-hover:text-[#CCA369]"
-                  }`}
-                >
-                  {row.yearNumber}
-                </span>
-                <span className="text-xs font-mono uppercase text-[#9A7B3E] font-semibold">
-                  {row.year}
-                </span>
-              </div>
-            )}
-
-            {/* Title */}
-            <h3 className="text-xl sm:text-2xl font-bold font-kanit text-[#1F1F1F] mb-3">
-              {row.title}
-            </h3>
-
-            {/* Description */}
-            {row.description && (
-              <p className="text-sm sm:text-base font-sarabun text-[#1F1F1F]/80 leading-relaxed font-normal">
-                {row.description}
+          <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col justify-center gap-[2.2vh] px-5 py-5 sm:px-8 lg:gap-[3vh] lg:px-14 lg:py-6">
+            {/* Heading */}
+            <div>
+              <p className="flex items-center gap-3 font-kanit text-xs sm:text-sm tracking-[0.2em] text-[#9A7B3E]">
+                <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
+                {copy.timeline.kicker}
               </p>
-            )}
+              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-tight text-[#111e46]">
+                {copy.timeline.title}
+              </h2>
+            </div>
 
-            {/* Flag / Note if present */}
-            {row.flag && (
-              <div
-                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-kanit bg-[#FAF7F2] text-[#9A7B3E] border border-[#CCA369]/30"
-              >
-                <Info className="w-3.5 h-3.5 text-[#CCA369]" />
-                <span>{row.flag}</span>
+            {/* Photo + card */}
+            <div className="grid min-h-0 grid-cols-1 items-center gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+              <div className="relative h-[24svh] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(17,30,70,0.45)] sm:h-[30svh] lg:h-[min(48vh,540px)] lg:rounded-[24px]">
+                <AnimatePresence initial={false}>
+                  <motion.div
+                    key={era.id}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0, scale: reduce ? 1 : 1.06 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: dur(0.8), ease: EASE }}
+                  >
+                    <Visual era={era} badge={pill} priority={active === 0} />
+                  </motion.div>
+                </AnimatePresence>
               </div>
-            )}
 
-            {/* If card has an associated logo inside */}
-            {row.isLogo && row.logo && (
-              <div
-                className={`mt-4 pt-4 border-t border-[#CCA369]/20 flex items-center gap-3 ${
-                  isLeft ? "md:justify-end" : "md:justify-start"
-                }`}
-              >
-                <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#CCA369]/30 p-2 shadow-2xs">
-                  <Image
-                    src={row.logo}
-                    alt={row.title || "Logo"}
-                    fill
-                    className="object-contain p-1"
-                  />
+              <div className="relative min-h-0">
+                {/* large faint year, rising */}
+                <div aria-hidden className="pointer-events-none absolute -right-1 -top-8 select-none sm:-top-12 lg:-right-6 lg:-top-[28%]">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={year}
+                      initial={{ opacity: 0, y: reduce ? 0 : 60 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: reduce ? 0 : -60 }}
+                      transition={{ duration: dur(0.7), ease: EASE }}
+                      className="block whitespace-nowrap font-playfair text-[5rem] leading-[0.85] tracking-tight text-[#111e46]/[0.08] sm:text-[7rem] lg:text-[clamp(8rem,13vw,13.5rem)]"
+                    >
+                      {year}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
-              </div>
-            )}
 
-            {/* Dark logo style for Caltree */}
-            {row.isDarkLogo && row.logo && (
-              <div
-                className={`mt-4 pt-4 border-t border-[#CCA369]/20 flex items-center gap-3 ${
-                  isLeft ? "md:justify-end" : "md:justify-start"
-                }`}
-              >
-                <div className="relative w-16 h-14 rounded-2xl overflow-hidden bg-[#231F20] border border-[#CCA369]/40 p-2 shadow-2xs">
-                  <Image
-                    src={row.logo}
-                    alt={row.title || "Logo"}
-                    fill
-                    className="object-contain p-1"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          /* Side Gallery Image Plate */
-          <div className="relative rounded-3xl overflow-hidden border border-[#CCA369]/35 shadow-md bg-white aspect-[4/3] group">
-            {row.images[0] && (
-              <Image
-                src={row.images[0]}
-                alt={row.caption || "ภาพในแกลเลอรี"}
-                fill
-                sizes="(max-width: 768px) 100vw, 480px"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute bottom-3 left-3 right-3 text-white text-xs font-sarabun px-3 py-1.5 rounded-xl bg-black/40 backdrop-blur-xs flex items-center justify-between border border-white/20">
-              <span>{row.caption}</span>
-              {row.isAi && (
-                <span className="text-[10px] bg-[#CCA369]/80 text-[#1F1F1F] font-bold px-2 py-0.5 rounded-full font-mono">
-                  ภาพ AI
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-      </motion.div>
-
-      {/* --------------------------------------------------------
-          RIGHT SIDE COLUMN (on Desktop)
-         -------------------------------------------------------- */}
-      <motion.div
-        initial={
-          shouldReduceMotion
-            ? false
-            : { opacity: 0, x: isLeft ? 28 : -28 }
-        }
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.65, ease: csgEase }}
-        className={`pl-14 md:pl-0 will-change-transform ${
-          isLeft
-            ? "md:pl-10 md:text-left md:order-2"
-            : "md:pr-10 md:text-right md:order-1"
-        }`}
-      >
-        {row.type === "content" ? (
-          /* Image / Interactive Visual on opposite side */
-          row.images.length > 0 ? (
-            <div
-              className={`relative rounded-3xl overflow-hidden border-2 border-[#CCA369]/40 bg-white shadow-lg aspect-[16/10] group ${
-                row.imageBw ? "cursor-pointer" : ""
-              }`}
-              onClick={() => {
-                if (row.imageBw) setIsColorRevealed(!isColorRevealed);
-              }}
-            >
-              {/* If row has BW + Color image (Row 3: 2488 Tannery) */}
-              {row.imageBw ? (
-                <>
-                  <Image
-                    src={row.imageBw}
-                    alt={row.title || ""}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 500px"
-                    className={`object-cover transition-opacity duration-700 ${
-                      isColorRevealed ? "opacity-0" : "opacity-100"
-                    } group-hover:opacity-0`}
-                  />
-                  <Image
-                    src={row.images[0]}
-                    alt={row.title || ""}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 500px"
-                    className={`object-cover transition-opacity duration-700 ${
-                      isColorRevealed ? "opacity-100" : "opacity-0"
-                    } group-hover:opacity-100`}
-                  />
-                  <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-xs border border-white/30 text-white text-[11px] font-kanit">
-                    ชี้เพื่อดูภาพสี
-                  </div>
-                </>
-              ) : (
-                <Image
-                  src={row.images[0]}
-                  alt={row.title || ""}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 500px"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              )}
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-3 left-4 text-white text-xs font-kanit drop-shadow-md">
-                {row.title}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={era.id}
+                    initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: reduce ? 0 : -16 }}
+                    transition={{ duration: dur(0.45), ease: EASE }}
+                    className="relative flex max-h-[34svh] flex-col rounded-[20px] border border-[#C8A96A]/30 bg-white/85 p-5 sm:max-h-[36svh] sm:p-7 lg:max-h-[52vh] lg:rounded-[24px] xl:p-9"
+                  >
+                    <span className="inline-block self-start rounded-full bg-[#111e46] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
+                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#111e46] sm:text-2xl xl:text-3xl">{era.title}</h3>
+                    {/* long eras scroll inside the card instead of overflowing the pinned screen */}
+                    <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px]">
+                      {era.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
-          ) : row.isTodo ? (
-            /* Placeholder for 2475 (รอภาพของปี 2475) */
-            <div className="p-8 rounded-3xl border-2 border-dashed border-[#CCA369]/50 bg-white/70 backdrop-blur-xs text-center flex flex-col items-center justify-center min-h-[190px] shadow-xs">
-              <Sparkles className="w-8 h-8 text-[#CCA369] mb-2 animate-pulse" />
-              <span className="text-sm font-kanit text-[#6B5A3A] font-semibold">
-                รอภาพประวัติศาสตร์ปี 2475
-              </span>
-              <span className="text-xs font-sarabun text-[#6B5A3A]/75 mt-1">
-                จดหมายเหตุกลุ่มบริษัทเจริญสิน
-              </span>
+
+            {/* Year-dot rail */}
+            <div className="relative px-1 pb-7 pt-2 lg:pb-9" role="tablist" aria-label={copy.timeline.title}>
+              <div className="relative mx-[0.5625rem] h-px bg-[#111e46]/15">
+                <motion.div className="absolute inset-0 origin-left bg-[#C8A96A]" style={{ scaleX: rail }} />
+              </div>
+              <ol className="absolute inset-x-1 top-[calc(0.5rem-0.5625rem)] flex justify-between">
+                {eras.map((e, i) => (
+                  <li key={e.id} className="flex flex-col items-center">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={i === active}
+                      onClick={() => jumpTo(i)}
+                      aria-label={e.be === null ? yearLabel(null) : `${copy.timeline.eraLabel} ${yearLabel(e.be)}`}
+                      className="group -m-1.5 flex flex-col items-center gap-2 p-1.5 focus-visible:outline-none"
+                    >
+                      <motion.span
+                        initial={false}
+                        animate={{ scale: i === active ? 1.4 : 1, opacity: i <= active ? 1 : 0.5 }}
+                        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24 }}
+                        className={`block h-[1.125rem] w-[1.125rem] rounded-full border-2 border-[#C8A96A] group-focus-visible:ring-2 group-focus-visible:ring-[#111e46]/40 ${
+                          i <= active ? "bg-[#C8A96A]" : "bg-white"
+                        }`}
+                      />
+                      <span
+                        className={`whitespace-nowrap font-kanit text-[11px] transition-colors duration-300 sm:text-sm ${
+                          i === active ? "font-semibold text-[#111e46]" : "text-[#111e46]/40 group-hover:text-[#5C564E]"
+                        }`}
+                      >
+                        {yearLabel(e.be)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             </div>
-          ) : null
-        ) : (
-          /* Side Gallery item description / spacer */
-          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-[#9A7B3E]/70 uppercase tracking-widest">
-            <div className="w-6 h-px bg-[#CCA369]/40" />
-            <span>ARCHIVAL GALLERY RECORD</span>
           </div>
-        )}
-      </motion.div>
-    </div>
+        </div>
+      </div>
+    </section>
   );
 }

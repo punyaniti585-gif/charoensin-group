@@ -1,0 +1,15 @@
+/* /about — shared page motion (transform / opacity only) */
+
+/* Slow Ken Burns on the hero building photo: 1.0 → 1.06 and back */
+@keyframes csg-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.csg-kenburns {
+  animation: csg-kenburns 18s ease-in-out infinite alternate;
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .csg-kenburns { animation: none; }
+}

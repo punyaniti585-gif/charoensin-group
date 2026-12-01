@@ -464,3 +464,14 @@ html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP",
 @keyframes foundation-spin {
   to { transform: rotate(360deg); }
 }
+
+/* /about affiliate logos (AboutAffiliates) — V.3 frameless strip + spotlight.
+   Hovering or focusing one logo dims the rest (opacity only). */
+.aff-logo img { mix-blend-mode: multiply; }
+@media (hover: hover) {
+  .aff-grid:has(.aff-logo:hover) .aff-logo:not(:hover) { opacity: 0.35; }
+}
+.aff-grid:has(.aff-logo:focus-visible) .aff-logo:not(:focus-visible) { opacity: 0.35; }
+@media (prefers-reduced-motion: reduce) {
+  .aff-logo, .aff-logo img { transition: none !important; }
+}

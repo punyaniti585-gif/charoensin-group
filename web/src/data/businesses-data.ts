@@ -15,6 +15,8 @@
  * a fetch without touching the UI.
  */
 
+import { businessesLink } from "./site-links";
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -156,15 +158,6 @@ export const businessGroups: BusinessGroup[] = [
         ],
         website: "https://www.marnipattaya.com/th/",
         status: "ready",
-      },
-      {
-        id: "csp",
-        slug: "charoensin-pattana",
-        nameTh: "บริษัท เจริญสิน พัฒนา จำกัด",
-        nameEn: "Charoensin Pattana Co., Ltd.",
-        shortName: "เจริญสิน พัฒนา",
-        logo: "/img/เจริญสิน แอสเสท (หรือ CSA).jpg",
-        status: "pending",
       },
     ],
   },
@@ -478,3 +471,59 @@ export async function getBusinessPageData() {
 }
 
 export type BusinessPageData = Awaited<ReturnType<typeof getBusinessPageData>>;
+
+/** Every company with its group, in page order */
+export function getAllCompanies(): { company: Company; group: BusinessGroup }[] {
+  return businessGroups.flatMap((group) => group.companies.map((company) => ({ company, group })));
+}
+
+export function getCompanyBySlug(slug: string) {
+  return getAllCompanies().find((e) => e.company.slug === slug);
+}
+
+const groupByCompanyId = new Map(getAllCompanies().map((e) => [e.company.id, e.group.id]));
+
+/**
+ * Businesses page URL for a company id: `?company=<id>` opens its tab and
+ * `#<group>` scrolls to its group (see BusinessChapter). Unknown ids fall
+ * back to the businesses page, at `fallbackGroup` when given.
+ */
+export function companyHref(id: string, fallbackGroup?: string): string {
+  const group = groupByCompanyId.get(id);
+  return group ? businessesLink({ company: id, group }) : businessesLink({ group: fallbackGroup });
+}
+
+/** The 13 affiliate companies ("บริษัทในเครือ" list), in display order */
+const AFFILIATES: { id: string; label: string }[] = [
+  { id: "cpl", label: "บมจ. ซีพีแอล กรุ๊ป" },
+  { id: "csa", label: "บจก. เจริญสิน แอสเสท" },
+  { id: "adb", label: "บมจ. แอ็พพลาย ดีบี" },
+  { id: "ttn", label: "บจก. ทีทีเอ็น นันวูเว่น โซลูชั่น" },
+  { id: "smn", label: "บจก. ซงเม่า นันวูเว่น" },
+  { id: "eagle", label: "บจก. อีเกิ้ล เคมีคอล อินดัสตรี" },
+  { id: "csr", label: "บจก. ซีเอส รับเบอร์ อินดัสตรี" },
+  { id: "unitel", label: "บจก. ซีเอส ยูนิเทล เทคโนโลยี" },
+  { id: "mitsufuku", label: "บจก. ซีเอส มิตซูฟูกุ อีลาสโตเมอร์" },
+  { id: "csj", label: "บจก. ซีเอสเจ รับเบอร์ชีท" },
+  { id: "manwood", label: "บจก. แมนวูด อินเตอร์เทรด" },
+  { id: "tws", label: "บจก. ไทย ไวร์ริ่ง ซิสเต็ม" },
+  { id: "ccap", label: "บจก. เจริญสิน แคปปิตอล" },
+];
+
+export interface AffiliateLink {
+  id: string;
+  /** Short Thai legal name — also the i18n key */
+  label: string;
+  href: string;
+  logo: string;
+}
+
+/** Affiliate companies with their summary-page link and logo */
+export function getAffiliates(): AffiliateLink[] {
+  const byId = new Map(getAllCompanies().map((e) => [e.company.id, e.company]));
+  return AFFILIATES.map(({ id, label }) => {
+    const c = byId.get(id);
+    if (!c) throw new Error(`Affiliate ${id} is missing from businessGroups`);
+    return { id, label, href: `/businesses/${c.slug}`, logo: c.logo };
+  });
+}
