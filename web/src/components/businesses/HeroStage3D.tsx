@@ -4,13 +4,41 @@ import React, { useState } from "react";
 import Image from "next/image";
 import {
   motion,
+  useMotionValue,
   useReducedMotion,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { BusinessPageData } from "@/data/businesses-data";
 import { luxEase } from "./motion";
+import ValueChainLines from "./ValueChainLines";
+
+/** Max pointer tilt (deg) on a hovered card */
+const POINTER_TILT = 6;
+
+/** Smooth-scroll to a business group section (instant for reduced motion) */
+function scrollToGroup(e: React.MouseEvent, id: string, reduce: boolean) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  e.preventDefault();
+  target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  history.replaceState(null, "", `#${id}`);
+}
+
+/** Champagne glow drifting slowly behind the cards (translate only) */
+function AmbientGlow({ reduce, className = "" }: { reduce: boolean; className?: string }) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      className={`absolute pointer-events-none rounded-full will-change-transform ${className}`}
+      style={{ background: "radial-gradient(circle, rgba(200,169,106,0.14) 0%, transparent 70%)" }}
+      animate={reduce ? undefined : { x: [0, 40, -30, 0], y: [0, -30, 20, 0] }}
+      transition={{ duration: 22, ease: "easeInOut", repeat: Infinity }}
+    />
+  );
+}
 
 type Tile = BusinessPageData["hero"]["tiles"][number];
 
@@ -50,6 +78,8 @@ export default function HeroStage3D({
 }) {
   const reduce = useReducedMotion();
   const stageRotateX = useTransform(progress, [0, 1], [TILT_X, TILT_X + 6]);
+  const linesOpacity = useTransform(progress, [0, 0.45], [1, 0]);
+  const [active, setActive] = useState<number | null>(null);
 
   return (
     <>
@@ -58,6 +88,7 @@ export default function HeroStage3D({
         className="hidden lg:block relative h-[clamp(380px,60vh,540px)]"
         style={{ perspective: "1800px", perspectiveOrigin: "60% 40%" }}
       >
+        <AmbientGlow reduce={!!reduce} className="-inset-[18%]" />
         <motion.div
           className="absolute inset-0"
           style={{
@@ -66,18 +97,30 @@ export default function HeroStage3D({
             rotateY: TILT_Y,
           }}
         >
+          <ValueChainLines reduce={!!reduce} opacity={linesOpacity} />
           {tiles.map((tile, i) => (
-            <StageCard key={tile.groupId + i} tile={tile} index={i} progress={progress} reduce={!!reduce} />
+            <StageCard
+              key={tile.groupId + i}
+              tile={tile}
+              index={i}
+              progress={progress}
+              reduce={!!reduce}
+              active={active === i}
+              dimmed={active !== null && active !== i}
+              onActive={(on) => setActive((cur) => (on ? i : cur === i ? null : cur))}
+            />
           ))}
         </motion.div>
       </div>
 
       {/* ---------- Mobile / tablet: flat grid ---------- */}
-      <div className="lg:hidden grid grid-cols-2 gap-3">
+      <div className="lg:hidden relative grid grid-cols-2 gap-3">
+        <AmbientGlow reduce={!!reduce} className="-inset-[10%]" />
         {tiles.map((tile, i) => (
           <motion.a
             key={tile.groupId + i}
             href={`#${tile.groupId}`}
+            onClick={(e) => scrollToGroup(e, tile.groupId, !!reduce)}
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 + i * 0.08, ease: luxEase }}
@@ -98,15 +141,39 @@ function StageCard({
   index,
   progress,
   reduce,
+  active,
+  dimmed,
+  onActive,
 }: {
   tile: Tile;
   index: number;
   progress: MotionValue<number>;
   reduce: boolean;
+  active: boolean;
+  dimmed: boolean;
+  onActive: (on: boolean) => void;
 }) {
   const slot = SLOTS[index];
-  const [hover, setHover] = useState(false);
+  const hover = active;
+  const setHover = onActive;
   const [entered, setEntered] = useState(false);
+
+  // Pointer tilt: -0.5…0.5 across the card → ±POINTER_TILT deg, sprung
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const spring = { stiffness: 180, damping: 20, mass: 0.6 };
+  const tiltY = useSpring(useTransform(px, [-0.5, 0.5], [-POINTER_TILT, POINTER_TILT]), spring);
+  const tiltX = useSpring(useTransform(py, [-0.5, 0.5], [POINTER_TILT, -POINTER_TILT]), spring);
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (reduce || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - r.left) / r.width - 0.5);
+    py.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const resetTilt = () => {
+    px.set(0);
+    py.set(0);
+  };
 
   // Scroll-linked diagonal slide-up + twist, staggered by index
   const start = index * 0.05;
@@ -131,9 +198,24 @@ function StageCard({
         zIndex: hover ? 100 : slot.z,
       }}
     >
+      {/* Ambient float: slow 5px bob, staggered per card */}
+      <motion.div
+        className="w-full h-full"
+        style={{ transformStyle: "preserve-3d" }}
+        animate={reduce ? undefined : { y: [0, -5, 0] }}
+        transition={{ duration: 4.4 + index * 0.15, ease: "easeInOut", repeat: Infinity, delay: index * 0.7 }}
+      >
+      {/* Pointer tilt layer */}
+      <motion.div
+        className="w-full h-full"
+        style={{ transformStyle: "preserve-3d", rotateX: reduce ? 0 : tiltX, rotateY: reduce ? 0 : tiltY }}
+        onPointerMove={onPointerMove}
+        onPointerLeave={resetTilt}
+      >
       {/* Inner: entrance + hover (lift and turn upright) */}
       <motion.a
         href={`#${tile.groupId}`}
+        onClick={(e) => scrollToGroup(e, tile.groupId, reduce)}
         aria-label={`${tile.number} ${tile.group} — ${tile.label}`}
         onHoverStart={() => setHover(true)}
         onHoverEnd={() => setHover(false)}
@@ -143,20 +225,29 @@ function StageCard({
         animate={
           hover && !reduce
             ? { opacity: 1, z: slot.z + 70, y: -10, rotateX: -TILT_X, rotateY: -TILT_Y, scale: 1.03 }
-            : { opacity: 1, z: slot.z, y: 0, rotateX: 0, rotateY: 0, scale: 1 }
+            : { opacity: dimmed ? 0.78 : 1, z: slot.z, y: 0, rotateX: 0, rotateY: 0, scale: 1 }
         }
         onAnimationComplete={() => setEntered(true)}
         transition={
           hover
             ? { duration: 0.5, ease: luxEase }
-            : { duration: 0.9, ease: luxEase, delay: entered ? 0 : 0.25 + index * 0.12 }
+            : { duration: entered ? 0.5 : 0.9, ease: luxEase, delay: entered ? 0 : 0.25 + index * 0.12 }
         }
         className={`group block w-full h-full rounded-2xl overflow-hidden border bg-[#E9DFCC] shadow-[0_22px_44px_-20px_rgba(107,90,58,0.45)] transition-colors duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369] ${
           hover ? "border-[#CCA369]" : "border-white/50"
         }`}
       >
         <CardFace tile={tile} sizes="(max-width: 1024px) 1px, 22vw" priority flatGlass />
+        {/* Gold edge glow — opacity only */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-inset ring-[#C8A96A] shadow-[inset_0_0_24px_rgba(200,169,106,0.55),0_0_28px_rgba(200,169,106,0.55)] transition-opacity duration-500 ${
+            hover ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </motion.a>
+      </motion.div>
+      </motion.div>
     </motion.div>
   );
 }

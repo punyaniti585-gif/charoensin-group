@@ -1,4 +1,5 @@
 import type { LanguageCode } from "@/data/languages";
+import { businessPhrases } from "./businesses";
 import { aboutPhraseDict } from "./phrases-about";
 import { affiliatePhrases } from "./phrases-affiliates";
 import { downloadPhrases } from "./phrases-downloads";
@@ -637,11 +638,13 @@ const ja: Phrases = {
   "กลุ่มบริษัทเจริญสิน — Charoensin Group": "チャルンシン・グループ",
 };
 
+/* Lowest priority first: /businesses and affiliate phrases, then the base
+   tables above, then /about and /downloads (later entries win on a shared key) */
 export const phraseDict: Partial<Record<LanguageCode, Phrases>> = {
-  en: { ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en },
-  "zh-CN": { ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"] },
-  "zh-TW": { ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"] },
-  ja: { ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja },
+  en: { ...businessPhrases.en, ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en },
+  "zh-CN": { ...businessPhrases["zh-CN"], ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"] },
+  "zh-TW": { ...businessPhrases["zh-TW"], ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"] },
+  ja: { ...businessPhrases.ja, ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja },
 };
 
 /** Brand names that must never fall back to English "Charoensin…" in Chinese */

@@ -1,11 +1,12 @@
 /**
- * Cross-deployment links used by the Navbar / menus.
- * These are Vercel preview URLs for now — replace with the permanent domain
- * here (one place) once it is ready.
+ * Internal routes used by the Navbar / menus. Always relative paths, so a
+ * click stays inside the current deployment (localhost, every Vercel branch
+ * preview, production) and Next.js <Link> navigates client-side.
+ * Never put a full deployment URL (a preview or production domain) here.
  */
 export const SITE_LINKS = {
-  businesses: "https://charoensin-group-q285qjmhl-src8aaa.vercel.app/businesses/",
-  foundation: "https://charoensin-group-qx5hb0j20-src8aaa.vercel.app/foundation/",
+  businesses: "/businesses/",
+  foundation: "/foundation/",
 } as const;
 
 /**
