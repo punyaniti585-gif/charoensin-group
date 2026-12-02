@@ -20,7 +20,7 @@ import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useMenuT } from "@/i18n";
 import { companyHref } from "@/data/businesses-data";
-import { businessesLink } from "@/data/site-links";
+import { businessesLink, SITE_LINKS } from "@/data/site-links";
 
 const easeCurve = [0.16, 1, 0.3, 1] as const;
 
@@ -204,6 +204,12 @@ export default function Navbar() {
               {tm(contactItem.label)}
             </Link>
           )}
+          <Link
+            href={SITE_LINKS.whistleblowing}
+            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+          >
+            {tm("แจ้งเรื่องร้องเรียน")}
+          </Link>
           <span aria-hidden className="h-3.5 w-px bg-black/10" />
           <LanguageSwitcher />
         </div>

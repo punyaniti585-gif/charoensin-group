@@ -12,7 +12,7 @@ export const heroCopy = {
   display: "Charoensin",
   displaySr: "กลุ่มบริษัทเจริญสิน — Charoensin Group",
   /** Top corners (Act 1) */
-  contactHref: "/contact",
+  contactHref: "/contact/",
   contactLabel: "ติดต่อเรา",
   logo: "/img/csg-logo.png",
   emblem: "/img/80th-anniversary-gold.png",

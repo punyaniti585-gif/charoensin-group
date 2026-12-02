@@ -134,4 +134,4 @@ export const HIGHLIGHT_ON_HASH: Partial<Record<DownloadCategoryId, string>> = {
   governance: "code-of-conduct",
 };
 
-export const downloadsContactHref = "https://csgok.sfinsulations.com/contact-us-2026-greenshift/";
+export const downloadsContactHref = "/contact/";

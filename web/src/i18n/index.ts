@@ -7,6 +7,7 @@ import { homeDict, type HomeDict } from "./home";
 import { foundationDict, type FoundationDict } from "./foundation";
 import { translateMenuLabel } from "./menu";
 import { aboutDict, type AboutDict } from "./about";
+import { contactDict, type ContactDict } from "./contact";
 
 /* Translation hooks. The page is exported as static Thai HTML; on mount each
    hook reads the saved language and re-renders in it, and every instance
@@ -84,6 +85,21 @@ export function getAboutCopy(lang: LanguageCode): AboutDict {
 export function useAboutCopy() {
   const [lang] = useLanguage();
   return { lang, copy: useMemo(() => getAboutCopy(lang), [lang]) };
+}
+
+const contactCache = new Map<LanguageCode, ContactDict>();
+
+/** Contact + whistleblowing page strings in the visitor's language (chosen → English → Thai) */
+export function useContactCopy() {
+  const [lang] = useLanguage();
+  return useMemo(() => {
+    let hit = contactCache.get(lang);
+    if (!hit) {
+      hit = lang === "th" ? contactDict.th : merge(merge(contactDict.th, contactDict[FALLBACK_LANGUAGE]), contactDict[lang]);
+      contactCache.set(lang, hit);
+    }
+    return hit;
+  }, [lang]);
 }
 
 /** Main-menu label translator: tm("เกี่ยวกับเรา") → "About Us" / "关于我们" … */
