@@ -28,8 +28,13 @@
 //   supabase functions deploy notify-submission --no-verify-jwt
 // ==========================================================================
 
-const CONTACT_TO = ["contact@charoensingroup.com"];
-const COMPLAINT_TO = ["abuse@charoensingroup.com", "kaweewan.su@charoensingroup.com"];
+// TEST MODE — every notification goes to one test inbox for now.
+// Before go-live: delete TEST_TO and restore the two production lists below.
+const TEST_TO = ["punya.niti585@gmail.com"];
+const CONTACT_TO = TEST_TO;
+const COMPLAINT_TO = TEST_TO;
+// const CONTACT_TO = ["contact@charoensingroup.com"];
+// const COMPLAINT_TO = ["abuse@charoensingroup.com", "kaweewan.su@charoensingroup.com"];
 
 const SUBJECT_LABELS: Record<string, string> = {
   business_info: "ขอข้อมูลธุรกิจในเครือ",
