@@ -24,7 +24,7 @@ export const foundationPhotos = {
 export const foundationLogo = "/img/foundation/foundation-logo.jpg";
 
 export const foundationLinks = {
-  contact: "https://csgok.sfinsulations.com/contact-us-2026-greenshift/",
+  contact: "/contact/",
   facebook: "https://www.facebook.com/CharoensinGroup/",
 };
 

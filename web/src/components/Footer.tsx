@@ -60,11 +60,11 @@ const footerSections = [
   {
     title: "ติดต่อเรา & ร่วมงาน",
     links: [
-      { label: "ติดต่อกลุ่มบริษัทเจริญสิน", href: "https://csgok.sfinsulations.com/contact-us-2026-greenshift/", isExternal: true },
+      { label: "ติดต่อกลุ่มบริษัทเจริญสิน", href: "/contact/", isExternal: false },
       { label: "ร่วมงานกับเรา (Careers)", href: "https://csgok.sfinsulations.com/mycareer2026/", isExternal: true },
       { label: "นโยบายการบริหารงานบุคคล", href: "https://csgok.sfinsulations.com/compliant_hr_2026/", isExternal: true },
       { label: "จรรยาบรรณธุรกิจและคู่ค้า", href: "https://csgok.sfinsulations.com/codeofconduct/", isExternal: true },
-      { label: "แจ้งเรื่องร้องเรียน / ธรรมาภิบาล", href: "#policy-governance", isExternal: false },
+      { label: "แจ้งเรื่องร้องเรียน / ธรรมาภิบาล", href: "/whistleblowing/", isExternal: false },
     ],
   },
   {

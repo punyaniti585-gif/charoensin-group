@@ -382,7 +382,11 @@ export const navigationMenu = [
   {
     id: "07",
     label: "ติดต่อเรา",
-    href: "https://csgok.sfinsulations.com/contact-us-2026-greenshift/",
+    href: SITE_LINKS.contact,
+    children: [
+      { label: "ติดต่อกลุ่มบริษัทเจริญสิน", href: SITE_LINKS.contact },
+      { label: "แจ้งเรื่องร้องเรียน", href: SITE_LINKS.whistleblowing },
+    ],
     isMega: false,
   },
   {
