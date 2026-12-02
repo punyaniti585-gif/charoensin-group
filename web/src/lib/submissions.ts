@@ -238,11 +238,28 @@ interface Guard {
   startedAt: number;
 }
 
+/** Why a submission failed, in the console — never the form contents */
+function logFailure(fn: string, reason: string, detail?: unknown) {
+  console.error(`[${fn}] submission failed: ${reason}`, detail ?? "");
+}
+
 async function callRpc(fn: string, kind: Kind, hash: string, payload: Record<string, unknown>, guard: Guard): Promise<SubmitResult> {
-  if (guard.honeypot.trim() !== "") return { ok: false, error: "failed" };
-  if (Date.now() - guard.startedAt < MIN_FILL_MS) return { ok: false, error: "tooFast" };
-  if (readSeen().some((s) => s.k === kind && s.h === hash)) return { ok: false, error: "duplicate" };
-  if (!submissionsConfigured) return { ok: false, error: "notConfigured" };
+  if (guard.honeypot.trim() !== "") {
+    logFailure(fn, "the hidden anti-bot field was filled (browser autofill or a password manager can do this)");
+    return { ok: false, error: "failed" };
+  }
+  if (Date.now() - guard.startedAt < MIN_FILL_MS) {
+    logFailure(fn, `sent less than ${MIN_FILL_MS / 1000}s after the form appeared`);
+    return { ok: false, error: "tooFast" };
+  }
+  if (readSeen().some((s) => s.k === kind && s.h === hash)) {
+    logFailure(fn, "same content already sent from this browser in the last 15 minutes");
+    return { ok: false, error: "duplicate" };
+  }
+  if (!submissionsConfigured) {
+    logFailure(fn, "NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY were not set when the site was built");
+    return { ok: false, error: "notConfigured" };
+  }
 
   let captchaToken: string | null = null;
   try {
@@ -264,8 +281,9 @@ async function callRpc(fn: string, kind: Kind, hash: string, payload: Record<str
       }),
     });
     if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as { message?: string } | null;
+      const body = (await res.json().catch(() => null)) as { message?: string; code?: string; details?: string; hint?: string } | null;
       const message = body?.message ?? "";
+      logFailure(fn, `Supabase responded HTTP ${res.status}`, { code: body?.code, message, details: body?.details, hint: body?.hint });
       if (message.includes("duplicate")) {
         rememberSeen(kind, hash);
         return { ok: false, error: "duplicate" };
@@ -273,10 +291,14 @@ async function callRpc(fn: string, kind: Kind, hash: string, payload: Record<str
       return { ok: false, error: "failed" };
     }
     const ticket = (await res.json()) as unknown;
-    if (typeof ticket !== "string" || !ticket) return { ok: false, error: "failed" };
+    if (typeof ticket !== "string" || !ticket) {
+      logFailure(fn, "Supabase answered without a ticket number", ticket);
+      return { ok: false, error: "failed" };
+    }
     rememberSeen(kind, hash);
     return { ok: true, ticket };
-  } catch {
+  } catch (error) {
+    logFailure(fn, "network error — the request did not reach Supabase (offline, blocked by an extension, or wrong URL)", error);
     return { ok: false, error: "failed" };
   }
 }
