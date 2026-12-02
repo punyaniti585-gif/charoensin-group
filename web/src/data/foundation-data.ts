@@ -29,13 +29,17 @@ export const foundationLinks = {
 };
 
 export const foundationHero = {
-  eyebrow: "Wongcharoensin Foundation · ก่อตั้ง พ.ศ. 2551",
+  eyebrow: "Wongcharoensin Foundation",
   name: "มูลนิธิวงษ์เจริญสิน",
   under: "ภายใต้กลุ่มบริษัทเจริญสิน",
   /** Big title, revealed word by word */
   title: ["ให้คืน", "สู่สังคม"],
   accent: "ในที่ที่สำคัญที่สุด",
   quote: "เพราะทุกการให้ เริ่มต้นจากหัวใจ และต่อยอดเป็นความหวัง",
+  /** Hero subtitle with a rotating gold word: lead + words[i] + tail */
+  quoteLead: "เพราะทุกการให้ เริ่มต้นจากหัวใจ และต่อยอดเป็น",
+  quoteWords: ["ความหวัง", "โอกาสทางการศึกษา", "การดูแลสุขภาพ", "สังคมที่ยั่งยืน"],
+  quoteTail: "",
   cta: "สำรวจงานของเรา",
   badges: [
     { value: "17+", label: "ปีแห่งการให้" },
@@ -221,4 +225,61 @@ export const foundationShowcase = {
   open: "ดูรายละเอียด",
   donated: "ยอดสนับสนุน",
   more: "ภาพเพิ่มเติม",
+};
+
+/* --------------------------------------------------------------------------
+   Hero book — "our journey" in 3 spreads (6 pages). Only content that no
+   other /foundation section shows: founding story, 17-year path, objectives,
+   supported organisations (reused from foundationAbout), the founder's
+   intention and the transparency note (both from the 2026 export, except the
+   intention — see below).
+   -------------------------------------------------------------------------- */
+export const foundationBook = {
+  hint: "คลิกที่หนังสือเพื่อเปิดอ่านเส้นทาง 17 ปีของเรา",
+  openLabel: "เปิดหนังสือเส้นทางของมูลนิธิ",
+  close: "ปิดเล่มหนังสือ",
+  prev: "ย้อนกลับ",
+  next: "หน้าถัดไป",
+  pageOf: "หน้า {n} / {total}",
+  swipe: "ปัดซ้าย–ขวาเพื่อเปลี่ยนหน้า",
+  cover: { tag: "เส้นทางของเรา", name: "มูลนิธิวงษ์เจริญสิน", year: "พ.ศ. 2551" },
+  start: {
+    eyebrow: "จุดเริ่มต้น",
+    year: "2551",
+    yearLabel: "พ.ศ.",
+    title: "ก่อตั้งมูลนิธิวงษ์เจริญสิน",
+    body: "ได้รับการก่อตั้งอย่างเป็นทางการ ภายใต้การดูแลของประธานกลุ่มบริษัทเจริญสิน",
+  },
+  journey: {
+    eyebrow: "เส้นทางของเรา",
+    title: "สิบเจ็ดปีแห่ง",
+    accent: "การให้อย่างทุ่มเท",
+    lead: "ทุกหมุดหมาย คือชุมชนที่ได้รับการดูแล และชีวิตที่ดีขึ้น",
+    body: "มูลนิธิวงษ์เจริญสินมุ่งส่งต่อความเมตตาอย่างต่อเนื่อง เพื่อสร้างรอยยิ้ม โอกาส และอนาคตที่ดีขึ้นให้แก่ผู้คนอย่างยั่งยืน",
+    milestones: [
+      { when: "2551", what: "ก่อตั้งมูลนิธิวงษ์เจริญสิน" },
+      { when: "ปัจจุบัน", what: "17+ ปีแห่งการให้" },
+    ],
+  },
+  network: { eyebrow: "เครือข่ายความร่วมมือ" },
+  intention: {
+    eyebrow: "เจตนารมณ์ของผู้ก่อตั้ง",
+    /* TODO(content): no founder statement exists in the export — replace with
+       the approved text from the foundation (all 5 languages). */
+    quote: "รอข้อความปณิธานของประธานกลุ่มบริษัทเจริญสินจากมูลนิธิ",
+    by: "ประธานกลุ่มบริษัทเจริญสิน",
+    pending: true,
+  },
+  transparency: {
+    eyebrow: "ความโปร่งใส",
+    title: "ดูแลด้วยความใส่ใจ",
+    accent: "รายงานด้วยความซื่อตรง",
+    body: "ในฐานะส่วนหนึ่งของกลุ่มบริษัทเจริญสิน ทุกการบริจาคได้รับการบันทึกและตรวจสอบได้ เราเปิดเผยการให้ทั้งหมด เพื่อให้ชุมชนที่เราดูแลเห็นได้ชัดเจนว่าความช่วยเหลือไปถึงที่ใด",
+  },
+};
+
+/** Auto-play pause / resume button (mission tabs + project carousel) */
+export const foundationAutoplay = {
+  pause: "หยุดเลื่อนอัตโนมัติ",
+  play: "เล่นอัตโนมัติต่อ",
 };

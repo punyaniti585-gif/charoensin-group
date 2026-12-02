@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { activityShots } from "@/data/foundation-data";
 import { useFoundationCopy } from "@/i18n";
+import FoundationTitle from "./FoundationTitle";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
 import FoundationDialog from "./FoundationDialog";
 import ShotImage from "./ShotImage";
@@ -45,13 +46,7 @@ export default function FoundationActivityBoard() {
     >
       <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">
-            <span aria-hidden className="h-px w-8 bg-[#a28757]" />
-            {c.board.eyebrow}
-          </motion.p>
-          <motion.h2 variants={fadeUp} id="foundation-board-title" className="mt-5 font-kanit font-light leading-[1.1] tracking-tight text-[#111e46] text-[clamp(2.2rem,4.6vw,4rem)]">
-            {c.board.title} <span className="inline-block text-[#a28757]">{c.board.accent}</span>
-          </motion.h2>
+          <FoundationTitle id="foundation-board-title" eyebrow={c.board.eyebrow} title={c.board.title} accent={c.board.accent} />
         </div>
         <motion.p variants={fadeUp} className="max-w-sm font-sarabun text-sm font-light text-[#14171F]/60">
           {c.board.lead}

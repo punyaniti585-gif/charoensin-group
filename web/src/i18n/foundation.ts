@@ -11,6 +11,8 @@ import {
   foundationImpact,
   foundationMission,
   foundationShowcase,
+  foundationBook,
+  foundationAutoplay,
 } from "@/data/foundation-data";
 
 /* ==========================================================================
@@ -35,6 +37,9 @@ const th = {
     title: foundationHero.title,
     accent: foundationHero.accent,
     quote: foundationHero.quote,
+    quoteLead: foundationHero.quoteLead,
+    quoteWords: foundationHero.quoteWords,
+    quoteTail: foundationHero.quoteTail,
     cta: foundationHero.cta,
     badges: foundationHero.badges.map((b) => ({ label: b.label })),
     scroll: foundationHero.scroll,
@@ -81,6 +86,8 @@ const th = {
   contact: { ...foundationContact },
   mission: { ...foundationMission },
   showcase: { ...foundationShowcase },
+  book: foundationBook,
+  autoplay: { ...foundationAutoplay },
 };
 
 export type FoundationDict = typeof th;
@@ -94,6 +101,9 @@ const en: DeepPartial<FoundationDict> = {
     title: ["Giving back", "to society"],
     accent: "where it matters most",
     quote: "Every gift begins in the heart and grows into hope.",
+    quoteLead: "Every gift begins in the heart and grows into ",
+    quoteWords: ["hope","educational opportunity","better health care","a sustainable society"],
+    quoteTail: ".",
     cta: "Explore our work",
     badges: [{ label: "years of giving" }, { label: "baht donated" }],
     scroll: "Scroll",
@@ -194,6 +204,8 @@ const en: DeepPartial<FoundationDict> = {
   },
   mission: { eyebrow: "Our mission", title: "Four pillars", accent: "of giving", prev: "Previous", next: "Next", noProjects: "Ongoing projects nationwide" },
   showcase: { eyebrow: "Project highlights", title: "Projects", accent: "for society", hint: "Drag or use the arrows · tap a card for details", open: "View details", donated: "Contribution", more: "More photos" },
+  book: {"hint":"Click the book to read our 17-year journey","openLabel":"Open the foundation journey book","close":"Close the book","prev":"Back","next":"Next page","pageOf":"Page {n} / {total}","swipe":"Swipe left or right to turn pages","cover":{"tag":"Our journey","name":"Wongcharoensin Foundation","year":"Est. 2008"},"start":{"eyebrow":"Where it began","year":"2008","yearLabel":"Year","title":"Wongcharoensin Foundation is founded","body":"Formally established under the stewardship of the Charoensin Group chairman."},"journey":{"eyebrow":"Our journey","title":"Seventeen years of","accent":"dedicated giving","lead":"Every milestone is a community cared for and a life made better.","body":"Wongcharoensin Foundation keeps passing kindness on — creating smiles, opportunity and a better future for people, sustainably.","milestones":[{"when":"2008","what":"Wongcharoensin Foundation is founded"},{"when":"Today","what":"17+ years of giving"}]},"network":{"eyebrow":"Our partners"},"intention":{"eyebrow":"The founder’s intention","quote":"Awaiting the chairman’s statement from the foundation","by":"Chairman, Charoensin Group"},"transparency":{"eyebrow":"Transparency","title":"Cared for with attention,","accent":"reported with integrity","body":"As part of Charoensin Group, every donation is recorded and verifiable. We disclose all our giving so the communities we serve can see clearly where help arrives."}},
+  autoplay: { pause: "Pause auto-play", play: "Resume auto-play" },
 };
 
 const zhCN: DeepPartial<FoundationDict> = {
@@ -204,6 +216,9 @@ const zhCN: DeepPartial<FoundationDict> = {
     title: ["回馈", "社会"],
     accent: "在最需要的地方",
     quote: "每一份给予，都始于真心，化为希望。",
+    quoteLead: "每一份给予，都始于真心，化为",
+    quoteWords: ["希望","教育机会","健康关怀","可持续的社会"],
+    quoteTail: "。",
     cta: "了解我们的工作",
     badges: [{ label: "年的付出" }, { label: "泰铢捐赠" }],
     scroll: "向下滚动",
@@ -287,6 +302,8 @@ const zhCN: DeepPartial<FoundationDict> = {
   },
   mission: { eyebrow: "基金会使命", title: "四大支柱", accent: "传递善意", prev: "上一个", next: "下一个", noProjects: "全国持续开展的项目" },
   showcase: { eyebrow: "项目亮点", title: "公益", accent: "项目", hint: "拖动或点击箭头浏览 · 点击卡片查看详情", open: "查看详情", donated: "捐助金额", more: "更多照片" },
+  book: {"hint":"点击书本，阅读我们17年的历程","openLabel":"打开基金会历程之书","close":"合上书本","prev":"返回","next":"下一页","pageOf":"第 {n} / {total} 页","swipe":"左右滑动翻页","cover":{"tag":"我们的历程","name":"陳振誠集團公益基金会","year":"创立于2008年"},"start":{"eyebrow":"起点","year":"2008","yearLabel":"年","title":"陳振誠集團公益基金会成立","body":"在陳振誠集團董事长的主持下正式成立。"},"journey":{"eyebrow":"我们的历程","title":"十七年","accent":"全心全意的付出","lead":"每一个里程碑，都是一个被关怀的社区，一段变得更好的人生。","body":"基金会持续传递善意，为人们带来微笑、机会和更美好的未来。","milestones":[{"when":"2008","what":"基金会成立"},{"when":"至今","what":"17年以上的付出"}]},"network":{"eyebrow":"合作网络"},"intention":{"eyebrow":"创始人的心愿","quote":"待基金会提供董事长的寄语","by":"陳振誠集團董事长"},"transparency":{"eyebrow":"公开透明","title":"用心关怀，","accent":"诚实报告","body":"作为陳振誠集團的一员，每一笔捐赠都有记录、可查证。我们公开全部捐助，让受助社区清楚看到援助的去向。"}},
+  autoplay: { pause: "暂停自动播放", play: "继续自动播放" },
 };
 
 const zhTW: DeepPartial<FoundationDict> = {
@@ -297,6 +314,9 @@ const zhTW: DeepPartial<FoundationDict> = {
     title: ["回饋", "社會"],
     accent: "在最需要的地方",
     quote: "每一份給予，都始於真心，化為希望。",
+    quoteLead: "每一份給予，都始於真心，化為",
+    quoteWords: ["希望","教育機會","健康關懷","永續的社會"],
+    quoteTail: "。",
     cta: "了解我們的工作",
     badges: [{ label: "年的付出" }, { label: "泰銖捐贈" }],
     scroll: "向下捲動",
@@ -380,6 +400,8 @@ const zhTW: DeepPartial<FoundationDict> = {
   },
   mission: { eyebrow: "基金會使命", title: "四大支柱", accent: "傳遞善意", prev: "上一個", next: "下一個", noProjects: "全國持續進行的計畫" },
   showcase: { eyebrow: "計畫亮點", title: "公益", accent: "計畫", hint: "拖曳或點擊箭頭瀏覽 · 點擊卡片查看詳情", open: "查看詳情", donated: "捐助金額", more: "更多照片" },
+  book: {"hint":"點擊書本，閱讀我們17年的歷程","openLabel":"打開基金會歷程之書","close":"合上書本","prev":"返回","next":"下一頁","pageOf":"第 {n} / {total} 頁","swipe":"左右滑動翻頁","cover":{"tag":"我們的歷程","name":"陳振誠集團公益基金會","year":"創立於2008年"},"start":{"eyebrow":"起點","year":"2008","yearLabel":"年","title":"陳振誠集團公益基金會成立","body":"在陳振誠集團董事長的主持下正式成立。"},"journey":{"eyebrow":"我們的歷程","title":"十七年","accent":"全心全意的付出","lead":"每一個里程碑，都是一個被關懷的社區，一段變得更好的人生。","body":"基金會持續傳遞善意，為人們帶來微笑、機會和更美好的未來。","milestones":[{"when":"2008","what":"基金會成立"},{"when":"至今","what":"17年以上的付出"}]},"network":{"eyebrow":"合作網絡"},"intention":{"eyebrow":"創辦人的心願","quote":"待基金會提供董事長的寄語","by":"陳振誠集團董事長"},"transparency":{"eyebrow":"公開透明","title":"用心關懷，","accent":"誠實報告","body":"作為陳振誠集團的一員，每一筆捐贈都有紀錄、可查證。我們公開全部捐助，讓受助社區清楚看到援助的去向。"}},
+  autoplay: { pause: "暫停自動播放", play: "繼續自動播放" },
 };
 
 const ja: DeepPartial<FoundationDict> = {
@@ -390,6 +412,9 @@ const ja: DeepPartial<FoundationDict> = {
     title: ["社会へ", "還元する"],
     accent: "もっとも必要とされる場所へ",
     quote: "すべての寄付は心から始まり、希望へと育っていく。",
+    quoteLead: "すべての寄付は心から始まり、",
+    quoteWords: ["希望","教育の機会","健康へのケア","持続可能な社会"],
+    quoteTail: "へと育っていく。",
     cta: "活動を見る",
     badges: [{ label: "年の支援" }, { label: "バーツの寄付" }],
     scroll: "スクロール",
@@ -473,6 +498,8 @@ const ja: DeepPartial<FoundationDict> = {
   },
   mission: { eyebrow: "財団の使命", title: "4つの柱", accent: "つなぐ想い", prev: "前へ", next: "次へ", noProjects: "全国で継続中のプロジェクト" },
   showcase: { eyebrow: "プロジェクトハイライト", title: "社会貢献", accent: "プロジェクト", hint: "ドラッグまたは矢印で移動 · カードをタップして詳細へ", open: "詳細を見る", donated: "支援額", more: "その他の写真" },
+  book: {"hint":"本をクリックして、17年の歩みを読む","openLabel":"財団の歩みの本を開く","close":"本を閉じる","prev":"戻る","next":"次のページ","pageOf":"{n} / {total} ページ","swipe":"左右にスワイプしてページをめくる","cover":{"tag":"私たちの歩み","name":"ウォンチャルンシン財団","year":"2008年設立"},"start":{"eyebrow":"はじまり","year":"2008","yearLabel":"年","title":"ウォンチャルンシン財団の設立","body":"チャルンシン・グループ会長のもとで正式に設立されました。"},"journey":{"eyebrow":"私たちの歩み","title":"17年にわたる","accent":"ひたむきな支援","lead":"ひとつひとつの節目が、支えられた地域であり、より良くなった暮らしです。","body":"財団は思いやりを届け続け、人々に笑顔と機会、より良い未来を持続的にもたらしています。","milestones":[{"when":"2008","what":"財団設立"},{"when":"現在","what":"17年以上の支援"}]},"network":{"eyebrow":"協力ネットワーク"},"intention":{"eyebrow":"創設者の想い","quote":"財団より会長のメッセージを確認中","by":"チャルンシン・グループ会長"},"transparency":{"eyebrow":"透明性","title":"心を込めて支え、","accent":"誠実に報告する","body":"チャルンシン・グループの一員として、すべての寄付は記録され、確認できます。支援が届いた先を地域の方々に明確に示すため、すべての支援を公開しています。"}},
+  autoplay: { pause: "自動再生を一時停止", play: "自動再生を再開" },
 };
 
 export const foundationDict: { th: FoundationDict } & Partial<Record<LanguageCode, DeepPartial<FoundationDict>>> = {

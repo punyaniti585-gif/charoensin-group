@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { foundationImpact } from "@/data/foundation-data";
 import { useFoundationCopy } from "@/i18n";
+import FoundationTitle from "./FoundationTitle";
+import { useAutoPlay } from "./useAutoPlay";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
 
 const PILLARS = foundationImpact.pillars;
@@ -24,12 +26,19 @@ const FRAME = ["#ffffff", "#C8A96A", "#E6D9BF", "#E6D9BF"];
  * Mission — the four pillars as a stack of layered cards on cream.
  * Pick a pillar from the list, use the arrows (or ← → keys), or swipe the
  * front card. Cards move with transform + opacity only.
+ * Auto-plays every 4.5 s (gold progress bar under the active tab); hovering
+ * the list or the cards holds it, any manual step restarts the timer.
  */
 export default function FoundationMissionStack() {
   const c = useFoundationCopy();
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
-  const go = (i: number) => setActive(((i % N) + N) % N);
+  const advance = useCallback(() => setActive((a) => (a + 1) % N), []);
+  const auto = useAutoPlay<HTMLElement>({ onAdvance: advance });
+  const go = (i: number) => {
+    setActive(((i % N) + N) % N);
+    auto.reset();
+  };
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 400) go(active + (info.offset.x < 0 ? 1 : -1));
@@ -37,19 +46,14 @@ export default function FoundationMissionStack() {
 
   return (
     <section
+      ref={auto.ref}
       id="foundation-mission"
       aria-labelledby="foundation-mission-title"
       className="scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-[#C8A96A]/30 bg-[#FAF8F3] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
     >
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
         <Reveal>
-          <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">
-            <span aria-hidden className="h-px w-8 bg-[#a28757]" />
-            {c.mission.eyebrow}
-          </motion.p>
-          <motion.h2 variants={fadeUp} id="foundation-mission-title" className="mt-5 font-kanit font-light leading-[1.1] tracking-tight text-[#111e46] text-[clamp(2.2rem,4.6vw,4rem)]">
-            {c.mission.title} <span className="inline-block text-[#a28757]">{c.mission.accent}</span>
-          </motion.h2>
+          <FoundationTitle id="foundation-mission-title" eyebrow={c.mission.eyebrow} title={c.mission.title} accent={c.mission.accent} />
           <motion.p variants={fadeUp} className="mt-5 max-w-md font-sarabun text-base font-light leading-relaxed text-[#14171F]/70">
             {c.impact.lead}
           </motion.p>
@@ -59,6 +63,7 @@ export default function FoundationMissionStack() {
             role="tablist"
             aria-label={c.mission.eyebrow}
             className="mt-8 flex flex-col gap-2"
+            {...auto.hoverProps}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown" || e.key === "ArrowRight") (e.preventDefault(), go(active + 1));
               if (e.key === "ArrowUp" || e.key === "ArrowLeft") (e.preventDefault(), go(active - 1));
@@ -88,6 +93,9 @@ export default function FoundationMissionStack() {
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
                     />
                   )}
+                  {on && auto.enabled && !auto.stopped && (
+                    <motion.span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#C8A96A]" style={{ scaleX: auto.progress }} />
+                  )}
                   <span className="relative font-kanit text-base font-light sm:text-lg">{c.impact.pillars[i].name}</span>
                   <span className={`relative shrink-0 whitespace-nowrap font-sarabun text-xs sm:text-sm ${on ? "text-[#C8A96A]" : "text-[#a28757]"}`}>{c.hero.pillars[i].area}</span>
                 </button>
@@ -97,7 +105,7 @@ export default function FoundationMissionStack() {
         </Reveal>
 
         {/* Stack */}
-        <div>
+        <div {...auto.hoverProps}>
           <div id="mission-panel" role="tabpanel" aria-labelledby={`mission-tab-${active}`} className="relative mx-auto aspect-[4/5] w-full max-w-[34rem] sm:aspect-[5/5]">
             {PILLARS.map((p, i) => {
               const depth = (i - active + N) % N;
@@ -152,6 +160,17 @@ export default function FoundationMissionStack() {
               <span className="text-[#111e46]">{active + 1}</span> / {N}
             </span>
             <div className="flex gap-2">
+              {auto.enabled && (
+                <button
+                  type="button"
+                  aria-label={auto.stopped ? c.autoplay.play : c.autoplay.pause}
+                  aria-pressed={auto.stopped}
+                  onClick={auto.toggle}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[#111e46]/15 text-[#111e46]/70 transition-colors hover:border-[#C8A96A] hover:text-[#a28757]"
+                >
+                  {auto.stopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+                </button>
+              )}
               <button
                 type="button"
                 aria-label={c.mission.prev}

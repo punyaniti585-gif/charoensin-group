@@ -2,12 +2,14 @@
 
 import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, Plus } from "lucide-react";
 import { activityShots, foundationGallery } from "@/data/foundation-data";
 import { useFoundationCopy } from "@/i18n";
+import FoundationTitle from "./FoundationTitle";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
 import FoundationDialog from "./FoundationDialog";
 import ShotImage from "./ShotImage";
+import { useAutoPlay } from "./useAutoPlay";
 
 const ITEMS = foundationGallery.items;
 const N = ITEMS.length;
@@ -32,6 +34,8 @@ function arc(offset: number) {
  * slides the arc and brings the next card in at the edge. Drag, arrows or
  * ← → keys move it; clicking a side card centres it, clicking the centre card
  * opens the project modal (photo, amount, place, extra crops).
+ * Auto-plays every 4.5 s (gold fill in the active dot); hover, the modal
+ * and the pause button hold it, manual steps restart the timer.
  */
 export default function FoundationShowcase() {
   const c = useFoundationCopy();
@@ -40,7 +44,25 @@ export default function FoundationShowcase() {
   const [open, setOpen] = useState<number | null>(null);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
 
-  const step = useCallback((d: number) => setPos((p) => p + d), []);
+  const advance = useCallback(() => setPos((p) => p + 1), []);
+  /* Auto-play every 4.5 s; holds on hover (arc + controls) and while the modal is open */
+  const auto = useAutoPlay<HTMLElement>({ onAdvance: advance, paused: open !== null });
+  const { reset } = auto;
+  /* Manual steps restart the timer */
+  const step = useCallback(
+    (d: number) => {
+      setPos((p) => p + d);
+      reset();
+    },
+    [reset],
+  );
+  const goTo = (i: number) => {
+    let d = i - mod(pos);
+    if (d > N / 2) d -= N;
+    if (d < -N / 2) d += N;
+    if (d) step(d);
+    else reset();
+  };
   const close = useCallback(() => setOpen(null), []);
 
   const slots: number[] = [];
@@ -51,18 +73,13 @@ export default function FoundationShowcase() {
 
   return (
     <section
+      ref={auto.ref}
       aria-labelledby="foundation-showcase-title"
       className="overflow-hidden rounded-[1.75rem] bg-[#111e46] py-16 text-[#FAF8F3] sm:py-20 lg:py-24"
     >
       <Reveal className="flex flex-col gap-6 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
         <div>
-          <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#C8A96A]">
-            <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
-            {c.showcase.eyebrow}
-          </motion.p>
-          <motion.h2 variants={fadeUp} id="foundation-showcase-title" className="mt-5 font-kanit font-light leading-[1.1] tracking-tight text-[clamp(2.2rem,4.6vw,4rem)]">
-            {c.showcase.title} <span className="inline-block text-[#C8A96A]">{c.showcase.accent}</span>
-          </motion.h2>
+          <FoundationTitle id="foundation-showcase-title" eyebrow={c.showcase.eyebrow} title={c.showcase.title} accent={c.showcase.accent} tone="dark" />
         </div>
         <motion.p variants={fadeUp} className="max-w-sm font-sarabun text-sm font-light text-[#FAF8F3]/60">
           {c.showcase.hint}
@@ -72,6 +89,7 @@ export default function FoundationShowcase() {
       {/* Arc */}
       <div
         role="region"
+        {...auto.hoverProps}
         aria-roledescription="carousel"
         aria-label={c.showcase.eyebrow}
         tabIndex={0}
@@ -148,7 +166,7 @@ export default function FoundationShowcase() {
       </div>
 
       {/* Controls */}
-      <div className="mt-10 flex items-center justify-center gap-5">
+      <div className="mt-10 flex items-center justify-center gap-5" {...auto.hoverProps}>
         <button
           type="button"
           aria-label={c.gallery.prev}
@@ -157,10 +175,30 @@ export default function FoundationShowcase() {
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
         </button>
-        <div className="flex gap-1.5" aria-hidden>
-          {ITEMS.map((_, i) => (
-            <span key={i} className={`h-1 rounded-full transition-all duration-500 ${mod(pos) === i ? "w-6 bg-[#C8A96A]" : "w-1.5 bg-white/25"}`} />
-          ))}
+        <div className="flex items-center">
+          {ITEMS.map((_, i) => {
+            const on = mod(pos) === i;
+            return (
+              <button
+                key={i}
+                type="button"
+                aria-label={c.gallery.items[i].caption}
+                aria-current={on || undefined}
+                onClick={() => goTo(i)}
+                className="group flex h-11 items-center px-1"
+              >
+                <span className={`relative block h-1 overflow-hidden rounded-full transition-all duration-500 ${on ? "w-7 bg-white/25" : "w-1.5 bg-white/25 group-hover:bg-white/50"}`}>
+                  {on && (
+                    <motion.span
+                      aria-hidden
+                      className="absolute inset-0 origin-left bg-[#C8A96A]"
+                      style={auto.enabled && !auto.stopped ? { scaleX: auto.progress } : undefined}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
         <button
           type="button"
@@ -170,6 +208,17 @@ export default function FoundationShowcase() {
         >
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
+        {auto.enabled && (
+          <button
+            type="button"
+            aria-label={auto.stopped ? c.autoplay.play : c.autoplay.pause}
+            aria-pressed={auto.stopped}
+            onClick={auto.toggle}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#FAF8F3]/80 transition-colors hover:border-[#C8A96A] hover:text-[#C8A96A]"
+          >
+            {auto.stopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+          </button>
+        )}
       </div>
 
       <FoundationDialog open={open !== null} onClose={close} label={item ? c.gallery.items[open!].caption : ""} closeLabel={c.gallery.close}>

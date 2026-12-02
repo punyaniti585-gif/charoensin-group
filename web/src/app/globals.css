@@ -451,6 +451,62 @@ svg[data-map-active="false"] .map-hub-pulse {
 svg[data-map-active="false"] ~ div .atlas-float { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .atlas-float { animation: none; } }
 
+/* /foundation hero headline (FoundationHero)
+   - .foundation-foil: champagne gold foil on the accent line. A soft highlight
+     sweeps across in ~1.6 s, then rests; one cycle every 5.5 s, starting after
+     the entrance (background-position on the clipped gradient).
+   - .foundation-spot: a copy of the text clipped to a radial glow at --x/--y
+     (set per layer on pointer move); fades in while the headline is hovered.
+   - .foundation-brush / .foundation-glint: on hover the gold underline
+     stretches 6% with a soft overshoot and a light glint runs along it.
+   Touch screens skip the hover layers; reduced motion rests everything. */
+.foundation-foil {
+  background-image: linear-gradient(100deg, #a28757 0%, #C8A96A 38%, #fff1d2 50%, #C8A96A 62%, #a28757 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-block: 0.08em;
+  animation: foundation-foil 5.5s cubic-bezier(0.45, 0, 0.2, 1) 2.6s infinite;
+}
+@keyframes foundation-foil {
+  0% { background-position: 100% 0; }
+  30%, 100% { background-position: 0% 0; }
+}
+.foundation-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle 4.5em at var(--x, -999px) var(--y, -999px), rgba(255, 245, 220, 0.95), rgba(255, 245, 220, 0) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.foundation-head:hover .foundation-spot { opacity: 1; }
+.foundation-brush {
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.foundation-head:hover .foundation-brush { transform: scaleX(1.06) translateY(1px); }
+.foundation-glint { stroke-dasharray: 0.12 1; stroke-dashoffset: 1; opacity: 0; }
+.foundation-head:hover .foundation-glint { animation: foundation-glint 0.9s ease-out 0.1s both; }
+@keyframes foundation-glint {
+  from { stroke-dashoffset: 1; opacity: 1; }
+  to { stroke-dashoffset: -0.12; opacity: 1; }
+}
+@media (hover: none) {
+  .foundation-spot, .foundation-glint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foundation-foil { animation: none; background-position: 50% 0; }
+  .foundation-spot, .foundation-glint { display: none; }
+  .foundation-brush { transition: none; }
+  .foundation-head:hover .foundation-brush { transform: none; }
+}
+
 /* Display serif (hero wordmark, Garamond figures) needs the CJK face too on
    zh / ja pages — e.g. the Chinese name 陳振誠集團 in the hero. */
 html[lang="zh-CN"] { --stack-display: var(--g), var(--nf-noto-sc), "Noto Serif SC", "Songti SC", serif; }
