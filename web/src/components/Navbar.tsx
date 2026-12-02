@@ -20,7 +20,7 @@ import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useMenuT } from "@/i18n";
 import { companyHref } from "@/data/businesses-data";
-import { businessesLink, SITE_LINKS } from "@/data/site-links";
+import { businessesLink } from "@/data/site-links";
 
 const easeCurve = [0.16, 1, 0.3, 1] as const;
 
@@ -38,6 +38,7 @@ export default function Navbar() {
   const [topBarH, setTopBarH] = useState(0);
   const [activeMega, setActiveMega] = useState<string | null>(null);
   const [careersOpen, setCareersOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const topBarRef = useRef<HTMLDivElement>(null);
@@ -111,7 +112,10 @@ export default function Navbar() {
 
   // Close the top-bar dropdown when the bar folds away
   useEffect(() => {
-    if (collapsed) setCareersOpen(false);
+    if (collapsed) {
+      setCareersOpen(false);
+      setContactOpen(false);
+    }
   }, [collapsed]);
 
   const toggleMobileSubmenu = (id: string) => {
@@ -197,19 +201,66 @@ export default function Navbar() {
             </div>
           )}
           {contactItem && (
-            <Link
-              href={contactItem.href}
-              className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+            <div
+              className="relative flex items-center"
+              onMouseEnter={() => setContactOpen(true)}
+              onMouseLeave={() => setContactOpen(false)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setContactOpen(false);
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setContactOpen(false);
+              }}
             >
-              {tm(contactItem.label)}
-            </Link>
+              <Link
+                href={contactItem.href}
+                className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+              >
+                {tm(contactItem.label)}
+              </Link>
+              {contactItem.children && contactItem.children.length > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={contactOpen}
+                  aria-controls="topbar-contact-menu"
+                  aria-label={`${tm(contactOpen ? "ซ่อนเมนูย่อย" : "แสดงเมนูย่อย")} ${tm(contactItem.label)}`}
+                  // Mouse / touch: open (hover leave closes it). Keyboard (detail 0): toggle.
+                  onClick={(e) => setContactOpen((v) => (e.detail === 0 ? !v : true))}
+                  className="ml-0.5 grid h-6 w-5 place-items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                >
+                  <ChevronDown
+                    aria-hidden
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${contactOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
+                  />
+                </button>
+              )}
+              <AnimatePresence>
+                {contactOpen && contactItem.children && contactItem.children.length > 0 && (
+                  <motion.div
+                    id="topbar-contact-menu"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.2, ease: easeCurve }}
+                    className="absolute right-0 top-full z-[60] pt-1.5 w-60"
+                  >
+                    <div className="rounded-xl bg-[#FAF8F3] shadow-xl border border-[#C8A96A]/70 py-2 overflow-hidden">
+                      {contactItem.children.map((sub) => (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          onClick={() => setContactOpen(false)}
+                          className="block px-4 py-2.5 text-xs text-[#111e46] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
+                        >
+                          {tm(sub.label)}
+                        </Link>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           )}
-          <Link
-            href={SITE_LINKS.whistleblowing}
-            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
-          >
-            {tm("แจ้งเรื่องร้องเรียน")}
-          </Link>
           <span aria-hidden className="h-3.5 w-px bg-black/10" />
           <LanguageSwitcher />
         </div>
