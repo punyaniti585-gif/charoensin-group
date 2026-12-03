@@ -3,6 +3,8 @@ import { businessPhrases } from "./businesses";
 import { aboutPhraseDict } from "./phrases-about";
 import { affiliatePhrases } from "./phrases-affiliates";
 import { downloadPhrases } from "./phrases-downloads";
+import { newsPhrases } from "./phrases-news";
+import { calendarPhrases } from "./phrases-calendar";
 
 /* ==========================================================================
    Content & UI phrases — keyed by the Thai source text
@@ -640,10 +642,10 @@ const ja: Phrases = {
 /* Lowest priority first: /businesses and affiliate phrases, then the base
    tables above, then /about and /downloads (later entries win on a shared key) */
 export const phraseDict: Partial<Record<LanguageCode, Phrases>> = {
-  en: { ...businessPhrases.en, ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en },
-  "zh-CN": { ...businessPhrases["zh-CN"], ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"] },
-  "zh-TW": { ...businessPhrases["zh-TW"], ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"] },
-  ja: { ...businessPhrases.ja, ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja },
+  en: { ...calendarPhrases.en, ...newsPhrases.en, ...businessPhrases.en, ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en },
+  "zh-CN": { ...calendarPhrases["zh-CN"], ...newsPhrases["zh-CN"], ...businessPhrases["zh-CN"], ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"] },
+  "zh-TW": { ...calendarPhrases["zh-TW"], ...newsPhrases["zh-TW"], ...businessPhrases["zh-TW"], ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"] },
+  ja: { ...calendarPhrases.ja, ...newsPhrases.ja, ...businessPhrases.ja, ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja },
 };
 
 /** Brand names that must never fall back to English "Charoensin…" in Chinese */

@@ -70,7 +70,7 @@ const footerSections = [
   {
     title: "ติดตามเรา & นโยบาย",
     links: [
-      { label: "ข่าวสารและกิจกรรม", href: "https://csgok.sfinsulations.com/new2026/", isExternal: true },
+      { label: "ข่าวสารและกิจกรรม", href: "/news/", isExternal: false },
       { label: "Facebook: Charoensin Group", href: "https://www.facebook.com/CharoensinGroup/", isExternal: true },
       { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "#org-pdpa", isExternal: false },
       { label: "นโยบายการใช้ AI", href: "https://csgok.sfinsulations.com/ai-policy2/", isExternal: true },

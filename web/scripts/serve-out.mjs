@@ -43,7 +43,27 @@ http
       fs.existsSync(notFound) ? fs.createReadStream(notFound).pipe(res) : res.end("Not found");
       return;
     }
-    res.writeHead(200, { "Content-Type": types[path.extname(file).toLowerCase()] || "application/octet-stream" });
+    const type = types[path.extname(file).toLowerCase()] || "application/octet-stream";
+    const size = fs.statSync(file).size;
+    // Byte ranges: browsers stream <video> with Range requests and fail without them
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+      const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+      if (start > end || start >= size) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` }).end();
+        return;
+      }
+      res.writeHead(206, {
+        "Content-Type": type,
+        "Content-Length": end - start + 1,
+        "Content-Range": `bytes ${start}-${end}/${size}`,
+        "Accept-Ranges": "bytes",
+      });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { "Content-Type": type, "Content-Length": size, "Accept-Ranges": "bytes" });
     fs.createReadStream(file).pipe(res);
   })
   .listen(port, () => console.log(`Production preview: http://localhost:${port}  (serving ${root})`));

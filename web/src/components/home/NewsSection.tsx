@@ -4,8 +4,9 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Globe, MessageCircle, Share2, ThumbsUp } from "lucide-react";
-import { NEWS_INDEX_HREF, getLatestNews } from "@/data/news-data";
+import { ArrowLeft, ArrowRight, Globe, MessageCircle, Play, Share2, ThumbsUp } from "lucide-react";
+import { NEWS_INDEX_HREF, getFeaturedNews, getLatestNews, newsHref } from "@/data/news-data";
+import FeaturedMedia from "@/components/news/FeaturedMedia";
 import { fadeUp, Reveal } from "./motion";
 import { useHomeCopy, useT } from "@/i18n";
 
@@ -39,6 +40,7 @@ export default function NewsSection() {
   const { t: tr, tf, date, lang } = useT();
   const pageName = lang === "zh-CN" || lang === "zh-TW" ? "陳振誠集團" : "Charoensin Group";
   const reduce = useReducedMotion();
+  const featured = useMemo(() => getFeaturedNews(), []);
   const items = useMemo(() => getLatestNews(MAX_SLIDES), []);
   const n = items.length;
 
@@ -124,7 +126,7 @@ export default function NewsSection() {
       <div className="home-shell">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* ---------------- Intro (4/12, centred against the cards) ---------------- */}
-          <Reveal className="lg:col-span-4 lg:flex lg:flex-col lg:justify-center lg:pb-16">
+          <Reveal className="lg:col-span-4 lg:flex lg:flex-col lg:justify-center lg:pb-12">
             <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">
               <span aria-hidden className="h-px w-8 bg-[#a28757]" />
               {t.eyebrow}
@@ -136,7 +138,31 @@ export default function NewsSection() {
             <motion.p variants={fadeUp} className="mt-5 max-w-[26rem] font-sarabun text-base leading-relaxed text-[#6B5A3A]">
               {t.sub}
             </motion.p>
-            <motion.div variants={fadeUp} className="mt-8">
+            {/* Featured story (same item as the /news hero): muted video loop over its cover */}
+            <motion.div variants={fadeUp} className="mt-7 max-w-[26rem]">
+              <Link
+                href={newsHref(featured)}
+                className="group relative isolate block aspect-video overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
+              >
+                <FeaturedMedia item={featured} sizes="(max-width: 1024px) 92vw, 416px" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b1430]/90 via-[#0b1430]/25 to-transparent" />
+                <span className="absolute left-3 top-3 rounded-full bg-[#C8A96A] px-2.5 py-0.5 font-inter text-[10px] font-medium uppercase tracking-[0.22em] text-[#111e46]">
+                  Featured
+                </span>
+                {featured.video && (
+                  <span aria-hidden className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#C8A96A] text-[#111e46]">
+                    <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                  </span>
+                )}
+                <span className="absolute inset-x-0 bottom-0 p-4">
+                  <span className="block font-kanit text-xs text-[#E8D9B5]">
+                    {tr(featured.category)} · <time dateTime={featured.date}>{date(featured.date)}</time>
+                  </span>
+                  <span className="mt-0.5 block font-kanit text-base leading-snug text-white line-clamp-2">{tr(featured.title)}</span>
+                </span>
+              </Link>
+            </motion.div>
+            <motion.div variants={fadeUp} className="mt-7">
               <Link
                 href={NEWS_INDEX_HREF}
                 className="group inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#7c6538] to-[#b59a63] px-7 py-3.5 font-kanit text-[15px] text-white shadow-md transition-[box-shadow,translate] duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
