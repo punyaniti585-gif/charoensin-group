@@ -251,14 +251,6 @@ export const businessCategories = [
         category: "other" as const,
       },
       {
-        id: "endofwaste",
-        nameTh: "บริษัท นาว เอนด์ออฟเวสท์ จำกัด",
-        nameEn: "Now End of Waste Co., Ltd.",
-        shortName: "END OF WASTE",
-        logo: "/img/END OF WASTE.jpg",
-        category: "other" as const,
-      },
-      {
         id: "bbest",
         nameTh: "บริษัท รักษาความปลอดภัย บี-เบสท์ เซอร์วิส จำกัด",
         nameEn: "B-Best Service Security Co., Ltd.",
@@ -315,7 +307,6 @@ export const companyLogoMap: Record<string, string> = {
   caltree: "/img/CALTREE.jpg",
   premium: "/img/PREMIUM.jpg",
   smartsense: "/img/SMART SENSE.jpg",
-  endofwaste: "/img/END OF WASTE.jpg",
   bbest: "/img/BEST (หรือ B BEST).jpg",
   foundation: "/img/มูลนิธิวงษ์เจริญสิน (หรือ WCS FOUNDATION).jpg",
 };
