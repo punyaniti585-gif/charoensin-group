@@ -452,7 +452,8 @@ export default function HeroStage() {
         </div>
 
         {/* ================= 80th anniversary corner sash + crest (Act 2 only) =================
-            Navy CI sash at 45° with bright-gold edges across the frame's
+            Royal Satin Gold sash at 45° (satin light-and-shade gradient, a soft
+            drop shadow and bright #FFF6D6 edges — celebratory, not navy) across the frame's
             top-left corner, a cream crest with a double gold ring on it and
             the 80th logo inside. Clipped to the frame's rounded corner;
             opacity / scale driven by scroll (see render). */}
@@ -472,12 +473,19 @@ export default function HeroStage() {
               <div className="hero-badge-in absolute inset-0">
               <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: slotBox.r }}>
                 <div
-                  className="absolute border-y-[1.5px] border-[#D4B675] bg-[#111e46] shadow-md"
-                  style={{ width: len, height: band, left: c - len / 2, top: c - band / 2, transform: "rotate(-45deg)" }}
+                  className="absolute border-y-[1.5px] border-[#FFF6D6] shadow-[0_6px_14px_-4px_rgba(80,55,10,0.45),0_2px_4px_rgba(80,55,10,0.25)]"
+                  style={{
+                    width: len,
+                    height: band,
+                    left: c - len / 2,
+                    top: c - band / 2,
+                    transform: "rotate(-45deg)",
+                    background: "linear-gradient(135deg, #9C6F1C 0%, #F5E199 45%, #C59B27 75%, #8F6314 100%)",
+                  }}
                 />
               </div>
               <div
-                className="absolute grid place-items-center rounded-full bg-[#FAF8F3] shadow-[0_0_0_2px_#D4B675,0_0_0_5px_#FAF8F3,0_0_0_6.5px_#D4B675,0_10px_24px_-8px_rgba(17,30,70,0.45)]"
+                className="absolute grid place-items-center rounded-full bg-[#FAF8F3] shadow-[0_0_0_2px_#D4B675,0_0_0_5px_#FAF8F3,0_0_0_6.5px_#D4B675,0_10px_24px_-8px_rgba(80,55,10,0.4)]"
                 style={{ width: size, height: size, left: c - size / 2, top: c - size / 2 }}
               >
                 <span className="relative block h-[78%] w-[78%]">
