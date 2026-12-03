@@ -351,11 +351,11 @@ export const navigationMenu = [
   {
     id: "05",
     label: "ข่าวสารและกิจกรรม",
-    href: "https://csgok.sfinsulations.com/new2026/",
+    href: "/news/",
     isMega: false,
     children: [
-      { label: "ข่าวสารผู้บริหาร", href: "https://csgok.sfinsulations.com/new2026/" },
-      { label: "ประกาศบริษัท", href: "https://csgok.sfinsulations.com/new2026/" },
+      { label: "ข่าวสารผู้บริหาร", href: "/news/?cat=executive" },
+      { label: "ประกาศบริษัท", href: "/news/?cat=announcements" },
     ],
   },
   {

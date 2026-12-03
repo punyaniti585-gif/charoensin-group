@@ -1,51 +1,62 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { formatThaiDate, newsHref, type NewsItem } from "@/data/news-data";
+import { newsHref, type NewsItem } from "@/data/news-data";
+import { useT } from "@/i18n";
 
-/** News card — shared by the home deck, /news grid and related stories. */
+/**
+ * News card — /news grid and related stories. A 4:5 rounded cover with a
+ * champagne category chip, then date, title and a two-line summary below.
+ * Hover lifts the card (translate) and zooms the cover to 105%.
+ */
 export default function NewsCard({
   item,
-  emphasis = false,
   priority = false,
+  variant = "portrait",
 }: {
   item: NewsItem;
-  emphasis?: boolean;
   priority?: boolean;
+  /** portrait = 4:5 cover, cream chip (related stories); press = 4:3 cover, white chip, no excerpt (press grid) */
+  variant?: "portrait" | "press";
 }) {
+  const { t, date } = useT();
+  const press = variant === "press";
+
   return (
     <Link
       href={newsHref(item)}
-      className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-[border-color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
-        emphasis
-          ? "border-[#a28757] shadow-[0_18px_40px_rgba(107,90,58,0.22)]"
-          : "border-[#a28757]/25 shadow-[0_10px_26px_rgba(107,90,58,0.12)] hover:border-[#a28757]"
-      }`}
+      className="group block h-full rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-4"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#E9DFCC]">
+      <div className={`relative ${press ? "aspect-[4/3]" : "aspect-[4/5]"} overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#E9DFCC] shadow-[0_16px_34px_-26px_rgba(60,45,20,0.5)] transition-shadow duration-500 group-hover:shadow-[0_30px_50px_-28px_rgba(60,45,20,0.55)]`}>
         <Image
           src={item.image}
           alt=""
           fill
           priority={priority}
-          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 360px"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-[#14171F]/70 px-2.5 py-1 font-kanit text-[11px] text-[#cfc29f]">
-          {item.category}
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 font-kanit text-[12px] ${press ? "bg-white text-[#111e46] shadow-sm" : "border border-[#D4AF37]/40 bg-[#FAF3E3]/95 text-[#6B5A3A]"}`}>
+          {t(item.category)}
+        </span>
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-white/95 text-[#111e46] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100"
+        >
+          <ArrowUpRight className="h-4 w-4" />
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-4">
+      <div className="px-1 pt-4">
         <time dateTime={item.date} className="font-sarabun text-xs text-[#a28757]">
-          {formatThaiDate(item.date)}
+          {date(item.date)}
         </time>
-        <h3 className="mt-1 min-h-[2.6em] font-kanit text-[15px] font-normal leading-snug text-[#14171F] line-clamp-2">{item.title}</h3>
-        <p className="mt-1.5 min-h-[2.5em] font-sarabun text-xs text-[#14171F]/60 line-clamp-2">{item.excerpt}</p>
-        <span className="mt-auto pt-3 inline-flex items-center gap-1 font-kanit text-xs text-[#6B5A3A] transition-colors group-hover:text-[#a28757]">
-          อ่านรายละเอียด
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
+        <h3 className="mt-1.5 font-kanit text-lg font-normal leading-snug text-[#111e46] line-clamp-2 transition-colors group-hover:text-[#6B5A3A]">
+          {t(item.title)}
+        </h3>
+        {!press && <p className="mt-1.5 font-sarabun text-sm leading-relaxed text-[#14171F]/60 line-clamp-2">{t(item.excerpt)}</p>}
       </div>
     </Link>
   );

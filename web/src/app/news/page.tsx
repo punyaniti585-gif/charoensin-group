@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#14171F]">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#14171F]">
       <Navbar />
       <main className="flex-1">
         <NewsIndex />
