@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Clock3, ExternalLink } from "lucide-react";
-import { companyPhotos, type BusinessGroup, type Company } from "@/data/businesses-data";
+import { companyPhotos, resolveCompanyId, type BusinessGroup, type Company } from "@/data/businesses-data";
 import { useT } from "@/i18n";
 import { luxEase } from "./motion";
 import { OPEN_COMPANY_EVENT, type OpenCompanyDetail } from "@/components/common/AffiliatesMenu";
@@ -32,13 +32,25 @@ export default function BusinessChapter({ group, index }: Props) {
   const [activeId, setActiveId] = useState(ready[0]?.id);
   const active = ready.find((c) => c.id === activeId) ?? ready[0];
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Pending company picked by deep link / dropdown: its directory card glows briefly
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!highlightId) return;
+    const timer = window.setTimeout(() => setHighlightId(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [highlightId]);
 
   // Deep link: /businesses/?company=marni#real-estate opens that company's tab
-  // (the Navbar mega-menu builds these links via companyHref)
+  // (the Navbar mega-menu builds these links via companyHref). Companies without
+  // a tab (pending) get their directory card highlighted; legacy ids such as the
+  // old combined "manwood-luigi-batani" resolve through resolveCompanyId.
   useEffect(() => {
-    const want = new URLSearchParams(window.location.search).get("company");
-    if (!want || !ready.some((c) => c.id === want)) return;
-    setActiveId(want);
+    const raw = new URLSearchParams(window.location.search).get("company");
+    if (!raw) return;
+    const want = resolveCompanyId(raw);
+    if (ready.some((c) => c.id === want)) setActiveId(want);
+    else if (pending.some((c) => c.id === want)) setHighlightId(want);
+    else return;
     // The browser scrolled to #group before hydration; re-anchor once laid out
     requestAnimationFrame(() => document.getElementById(group.id)?.scrollIntoView({ block: "start" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -51,6 +63,7 @@ export default function BusinessChapter({ group, index }: Props) {
       const { id, group: groupId } = (e as CustomEvent<OpenCompanyDetail>).detail;
       if (groupId !== group.id) return;
       if (ready.some((c) => c.id === id)) setActiveId(id);
+      else if (pending.some((c) => c.id === id)) setHighlightId(id);
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById(group.id)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
     };
@@ -231,7 +244,12 @@ export default function BusinessChapter({ group, index }: Props) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.6, delay: i * 0.06, ease: luxEase }}
-                  className="flex flex-col gap-3 p-3 rounded-2xl bg-white border border-[#CCA369]/25 hover:border-[#CCA369]/60 transition-colors"
+                  id={`company-${c.id}`}
+                  className={`flex flex-col gap-3 p-3 rounded-2xl bg-white border transition-[border-color,box-shadow] duration-500 ${
+                    highlightId === c.id
+                      ? "border-[#CCA369] ring-2 ring-[#CCA369]/50"
+                      : "border-[#CCA369]/25 hover:border-[#CCA369]/60"
+                  }`}
                 >
                   <div className="flex items-center gap-3">
                     <span className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#CCA369]/25 shrink-0">

@@ -62,6 +62,8 @@ const ui: Record<string, [string, string, string, string]> = {
   "อีเกิ้ล เคมีคอล": ["Eagle Chemical", "Eagle Chemical", "Eagle Chemical", "Eagle Chemical"],
   "เอชอาร์ที": ["HRT", "HRT", "HRT", "HRT"],
   "แมนวูด": ["Manwood", "Manwood", "Manwood", "Manwood"],
+  "ลุยจิ บาตานี": ["Luigi Batani", "Luigi Batani", "Luigi Batani", "Luigi Batani"],
+  "ลุยจิ บาตานี (LUIGI BATANI)": ["Luigi Batani", "Luigi Batani", "Luigi Batani", "Luigi Batani"],
 };
 
 /* Affiliate dropdown ("บริษัทในเครือ ▾"): registered English names; zh / ja
