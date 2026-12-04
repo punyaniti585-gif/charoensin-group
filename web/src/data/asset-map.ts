@@ -361,13 +361,13 @@ export const navigationMenu = [
   {
     id: "06",
     label: "ร่วมงานกับเรา",
-    href: "https://csgok.sfinsulations.com/mycareer2026/",
+    href: SITE_LINKS.careers,
     isMega: false,
     children: [
-      { label: "นโยบายการบริหารงานบุคคล", href: "https://csgok.sfinsulations.com/compliant_hr_2026/" },
-      { label: "ตำแหน่งงาน", href: "https://csgok.sfinsulations.com/mycareer2026/" },
-      { label: "ประกาศบริษัท", href: "https://csgok.sfinsulations.com/mycareer2026/" },
-      { label: "การอบรมและสัมมนา", href: "https://csgok.sfinsulations.com/mycareer2026/" },
+      { label: "นโยบายการบริหารงานบุคคล", href: `${SITE_LINKS.careers}#policy` },
+      { label: "ตำแหน่งงาน", href: `${SITE_LINKS.careers}#positions` },
+      { label: "ประกาศบริษัท", href: "/news/?cat=announcements" },
+      { label: "การอบรมและสัมมนา", href: `${SITE_LINKS.careers}#training` },
     ],
   },
   {

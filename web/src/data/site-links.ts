@@ -9,6 +9,7 @@ export const SITE_LINKS = {
   foundation: "/foundation/",
   contact: "/contact/",
   whistleblowing: "/whistleblowing/",
+  careers: "/careers/",
 } as const;
 
 /**
