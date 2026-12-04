@@ -18,7 +18,7 @@ import NavMemory from "@/components/common/NavMemory";
 
 const kanit = Kanit({
   subsets: ["latin", "thai"],
-  weight: ["300", "400"],
+  weight: ["300", "400", "600"],
   variable: "--nf-kanit",
   display: "swap",
 });
@@ -39,7 +39,7 @@ const inter = Inter({
 /** Main face for English and numerals (all languages) */
 const garamond = EB_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--nf-garamond",
   display: "swap",
