@@ -232,7 +232,7 @@ export const companyLocations: CompanyLocation[] = [
   },
   {
     id: "chubs-rice-first",
-    group: "other",
+    group: "leather-footwear",
     nameTh: "Chub's (ชับส์) Rice First",
     nameEn: "Chub's Rice First",
     address: "B1-5, 987 ถ.สุขุมวิท ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10280",

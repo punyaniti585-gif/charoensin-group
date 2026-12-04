@@ -212,7 +212,7 @@ export const businessGroups: BusinessGroup[] = [
         nameTh: "บริษัท แมนวูด อินเตอร์เทรด จำกัด",
         nameEn: "Manwood Intertrade Co., Ltd.",
         shortName: "แมนวูด",
-        logo: `${IMG}/logo-manwood.webp`,
+        logo: "/img/logos/manwood.png",
         image: `${IMG}/manwood.webp`,
         tagline: "รองเท้าหนังแท้แบรนด์ไทย",
         description:
@@ -222,6 +222,8 @@ export const businessGroups: BusinessGroup[] = [
         strengths: ["รองเท้าหนังแท้แบรนด์ไทย MANWOOD", "คัดสรรหนังแท้คุณภาพสูง ตัดเย็บอย่างประณีต", "ออกแบบใส่ใจสรีระของผู้สวมใส่"],
         status: "ready",
       },
+      { id: "luigi-batani", slug: "luigi-batani", nameTh: "ลุยจิ บาตานี (LUIGI BATANI)", nameEn: "Luigi Batani", shortName: "ลุยจิ บาตานี", logo: "/img/logos/luigi-batani.png", status: "pending" },
+      { id: "premium", slug: "fine-food-factor", nameTh: "บริษัท ไฟน์ ฟู้ด แฟกเตอร์ จำกัด", nameEn: "Fine Food Factor Co., Ltd.", shortName: "ไฟน์ ฟู้ด แฟกเตอร์", logo: "/img/PREMIUM.jpg", status: "pending" },
     ],
   },
   {
@@ -393,12 +395,11 @@ export const businessGroups: BusinessGroup[] = [
       "การลงทุนที่ต่อยอดความแข็งแกร่งของกลุ่ม ครอบคลุมบริการทางการเงิน ระบบสายไฟ เกษตรกรรม อาหาร การออกแบบอุตสาหกรรม และการรักษาความปลอดภัย",
     image: `${IMG}/other.webp`,
     imageAlt: "ธุรกิจอื่นๆ ของกลุ่มเจริญสิน",
-    highlights: ["6 บริษัทในกลุ่ม", "การลงทุนในอุตสาหกรรมอนาคต"],
+    highlights: ["5 บริษัทในกลุ่ม", "การลงทุนในอุตสาหกรรมอนาคต"],
     companies: [
       { id: "ccap", slug: "charoensin-capital", nameTh: "บริษัท เจริญสิน แคปปิตอล จำกัด", nameEn: "Charoensin Capital Co., Ltd.", shortName: "เจริญสิน แคปปิตอล", logo: "/img/CCAP.jpg", website: "https://www.ccap.co.th/", status: "pending" },
       { id: "tws", slug: "thai-wiring-system", nameTh: "บริษัท ไทย ไวร์ริ่ง ซิสเต็ม จำกัด", nameEn: "Thai Wiring System Co., Ltd.", shortName: "ไทย ไวร์ริ่ง ซิสเต็ม", logo: "/img/TWS.jpg", website: "http://thaiwiring.com/", status: "pending" },
       { id: "caltree", slug: "saeng-burapa-plantation", nameTh: "บริษัท แสงบูรพา แพลนเทชั่น จำกัด", nameEn: "Saeng Burapa Plantation Co., Ltd.", shortName: "แสงบูรพา แพลนเทชั่น", logo: "/img/CALTREE.jpg", status: "pending" },
-      { id: "premium", slug: "fine-food-factor", nameTh: "บริษัท ไฟน์ ฟู้ด แฟกเตอร์ จำกัด", nameEn: "Fine Food Factor Co., Ltd.", shortName: "ไฟน์ ฟู้ด แฟกเตอร์", logo: "/img/PREMIUM.jpg", status: "pending" },
       { id: "smartsense", slug: "smart-sense-industrial-design", nameTh: "บริษัท สมาร์ท เซนส์ อินดัสเตรียล ดีไซน์ จำกัด", nameEn: "Smart Sense Industrial Design Co., Ltd.", shortName: "สมาร์ท เซนส์", logo: "/img/SMART SENSE.jpg", status: "pending" },
       { id: "bbest", slug: "b-best-service", nameTh: "บริษัท รักษาความปลอดภัย บี-เบสท์ เซอร์วิส จำกัด", nameEn: "B-Best Service Security Co., Ltd.", shortName: "บี-เบสท์ เซอร์วิส", logo: "/img/BEST (หรือ B BEST).jpg", status: "pending" },
     ],
@@ -422,7 +423,7 @@ export const businessHero = {
     { number: "02", group: "ผลิตหนังและรองเท้า", src: `${IMG}/leather.webp`, alt: "โรงฟอกหนัง ซีพีแอล", label: "ซีพีแอล", caption: "ฟอกหนัง สมุทรปราการ", groupId: "leather-footwear" },
     { number: "03", group: "สิ่งทอ", src: `${IMG}/textile.webp`, alt: "ผ้าใยสังเคราะห์ ทีทีเอ็น", label: "ทีทีเอ็น นันวูเว่น โซลูชั่น", caption: "ผ้าใยสังเคราะห์และผ้าสักหลาด", groupId: "non-woven" },
     { number: "04", group: "เคมีภัณฑ์", src: `${IMG}/chemical.webp`, alt: "เม็ดพลาสติกคอมปาวด์ ADB", label: "แอ็พพลาย ดีบี (ADB)", caption: "เข้าตลาด mai ปี 2560", groupId: "chemical" },
-    { number: "05", group: "ธุรกิจอื่นๆ", src: `${IMG}/other.webp`, alt: "ธุรกิจอื่นๆ ของกลุ่มเจริญสิน", label: "เจริญสิน แคปปิตอล และอื่นๆ", caption: "7 บริษัท การลงทุนในอุตสาหกรรมอนาคต", groupId: "other" },
+    { number: "05", group: "ธุรกิจอื่นๆ", src: `${IMG}/other.webp`, alt: "ธุรกิจอื่นๆ ของกลุ่มเจริญสิน", label: "เจริญสิน แคปปิตอล และอื่นๆ", caption: "5 บริษัท การลงทุนในอุตสาหกรรมอนาคต", groupId: "other" },
   ],
 };
 
@@ -468,11 +469,30 @@ export function getCompanyBySlug(slug: string) {
 const groupByCompanyId = new Map(getAllCompanies().map((e) => [e.company.id, e.group.id]));
 
 /**
+ * Old `?company=` values that still resolve to a current company id —
+ * MANWOOD / LUIGI BATANI used to be one combined entry (id `manwood`).
+ */
+const COMPANY_ALIASES: Record<string, string> = {
+  "manwood-luigi-batani": "manwood",
+  "manwood-luigi": "manwood",
+  "manwood-intertrade": "manwood",
+  luigi: "luigi-batani",
+  luigibatani: "luigi-batani",
+};
+
+/** Current company id for a (possibly legacy) `?company=` value */
+export function resolveCompanyId(id: string): string {
+  const key = id.trim().toLowerCase();
+  return COMPANY_ALIASES[key] ?? key;
+}
+
+/**
  * Businesses page URL for a company id: `?company=<id>` opens its tab and
  * `#<group>` scrolls to its group (see BusinessChapter). Unknown ids fall
  * back to the businesses page, at `fallbackGroup` when given.
  */
 export function companyHref(id: string, fallbackGroup?: string): string {
+  id = resolveCompanyId(id);
   const group = groupByCompanyId.get(id);
   return group ? businessesLink({ company: id, group }) : businessesLink({ group: fallbackGroup });
 }

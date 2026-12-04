@@ -22,10 +22,11 @@ import { useT } from "@/i18n";
      transform + opacity only.
    ========================================================================== */
 
-/** Real PNG sizes (public/img/affiliate-*.png) */
+/** Real PNG sizes (public/img/affiliate-*.png, public/img/logos/*.png) */
 const SIZE: Record<string, [number, number]> = {
   csa: [528, 350], cpl: [600, 296], pangolin: [600, 157], adb: [600, 332], ccap: [600, 171],
-  csj: [600, 228], "csg-logo": [600, 139], marni: [344, 350], csr: [600, 237], luigi: [600, 152],
+  csj: [600, 228], "csg-logo": [600, 139], marni: [344, 350], csr: [600, 237],
+  manwood: [274, 249], luigi: [261, 202],
   smn: [600, 232], tws: [600, 223], ply: [336, 350], galavela: [600, 74], smartsense: [309, 350],
   premium: [600, 210], caltree: [442, 350], chub: [600, 159], unitel: [600, 290], ft: [410, 350],
   bbest: [600, 272], ttn: [600, 167], mitsufuku: [600, 150],
