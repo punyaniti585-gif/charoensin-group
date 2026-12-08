@@ -72,9 +72,10 @@ const footerSections = [
     links: [
       { label: "ข่าวสารและกิจกรรม", href: "/news/", isExternal: false },
       { label: "Facebook: Charoensin Group", href: "https://www.facebook.com/CharoensinGroup/", isExternal: true },
-      { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "#org-pdpa", isExternal: false },
+      // No PDPA page yet — lands on the governance documents tab.
+      { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "/downloads/#governance", isExternal: false },
       { label: "นโยบายการใช้ AI", href: "https://csgok.sfinsulations.com/ai-policy2/", isExternal: true },
-      { label: "เงื่อนไขการใช้งานเว็บไซต์", href: "#terms", isExternal: false },
+      // TODO: "เงื่อนไขการใช้งานเว็บไซต์" has no page or document yet — add the link back when it exists.
     ],
   },
 ];
@@ -140,7 +141,7 @@ export default function Footer() {
               </p>
 
               <ul className="mt-7 flex items-center gap-3">
-                {socials.map((s) => (
+                {socials.filter((s) => s.href !== "#").map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}

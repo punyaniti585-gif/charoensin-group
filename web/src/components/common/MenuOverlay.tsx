@@ -291,7 +291,7 @@ export default function MenuOverlay({
             </div>
 
             <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 font-inter text-xs uppercase tracking-[0.14em]">
-              {SOCIALS.map((s) => (
+              {SOCIALS.filter((s) => s.href !== "#").map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-[#cfc29f] transition-colors">
                     {s.label}
