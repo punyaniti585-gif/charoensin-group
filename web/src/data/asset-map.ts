@@ -29,15 +29,12 @@ export const brandAssets = {
     coverBackground: "/img/cover-bg.webp",
     aiBadgeText: "ภาพ AI",
   },
-  stats: {
-    backgroundVideo: "/img/stats-video.mp4",
-  },
   founders: [
     { id: "founder-1", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_1.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 1" },
-    { id: "founder-2", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_2.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 2" },
+    { id: "founder-2", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_2.webp", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 2" },
     { id: "founder-3", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_3.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 3" },
     { id: "founder-4", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_4.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 4" },
-    { id: "founder-5", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_5.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 5" },
+    { id: "founder-5", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_5.webp", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 5" },
   ],
 };
 
@@ -181,7 +178,7 @@ export const businessCategories = [
         nameTh: "บริษัท อีเกิ้ล เคมีคอล อินดัสตรี จำกัด",
         nameEn: "Eagle Chemical Industry Co., Ltd.",
         shortName: "EAGLE",
-        logo: "/img/EAGLE.jpg",
+        logo: "/img/logos/eagle.webp",
         category: "chemical" as const,
       },
       {
@@ -255,7 +252,7 @@ export const businessCategories = [
         nameTh: "บริษัท สมาร์ท เซนส์ อินดัสเตรียล ดีไซน์ จำกัด",
         nameEn: "Smart Sense Industrial Design Co., Ltd.",
         shortName: "SMART SENSE",
-        logo: "/img/SMART SENSE.jpg",
+        logo: "/img/logos/smart-sense.webp",
         category: "other" as const,
       },
       {
@@ -306,7 +303,7 @@ export const companyLogoMap: Record<string, string> = {
   ft: "/img/TF (หรือ F&T).jpg",
   hrt: "/img/HRT.jpg",
   adb: "/img/ADB.jpg",
-  eagle: "/img/EAGLE.jpg",
+  eagle: "/img/logos/eagle.webp",
   csr: "/img/CSR.jpg",
   unitel: "/img/CS UNITEL.jpg",
   mitsufuku: "/img/CS MITSUFUKU.jpg",
@@ -315,7 +312,7 @@ export const companyLogoMap: Record<string, string> = {
   tws: "/img/TWS.jpg",
   caltree: "/img/CALTREE.jpg",
   premium: "/img/PREMIUM.jpg",
-  smartsense: "/img/SMART SENSE.jpg",
+  smartsense: "/img/logos/smart-sense.webp",
   bbest: "/img/BEST (หรือ B BEST).jpg",
   foundation: "/img/มูลนิธิวงษ์เจริญสิน (หรือ WCS FOUNDATION).jpg",
 };

@@ -174,7 +174,7 @@ export const ventures: Venture[] = [
     tagline: "ส่งต่อโอกาส เพื่อชุมชนและสังคม",
     description:
       "สร้างอนาคตให้เด็กที่ยากไร้ และชนบทที่ขาดแคลน ด้วยการส่งเสริมการศึกษา พัฒนาสังคม และคุณภาพชีวิตที่ยั่งยืน",
-    heroImage: "/img/charoensin-building-hq.jpg",
+    heroImage: "/img/charoensin-building-hq.webp",
     mediaImage: "/img/cover-bg.webp",
     video: {
       title: "วิดีโอสนับสนุนการศึกษาเด็ก มูลนิธิร่วมเจริญสิน",
