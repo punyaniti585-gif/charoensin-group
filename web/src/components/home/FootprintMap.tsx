@@ -44,7 +44,6 @@ const VIEW = { x: 386, y: 24, w: 1046, h: 786 };
 const ZMIN = 1;
 const ZMAX = 3.5;
 const BAR_H = 64; // desktop: room for the centred country bar
-const PAD = 14;
 
 type Key = (typeof ATLAS_ZONES)[number]["key"];
 

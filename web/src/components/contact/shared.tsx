@@ -52,13 +52,13 @@ export function PhotoCard({
   image,
   children,
   className = "",
-  priority = false,
+  eager = false,
   labelledBy,
 }: {
   image: string;
   children: React.ReactNode;
   className?: string;
-  priority?: boolean;
+  eager?: boolean;
   labelledBy?: string;
 }) {
   return (
@@ -66,7 +66,7 @@ export function PhotoCard({
       aria-labelledby={labelledBy}
       className={`relative isolate overflow-hidden rounded-2xl sm:rounded-3xl bg-[#111e46] text-white ${className}`}
     >
-      <Image src={image} alt="" fill priority={priority} sizes="(min-width: 1680px) 1680px, 100vw" className="-z-20 object-cover object-center" />
+      <Image src={image} alt="" fill preload={eager} sizes="(min-width: 1680px) 1680px, 100vw" className="-z-20 object-cover object-center" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[#111e46]/80" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-[#111e46] to-transparent" />
       {children}

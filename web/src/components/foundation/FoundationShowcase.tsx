@@ -46,22 +46,21 @@ export default function FoundationShowcase() {
 
   const advance = useCallback(() => setPos((p) => p + 1), []);
   /* Auto-play every 4.5 s; holds on hover (arc + controls) and while the modal is open */
-  const auto = useAutoPlay<HTMLElement>({ onAdvance: advance, paused: open !== null });
-  const { reset } = auto;
+  const { ref: autoRef, progress: autoProgress, reset: resetAuto, enabled: autoEnabled, stopped: autoStopped, toggle: toggleAuto, hoverProps } = useAutoPlay<HTMLElement>({ onAdvance: advance, paused: open !== null });
   /* Manual steps restart the timer */
   const step = useCallback(
     (d: number) => {
       setPos((p) => p + d);
-      reset();
+      resetAuto();
     },
-    [reset],
+    [resetAuto],
   );
   const goTo = (i: number) => {
     let d = i - mod(pos);
     if (d > N / 2) d -= N;
     if (d < -N / 2) d += N;
     if (d) step(d);
-    else reset();
+    else resetAuto();
   };
   const close = useCallback(() => setOpen(null), []);
 
@@ -73,7 +72,7 @@ export default function FoundationShowcase() {
 
   return (
     <section
-      ref={auto.ref}
+      ref={autoRef}
       aria-labelledby="foundation-showcase-title"
       className="overflow-hidden rounded-[1.75rem] bg-[#111e46] py-16 text-[#FAF8F3] sm:py-20 lg:py-24"
     >
@@ -89,13 +88,19 @@ export default function FoundationShowcase() {
       {/* Arc */}
       <div
         role="region"
-        {...auto.hoverProps}
+        {...hoverProps}
         aria-roledescription="carousel"
         aria-label={c.showcase.eyebrow}
         tabIndex={0}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") (e.preventDefault(), step(1));
-          if (e.key === "ArrowLeft") (e.preventDefault(), step(-1));
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            step(1);
+          }
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(-1);
+          }
           if (e.key === "Enter") setOpen(mod(pos));
         }}
         onPointerDown={(e) => {
@@ -143,7 +148,7 @@ export default function FoundationShowcase() {
                 >
                   <span className={`group relative block h-full overflow-hidden rounded-[1.4rem] ${centre ? "ring-2 ring-[#C8A96A]" : "ring-1 ring-white/10"}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={it.src} alt="" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                    <img src={it.src} alt={`${c.gallery.items[i].place} — ${c.gallery.items[i].caption}`} draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                     <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b1430]/95 via-[#0b1430]/50 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-1 p-5 text-left sm:p-6">
                       <span className="font-sarabun text-xs text-[#C8A96A]">{c.gallery.items[i].place}</span>
@@ -166,7 +171,7 @@ export default function FoundationShowcase() {
       </div>
 
       {/* Controls */}
-      <div className="mt-10 flex items-center justify-center gap-5" {...auto.hoverProps}>
+      <div className="mt-10 flex items-center justify-center gap-5" {...hoverProps}>
         <button
           type="button"
           aria-label={c.gallery.prev}
@@ -192,7 +197,7 @@ export default function FoundationShowcase() {
                     <motion.span
                       aria-hidden
                       className="absolute inset-0 origin-left bg-[#C8A96A]"
-                      style={auto.enabled && !auto.stopped ? { scaleX: auto.progress } : undefined}
+                      style={autoEnabled && !autoStopped ? { scaleX: autoProgress } : undefined}
                     />
                   )}
                 </span>
@@ -208,15 +213,15 @@ export default function FoundationShowcase() {
         >
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
-        {auto.enabled && (
+        {autoEnabled && (
           <button
             type="button"
-            aria-label={auto.stopped ? c.autoplay.play : c.autoplay.pause}
-            aria-pressed={auto.stopped}
-            onClick={auto.toggle}
+            aria-label={autoStopped ? c.autoplay.play : c.autoplay.pause}
+            aria-pressed={autoStopped}
+            onClick={toggleAuto}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#FAF8F3]/80 transition-colors hover:border-[#C8A96A] hover:text-[#C8A96A]"
           >
-            {auto.stopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+            {autoStopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
           </button>
         )}
       </div>

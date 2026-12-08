@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useMounted } from "@/lib/use-mounted";
 import type { VentureVideo } from "@/data/ventures-data";
 import { useT } from "@/i18n";
 
 /** Fullscreen video modal (YouTube embed or MP4), portalled to <body>. */
 export default function VideoModal({ video, onClose }: { video: VentureVideo | null; onClose: () => void }) {
   const { t } = useT();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
   useEffect(() => {
     if (!video) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();

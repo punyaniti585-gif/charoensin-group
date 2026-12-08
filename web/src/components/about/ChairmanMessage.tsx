@@ -91,7 +91,7 @@ export default function ChairmanMessage() {
                 alt={chairmanMessage.name}
                 className="w-44 sm:w-48 lg:w-52 mb-4"
                 sizes="(max-width: 640px) 176px, 208px"
-                priority
+                eager
               />
 
               <h3 className="text-xl sm:text-2xl font-bold font-kanit text-[#111e46]">

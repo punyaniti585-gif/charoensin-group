@@ -12,8 +12,8 @@ import { csgEase } from "@/components/ui/MotionWrapper";
 import { useAboutCopy, useT } from "@/i18n";
 import { WRAP } from "./layout";
 import PopPortrait from "./PopPortrait";
+import { useMounted } from "@/lib/use-mounted";
 import {
-  Users,
   Crown,
   ShieldAlert,
   Sparkles,
@@ -93,7 +93,7 @@ function Person({
         aria-hidden
         className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-center bg-gradient-to-r from-[#C8A96A] via-[#E6C786] to-[#9A7B3E] transition-transform duration-500 ease-out ${on ? "scale-x-100" : "scale-x-0"}`}
       />
-      <PopPortrait src={p.image} alt={p.name} className={`${size} relative`} sizes={sizes} lift={on} priority={big} />
+      <PopPortrait src={p.image} alt={p.name} className={`${size} relative`} sizes={sizes} lift={on} eager={big} />
       {big && (
         <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/40 bg-[#FAF7F2] px-3 py-1 font-kanit text-[11px] font-semibold tracking-wider text-[#6B5A3A]">
           <Crown className="h-3 w-3 text-[#C8A96A]" />
@@ -117,9 +117,8 @@ function Person({
 
 export default function LeadershipTeam() {
   const shouldReduceMotion = useReducedMotion();
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useMounted();
   const [activeTab, setActiveTab] = useState<"board" | "advisors">("board");
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedPerson, setSelectedPerson] = useState<
     ((LeaderPerson | AdvisoryPerson) & { categoryTag?: string }) | null
   >(null);
@@ -129,10 +128,6 @@ export default function LeadershipTeam() {
     setOrigin(o);
     setSelectedPerson(person);
   };
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   // Keyboard shortcut (ESC) to close modal
   useEffect(() => {
@@ -163,7 +158,6 @@ export default function LeadershipTeam() {
     advisorsDescription,
   } = leadershipData;
 
-  const isAnyHovered = hoveredId !== null;
   const { copy } = useAboutCopy();
   const { t } = useT();
   const B = copy.board;
@@ -201,7 +195,6 @@ export default function LeadershipTeam() {
               type="button"
               onClick={() => {
                 setActiveTab("board");
-                setHoveredId(null);
               }}
               aria-pressed={activeTab === "board"}
               className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
@@ -223,7 +216,6 @@ export default function LeadershipTeam() {
               type="button"
               onClick={() => {
                 setActiveTab("advisors");
-                setHoveredId(null);
               }}
               aria-pressed={activeTab === "advisors"}
               className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${

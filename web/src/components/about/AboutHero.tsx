@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useMounted } from "@/lib/use-mounted";
 import Image from "next/image";
 import {
   motion,
@@ -24,7 +25,7 @@ import {
 // Architectural Luxury easing for typography reveals
 const revealEase = [0.22, 1, 0.36, 1] as const;
 
-const SHIMMER_PHRASE = "90 ปี";
+const SHIMMER_PHRASE = "80 ปี";
 
 // Per-phrase mask box; padding keeps Thai upper/lower marks from being clipped
 const PHRASE_MASK_CLASS =
@@ -47,7 +48,7 @@ interface HeroTypographyProps {
  * Hero headline + gold divider + subheadline.
  * - Masked slide-up reveal for each headline phrase (stagger 0.15s)
  * - Gold hairline expands from the centre, then subheadline fades in (0.45s)
- * - Slow gold shimmer across "90 ปี"
+ * - Slow gold shimmer across "80 ปี"
  */
 function HeroTypography({
   variant,
@@ -154,14 +155,12 @@ function HeroTypography({
 export default function AboutHero({ showDock = true }: { showDock?: boolean } = {}) {
   const { t } = useT();
   const shouldReduceMotion = useReducedMotion();
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useMounted();
   const [showFloatingDock, setShowFloatingDock] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const mobileHeroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setIsMounted(true);
-
     // Floating dock stays hidden while the Hero (and its 5 jump cards) is still on
     // screen; it slides in once the Hero has scrolled past and the Vision
     // section (#vision, directly below) takes over the viewport.
@@ -260,7 +259,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
             src="/img/charoensin-building-hq.jpg"
             alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน"
             fill
-            priority
+            loading="eager"
             sizes="100vw"
             className="object-cover object-center filter contrast-[1.02] saturate-[1.08] brightness-[0.98] csg-kenburns"
           />
@@ -332,7 +331,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                 src="/img/charoensin-building-hq.jpg"
                 alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน (โทนครีมทอง)"
                 fill
-                priority
+                loading="eager"
                 sizes="100vw"
                 className="object-cover object-center filter grayscale sepia-[0.55] contrast-[0.9] brightness-[1.08] opacity-45 mix-blend-multiply scale-105"
               />
@@ -373,7 +372,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                   src="/img/charoensin-building-hq.jpg"
                   alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน (ภาพถ่ายสีจริง)"
                   fill
-                  priority
+                  loading="eager"
                   sizes="100vw"
                   className="object-cover object-center filter contrast-[1.03] saturate-[1.08] brightness-[0.97] csg-kenburns"
                 />

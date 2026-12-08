@@ -237,7 +237,7 @@ function Hero({
               src="/img/careers/team-cheer.webp"
               alt={t("ทีมงานรุ่นใหม่ของกลุ่มบริษัทเจริญสิน")}
               fill
-              priority
+              loading="eager"
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="rounded-b-2xl object-contain object-bottom lg:rounded-b-3xl"
             />

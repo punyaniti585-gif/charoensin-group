@@ -50,13 +50,13 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /** Logo eras (2518 Pangolin, 2532 CS Asset, 2537 CPL): just the logo, large
     (~76% of the frame width) and centred on flat light cream — no arch, no
     plate — plus the year badge. multiply drops the logo files' white box. */
-function LogoFrame({ era, badge, priority }: { era: Era; badge: string; priority: boolean }) {
+function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#FAF8F3]">
       <div className="absolute inset-0 grid place-items-center">
         <div className="relative h-[64%] w-[76%]">
           {/* -trim.webp: same logo with the square file padding cut off, so it really fills ~76% */}
-          <Image src={era.src.replace(/\.webp$/, "-trim.webp")} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" priority={priority} />
+          <Image src={era.src.replace(/\.webp$/, "-trim.webp")} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
         </div>
       </div>
       <span className="absolute right-3 top-3 rounded-full bg-[#111e46] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
@@ -66,9 +66,9 @@ function LogoFrame({ era, badge, priority }: { era: Era; badge: string; priority
   );
 }
 
-function Visual({ era, badge, priority = false }: { era: Era; badge: string; priority?: boolean }) {
-  if (era.isLogo) return <LogoFrame era={era} badge={badge} priority={priority} />;
-  return <Image src={era.src} alt={era.title} fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" priority={priority} />;
+function Visual({ era, badge, eager = false }: { era: Era; badge: string; eager?: boolean }) {
+  if (era.isLogo) return <LogoFrame era={era} badge={badge} eager={eager} />;
+  return <Image src={era.src} alt={era.title} fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" loading={eager ? "eager" : "lazy"} />;
 }
 
 export default function HistoryTimeline() {
@@ -170,7 +170,7 @@ export default function HistoryTimeline() {
                     exit={{ opacity: 0 }}
                     transition={{ duration: dur(0.8), ease: EASE }}
                   >
-                    <Visual era={era} badge={pill} priority={active === 0} />
+                    <Visual era={era} badge={pill} eager={active === 0} />
                   </motion.div>
                 </AnimatePresence>
               </div>

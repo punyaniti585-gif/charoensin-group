@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -10,6 +10,11 @@ import { useT } from "@/i18n";
 import { luxEase } from "./motion";
 import { OPEN_COMPANY_EVENT, type OpenCompanyDetail } from "@/components/common/AffiliatesMenu";
 import Lightbox, { ZoomBadge } from "./Lightbox";
+
+/* The `?company=` deep link, read as an external value (null in the static HTML) */
+const subscribeNever = () => () => {};
+const readCompanyParam = () => new URLSearchParams(window.location.search).get("company");
+const readNoCompanyParam = () => null;
 
 interface Props {
   group: BusinessGroup;
@@ -44,17 +49,21 @@ export default function BusinessChapter({ group, index }: Props) {
   // (the Navbar mega-menu builds these links via companyHref). Companies without
   // a tab (pending) get their directory card highlighted; legacy ids such as the
   // old combined "manwood-luigi-batani" resolve through resolveCompanyId.
+  const linkParam = useSyncExternalStore(subscribeNever, readCompanyParam, readNoCompanyParam);
+  const linked = linkParam ? resolveCompanyId(linkParam) : null;
+  const linkedHere = linked !== null && group.companies.some((c) => c.id === linked);
+  const [appliedLink, setAppliedLink] = useState<string | null>(null);
+  if (linked !== appliedLink) {
+    setAppliedLink(linked);
+    if (ready.some((c) => c.id === linked)) setActiveId(linked!);
+    else if (pending.some((c) => c.id === linked)) setHighlightId(linked);
+  }
+  // The browser scrolled to #group before hydration; re-anchor once laid out
   useEffect(() => {
-    const raw = new URLSearchParams(window.location.search).get("company");
-    if (!raw) return;
-    const want = resolveCompanyId(raw);
-    if (ready.some((c) => c.id === want)) setActiveId(want);
-    else if (pending.some((c) => c.id === want)) setHighlightId(want);
-    else return;
-    // The browser scrolled to #group before hydration; re-anchor once laid out
-    requestAnimationFrame(() => document.getElementById(group.id)?.scrollIntoView({ block: "start" }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!linkedHere) return;
+    const raf = requestAnimationFrame(() => document.getElementById(group.id)?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(raf);
+  }, [linkedHere, group.id]);
 
   // Same-page pick from the hero "บริษัทในเครือ" dropdown: open the tab (if the
   // company has one) and smooth-scroll to this group
@@ -62,15 +71,15 @@ export default function BusinessChapter({ group, index }: Props) {
     const onOpen = (e: Event) => {
       const { id, group: groupId } = (e as CustomEvent<OpenCompanyDetail>).detail;
       if (groupId !== group.id) return;
-      if (ready.some((c) => c.id === id)) setActiveId(id);
-      else if (pending.some((c) => c.id === id)) setHighlightId(id);
+      const status = group.companies.find((c) => c.id === id)?.status;
+      if (status === "ready") setActiveId(id);
+      else if (status === "pending") setHighlightId(id);
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById(group.id)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
     };
     window.addEventListener(OPEN_COMPANY_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_COMPANY_EVENT, onOpen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [group]);
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -193,7 +202,7 @@ export default function BusinessChapter({ group, index }: Props) {
                     }`}
                   >
                     <span className="relative w-8 h-8 rounded-full overflow-hidden bg-white border border-[#CCA369]/30 shrink-0">
-                      <Image src={c.logo} alt="" fill sizes="32px" className="object-contain p-0.5" />
+                      <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="32px" className="object-contain p-0.5" />
                     </span>
                     <span className="font-kanit text-sm font-medium whitespace-nowrap">{t(c.shortName)}</span>
                     {selected && (
@@ -253,7 +262,7 @@ export default function BusinessChapter({ group, index }: Props) {
                 >
                   <div className="flex items-center gap-3">
                     <span className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#CCA369]/25 shrink-0">
-                      <Image src={c.logo} alt="" fill sizes="48px" className="object-contain p-1" />
+                      <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="48px" className="object-contain p-1" />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-kanit text-sm font-medium text-[#1F1F1F] leading-snug">

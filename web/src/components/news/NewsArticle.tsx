@@ -82,7 +82,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   transition={{ duration: 0.8, ease, delay: 0.2 }}
                   className="group relative block aspect-[16/9] w-full overflow-hidden rounded-3xl border border-[#D4AF37]/25 bg-[#E9DFCC] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
                 >
-                  <Image src={photos[0]} alt={t(item.title)} fill priority sizes="(max-width: 1024px) 100vw, 1100px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <Image src={photos[0]} alt={t(item.title)} fill preload sizes="(max-width: 1024px) 100vw, 1100px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                   <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[#111e46] opacity-0 shadow-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                     <Expand className="h-4 w-4" />
                   </span>

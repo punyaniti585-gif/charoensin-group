@@ -14,11 +14,11 @@ import { useT } from "@/i18n";
  */
 export default function NewsCard({
   item,
-  priority = false,
+  eager = false,
   variant = "portrait",
 }: {
   item: NewsItem;
-  priority?: boolean;
+  eager?: boolean;
   /** portrait = 4:5 cover, cream chip (related stories); press = 4:3 cover, white chip, no excerpt (press grid) */
   variant?: "portrait" | "press";
 }) {
@@ -33,9 +33,9 @@ export default function NewsCard({
       <div className={`relative ${press ? "aspect-[4/3]" : "aspect-[4/5]"} overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#E9DFCC] shadow-[0_16px_34px_-26px_rgba(60,45,20,0.5)] transition-shadow duration-500 group-hover:shadow-[0_30px_50px_-28px_rgba(60,45,20,0.55)]`}>
         <Image
           src={item.image}
-          alt=""
+          alt={t(item.title)}
           fill
-          priority={priority}
+          loading={eager ? "eager" : "lazy"}
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />

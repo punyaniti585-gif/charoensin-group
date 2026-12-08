@@ -11,7 +11,7 @@ import {
 
 /**
  * Standard slow, stately easing curve for Charoensin Group brand motion.
- * Reflects stability, elegance, and over 90 years of enterprise prestige.
+ * Reflects stability, elegance, and over 80 years of enterprise prestige.
  */
 export const csgEase = [0.16, 1, 0.3, 1] as const;
 
@@ -82,6 +82,13 @@ export interface CountUpProps {
  * CountUp component: Smooth numeric count-up animation for company metrics & statistics.
  * Respects `prefers-reduced-motion`.
  */
+function formatNumber(num: number, dec: number, sep: string): string {
+  const fixed = num.toFixed(dec);
+  const [intPart, decPart] = fixed.split(".");
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+}
+
 export function CountUp({
   to,
   value,
@@ -102,20 +109,9 @@ export function CountUp({
     formatNumber(shouldReduceMotion ? target : from, decimals, separator)
   );
 
-  function formatNumber(num: number, dec: number, sep: string): string {
-    const fixed = num.toFixed(dec);
-    const [intPart, decPart] = fixed.split(".");
-    const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-    return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
-  }
-
   useEffect(() => {
-    if (!isInView) return;
-
-    if (shouldReduceMotion) {
-      setDisplayValue(formatNumber(target, decimals, separator));
-      return;
-    }
+    // Reduced motion shows the final value straight away (see `shown` below)
+    if (!isInView || shouldReduceMotion) return;
 
     const controls = animate(from, target, {
       duration,
@@ -132,10 +128,12 @@ export function CountUp({
     return () => controls.stop();
   }, [isInView, from, target, duration, delay, decimals, separator, shouldReduceMotion]);
 
+  const shown = shouldReduceMotion ? formatNumber(target, decimals, separator) : displayValue;
+
   return (
     <span ref={ref} className={className}>
       {prefix}
-      {displayValue}
+      {shown}
       {suffix}
     </span>
   );

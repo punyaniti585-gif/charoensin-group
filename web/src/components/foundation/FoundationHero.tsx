@@ -348,11 +348,11 @@ function WordRotator({ words, tail, reduce, start }: { words: string[]; tail: st
 function Counter({ to, delay, reduce }: { to: number; delay: number; reduce: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true });
-  const [n, setN] = useState(reduce ? to : 0);
+  const [count, setN] = useState(0);
+  const n = reduce ? to : count;
 
   useEffect(() => {
-    if (reduce) return setN(to);
-    if (!seen) return;
+    if (reduce || !seen) return;
     const ctl = animate(0, to, { duration: 1.8, delay, ease: luxEase, onUpdate: (v) => setN(Math.round(v)) });
     return () => ctl.stop();
   }, [seen, to, delay, reduce]);
