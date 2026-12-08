@@ -34,10 +34,10 @@ export default function FoundationMissionStack() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const advance = useCallback(() => setActive((a) => (a + 1) % N), []);
-  const auto = useAutoPlay<HTMLElement>({ onAdvance: advance });
+  const { ref: autoRef, progress: autoProgress, reset: resetAuto, enabled: autoEnabled, stopped: autoStopped, toggle: toggleAuto, hoverProps } = useAutoPlay<HTMLElement>({ onAdvance: advance });
   const go = (i: number) => {
     setActive(((i % N) + N) % N);
-    auto.reset();
+    resetAuto();
   };
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
@@ -46,7 +46,7 @@ export default function FoundationMissionStack() {
 
   return (
     <section
-      ref={auto.ref}
+      ref={autoRef}
       id="foundation-mission"
       aria-labelledby="foundation-mission-title"
       className="scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-[#C8A96A]/30 bg-[#FAF8F3] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
@@ -63,10 +63,16 @@ export default function FoundationMissionStack() {
             role="tablist"
             aria-label={c.mission.eyebrow}
             className="mt-8 flex flex-col gap-2"
-            {...auto.hoverProps}
+            {...hoverProps}
             onKeyDown={(e) => {
-              if (e.key === "ArrowDown" || e.key === "ArrowRight") (e.preventDefault(), go(active + 1));
-              if (e.key === "ArrowUp" || e.key === "ArrowLeft") (e.preventDefault(), go(active - 1));
+              if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+                e.preventDefault();
+                go(active + 1);
+              }
+              if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+                e.preventDefault();
+                go(active - 1);
+              }
             }}
           >
             {PILLARS.map((p, i) => {
@@ -93,8 +99,8 @@ export default function FoundationMissionStack() {
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
                     />
                   )}
-                  {on && auto.enabled && !auto.stopped && (
-                    <motion.span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#C8A96A]" style={{ scaleX: auto.progress }} />
+                  {on && autoEnabled && !autoStopped && (
+                    <motion.span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#C8A96A]" style={{ scaleX: autoProgress }} />
                   )}
                   <span className="relative font-kanit text-base font-light sm:text-lg">{c.impact.pillars[i].name}</span>
                   <span className={`relative shrink-0 whitespace-nowrap font-sarabun text-xs sm:text-sm ${on ? "text-[#C8A96A]" : "text-[#a28757]"}`}>{c.hero.pillars[i].area}</span>
@@ -105,7 +111,7 @@ export default function FoundationMissionStack() {
         </Reveal>
 
         {/* Stack */}
-        <div {...auto.hoverProps}>
+        <div {...hoverProps}>
           <div id="mission-panel" role="tabpanel" aria-labelledby={`mission-tab-${active}`} className="relative mx-auto aspect-[4/5] w-full max-w-[34rem] sm:aspect-[5/5]">
             {PILLARS.map((p, i) => {
               const depth = (i - active + N) % N;
@@ -160,15 +166,15 @@ export default function FoundationMissionStack() {
               <span className="text-[#111e46]">{active + 1}</span> / {N}
             </span>
             <div className="flex gap-2">
-              {auto.enabled && (
+              {autoEnabled && (
                 <button
                   type="button"
-                  aria-label={auto.stopped ? c.autoplay.play : c.autoplay.pause}
-                  aria-pressed={auto.stopped}
-                  onClick={auto.toggle}
+                  aria-label={autoStopped ? c.autoplay.play : c.autoplay.pause}
+                  aria-pressed={autoStopped}
+                  onClick={toggleAuto}
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-[#111e46]/15 text-[#111e46]/70 transition-colors hover:border-[#C8A96A] hover:text-[#a28757]"
                 >
-                  {auto.stopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+                  {autoStopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
                 </button>
               )}
               <button

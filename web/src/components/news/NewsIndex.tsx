@@ -206,7 +206,7 @@ function OrbitalHero() {
           exit={{ opacity: 0 }}
           transition={{ opacity: { duration: 1.1, ease: "easeInOut" }, scale: { duration: 6, ease: "easeOut" } }}
         >
-          <Image src={story.image} alt="" fill priority={cur === 0} sizes="100vw" className="object-cover" />
+          <Image src={story.image} alt={t(story.title)} fill loading={cur === 0 ? "eager" : "lazy"} sizes="100vw" className="object-cover" />
         </motion.div>
       </AnimatePresence>
       {/* Warm scrims for legibility */}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
@@ -40,11 +40,6 @@ export default function ManifestoSection() {
   const s = manifestoStats[active];
   const statCopy = t.stats[active];
   const next = () => setActive((i) => (i + 1) % manifestoStats.length);
-
-  // Reduced motion: no auto-cycle at all (dots still work)
-  useEffect(() => {
-    if (reduce) setActive(0);
-  }, [reduce]);
 
   return (
     <section aria-labelledby="manifesto-title" className="relative bg-[#FAF8F3] py-10 sm:py-14 lg:py-16">

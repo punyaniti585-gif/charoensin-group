@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
+import { useMounted } from "@/lib/use-mounted";
 import type { HeroPillar } from "./hero-data";
 import { useHomeCopy, useT } from "@/i18n";
 
@@ -33,13 +34,11 @@ type Props = {
 export default function PillarModal({ pillar, origin, trigger, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const { t, name } = useT();
   const pillarCopy = useHomeCopy().hero.pillars[pillar.id];
   const [shown, setShown] = useState(false); // backdrop + content state
   const closing = useRef(false);
-
-  useEffect(() => setMounted(true), []);
 
   /** Transform that maps the final panel onto the clicked card */
   const fromCard = useCallback(() => {

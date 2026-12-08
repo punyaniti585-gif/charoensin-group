@@ -40,7 +40,8 @@ http
     if (!fs.existsSync(file)) {
       const notFound = path.join(root, "404.html");
       res.writeHead(404, { "Content-Type": types[".html"] });
-      fs.existsSync(notFound) ? fs.createReadStream(notFound).pipe(res) : res.end("Not found");
+      if (fs.existsSync(notFound)) fs.createReadStream(notFound).pipe(res);
+      else res.end("Not found");
       return;
     }
     const type = types[path.extname(file).toLowerCase()] || "application/octet-stream";

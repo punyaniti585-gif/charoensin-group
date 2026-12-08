@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import {
   DEFAULT_LANGUAGE,
@@ -22,23 +22,24 @@ function applyDocumentLang(code: LanguageCode) {
  * instance (Navbar, drawer, full-screen menu, translated sections) through a
  * window event. The static HTML is Thai; the saved choice applies on mount.
  */
-export function useLanguage() {
-  const [lang, setLangState] = useState<LanguageCode>(DEFAULT_LANGUAGE);
+function subscribeLanguage(onChange: () => void) {
+  window.addEventListener(LANGUAGE_EVENT, onChange);
+  window.addEventListener("storage", onChange); // changed in another tab
+  return () => {
+    window.removeEventListener(LANGUAGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+const readLanguage = (): LanguageCode => toLanguageCode(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)) ?? DEFAULT_LANGUAGE;
+const readServerLanguage = (): LanguageCode => DEFAULT_LANGUAGE;
 
-  useEffect(() => {
-    const saved = toLanguageCode(window.localStorage.getItem(LANGUAGE_STORAGE_KEY));
-    if (saved) {
-      setLangState(saved);
-      applyDocumentLang(saved);
-    }
-    const onChange = (e: Event) => setLangState((e as CustomEvent<LanguageCode>).detail);
-    window.addEventListener(LANGUAGE_EVENT, onChange);
-    return () => window.removeEventListener(LANGUAGE_EVENT, onChange);
-  }, []);
+export function useLanguage() {
+  const lang = useSyncExternalStore(subscribeLanguage, readLanguage, readServerLanguage);
+
+  useEffect(() => applyDocumentLang(lang), [lang]);
 
   const setLang = useCallback((code: LanguageCode) => {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-    setLangState(code);
     applyDocumentLang(code);
     window.dispatchEvent(new CustomEvent<LanguageCode>(LANGUAGE_EVENT, { detail: code }));
   }, []);

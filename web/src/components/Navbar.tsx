@@ -68,6 +68,11 @@ export default function Navbar() {
         ? second.getBoundingClientRect().top <= barBottom
         : window.scrollY > window.innerHeight * 0.85;
       setCollapsed(next);
+      // The top-bar dropdowns fold away with the bar
+      if (next) {
+        setCareersOpen(false);
+        setContactOpen(false);
+      }
     };
     const handleScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -86,16 +91,14 @@ export default function Navbar() {
   // full-screen opening) and slide it in once the visitor scrolls into Act 2.
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const [homeHidden, setHomeHidden] = useState(isHome);
+  const [pastHeroIntro, setPastHeroIntro] = useState(false);
+  const homeHidden = isHome && !pastHeroIntro;
   useEffect(() => {
-    if (!isHome) {
-      setHomeHidden(false);
-      return;
-    }
+    if (!isHome) return;
     let frame = 0;
     const update = () => {
       frame = 0;
-      setHomeHidden(window.scrollY <= window.innerHeight * 0.45);
+      setPastHeroIntro(window.scrollY > window.innerHeight * 0.45);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -109,14 +112,6 @@ export default function Navbar() {
       window.removeEventListener("resize", onScroll);
     };
   }, [isHome]);
-
-  // Close the top-bar dropdown when the bar folds away
-  useEffect(() => {
-    if (collapsed) {
-      setCareersOpen(false);
-      setContactOpen(false);
-    }
-  }, [collapsed]);
 
   const toggleMobileSubmenu = (id: string) => {
     setMobileExpanded((prev) => ({ ...prev, [id]: !prev[id] }));

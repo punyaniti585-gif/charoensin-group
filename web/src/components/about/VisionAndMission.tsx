@@ -143,7 +143,7 @@ export default function VisionAndMission() {
                 transition={reduce ? undefined : { duration: 6, ease: "easeInOut", repeat: Infinity }}
               >
                 <motion.div variants={figure} className="absolute inset-0 origin-bottom">
-                  <Image src={CUTOUT} alt={v.imageAlt} fill priority sizes="(min-width: 1024px) 560px, 90vw" className="object-contain object-bottom" />
+                  <Image src={CUTOUT} alt={v.imageAlt} fill loading="eager" sizes="(min-width: 1024px) 560px, 90vw" className="object-contain object-bottom" />
                 </motion.div>
               </motion.div>
             </motion.div>

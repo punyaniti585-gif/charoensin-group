@@ -15,7 +15,7 @@ const BANNER_IMAGE = "/img/Modern Chareonsin Group Entrance.jpg";
 export function ContactHero() {
   const c = useContactCopy().contact.hero;
   return (
-    <PhotoCard image={HERO_IMAGE} priority labelledBy="contact-hero-title">
+    <PhotoCard image={HERO_IMAGE} eager labelledBy="contact-hero-title">
       <div className="flex min-h-[18rem] flex-col items-center justify-end px-6 pb-10 pt-24 text-center sm:min-h-[24rem] sm:pb-14 lg:min-h-[28rem]">
         <Eyebrow light>{c.eyebrow}</Eyebrow>
         <h1 id="contact-hero-title" className="mt-4 font-kanit text-[clamp(2.4rem,6vw,4.5rem)] font-normal leading-[1.08] tracking-tight">

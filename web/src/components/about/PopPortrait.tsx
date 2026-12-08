@@ -18,7 +18,7 @@ export default function PopPortrait({
   alt,
   className = "w-32",
   sizes = "160px",
-  priority = false,
+  eager = false,
   lift = false,
 }: {
   src: string;
@@ -26,7 +26,7 @@ export default function PopPortrait({
   /** width utility (height follows the 1 : 1.38 ratio) */
   className?: string;
   sizes?: string;
-  priority?: boolean;
+  eager?: boolean;
   /** hover / active: the figure rises 6px (transform only), as on V.3 */
   lift?: boolean;
 }) {
@@ -38,7 +38,7 @@ export default function PopPortrait({
         alt={alt}
         fill
         sizes={sizes}
-        priority={priority}
+        loading={eager ? "eager" : "lazy"}
         className={`object-contain object-bottom transition-transform duration-[600ms] ease-[cubic-bezier(.33,0,0,1)] motion-reduce:transition-none ${
           lift ? "-translate-y-1.5" : "translate-y-0"
         }`}

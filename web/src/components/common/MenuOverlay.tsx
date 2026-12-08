@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronDown, ChevronRight, X } from "lucide-react";
+import { useMounted } from "@/lib/use-mounted";
 import { brandAssets, businessCategories, navigationMenu } from "@/data/asset-map";
 import { companyHref } from "@/data/businesses-data";
 import { LANGUAGES } from "@/data/languages";
@@ -110,21 +111,20 @@ export default function MenuOverlay({
   /** Element to return focus to on close (the MENU button) */
   triggerRef?: React.RefObject<HTMLElement | null>;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [active, setActive] = useState(MENU[1]?.id ?? MENU[0].id);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [lang, setLang] = useLanguage();
   const tm = useMenuT();
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setMounted(true), []);
-
   // Lock page scroll, Esc to close, focus management
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
     const prevOverflow = html.style.overflow;
-    const prevFocus = document.activeElement as HTMLElement | null;
+    // Focus goes back to the MENU button (read now, while it is mounted) or to whatever had it
+    const returnFocus = triggerRef?.current ?? (document.activeElement as HTMLElement | null);
     html.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -133,7 +133,7 @@ export default function MenuOverlay({
       html.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(t);
-      (triggerRef?.current ?? prevFocus)?.focus?.();
+      returnFocus?.focus?.();
     };
   }, [open, onClose, triggerRef]);
 
