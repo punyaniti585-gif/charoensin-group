@@ -40,7 +40,7 @@ const ROWS = historyTimelineData.rows.filter(
   (r) => r.type === "content" && /^\d+$/.test(r.yearNumber ?? "") && Number(r.yearNumber) >= aboutV2Data.timelineFrom,
 );
 
-const PRESENT_IMAGE = "/img/Modern%20Chareonsin%20Group%20Entrance.jpg";
+const PRESENT_IMAGE = "/img/charoensin-group-entrance.webp";
 /** Scroll distance per era, in viewport heights */
 const STEP_VH = 60;
 /** Extra scroll after the last era before the pin releases */

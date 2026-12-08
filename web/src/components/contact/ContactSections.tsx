@@ -8,8 +8,8 @@ import { SITE_LINKS } from "@/data/site-links";
 import { contactChannels, mapLinkUrl, telHref } from "@/data/locations-data";
 import { Eyebrow, PhotoCard, Reveal, goldButton } from "./shared";
 
-const HERO_IMAGE = "/img/charoensin-building-hq.jpg";
-const BANNER_IMAGE = "/img/Modern Chareonsin Group Entrance.jpg";
+const HERO_IMAGE = "/img/charoensin-building-hq.webp";
+const BANNER_IMAGE = "/img/charoensin-group-entrance.webp";
 
 /** Photo hero: "ติดต่อเรา" */
 export function ContactHero() {

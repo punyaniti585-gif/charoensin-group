@@ -14,7 +14,7 @@ export const manifesto = {
   // V.1 stats lead (EXCELLENCE & INTEGRITY)
   story:
     "ด้วยเครื่องจักรที่ทันสมัยและทีมงานมืออาชีพ เราช่วยให้ธุรกิจของคู่ค้าและพันธมิตรดำเนินงานได้อย่างมีประสิทธิภาพ ลดการสูญเสีย และเติบโตอย่างยั่งยืน",
-  image: "/img/Modern%20Chareonsin%20Group%20Entrance.jpg",
+  image: "/img/charoensin-group-entrance.webp",
   imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน",
   imageLabel: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน",
   cta: { label: "รู้จักเรามากขึ้น", href: "/about" },
@@ -38,7 +38,7 @@ export const homeStats: HomeStat[] = [
 
 /** Section 2 showcase card — stats cycling over real photos (public/img) */
 export const manifestoStats = [
-  { value: "80", unit: "ปี", label: "ก่อตั้งมาแล้ว", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ", image: "/img/Modern%20Chareonsin%20Group%20Entrance.jpg", imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน", position: "center" },
+  { value: "80", unit: "ปี", label: "ก่อตั้งมาแล้ว", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ", image: "/img/charoensin-group-entrance.webp", imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน", position: "center" },
   { value: "16,890", unit: "ราย", label: "ลูกค้าของเรา", note: "ที่มอบความไว้วางใจในสินค้าและบริการ", image: "/img/businesses/chemical.webp", imageAlt: "ธุรกิจและอุตสาหกรรมในเครือเจริญสิน", position: "center" },
   { value: "1,390", unit: "คน", label: "พนักงานของเรา", note: "บุคลากรมืออาชีพที่ร่วมขับเคลื่อนองค์กร", image: "/img/about/vision.webp", imageAlt: "ทีมงานและบุคลากรของกลุ่มเจริญสิน", position: "center 30%" },
   { value: "99.90", unit: "%", label: "อัตราความพึงพอใจ", note: "มาตรฐานคุณภาพและความพึงพอใจสูงสุด", image: "/img/businesses/other.webp", imageAlt: "มาตรฐานคุณภาพและนวัตกรรม", position: "center 25%" },

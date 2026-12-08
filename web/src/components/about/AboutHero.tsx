@@ -256,7 +256,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
         {/* Top Part: Bright Full-Color Photo of Charoensin HQ */}
         <div className="relative w-full aspect-[4/3] xs:aspect-[16/11] overflow-hidden bg-[#FAF7F2]">
           <Image
-            src="/img/charoensin-building-hq.jpg"
+            src="/img/charoensin-building-hq.webp"
             alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน"
             fill
             loading="eager"
@@ -328,7 +328,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
             {/* Building photo, sepia-toned & multiplied into the cream base */}
             <div className="relative w-full h-full">
               <Image
-                src="/img/charoensin-building-hq.jpg"
+                src="/img/charoensin-building-hq.webp"
                 alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน (โทนครีมทอง)"
                 fill
                 loading="eager"
@@ -369,7 +369,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
               >
                 {/* Real Full-Color Building Photograph (Vibrant & Bright) */}
                 <Image
-                  src="/img/charoensin-building-hq.jpg"
+                  src="/img/charoensin-building-hq.webp"
                   alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน (ภาพถ่ายสีจริง)"
                   fill
                   loading="eager"

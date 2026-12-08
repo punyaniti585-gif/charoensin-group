@@ -100,7 +100,7 @@ export default function Footer() {
           className="absolute inset-0 pointer-events-none opacity-[0.08] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)]"
         >
           <Image
-            src="/img/charoensin-building-hq.jpg"
+            src="/img/charoensin-building-hq.webp"
             alt=""
             fill
             sizes="100vw"

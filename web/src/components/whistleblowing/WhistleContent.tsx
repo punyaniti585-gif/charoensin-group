@@ -30,7 +30,7 @@ import {
   primaryButton,
 } from "@/components/contact/shared";
 
-const HERO_IMAGE = "/img/Modern Chareonsin Group Entrance.jpg";
+const HERO_IMAGE = "/img/charoensin-group-entrance.webp";
 /** Stored as the related company when the report is about the group office */
 const GROUP_VALUE = "กลุ่มบริษัทเจริญสิน (ส่วนกลาง)";
 
