@@ -164,8 +164,6 @@ const en: Phrases = {
   "พลาย (Ply)": "Ply",
   "กาลาเวลา": "Galavela",
   "สมาร์ท เซนส์": "Smart Sense",
-  "ไฟน์ ฟู้ด แฟกเตอร์ (Premium)": "Fine Food Factor (Premium)",
-  "ไฟน์ ฟู้ด แฟกเตอร์": "Fine Food Factor",
   "ชับส์ (Chubs)": "Chubs",
   "ซีเอส ยูนิเทล เทคโนโลยี": "CS Unitel Technology",
   "ซีเอส ยูนิเทล": "CS Unitel",

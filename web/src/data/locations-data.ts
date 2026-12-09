@@ -231,16 +231,6 @@ export const companyLocations: CompanyLocation[] = [
     companyId: "caltree",
   },
   {
-    id: "chubs-rice-first",
-    group: "leather-footwear",
-    nameTh: "Chub's (ชับส์) Rice First",
-    nameEn: "Chub's Rice First",
-    address: "B1-5, 987 ถ.สุขุมวิท ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10280",
-    phone: "082 684 7189",
-    mapQuery: "Chub's Rice First B1-5 987 ถนนสุขุมวิท บางปูใหม่ เมืองสมุทรปราการ 10280",
-    companyId: "premium",
-  },
-  {
     id: "smart-sense",
     group: "other",
     nameTh: "บริษัท สมาร์ท เซนส์ อินดัสเตรียล ดีไซน์ จำกัด",

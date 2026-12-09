@@ -223,7 +223,6 @@ export const businessGroups: BusinessGroup[] = [
         status: "ready",
       },
       { id: "luigi-batani", slug: "luigi-batani", nameTh: "ลุยจิ บาตานี (LUIGI BATANI)", nameEn: "Luigi Batani", shortName: "ลุยจิ บาตานี", logo: "/img/logos/luigi-batani.png", status: "pending" },
-      { id: "premium", slug: "fine-food-factor", nameTh: "บริษัท ไฟน์ ฟู้ด แฟกเตอร์ จำกัด", nameEn: "Fine Food Factor Co., Ltd.", shortName: "ไฟน์ ฟู้ด แฟกเตอร์", logo: "/img/PREMIUM.jpg", status: "pending" },
     ],
   },
   {
