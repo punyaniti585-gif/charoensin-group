@@ -3,18 +3,19 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { Loader2, Pencil, Plus, Save } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
+import { fieldErrors, positionSchema } from "@/lib/admin/schemas";
 import { COMPANY_KEYS, formatDate, type CompanyKey, type JobPositionRow } from "@/lib/admin/types";
 import { useAdmin } from "./AdminShell";
-import { Badge, Card, Drawer, EmptyState, ErrorNote, Field, Spinner, btnGhost, btnPrimary, inputCls, tableCls, useLoad } from "./ui";
+import { Badge, Card, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
 
 /* job_positions (003). The public site lists rows where published = true,
    ordered by sort_order. The table has one text per field (no separate
    Thai / English columns) — write each field in the language the post uses. */
 
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,79}$/;
-
+/** /admin/careers/positions */
 export default function PositionsPanel() {
   const { userId } = useAdmin();
+  const toast = useToast();
   const load = useCallback(async () => {
     const { data, error } = await getSupabase().from("job_positions").select("*").order("sort_order", { ascending: true }).order("posted_at", { ascending: false });
     if (error) throw error;
@@ -24,14 +25,12 @@ export default function PositionsPanel() {
   const { data, error, loading, reload, setData } = useLoad(load);
   const [editing, setEditing] = useState<JobPositionRow | "new" | null>(null);
   const [toggling, setToggling] = useState<string | null>(null);
-  const [toggleError, setToggleError] = useState<string | null>(null);
 
   const upsertLocal = (row: JobPositionRow) =>
     setData((list) => (list.some((p) => p.id === row.id) ? list.map((p) => (p.id === row.id ? row : p)) : [...list, row]).sort((a, b) => a.sort_order - b.sort_order));
 
   const toggle = async (row: JobPositionRow) => {
     setToggling(row.id);
-    setToggleError(null);
     const { data: saved, error: err } = await getSupabase()
       .from("job_positions")
       .update({ published: !row.published, updated_by: userId })
@@ -39,28 +38,32 @@ export default function PositionsPanel() {
       .select()
       .single();
     setToggling(null);
-    if (err) return setToggleError(errorText(err));
+    if (err) return toast(false, errorText(err));
     upsertLocal(saved as JobPositionRow);
+    toast(true, `${row.published ? "ปิดรับสมัคร" : "เปิดรับสมัคร"}ตำแหน่ง ${row.title} แล้ว`);
   };
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-[#111e46]/60">ตำแหน่งที่ “เปิดรับ” จะแสดงบนหน้าร่วมงานกับเราทันที โดยไม่ต้อง build เว็บใหม่</p>
-        <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
-          <Plus className="h-4 w-4" aria-hidden /> เพิ่มตำแหน่งงาน
-        </button>
-      </div>
+      <PageHeader
+        title="ตำแหน่งงาน"
+        description="ตำแหน่งที่ “เปิดรับ” จะแสดงบนหน้าร่วมงานกับเราทันที โดยไม่ต้อง build เว็บใหม่"
+        actions={
+          <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
+            <Plus className="h-4 w-4" aria-hidden /> เพิ่มตำแหน่งงาน
+          </button>
+        }
+      />
 
-      {(error || toggleError) && (
+      {error && (
         <div className="mb-4">
-          <ErrorNote message={error ?? toggleError ?? ""} onRetry={error ? reload : undefined} />
+          <ErrorNote message={error} onRetry={reload} />
         </div>
       )}
 
       <Card className="overflow-hidden">
         {loading ? (
-          <Spinner />
+          <TableSkeleton columns={5} rows={4} />
         ) : !data ? null : data.length === 0 ? (
           <EmptyState title="ยังไม่มีตำแหน่งงาน" hint="กด “เพิ่มตำแหน่งงาน” เพื่อสร้างประกาศแรก" />
         ) : (
@@ -87,8 +90,8 @@ export default function PositionsPanel() {
                         {p.title}
                         {p.urgent && <Badge tone="red">ด่วน</Badge>}
                       </p>
-                      <p className="text-sm text-[#111e46]/55">{p.company_name}</p>
-                      <p className="text-[13px] text-[#111e46]/40">{p.slug}</p>
+                      <p className="text-sm text-[#0F172A]/55">{p.company_name}</p>
+                      <p className="text-[13px] text-[#0F172A]/40">{p.slug}</p>
                     </td>
                     <td className={`${tableCls.td} whitespace-nowrap text-sm`}>{formatDate(p.posted_at)}</td>
                     <td className={tableCls.td}>
@@ -131,6 +134,7 @@ export default function PositionsPanel() {
           onSaved={(row) => {
             upsertLocal(row);
             setEditing(null);
+            toast(true, `บันทึกตำแหน่ง ${row.title} แล้ว`);
           }}
         />
       )}
@@ -138,15 +142,9 @@ export default function PositionsPanel() {
   );
 }
 
-const lines = (v: string) =>
-  v
-    .split("\n")
-    .map((s) => s.trim())
-    .filter(Boolean);
-const orNull = (v: string) => v.trim() || null;
-
 function PositionForm({ row, nextOrder, onClose, onSaved }: { row: JobPositionRow | null; nextOrder: number; onClose: () => void; onSaved: (row: JobPositionRow) => void }) {
   const { userId } = useAdmin();
+  const toast = useToast();
   const [f, setF] = useState({
     slug: row?.slug ?? "",
     title: row?.title ?? "",
@@ -170,64 +168,31 @@ function PositionForm({ row, nextOrder, onClose, onSaved }: { row: JobPositionRo
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
 
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((s) => ({ ...s, [key]: value }));
   const text = (key: "title" | "company_name" | "employment_type" | "experience" | "education" | "salary" | "location" | "work_hours" | "map_query" | "eservice_url", max: number, placeholder?: string) => (
     <input value={f[key]} onChange={(e) => set(key, e.target.value)} maxLength={max} placeholder={placeholder} className={inputCls} />
   );
 
-  /** Same rules as the CHECK constraints in 003 */
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (!row && !SLUG_RE.test(f.slug)) e.slug = "ใช้ a–z, 0–9 และขีดกลาง (-) ยาว 2–80 ตัวอักษร ขึ้นต้นด้วยตัวอักษรหรือตัวเลข";
-    const title = f.title.trim().length;
-    if (title < 2 || title > 200) e.title = "กรอกชื่อตำแหน่ง 2–200 ตัวอักษร";
-    const company = f.company_name.trim().length;
-    if (company < 2 || company > 200) e.company_name = "กรอกชื่อบริษัท 2–200 ตัวอักษร";
-    if (f.eservice_url.trim() && !/^https:\/\//.test(f.eservice_url.trim())) e.eservice_url = "ลิงก์ต้องขึ้นต้นด้วย https://";
-    if (f.about.length > 4000) e.about = "ไม่เกิน 4,000 ตัวอักษร";
-    if (!/^-?\d{1,6}$/.test(f.sort_order.trim())) e.sort_order = "กรอกเป็นตัวเลขจำนวนเต็ม";
-    if (f.posted_at && !/^\d{4}-\d{2}-\d{2}$/.test(f.posted_at)) e.posted_at = "วันที่ไม่ถูกต้อง";
-    return e;
-  };
-
+  /** positionSchema sanitises and applies the same rules as the CHECK constraints in 003 */
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
-    const found = validate();
-    setErrors(found);
-    setFailure(null);
-    if (Object.keys(found).length > 0) return;
-
-    const payload = {
-      title: f.title.trim(),
-      company_key: f.company_key,
-      company_name: f.company_name.trim(),
-      urgent: f.urgent,
-      employment_type: orNull(f.employment_type),
-      experience: orNull(f.experience),
-      education: orNull(f.education),
-      salary: orNull(f.salary),
-      location: orNull(f.location),
-      work_hours: orNull(f.work_hours),
-      map_query: orNull(f.map_query),
-      responsibilities: lines(f.responsibilities),
-      qualifications: lines(f.qualifications),
-      about: orNull(f.about),
-      eservice_url: orNull(f.eservice_url),
-      posted_at: f.posted_at || null,
-      sort_order: Number(f.sort_order),
-      published: f.published,
-      updated_by: userId,
-    };
+    const parsed = positionSchema.safeParse(row ? { ...f, slug: row.slug } : f);
+    if (!parsed.success) {
+      setErrors(fieldErrors(parsed.error));
+      toast(false, "กรุณาตรวจสอบข้อมูลในช่องที่มีข้อความสีแดง");
+      return;
+    }
+    setErrors({});
+    const { slug, ...fields } = parsed.data;
+    const payload = { ...fields, updated_by: userId };
 
     setSaving(true);
     const table = getSupabase().from("job_positions");
-    const { data, error } = row
-      ? await table.update(payload).eq("id", row.id).select().single()
-      : await table.insert({ ...payload, slug: f.slug }).select().single();
+    // The slug is set once, on insert — applications and page links refer to it
+    const { data, error } = row ? await table.update(payload).eq("id", row.id).select().single() : await table.insert({ ...payload, slug }).select().single();
     setSaving(false);
-    if (error) return setFailure(errorText(error));
+    if (error) return toast(false, errorText(error));
     onSaved(data as JobPositionRow);
   };
 
@@ -238,7 +203,6 @@ function PositionForm({ row, nextOrder, onClose, onSaved }: { row: JobPositionRo
       onClose={onClose}
       footer={
         <>
-          {failure && <span className="mr-auto max-w-[60%] text-sm text-[#A3271B]">{failure}</span>}
           <button type="button" className={btnGhost} onClick={onClose}>
             ยกเลิก
           </button>
@@ -307,7 +271,7 @@ function PositionForm({ row, nextOrder, onClose, onSaved }: { row: JobPositionRo
           </Field>
         </div>
 
-        <div className="space-y-2 rounded-2xl border border-[#EADFC6] bg-white p-4">
+        <div className="space-y-2 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
           <label className="flex items-center gap-3 text-[15px]">
             <input type="checkbox" checked={f.urgent} onChange={(e) => set("urgent", e.target.checked)} className="h-4 w-4 accent-[#D4AF37]" />
             ติดป้าย “ด่วน”

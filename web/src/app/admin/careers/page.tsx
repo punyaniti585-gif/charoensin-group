@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import CareersAdmin from "@/components/admin/CareersAdmin";
+import ApplicationsPanel from "@/components/admin/ApplicationsPanel";
 
-export const metadata: Metadata = { title: "รับสมัครงาน" };
+export const metadata: Metadata = { title: "ใบสมัครงาน" };
 
-export default function AdminCareersPage() {
-  return <CareersAdmin />;
+export default function AdminApplicationsPage() {
+  return <ApplicationsPanel />;
 }

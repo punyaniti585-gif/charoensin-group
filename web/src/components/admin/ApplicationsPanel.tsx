@@ -3,15 +3,22 @@
 import { useCallback, useMemo, useState } from "react";
 import { Download, FileText, Loader2, Save, Search } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
+import { handlingSchema } from "@/lib/admin/schemas";
 import { APPLICATION_STATUSES, RESUME_BUCKET, formatDateTime, statusOf, type JobApplicationRow } from "@/lib/admin/types";
 import { useAdmin } from "./AdminShell";
-import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, Spinner, btnGhost, btnPrimary, inputCls, tableCls, useLoad } from "./ui";
+import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+
+const applicationSchema = handlingSchema(
+  APPLICATION_STATUSES.map((s) => s.value),
+  4000,
+);
 
 interface Loaded {
   applications: JobApplicationRow[];
   positions: { slug: string; title: string }[];
 }
 
+/** /admin/careers — job_applications: search, filter, detail, resume, status */
 /** How long a resume link stays valid. Short on purpose — the file is personal data. */
 const RESUME_LINK_SECONDS = 60;
 
@@ -56,11 +63,12 @@ export default function ApplicationsPanel() {
 
   return (
     <>
+      <PageHeader title="ใบสมัครงาน" description="ค้นหาและกรองใบสมัคร เปิดดูรายละเอียดและเรซูเม่ แล้วอัปเดตสถานะผู้สมัคร" />
       <Card className="mb-4 p-4">
         <div className="grid gap-3 md:grid-cols-[1fr_220px_180px]">
           <label className="relative block">
             <span className="sr-only">ค้นหา</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111e46]/40" aria-hidden />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F172A]/40" aria-hidden />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อ อีเมล เบอร์โทร หรือเลขที่ใบสมัคร" className={`${inputCls} pl-9`} />
           </label>
           <select aria-label="กรองตามตำแหน่ง" value={position} onChange={(e) => setPosition(e.target.value)} className={inputCls}>
@@ -90,7 +98,7 @@ export default function ApplicationsPanel() {
 
       <Card className="overflow-hidden">
         {loading ? (
-          <Spinner />
+          <TableSkeleton columns={6} />
         ) : !data ? null : rows.length === 0 ? (
           <EmptyState
             title={data.applications.length === 0 ? "ยังไม่มีใบสมัคร" : "ไม่พบใบสมัครตามเงื่อนไขที่เลือก"}
@@ -123,14 +131,14 @@ export default function ApplicationsPanel() {
                       <td className={`${tableCls.td} whitespace-nowrap font-garamond text-[16px]`}>{a.application_no}</td>
                       <td className={tableCls.td}>
                         <p>{a.full_name}</p>
-                        <p className="text-sm text-[#111e46]/55">{a.email}</p>
+                        <p className="text-sm text-[#0F172A]/55">{a.email}</p>
                       </td>
                       <td className={tableCls.td}>
                         <p>{a.position_title}</p>
-                        <p className="text-sm text-[#111e46]/55">{a.company}</p>
+                        <p className="text-sm text-[#0F172A]/55">{a.company}</p>
                       </td>
                       <td className={`${tableCls.td} whitespace-nowrap text-sm`}>{formatDateTime(a.created_at)}</td>
-                      <td className={tableCls.td}>{a.attachment_path ? <FileText className="h-4 w-4 text-[#B08D1E]" aria-label="มีไฟล์แนบ" /> : <span className="text-[#111e46]/35">—</span>}</td>
+                      <td className={tableCls.td}>{a.attachment_path ? <FileText className="h-4 w-4 text-[#B08D1E]" aria-label="มีไฟล์แนบ" /> : <span className="text-[#0F172A]/35">—</span>}</td>
                       <td className={tableCls.td}>
                         <Badge tone={s.tone}>{s.label}</Badge>
                       </td>
@@ -143,7 +151,7 @@ export default function ApplicationsPanel() {
         )}
       </Card>
       {data && rows.length > 0 && (
-        <p className="mt-3 text-sm text-[#111e46]/50">
+        <p className="mt-3 text-sm text-[#0F172A]/50">
           แสดง {rows.length} จาก {data.applications.length} รายการ
         </p>
       )}
@@ -155,10 +163,10 @@ export default function ApplicationsPanel() {
 
 function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; onClose: () => void; onSaved: (row: JobApplicationRow) => void }) {
   const { userId } = useAdmin();
+  const toast = useToast();
   const [status, setStatus] = useState(row.status);
   const [note, setNote] = useState(row.internal_note ?? "");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [fileBusy, setFileBusy] = useState<"view" | "download" | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
@@ -168,18 +176,19 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
 
   /** Only status, handled_by and internal_note are updatable (column-level grant in 003) */
   const save = async () => {
+    const parsed = applicationSchema.safeParse({ status, internal_note: note });
+    if (!parsed.success) return toast(false, parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
     setSaving(true);
-    setMessage(null);
     const { data, error } = await getSupabase()
       .from("job_applications")
-      .update({ status, internal_note: note.trim() || null, handled_by: userId })
+      .update({ ...parsed.data, handled_by: userId })
       .eq("id", row.id)
       .select()
       .single();
     setSaving(false);
-    if (error) return setMessage({ ok: false, text: errorText(error) });
+    if (error) return toast(false, errorText(error));
     onSaved(data as JobApplicationRow);
-    setMessage({ ok: true, text: "บันทึกแล้ว" });
+    toast(true, `บันทึกสถานะใบสมัคร ${row.application_no} แล้ว`);
   };
 
   /** The bucket is private: staff get a short-lived signed URL (policy "resumes: staff read"). */
@@ -216,7 +225,6 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
       onClose={onClose}
       footer={
         <>
-          {message && <span className={`mr-auto text-sm ${message.ok ? "text-[#1F6B3A]" : "text-[#A3271B]"}`}>{message.text}</span>}
           <button type="button" className={btnGhost} onClick={onClose}>
             ปิด
           </button>
@@ -242,11 +250,11 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
         </Detail>
         <Detail label="วันที่สมัคร">{formatDateTime(row.created_at)}</Detail>
         <Detail label="ภาษาหน้าเว็บ">{row.lang ?? "—"}</Detail>
-        <Detail label="แนะนำตัว">{row.message ? <p className="whitespace-pre-wrap">{row.message}</p> : <span className="text-[#111e46]/40">ไม่ได้ระบุ</span>}</Detail>
+        <Detail label="แนะนำตัว">{row.message ? <p className="whitespace-pre-wrap">{row.message}</p> : <span className="text-[#0F172A]/40">ไม่ได้ระบุ</span>}</Detail>
         <Detail label="เรซูเม่">
           {row.attachment_path ? (
             <div>
-              <p className="mb-2 break-all text-sm text-[#111e46]/65">{row.attachment_name || row.attachment_path}</p>
+              <p className="mb-2 break-all text-sm text-[#0F172A]/65">{row.attachment_name || row.attachment_path}</p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={btnGhost} onClick={() => openResume("view")} disabled={fileBusy !== null}>
                   {fileBusy === "view" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
@@ -257,7 +265,7 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
                   ดาวน์โหลด
                 </button>
               </div>
-              <p className="mt-2 text-[13px] text-[#111e46]/50">ลิงก์มีอายุ {RESUME_LINK_SECONDS} วินาที และสร้างใหม่ทุกครั้งที่กด</p>
+              <p className="mt-2 text-[13px] text-[#0F172A]/50">ลิงก์มีอายุ {RESUME_LINK_SECONDS} วินาที และสร้างใหม่ทุกครั้งที่กด</p>
               {blockedUrl && (
                 <p className="mt-2 text-sm">
                   เบราว์เซอร์บล็อกหน้าต่างใหม่ —{" "}
@@ -269,12 +277,12 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
               {fileError && <p className="mt-2 text-sm text-[#A3271B]">{fileError}</p>}
             </div>
           ) : (
-            <span className="text-[#111e46]/40">ไม่ได้แนบไฟล์</span>
+            <span className="text-[#0F172A]/40">ไม่ได้แนบไฟล์</span>
           )}
         </Detail>
       </dl>
 
-      <div className="mt-6 space-y-4 rounded-2xl border border-[#EADFC6] bg-white p-4">
+      <div className="mt-6 space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
         <Field label="สถานะผู้สมัคร">
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputCls}>
             {!known && <option value={status}>{status} (ค่าเดิมในฐานข้อมูล)</option>}
@@ -288,7 +296,7 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
         <Field label="บันทึกภายใน" hint="เห็นเฉพาะเจ้าหน้าที่ ไม่แสดงต่อผู้สมัคร (ไม่เกิน 4,000 ตัวอักษร)">
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={4000} rows={4} className={inputCls} />
         </Field>
-        <p className="text-[13px] text-[#111e46]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>
+        <p className="text-[13px] text-[#0F172A]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>
       </div>
     </Drawer>
   );

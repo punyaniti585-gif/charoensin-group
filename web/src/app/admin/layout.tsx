@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AdminShell from "@/components/admin/AdminShell";
+import "@/components/admin/admin.css";
 
 export const metadata: Metadata = {
   title: { default: "ระบบหลังบ้าน | Charoensin Group", template: "%s | CSG Back Office" },

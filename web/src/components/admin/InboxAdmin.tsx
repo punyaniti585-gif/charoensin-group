@@ -15,8 +15,9 @@ import {
   type ContactRow,
   type StatusOption,
 } from "@/lib/admin/types";
+import { handlingSchema } from "@/lib/admin/schemas";
 import { useAdmin } from "./AdminShell";
-import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, Spinner, Tabs, btnGhost, btnPrimary, inputCls, tableCls, useLoad } from "./ui";
+import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
 
 /* /admin/inbox — contact_submissions (admin + assistant) and
    complaint_submissions (admin ONLY — see the RLS policies in 001). The
@@ -51,7 +52,7 @@ export default function InboxAdmin() {
         <Card className="px-6 py-12 text-center">
           <Lock className="mx-auto h-9 w-9 text-[#D4AF37]" aria-hidden />
           <p className="mt-3 font-kanit text-lg">เรื่องร้องเรียนเปิดดูได้เฉพาะผู้ดูแลระบบ</p>
-          <p className="mx-auto mt-1 max-w-md text-[15px] text-[#111e46]/60">ข้อมูลส่วนนี้เป็นความลับเพื่อคุ้มครองผู้แจ้งเบาะแส บัญชีของคุณไม่มีสิทธิ์เข้าถึง หากจำเป็นต้องใช้งานกรุณาติดต่อผู้ดูแลระบบ</p>
+          <p className="mx-auto mt-1 max-w-md text-[15px] text-[#0F172A]/60">ข้อมูลส่วนนี้เป็นความลับเพื่อคุ้มครองผู้แจ้งเบาะแส บัญชีของคุณไม่มีสิทธิ์เข้าถึง หากจำเป็นต้องใช้งานกรุณาติดต่อผู้ดูแลระบบ</p>
         </Card>
       )}
     </>
@@ -78,7 +79,7 @@ function StatusFilter<T extends string>({ value, onChange, options, total, shown
           </option>
         ))}
       </select>
-      <span className="text-sm text-[#111e46]/50">
+      <span className="text-sm text-[#0F172A]/50">
         แสดง {shown} จาก {total} รายการ
       </span>
     </div>
@@ -108,25 +109,29 @@ function HandlingForm<T extends string, R extends Handled>({
   children: ReactNode;
 }) {
   const { userId } = useAdmin();
+  const toast = useToast();
   const [status, setStatus] = useState(row.status);
   const [note, setNote] = useState(row.internal_note ?? "");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const dirty = status !== row.status || note.trim() !== (row.internal_note ?? "");
 
   const save = async () => {
+    const parsed = handlingSchema(
+      options.map((o) => o.value),
+      noteMax,
+    ).safeParse({ status, internal_note: note });
+    if (!parsed.success) return toast(false, parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
     setSaving(true);
-    setMessage(null);
     const { data, error } = await getSupabase()
       .from(table)
-      .update({ status, internal_note: note.trim() || null, handled_by: userId })
+      .update({ ...parsed.data, handled_by: userId })
       .eq("id", row.id)
       .select()
       .single();
     setSaving(false);
-    if (error) return setMessage({ ok: false, text: errorText(error) });
+    if (error) return toast(false, errorText(error));
     onSaved(data as R);
-    setMessage({ ok: true, text: "บันทึกแล้ว" });
+    toast(true, `บันทึกสถานะ ${subtitle.split(" · ")[0]} แล้ว`);
   };
 
   return (
@@ -136,7 +141,6 @@ function HandlingForm<T extends string, R extends Handled>({
       onClose={onClose}
       footer={
         <>
-          {message && <span className={`mr-auto text-sm ${message.ok ? "text-[#1F6B3A]" : "text-[#A3271B]"}`}>{message.text}</span>}
           <button type="button" className={btnGhost} onClick={onClose}>
             ปิด
           </button>
@@ -148,7 +152,7 @@ function HandlingForm<T extends string, R extends Handled>({
       }
     >
       <dl className="divide-y divide-[#F1E9D6]">{children}</dl>
-      <div className="mt-6 space-y-4 rounded-2xl border border-[#EADFC6] bg-white p-4">
+      <div className="mt-6 space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
         <Field label="สถานะ">
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputCls}>
             {options.map((s) => (
@@ -161,7 +165,7 @@ function HandlingForm<T extends string, R extends Handled>({
         <Field label="บันทึกภายใน" hint={`เห็นเฉพาะเจ้าหน้าที่ (ไม่เกิน ${noteMax.toLocaleString()} ตัวอักษร)`}>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={noteMax} rows={4} className={inputCls} />
         </Field>
-        <p className="text-[13px] text-[#111e46]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>
+        <p className="text-[13px] text-[#0F172A]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>
       </div>
     </Drawer>
   );
@@ -204,7 +208,7 @@ function ContactsPanel() {
       )}
       <Card className="overflow-hidden">
         {loading ? (
-          <Spinner />
+          <TableSkeleton columns={5} />
         ) : !data ? null : rows.length === 0 ? (
           <EmptyState title={data.length === 0 ? "ยังไม่มีข้อความ" : "ไม่พบข้อความในสถานะนี้"} hint={data.length === 0 ? "ข้อความจากหน้าติดต่อเราจะแสดงที่นี่" : undefined} />
         ) : (
@@ -227,11 +231,11 @@ function ContactsPanel() {
                       <td className={`${tableCls.td} whitespace-nowrap font-garamond text-[16px]`}>{r.ticket_no}</td>
                       <td className={tableCls.td}>
                         <p className={r.status === "new" ? "font-semibold" : undefined}>{r.full_name}</p>
-                        <p className="text-sm text-[#111e46]/55">{r.company || r.email}</p>
+                        <p className="text-sm text-[#0F172A]/55">{r.company || r.email}</p>
                       </td>
                       <td className={tableCls.td}>
                         <p>{CONTACT_SUBJECT_LABEL[r.subject] ?? r.subject}</p>
-                        <p className="line-clamp-1 max-w-[320px] text-sm text-[#111e46]/55">{r.message}</p>
+                        <p className="line-clamp-1 max-w-[320px] text-sm text-[#0F172A]/55">{r.message}</p>
                       </td>
                       <td className={`${tableCls.td} whitespace-nowrap text-sm`}>{formatDateTime(r.created_at)}</td>
                       <td className={tableCls.td}>
@@ -310,7 +314,7 @@ function ComplaintsPanel() {
       )}
       <Card className="overflow-hidden">
         {loading ? (
-          <Spinner />
+          <TableSkeleton columns={5} />
         ) : !data ? null : rows.length === 0 ? (
           <EmptyState title={data.length === 0 ? "ยังไม่มีเรื่องร้องเรียน" : "ไม่พบเรื่องร้องเรียนในสถานะนี้"} />
         ) : (
@@ -333,7 +337,7 @@ function ComplaintsPanel() {
                       <td className={`${tableCls.td} whitespace-nowrap font-garamond text-[16px]`}>{r.ticket_no}</td>
                       <td className={tableCls.td}>
                         <p className={r.status === "new" ? "font-semibold" : undefined}>{COMPLAINT_TYPE_LABEL[r.complaint_type] ?? r.complaint_type}</p>
-                        <p className="text-sm text-[#111e46]/55">{r.related_company || "ไม่ระบุบริษัท"}</p>
+                        <p className="text-sm text-[#0F172A]/55">{r.related_company || "ไม่ระบุบริษัท"}</p>
                       </td>
                       <td className={tableCls.td}>{r.is_anonymous ? <Badge tone="gray">ไม่ระบุตัวตน</Badge> : r.reporter_name}</td>
                       <td className={`${tableCls.td} whitespace-nowrap text-sm`}>{formatDateTime(r.created_at)}</td>
