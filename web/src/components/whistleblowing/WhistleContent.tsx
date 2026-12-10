@@ -30,7 +30,7 @@ import {
   primaryButton,
 } from "@/components/contact/shared";
 
-const HERO_IMAGE = "/img/Modern Chareonsin Group Entrance.jpg";
+const HERO_IMAGE = "/img/charoensin-group-entrance.webp";
 /** Stored as the related company when the report is about the group office */
 const GROUP_VALUE = "กลุ่มบริษัทเจริญสิน (ส่วนกลาง)";
 
@@ -62,7 +62,7 @@ const EMPTY = {
 export function WhistleHero() {
   const c = useContactCopy().whistle.hero;
   return (
-    <PhotoCard image={HERO_IMAGE} priority labelledBy="whistle-hero-title">
+    <PhotoCard image={HERO_IMAGE} eager labelledBy="whistle-hero-title">
       <Link
         href={SITE_LINKS.contact}
         className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full font-kanit text-sm text-white/85 transition-colors hover:text-[#E2CB9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:left-8 sm:top-7"

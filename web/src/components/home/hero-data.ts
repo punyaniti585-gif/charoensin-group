@@ -18,7 +18,7 @@ export const heroCopy = {
   emblem: "/img/80th-anniversary-gold.png",
   /** Main frame (Act 1 full-bleed → Act 2 framed) */
   /** HQ entrance (file name has spaces → URL-encoded so it always loads) */
-  frameImage: "/img/Modern%20Chareonsin%20Group%20Entrance.jpg",
+  frameImage: "/img/charoensin-group-entrance.webp",
   frameAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน",
   /** Act 2 heading */
   eyebrow: "Our Businesses",

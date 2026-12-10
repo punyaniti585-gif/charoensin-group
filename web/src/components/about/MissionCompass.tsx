@@ -17,7 +17,7 @@ import "./mission-compass.css";
    React never re-renders per frame; transform / opacity only.
    ========================================================================== */
 
-const N = 6, CX = 800, CY = 580, VBH = 1160, RO = 300, RIN = 118, RING = 342;
+const N = 6, CX = 800, CY = 580, RO = 300, RIN = 118, RING = 342;
 /* Desktop viewBox is cropped to the dial (ring + ticks + lead dots), so the
    dial fills the box: 1600 × 800 units, top edge at CY − 400. */
 const VB_CROP_H = 800, VB_Y = CY - VB_CROP_H / 2;
@@ -101,7 +101,9 @@ export default function MissionCompass() {
 
   /* latest copy for the imperative loop */
   const textRef = useRef({ items, dir: (d: string) => tf("ทิศ {d}", { d }) });
-  textRef.current = { items, dir: (d: string) => tf("ทิศ {d}", { d }) };
+  useEffect(() => {
+    textRef.current = { items, dir: (d: string) => tf("ทิศ {d}", { d }) };
+  }, [items, tf]);
   const activeRef = useRef(-1);
   const goToRef = useRef<(k: number) => void>(() => {});
 

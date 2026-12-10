@@ -1,0 +1,52 @@
+/* /careers — benefits marquee. Transform-only, so it stays on the compositor. */
+
+.careers-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.careers-marquee__track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+  animation: careers-marquee 46s linear infinite;
+  will-change: transform;
+}
+
+.careers-marquee__track--reverse {
+  animation-direction: reverse;
+  animation-duration: 54s;
+}
+
+.careers-marquee:hover .careers-marquee__track,
+.careers-marquee:focus-within .careers-marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes careers-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Reduced motion: no scrolling strip — the chips wrap into a static grid and
+   the duplicated half (there only to make the loop seamless) is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .careers-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .careers-marquee__track {
+    width: auto;
+    flex-wrap: wrap;
+    animation: none;
+  }
+  .careers-marquee__dup {
+    display: none;
+  }
+}

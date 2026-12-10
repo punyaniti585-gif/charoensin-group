@@ -108,10 +108,7 @@ export default function HeroStage() {
   /** Act 2 card expanded into the centred detail card */
   const [openPillar, setOpenPillar] = useState<{ index: number; rect: DOMRect; trigger: HTMLElement } | null>(null);
   const closePillar = React.useCallback(() => setOpenPillar(null), []);
-  const skipIntro = useRef<() => void>(() => {});
-  skipIntro.current = () => {
-    if (!introDone) setIntroDone(true);
-  };
+  const skipIntro = React.useCallback(() => setIntroDone(true), []);
 
   // F5 / reload / back-forward: always start at the top and replay the intro.
   // (Runs before the scroll-stage effect below so it measures from the top.)
@@ -237,7 +234,7 @@ export default function HeroStage() {
       if (!force && Math.abs(p - lastP) < 0.0005) return;
       lastP = p;
       // Scrolling during the intro → finish it at once (never blocks the page)
-      if (p > 0.02) skipIntro.current();
+      if (p > 0.02) skipIntro();
 
       // Act 1 type: ease down 40px and fade
       const e1 = easeOut(range(p, 0, 0.32));
@@ -308,7 +305,7 @@ export default function HeroStage() {
       window.removeEventListener("resize", onResize);
       ro.disconnect();
     };
-  }, [reduce]);
+  }, [reduce, skipIntro]);
 
   return (
     <section

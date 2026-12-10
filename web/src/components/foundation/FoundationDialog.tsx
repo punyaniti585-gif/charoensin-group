@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
+import { useMounted } from "@/lib/use-mounted";
 import { luxEase } from "@/components/home/motion";
 
 /**
@@ -28,8 +29,7 @@ export default function FoundationDialog({
 }) {
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
   const keyRef = useRef(onKey);
   useEffect(() => {
     keyRef.current = onKey;

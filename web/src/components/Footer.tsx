@@ -61,8 +61,8 @@ const footerSections = [
     title: "ติดต่อเรา & ร่วมงาน",
     links: [
       { label: "ติดต่อกลุ่มบริษัทเจริญสิน", href: "/contact/", isExternal: false },
-      { label: "ร่วมงานกับเรา (Careers)", href: "https://csgok.sfinsulations.com/mycareer2026/", isExternal: true },
-      { label: "นโยบายการบริหารงานบุคคล", href: "https://csgok.sfinsulations.com/compliant_hr_2026/", isExternal: true },
+      { label: "ร่วมงานกับเรา (Careers)", href: "/careers/", isExternal: false },
+      { label: "นโยบายการบริหารงานบุคคล", href: "/careers/#policy", isExternal: false },
       { label: "จรรยาบรรณธุรกิจและคู่ค้า", href: "https://csgok.sfinsulations.com/codeofconduct/", isExternal: true },
       { label: "แจ้งเรื่องร้องเรียน / ธรรมาภิบาล", href: "/whistleblowing/", isExternal: false },
     ],
@@ -72,9 +72,10 @@ const footerSections = [
     links: [
       { label: "ข่าวสารและกิจกรรม", href: "/news/", isExternal: false },
       { label: "Facebook: Charoensin Group", href: "https://www.facebook.com/CharoensinGroup/", isExternal: true },
-      { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "#org-pdpa", isExternal: false },
+      // No PDPA page yet — lands on the governance documents tab.
+      { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "/downloads/#governance", isExternal: false },
       { label: "นโยบายการใช้ AI", href: "https://csgok.sfinsulations.com/ai-policy2/", isExternal: true },
-      { label: "เงื่อนไขการใช้งานเว็บไซต์", href: "#terms", isExternal: false },
+      // TODO: "เงื่อนไขการใช้งานเว็บไซต์" has no page or document yet — add the link back when it exists.
     ],
   },
 ];
@@ -99,7 +100,7 @@ export default function Footer() {
           className="absolute inset-0 pointer-events-none opacity-[0.08] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)]"
         >
           <Image
-            src="/img/charoensin-building-hq.jpg"
+            src="/img/charoensin-building-hq.webp"
             alt=""
             fill
             sizes="100vw"
@@ -140,7 +141,7 @@ export default function Footer() {
               </p>
 
               <ul className="mt-7 flex items-center gap-3">
-                {socials.map((s) => (
+                {socials.filter((s) => s.href !== "#").map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}

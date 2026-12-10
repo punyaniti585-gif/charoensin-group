@@ -150,17 +150,6 @@ export const newsItems: NewsItem[] = [
     highlights: ["ส่งเสริมการศึกษาของเด็กในพื้นที่ห่างไกล", "สนับสนุนคุณภาพชีวิตของชุมชนและสังคม"],
     externalUrl: "https://csgok.sfinsulations.com/wongcharoensinfoundation2026/",
   },
-  {
-    id: "n-007",
-    slug: "charoensin",
-    title: "เจริญสิน",
-    category: "ความยั่งยืน",
-    date: "2026-10-14",
-    excerpt: "เจริญสิน",
-    content: ["เจริญสินดำเนินกิจกรรมเพื่อชุมชนและสังคมอย่างต่อเนื่อง โดยเฉพาะการส่งเสริมการศึกษาและคุณภาพชีวิตของเด็กในพื้นที่ห่างไกล", "ติดตามกิจกรรมทั้งหมดของมูลนิธิได้ที่หน้ามูลนิธิ"],
-    image: "/img/businesses/tile-realestate.webp",
-    externalUrl: "https://csgok.sfinsulations.com/wongcharoensinfoundation2026/",
-  },
 ];
 
 /** All news, newest first */

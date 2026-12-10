@@ -44,13 +44,12 @@ const VIEW = { x: 386, y: 24, w: 1046, h: 786 };
 const ZMIN = 1;
 const ZMAX = 3.5;
 const BAR_H = 64; // desktop: room for the centred country bar
-const PAD = 14;
 
 type Key = (typeof ATLAS_ZONES)[number]["key"];
 
 /** Per-country card data: capital (V.3), its coordinates and a local photo */
 const INFO: Record<string, { code: string; en: string; city: string; lat: number; lon: number; image: string }> = {
-  th: { code: "TH", en: "Thailand", city: "Bangkok", lat: 13.7563, lon: 100.5018, image: "/img/Modern%20Chareonsin%20Group%20Entrance.jpg" },
+  th: { code: "TH", en: "Thailand", city: "Bangkok", lat: 13.7563, lon: 100.5018, image: "/img/charoensin-group-entrance.webp" },
   cn: { code: "CN", en: "China", city: "Beijing", lat: 39.9042, lon: 116.4074, image: "/img/businesses/leather.webp" },
   kr: { code: "KR", en: "South Korea", city: "Seoul", lat: 37.5665, lon: 126.978, image: "/img/businesses/textile.webp" },
   jp: { code: "JP", en: "Japan", city: "Tokyo", lat: 35.6762, lon: 139.6503, image: "/img/businesses/chemical.webp" },

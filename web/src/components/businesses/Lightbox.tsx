@@ -150,7 +150,7 @@ export default function Lightbox({
                   alt={t(photo.alt)}
                   fill
                   sizes="100vw"
-                  priority
+                  loading="eager"
                   className="object-contain"
                   onClick={(e) => e.stopPropagation()}
                 />

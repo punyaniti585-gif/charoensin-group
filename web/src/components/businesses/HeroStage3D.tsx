@@ -237,7 +237,7 @@ function StageCard({
           hover ? "border-[#CCA369]" : "border-white/50"
         }`}
       >
-        <CardFace tile={tile} sizes="(max-width: 1024px) 1px, 22vw" priority flatGlass />
+        <CardFace tile={tile} sizes="(max-width: 1024px) 1px, 22vw" eager flatGlass />
         {/* Gold edge glow — opacity only */}
         <span
           aria-hidden="true"
@@ -261,13 +261,13 @@ function CardFace({
   tile,
   sizes,
   compact = false,
-  priority = false,
+  eager = false,
   flatGlass = false,
 }: {
   tile: Tile;
   sizes: string;
   compact?: boolean;
-  priority?: boolean;
+  eager?: boolean;
   flatGlass?: boolean;
 }) {
   const glass = flatGlass ? "bg-[#1F1F1F]/40" : "bg-white/15 backdrop-blur-md";
@@ -279,7 +279,7 @@ function CardFace({
         alt={tile.alt}
         fill
         sizes={sizes}
-        priority={priority}
+        loading={eager ? "eager" : "lazy"}
         className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06] motion-reduce:transition-none"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />

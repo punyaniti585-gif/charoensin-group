@@ -80,23 +80,36 @@ export default function FoundationBook({ open, onOpenChange }: { open: boolean; 
     window.setTimeout(() => coverRef.current?.focus(), 50);
   }, [onOpenChange]);
 
+  // Opening always starts from the cover; the first leaf turns as it opens
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setSpread(0);
+      setPage(0);
+      setFlipping(flip ? 0 : null);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
-    setSpread(0);
-    setPage(0);
-    if (flip) {
-      setFlipping(0);
-      const t = window.setTimeout(() => setFlipping(null), FLIP_S * 1000);
-      regionRef.current?.focus({ preventScroll: true });
-      return () => window.clearTimeout(t);
-    }
     regionRef.current?.focus({ preventScroll: true });
+    if (!flip) return;
+    const t = window.setTimeout(() => setFlipping(null), FLIP_S * 1000);
+    return () => window.clearTimeout(t);
   }, [open, flip]);
 
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowRight") (e.preventDefault(), go(1));
-    else if (e.key === "ArrowLeft") (e.preventDefault(), go(-1));
-    else if (e.key === "Escape") (e.preventDefault(), close());
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      go(1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      go(-1);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    }
   };
 
   const pages = [

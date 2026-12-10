@@ -18,7 +18,7 @@ import NavMemory from "@/components/common/NavMemory";
 
 const kanit = Kanit({
   subsets: ["latin", "thai"],
-  weight: ["300", "400"],
+  weight: ["300", "400", "600"],
   variable: "--nf-kanit",
   display: "swap",
 });
@@ -39,7 +39,7 @@ const inter = Inter({
 /** Main face for English and numerals (all languages) */
 const garamond = EB_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--nf-garamond",
   display: "swap",
@@ -55,9 +55,14 @@ const notoSC = Noto_Serif_SC({ weight: ["400"], variable: "--nf-noto-sc", displa
 const notoTC = Noto_Serif_TC({ weight: ["400"], variable: "--nf-noto-tc", display: "swap", preload: false });
 const notoJP = Noto_Serif_JP({ weight: ["400"], variable: "--nf-noto-jp", display: "swap", preload: false });
 
+/** Absolute base for Open Graph / Twitter image URLs. Set NEXT_PUBLIC_SITE_URL per
+    deployment (e.g. the final domain); falls back to the Vercel production URL. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://charoensin-group.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "กลุ่มบริษัทเจริญสิน | Charoensin Group (CSG)",
-  description: "กลุ่มบริษัทเจริญสิน เป็นหนึ่งในกลุ่มบริษัทข้ามอุตสาหกรรมชั้นนำของประเทศไทย ดำเนินธุรกิจอย่างมั่นคงและยั่งยืนยาวนานกว่า 90 ปี",
+  description: "กลุ่มบริษัทเจริญสิน เป็นหนึ่งในกลุ่มบริษัทข้ามอุตสาหกรรมชั้นนำของประเทศไทย ดำเนินธุรกิจอย่างมั่นคงและยั่งยืนยาวนานกว่า 80 ปี",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

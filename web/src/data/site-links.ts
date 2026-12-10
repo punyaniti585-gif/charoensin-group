@@ -9,6 +9,10 @@ export const SITE_LINKS = {
   foundation: "/foundation/",
   contact: "/contact/",
   whistleblowing: "/whistleblowing/",
+  careers: "/careers/",
+  /** Governance tab of the downloads page — where governance documents are published.
+   *  The menu items under "รายงานกำกับดูแล" have no pages of their own yet, so they land here. */
+  governance: "/downloads/#governance",
 } as const;
 
 /**

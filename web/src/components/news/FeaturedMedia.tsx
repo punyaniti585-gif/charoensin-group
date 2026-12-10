@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import type { NewsItem } from "@/data/news-data";
+import { useT } from "@/i18n";
 
 /**
  * Featured cover: the story's MP4 as a muted autoplay loop over its cover
@@ -12,8 +13,9 @@ import type { NewsItem } from "@/data/news-data";
  * who prefer reduced motion (the clip is paused on its first frame).
  * Fills its positioned parent; zooms to 105% when an ancestor `.group` is hovered.
  */
-export default function FeaturedMedia({ item, sizes, priority = false }: { item: NewsItem; sizes: string; priority?: boolean }) {
+export default function FeaturedMedia({ item, sizes, eager = false }: { item: NewsItem; sizes: string; eager?: boolean }) {
   const reduce = useReducedMotion();
+  const { t } = useT();
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -26,7 +28,7 @@ export default function FeaturedMedia({ item, sizes, priority = false }: { item:
 
   return (
     <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
-      <Image src={item.image} alt="" fill priority={priority} sizes={sizes} className="object-cover" />
+      <Image src={item.image} alt={t(item.title)} fill loading={eager ? "eager" : "lazy"} sizes={sizes} className="object-cover" />
       {item.video && !failed && (
         <video
           ref={ref}

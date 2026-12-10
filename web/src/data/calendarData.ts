@@ -53,7 +53,7 @@ export const CALENDAR_DEFAULT = { y: 2026, m: 12 };
 export const NEW_WINDOW_DAYS = 7;
 
 /** Simulated "new announcement" for testing the live badge — turn off before launch */
-export const CALENDAR_SIMULATE_LIVE = true;
+export const CALENDAR_SIMULATE_LIVE = false;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const iso = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;

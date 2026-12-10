@@ -29,15 +29,12 @@ export const brandAssets = {
     coverBackground: "/img/cover-bg.webp",
     aiBadgeText: "ภาพ AI",
   },
-  stats: {
-    backgroundVideo: "/img/stats-video.mp4",
-  },
   founders: [
     { id: "founder-1", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_1.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 1" },
-    { id: "founder-2", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_2.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 2" },
+    { id: "founder-2", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_2.webp", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 2" },
     { id: "founder-3", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_3.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 3" },
     { id: "founder-4", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_4.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 4" },
-    { id: "founder-5", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_5.jpg", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 5" },
+    { id: "founder-5", path: "/img/LINE_ALBUM_ผู้ก่อตั้ง_261117_5.webp", alt: "ผู้ก่อตั้งกลุ่มบริษัทเจริญสิน 5" },
   ],
 };
 
@@ -173,7 +170,7 @@ export const businessCategories = [
         nameTh: "บริษัท อีเกิ้ล เคมีคอล อินดัสตรี จำกัด",
         nameEn: "Eagle Chemical Industry Co., Ltd.",
         shortName: "EAGLE",
-        logo: "/img/EAGLE.jpg",
+        logo: "/img/logos/eagle.webp",
         category: "chemical" as const,
       },
       {
@@ -247,7 +244,7 @@ export const businessCategories = [
         nameTh: "บริษัท สมาร์ท เซนส์ อินดัสเตรียล ดีไซน์ จำกัด",
         nameEn: "Smart Sense Industrial Design Co., Ltd.",
         shortName: "SMART SENSE",
-        logo: "/img/SMART SENSE.jpg",
+        logo: "/img/logos/smart-sense.webp",
         category: "other" as const,
       },
       {
@@ -298,7 +295,7 @@ export const companyLogoMap: Record<string, string> = {
   ft: "/img/TF (หรือ F&T).jpg",
   hrt: "/img/HRT.jpg",
   adb: "/img/ADB.jpg",
-  eagle: "/img/EAGLE.jpg",
+  eagle: "/img/logos/eagle.webp",
   csr: "/img/CSR.jpg",
   unitel: "/img/CS UNITEL.jpg",
   mitsufuku: "/img/CS MITSUFUKU.jpg",
@@ -306,7 +303,7 @@ export const companyLogoMap: Record<string, string> = {
   ccap: "/img/CCAP.jpg",
   tws: "/img/TWS.jpg",
   caltree: "/img/CALTREE.jpg",
-  smartsense: "/img/SMART SENSE.jpg",
+  smartsense: "/img/logos/smart-sense.webp",
   bbest: "/img/BEST (หรือ B BEST).jpg",
   foundation: "/img/มูลนิธิวงษ์เจริญสิน (หรือ WCS FOUNDATION).jpg",
 };
@@ -361,13 +358,13 @@ export const navigationMenu = [
   {
     id: "06",
     label: "ร่วมงานกับเรา",
-    href: "https://csgok.sfinsulations.com/mycareer2026/",
+    href: SITE_LINKS.careers,
     isMega: false,
     children: [
-      { label: "นโยบายการบริหารงานบุคคล", href: "https://csgok.sfinsulations.com/compliant_hr_2026/" },
-      { label: "ตำแหน่งงาน", href: "https://csgok.sfinsulations.com/mycareer2026/" },
-      { label: "ประกาศบริษัท", href: "https://csgok.sfinsulations.com/mycareer2026/" },
-      { label: "การอบรมและสัมมนา", href: "https://csgok.sfinsulations.com/mycareer2026/" },
+      { label: "นโยบายการบริหารงานบุคคล", href: `${SITE_LINKS.careers}#policy` },
+      { label: "ตำแหน่งงาน", href: `${SITE_LINKS.careers}#positions` },
+      { label: "ประกาศบริษัท", href: "/news/?cat=announcements" },
+      { label: "การอบรมและสัมมนา", href: `${SITE_LINKS.careers}#training` },
     ],
   },
   {
@@ -383,36 +380,36 @@ export const navigationMenu = [
   {
     id: "08",
     label: "รายงานกำกับดูแล",
-    href: "#governance",
+    href: SITE_LINKS.governance,
     isMega: true,
     megaType: "governance" as const,
     governanceCategories: [
       {
         title: "08.01 นโยบาย",
         items: [
-          { label: "นโยบายกำกับดูแล", href: "#policy-governance" },
-          { label: "นโยบายการใช้ระบบเทคโนโลยี", href: "#policy-it" },
-          { label: "นโยบายการต่อต้านคอรัปชั่น", href: "#policy-anticorruption" },
-          { label: "นโยบายการให้และรับของขวัญ", href: "#policy-gifts" },
-          { label: "นโยบายค่าตอบแทนกรรมการและผู้บริหาร", href: "#policy-compensation" },
-          { label: "นโยบายการป้องกันผลประโยชน์ทับซ้อน", href: "#policy-conflict" },
-          { label: "นโยบายการใช้ข้อมูลและการซื้อขายหลักทรัพย์", href: "#policy-insider" },
-          { label: "นโยบายและแนวปฏิบัติรักษาความมั่นคง", href: "#policy-security" },
+          { label: "นโยบายกำกับดูแล", href: SITE_LINKS.governance },
+          { label: "นโยบายการใช้ระบบเทคโนโลยี", href: SITE_LINKS.governance },
+          { label: "นโยบายการต่อต้านคอรัปชั่น", href: SITE_LINKS.governance },
+          { label: "นโยบายการให้และรับของขวัญ", href: SITE_LINKS.governance },
+          { label: "นโยบายค่าตอบแทนกรรมการและผู้บริหาร", href: SITE_LINKS.governance },
+          { label: "นโยบายการป้องกันผลประโยชน์ทับซ้อน", href: SITE_LINKS.governance },
+          { label: "นโยบายการใช้ข้อมูลและการซื้อขายหลักทรัพย์", href: SITE_LINKS.governance },
+          { label: "นโยบายและแนวปฏิบัติรักษาความมั่นคง", href: SITE_LINKS.governance },
         ],
       },
       {
         title: "08.02 องค์กร",
         items: [
-          { label: "โครงสร้างองค์กร", href: "#org-structure" },
+          { label: "โครงสร้างองค์กร", href: SITE_LINKS.governance },
           { label: "จรรยาบรรณธุรกิจและคู่ค้า", href: "https://csgok.sfinsulations.com/codeofconduct/" },
-          { label: "รายงานผลการบริหารความเสี่ยง", href: "#org-risk" },
-          { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "#org-pdpa" },
+          { label: "รายงานผลการบริหารความเสี่ยง", href: SITE_LINKS.governance },
+          { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: SITE_LINKS.governance },
         ],
       },
       {
         title: "08.03 หลักการ",
         items: [
-          { label: "หลักการดูแลกำกับกิจการที่ดี", href: "#principles-cg" },
+          { label: "หลักการดูแลกำกับกิจการที่ดี", href: SITE_LINKS.governance },
           { label: "นโยบายการใช้ AI", href: "https://csgok.sfinsulations.com/ai-policy2/" },
         ],
       },
