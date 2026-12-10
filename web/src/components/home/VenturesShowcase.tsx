@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
-import { ventures, type VentureVideo } from "@/data/ventures-data";
+import type { VentureVideo } from "@/data/ventures-data";
+import { useVentures } from "@/lib/site-content";
 import { useHomeCopy, useT } from "@/i18n";
 import { SectionHeading, luxEase } from "./motion";
 import VideoModal from "./VideoModal";
@@ -40,6 +41,9 @@ const swapV: Variants = {
  */
 export default function VenturesShowcase() {
   const venturesCopy = useHomeCopy().ventures;
+  // Built-in ventures, with presentation clips uploaded in /admin/site-content
+  const ventures = useVentures();
+  const count = ventures.length;
   const { t, tf, name, lang } = useT();
   /** Buddhist-era years (e.g. ADB "2548") read as CE outside Thai */
   const factValue = (v: string) => (lang !== "th" && /^25dd$/.test(v) ? String(Number(v) - 543) : v);
@@ -56,7 +60,7 @@ export default function VenturesShowcase() {
   const v = ventures[idx];
 
   const paused = hovering || hold || !inView || !!video || !!reduce;
-  const next = useCallback(() => setIdx((i) => (i + 1) % ventures.length), []);
+  const next = useCallback(() => setIdx((i) => (i + 1) % count), [count]);
 
   const pick = (i: number) => {
     setIdx(i);

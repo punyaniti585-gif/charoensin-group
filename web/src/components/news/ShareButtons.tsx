@@ -38,7 +38,7 @@ export default function ShareButtons({ title, externalUrl }: { title: string; ex
         {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
         {copied ? t("คัดลอกลิงก์แล้ว") : t("แชร์ข่าวนี้")}
       </button>
-      <a
+      {externalUrl && <a
         href={externalUrl}
         target="_blank"
         rel="noopener noreferrer"
@@ -46,7 +46,7 @@ export default function ShareButtons({ title, externalUrl }: { title: string; ex
       >
         {t("เปิดลิงก์ต้นฉบับ")}
         <ExternalLink className="h-4 w-4" />
-      </a>
+      </a>}
     </div>
   );
 }

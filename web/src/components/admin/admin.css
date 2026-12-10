@@ -1,0 +1,12 @@
+/* Back office micro-interactions (imported by app/admin/layout.tsx) */
+@keyframes admin-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes admin-slide { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes admin-pop { from { transform: translateY(8px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.admin-fade { animation: admin-fade 0.18s ease-out both; }
+.admin-slide { animation: admin-slide 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.admin-pop { animation: admin-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-fade, .admin-slide, .admin-pop { animation: none; }
+}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Clock3, ExternalLink } from "lucide-react";
 import { companyPhotos, type BusinessGroup, type Company } from "@/data/businesses-data";
+import { useCompany } from "@/lib/site-content";
 import { useT } from "@/i18n";
 import { luxEase } from "./motion";
 import Lightbox, { ZoomBadge } from "./Lightbox";
@@ -16,7 +17,9 @@ import Lightbox, { ZoomBadge } from "./Lightbox";
  * scrolling story (main photo, summary, strengths, gallery) on the right.
  * Stacks into one column on mobile. Same template for every company.
  */
-export default function CompanySummary({ company, group }: { company: Company; group: BusinessGroup }) {
+export default function CompanySummary({ company: builtInCompany, group: builtInGroup }: { company: Company; group: BusinessGroup }) {
+  // Edits from /admin/site-content laid over the built-in company data
+  const { company, group } = useCompany(builtInCompany, builtInGroup);
   const { t, name, lang } = useT();
   const reduce = useReducedMotion();
   const photos = companyPhotos(company, group);

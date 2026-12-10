@@ -10,6 +10,7 @@ import MenuOverlay from "@/components/common/MenuOverlay";
 import HeroWordmark from "./HeroWordmark";
 import PillarModal from "./PillarModal";
 import { useHomeCopy, useT } from "@/i18n";
+import { SLOT, useSiteContent } from "@/lib/site-content";
 
 /* ==========================================================================
    Home Hero — 2-Act Cinematic Typography → Frame Zoom-Out Reveal
@@ -75,6 +76,8 @@ const INTRO_END_MS = 2400;
 export default function HeroStage() {
   const [reduce, setReduce] = useState(false);
   const tx = useHomeCopy().hero;
+  // Hero background uploaded in /admin/site-content (photo or muted clip); the HQ photo otherwise
+  const heroMedia = useSiteContent().media(SLOT.homeHero);
   const { t } = useT();
   /** hasEnteredStage2 — set once the camera has pulled back */
   const [stage2, setStage2] = useState(false);
@@ -433,15 +436,30 @@ export default function HeroStage() {
                 door stay in frame (the photo is 3:2, the frame wider, and Act 1
                 adds a 1.12 zoom) */}
             <div className={`absolute inset-0 ${showIntro ? "intro-zoom" : ""}`} style={{ animationDelay: showIntro ? `${OPEN_AT}s` : undefined }}>
+              {heroMedia?.video ? (
+                <video
+                  key={heroMedia.url}
+                  src={heroMedia.url}
+                  poster={heroCopy.frameImage}
+                  aria-label={t(heroCopy.frameAlt)}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
                 <Image
-                src={heroCopy.frameImage}
-                alt={t(heroCopy.frameAlt)}
-                fill
-                loading="eager"
-                fetchPriority="high"
-                sizes="100vw"
-                className="object-cover object-[center_85%]"
-            />
+                  src={heroMedia?.url ?? heroCopy.frameImage}
+                  alt={t(heroCopy.frameAlt)}
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="100vw"
+                  className={heroMedia ? "object-cover" : "object-cover object-[center_85%]"}
+                />
+              )}
             </div>
           </div>
           {/* Warm daylight grade */}

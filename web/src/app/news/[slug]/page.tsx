@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import NewsArticle from "@/components/news/NewsArticle";
-import { getAllNews, getNewsBySlug, getRelatedNews } from "@/data/news-data";
+import NewsArticleLive from "@/components/news/NewsArticleLive";
+import { getAllNews, getNewsBySlug } from "@/data/news-data";
 
-// Static export: every story is generated at build time from news-data.ts
+// Static export: the built-in stories get a page at build time; each page then
+// follows the published row in Supabase. Stories added later open in /news/view/.
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
@@ -32,7 +33,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#14171F]">
       <Navbar />
       <main className="flex-1">
-        <NewsArticle item={item} related={getRelatedNews(item, 4)} />
+        <NewsArticleLive slug={item.slug} fallback={item} />
       </main>
       <Footer />
     </div>

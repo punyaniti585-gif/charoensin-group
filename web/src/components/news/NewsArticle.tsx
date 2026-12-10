@@ -183,7 +183,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                         </dt>
                         <dd>{date(item.date)}</dd>
                       </div>
-                      <div className="pt-3">
+                      {item.externalUrl && <div className="pt-3">
                         <a
                           href={item.externalUrl}
                           target="_blank"
@@ -193,7 +193,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                           {t("เปิดลิงก์ต้นฉบับ")}
                           <ExternalLink aria-hidden className="h-4 w-4" />
                         </a>
-                      </div>
+                      </div>}
                     </dl>
                   </FadeItem>
                 </RevealGroup>

@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { manifesto, manifestoStats } from "@/data/home-data";
+import { manifesto, manifestoStats as builtInSlides } from "@/data/home-data";
+import { SLOT, useSiteContent } from "@/lib/site-content";
 import { useHomeCopy, useT } from "@/i18n";
 import { CountUp, Reveal, fadeUp, luxEase } from "./motion";
 
@@ -30,8 +31,36 @@ const CYCLE_S = 3.2;
  */
 export default function ManifestoSection() {
   const reduce = useReducedMotion();
-  const t = useHomeCopy().manifesto;
+  const base = useHomeCopy().manifesto;
   const { t: tr } = useT();
+  // Edits from /admin/site-content (page 'home') laid over the built-in copy and photos
+  const site = useSiteContent();
+  const { t, manifestoStats } = useMemo(() => {
+    const txt = (key: string, fallback: string) => site.text("home", key) ?? fallback;
+    const digits = (key: string, fallback: string) => {
+      const n = Number((site.shared("home", key) ?? "").replace(/[^0-9.]/g, ""));
+      return Number.isFinite(n) && n > 0 ? String(n) : fallback;
+    };
+    return {
+      t: {
+        ...base,
+        title: txt("about.title", base.title),
+        vision: txt("about.vision", base.vision),
+        story: txt("about.story", base.story),
+        strengths: base.strengths.map((it, i) => ({ value: digits(`about.stat.${i + 1}.value`, it.value), label: txt(`about.stat.${i + 1}.label`, it.label) })),
+        stats: base.stats.map((c, i) => ({
+          unit: txt(`slide.${i + 1}.unit`, c.unit),
+          label: txt(`slide.${i + 1}.label`, c.label),
+          note: txt(`slide.${i + 1}.note`, c.note),
+        })),
+      },
+      manifestoStats: builtInSlides.map((st, i) => ({
+        ...st,
+        image: site.media(SLOT.homeSlide(i + 1))?.url ?? st.image,
+        value: site.shared("home", `slide.${i + 1}.value`) ?? st.value,
+      })),
+    };
+  }, [base, site]);
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);

@@ -1,0 +1,177 @@
+"use client";
+
+import { useMemo } from "react";
+import { useLanguage } from "@/components/common/LanguageSwitcher";
+import type { BusinessGroup, Company } from "@/data/businesses-data";
+import { ventures, type Venture } from "@/data/ventures-data";
+import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib/live";
+
+/* ==========================================================================
+   Editable site content (browser → Supabase site_contents + site_media)
+   --------------------------------------------------------------------------
+   /admin/site-content saves texts as site_contents rows (page 'home' or
+   'businesses', lang 'th' or 'en') and files as site_media rows pointing
+   into the public "site-assets" bucket. Published rows are laid over the
+   content that is built into the code; anything not edited keeps its
+   built-in value, and so does everything when Supabase cannot be reached.
+
+   Languages: a Thai edit shows to Thai visitors, an English edit to English
+   visitors. Chinese and Japanese keep the translations built into the code.
+   Numbers (shared values) and files apply to every language.
+
+   Values are rendered as plain text by React; file paths are checked against
+   the same pattern as the storage policy before a URL is built from them.
+   ========================================================================== */
+
+export type SitePage = "home" | "businesses";
+
+interface Snapshot {
+  /** `${page}:${key}:${lang}` → value */
+  texts: Record<string, string>;
+  /** slot → file in the site-assets bucket */
+  media: Record<string, { path: string; mime: string | null }>;
+}
+
+const PATH_RE = /^(news|home|businesses|ventures)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)$/;
+
+const isSnapshot = (v: unknown): v is Snapshot =>
+  typeof v === "object" && v !== null && typeof (v as Snapshot).texts === "object" && (v as Snapshot).texts !== null && typeof (v as Snapshot).media === "object" && (v as Snapshot).media !== null;
+
+async function loadSnapshot(): Promise<Snapshot | null> {
+  const [texts, media] = await Promise.all([
+    restGet<{ page: string; key: string; lang: string; value: string }>(
+      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses)&lang=in.(th,en)&limit=2000",
+      "site_contents",
+    ),
+    restGet<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&limit=1000`, "site_media"),
+  ]);
+  if (!texts || !media) return null;
+  const out: Snapshot = { texts: {}, media: {} };
+  for (const r of texts) {
+    if (typeof r.value === "string" && r.value.trim()) out.texts[`${r.page}:${r.key}:${r.lang}`] = r.value;
+  }
+  for (const r of media) {
+    if (typeof r.path === "string" && PATH_RE.test(r.path)) out.media[r.slot] = { path: r.path, mime: r.mime_type };
+  }
+  return out;
+}
+
+const siteStore = createLiveStore<Snapshot>("csg-live-site-v1", loadSnapshot, isSnapshot);
+
+export interface SiteContent {
+  /** The edit for the visitor's language (th / en), else undefined */
+  text: (page: SitePage, key: string) => string | undefined;
+  /** A value that is the same in every language (numbers) */
+  shared: (page: SitePage, key: string) => string | undefined;
+  /** One specific language's edit */
+  raw: (page: SitePage, key: string, lang: "th" | "en") => string | undefined;
+  /** An uploaded picture or clip for this slot */
+  media: (slot: string) => { url: string; video: boolean } | undefined;
+  lang: string;
+}
+
+const own = <T,>(map: Record<string, T>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined);
+
+export function useSiteContent(): SiteContent {
+  const snap = useLive(siteStore);
+  const [lang] = useLanguage();
+  return useMemo(() => {
+    const raw = (page: SitePage, key: string, l: "th" | "en") => {
+      const v = snap ? own(snap.texts, `${page}:${key}:${l}`) : undefined;
+      return typeof v === "string" ? v : undefined;
+    };
+    return {
+      lang,
+      raw,
+      text: (page, key) => (lang === "th" || lang === "en" ? raw(page, key, lang) : undefined),
+      shared: (page, key) => raw(page, key, "th"),
+      media: (slot) => {
+        const m = snap ? own(snap.media, slot) : undefined;
+        if (!m || typeof m.path !== "string" || !PATH_RE.test(m.path)) return undefined;
+        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path) };
+      },
+    };
+  }, [snap, lang]);
+}
+
+/* ---------------- Slots and keys (shared with /admin/site-content) ---------------- */
+
+export const SLOT = {
+  homeHero: "home/hero",
+  homeSlide: (i: number) => `home/slide/${i}`,
+  groupCover: (id: string) => `businesses/group/${id}/cover`,
+  companyLogo: (id: string) => `businesses/company/${id}/logo`,
+  companyCover: (id: string) => `businesses/company/${id}/cover`,
+  ventureVideo: (id: string) => `ventures/${id}/video`,
+};
+
+/** Label of the "founded" figure in businesses-data.ts */
+export const FOUNDED_LABEL = "ปีที่ก่อตั้ง";
+
+/* ---------------- /businesses ---------------- */
+
+function applyCompany(c: Company, site: SiteContent): Company {
+  const k = (field: string) => `company.${c.id}.${field}`;
+  const nameThEdit = site.raw("businesses", k("name"), "th");
+  const nameEnEdit = site.raw("businesses", k("name"), "en");
+  const founded = site.shared("businesses", k("founded"));
+  const facts = founded
+    ? c.facts?.some((f) => f.label === FOUNDED_LABEL)
+      ? c.facts.map((f) => (f.label === FOUNDED_LABEL ? { ...f, value: founded } : f))
+      : [{ value: founded, label: FOUNDED_LABEL }, ...(c.facts ?? [])]
+    : c.facts;
+  return {
+    ...c,
+    // English visitors read nameEn through name(); when only the English name was edited the Thai key must not win
+    nameTh: site.lang === "th" ? nameThEdit ?? c.nameTh : site.lang === "en" && nameEnEdit ? nameEnEdit : c.nameTh,
+    nameEn: nameEnEdit ?? c.nameEn,
+    logo: site.media(SLOT.companyLogo(c.id))?.url ?? c.logo,
+    image: site.media(SLOT.companyCover(c.id))?.url ?? c.image,
+    tagline: site.text("businesses", k("tagline")) ?? c.tagline,
+    description: site.text("businesses", k("description")) ?? c.description,
+    facts,
+  };
+}
+
+function applyGroup(g: BusinessGroup, site: SiteContent): BusinessGroup {
+  const k = (field: string) => `group.${g.id}.${field}`;
+  return {
+    ...g,
+    nameTh: site.text("businesses", k("name")) ?? g.nameTh,
+    nameEn: site.raw("businesses", k("name"), "en") ?? g.nameEn,
+    tagline: site.text("businesses", k("tagline")) ?? g.tagline,
+    description: site.text("businesses", k("description")) ?? g.description,
+    image: site.media(SLOT.groupCover(g.id))?.url ?? g.image,
+    companies: g.companies.map((c) => applyCompany(c, site)),
+  };
+}
+
+/** Business groups with the back office's edits laid over the built-in data */
+export function useBusinessGroups(groups: BusinessGroup[]): BusinessGroup[] {
+  const site = useSiteContent();
+  return useMemo(() => groups.map((g) => applyGroup(g, site)), [groups, site]);
+}
+
+/** One company (and its group) with the edits applied — for /businesses/<slug>/ */
+export function useCompany(company: Company, group: BusinessGroup): { company: Company; group: BusinessGroup } {
+  const site = useSiteContent();
+  return useMemo(() => {
+    const g = applyGroup(group, site);
+    return { group: g, company: g.companies.find((c) => c.id === company.id) ?? applyCompany(company, site) };
+  }, [company, group, site]);
+}
+
+/* ---------------- Presentation clips (home + /news) ---------------- */
+
+/** Ventures with an uploaded presentation clip in place of the built-in one */
+export function useVentures(): Venture[] {
+  const site = useSiteContent();
+  return useMemo(
+    () =>
+      ventures.map((v) => {
+        const clip = site.media(SLOT.ventureVideo(v.id));
+        return clip?.video ? { ...v, video: { title: v.video?.title ?? v.nameTh, type: "mp4" as const, url: clip.url } } : v;
+      }),
+    [site],
+  );
+}

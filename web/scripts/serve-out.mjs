@@ -23,6 +23,28 @@ const types = {
   ".woff2": "font/woff2",
 };
 
+/* Response headers from vercel.json (next to the export folder), so the
+   security headers Vercel will send — CSP, X-Frame-Options, … — can be tested
+   locally. PREVIEW_EXTRA_CONNECT_SRC adds origins to connect-src / img-src / media-src for a local
+   stand-in API (testing only; Vercel never reads it). */
+const headerRules = (() => {
+  try {
+    const config = JSON.parse(fs.readFileSync(path.join(root, "..", "vercel.json"), "utf8"));
+    const extra = (process.env.PREVIEW_EXTRA_CONNECT_SRC || "").trim();
+    return (config.headers || []).map((rule) => ({
+      test: new RegExp(`^${rule.source}$`),
+      headers: rule.headers.map(({ key, value }) => [
+        key,
+        extra && key.toLowerCase() === "content-security-policy"
+          ? ["connect-src", "img-src", "media-src"].reduce((csp, d) => csp.replace(`${d} 'self'`, () => `${d} 'self' ${extra}`), value)
+          : value,
+      ]),
+    }));
+  } catch {
+    return [];
+  }
+})();
+
 if (!fs.existsSync(root)) {
   console.error(`No build output at ${root} — run "npm run build" first.`);
   process.exit(1);
@@ -31,6 +53,7 @@ if (!fs.existsSync(root)) {
 http
   .createServer((req, res) => {
     const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+    for (const rule of headerRules) if (rule.test.test(urlPath)) for (const [key, value] of rule.headers) res.setHeader(key, value);
     let file = path.join(root, urlPath);
     if (!file.startsWith(root)) {
       res.writeHead(403).end();

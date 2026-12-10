@@ -70,15 +70,27 @@ function toPosition(r: Row): JobPosition | null {
 }
 
 let positionsRequest: Promise<JobPosition[] | null> | null = null;
+/** Do not re-ask more often than this when the tab regains focus */
+const REFRESH_MIN_MS = 15_000;
 
-/** One request per page load; null = keep the built-in list */
-function loadPositions(): Promise<JobPosition[] | null> {
+/**
+ * Positions with published = true (the "เปิดรับสมัคร" switch in the back
+ * office). Components on one page share a request; `fresh` asks again.
+ * null = keep what is shown (the built-in list, or the last good answer).
+ */
+function loadPositions(fresh = false): Promise<JobPosition[] | null> {
   if (!careersConfigured) return Promise.resolve(null);
+  if (fresh) positionsRequest = null;
   positionsRequest ??= fetch(`${SUPABASE_URL}/rest/v1/job_positions?select=*&published=eq.true&order=sort_order.asc,posted_at.desc`, {
     headers: headers(),
+    cache: "no-store",
   })
     .then(async (res) => {
-      if (!res.ok) return null;
+      if (!res.ok) {
+        // e.g. 401 "permission denied" = an RLS / grant problem in the database
+        console.error(`[careers] job_positions: HTTP ${res.status}`, await res.text().catch(() => ""));
+        return null;
+      }
       const rows = (await res.json()) as unknown;
       if (!Array.isArray(rows)) return null;
       return rows.map((r) => toPosition(r as Row)).filter((p): p is JobPosition => p !== null);
@@ -96,11 +108,21 @@ export function useJobPositions(): { positions: JobPosition[]; live: boolean } {
   const [state, setState] = useState<{ positions: JobPosition[]; live: boolean }>({ positions: FALLBACK_POSITIONS, live: false });
   useEffect(() => {
     let alive = true;
-    loadPositions().then((rows) => {
+    let last = Date.now();
+    const apply = (rows: JobPosition[] | null) => {
       if (alive && rows) setState({ positions: rows, live: true });
-    });
+    };
+    loadPositions().then(apply);
+    // Back in view after a while (HR may have opened or closed a position) → ask again
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < REFRESH_MIN_MS) return;
+      last = Date.now();
+      loadPositions(true).then(apply);
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
   return state;

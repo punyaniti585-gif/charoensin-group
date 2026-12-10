@@ -11,11 +11,11 @@ import {
   NEWS_CATEGORY_SLUGS,
   NEWS_INDEX_HREF,
   categoryFromSlug,
-  getAllNews,
-  getFeaturedNews,
   newsHref,
   type NewsCategory,
+  type NewsItem,
 } from "@/data/news-data";
+import { featuredOf, useNews } from "@/lib/news";
 import { useT } from "@/i18n";
 import DeskCalendar from "./DeskCalendar";
 import { ActivitiesCarousel, PressGrid, VideoShowcase } from "./NewsSections";
@@ -58,7 +58,8 @@ function orbitPos(k: number) {
 export default function NewsIndex() {
   const { t } = useT();
   const router = useRouter();
-  const all = useMemo(() => getAllNews(), []);
+  // Published rows of news_articles; the built-in stories until Supabase answers
+  const { items: all } = useNews();
 
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -116,7 +117,7 @@ export default function NewsIndex() {
         {/* ================= Hero + capsule bar ================= */}
         <section aria-labelledby="news-title" className={`${SHELL} pb-10 sm:pb-12`}>
           <div className="relative">
-            <OrbitalHero />
+            <OrbitalHero all={all} />
             <div className="absolute inset-x-0 bottom-0 z-20 flex translate-y-1/2 justify-center px-3 sm:px-6">
               <CapsuleBar
                 filter={filter}
@@ -150,17 +151,19 @@ function CategoryFromUrl({ onChange }: { onChange: (slug: string | null) => void
 /* Orbital hero                                                        */
 /* ------------------------------------------------------------------ */
 
-function OrbitalHero() {
+function OrbitalHero({ all }: { all: NewsItem[] }) {
   const { t, tf, date } = useT();
   const reduce = useReducedMotion();
   const stories = useMemo(() => {
-    const featured = getFeaturedNews();
-    return [featured, ...getAllNews().filter((n) => n.id !== featured.id)].slice(0, HERO_COUNT);
-  }, []);
+    const featured = featuredOf(all);
+    return featured ? [featured, ...all.filter((n) => n.id !== featured.id)].slice(0, HERO_COUNT) : [];
+  }, [all]);
   const n = stories.length;
   const half = Math.floor(n / 2);
 
-  const [cur, setCur] = useState(0);
+  const [curRaw, setCur] = useState(0);
+  // The list can get shorter when the live data arrives
+  const cur = curRaw < n ? curRaw : 0;
   const [round, setRound] = useState(0); // restarts the progress bar
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);

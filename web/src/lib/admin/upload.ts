@@ -1,0 +1,94 @@
+import { ASSET_BUCKET } from "@/lib/live";
+import { getSupabase } from "./supabase";
+
+/* ==========================================================================
+   Back office — uploads to the PUBLIC "site-assets" bucket (migration 006)
+   --------------------------------------------------------------------------
+   Before anything is sent, the file is checked three ways:
+     1. the type the browser reports is on the allow-list (no SVG, no HTML);
+     2. the first bytes of the file really are that format — a renamed file
+        is rejected;
+     3. the size limit for its kind.
+   The stored name is random and its extension comes from the detected
+   format, never from the name the user's file had.
+   The bucket repeats the type / size limits and the storage policy only
+   lets staff write, so skipping these checks gains nothing.
+   ========================================================================== */
+
+export type AssetKind = "image" | "video";
+
+const TYPES: Record<string, { ext: string; kind: AssetKind }> = {
+  "image/jpeg": { ext: "jpg", kind: "image" },
+  "image/png": { ext: "png", kind: "image" },
+  "image/webp": { ext: "webp", kind: "image" },
+  "image/avif": { ext: "avif", kind: "image" },
+  "video/mp4": { ext: "mp4", kind: "video" },
+  "video/webm": { ext: "webm", kind: "video" },
+};
+
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+
+export const acceptFor = (kinds: AssetKind[]) =>
+  Object.entries(TYPES)
+    .filter(([, t]) => kinds.includes(t.kind))
+    .map(([mime]) => mime)
+    .join(",");
+
+export const hintFor = (kinds: AssetKind[]) =>
+  [kinds.includes("image") ? "รูป JPG, PNG, WebP, AVIF ไม่เกิน 5 MB" : "", kinds.includes("video") ? "วิดีโอ MP4, WebM ไม่เกิน 50 MB" : ""].filter(Boolean).join(" · ");
+
+export const isVideoType = (mime: string | null | undefined) => TYPES[mime ?? ""]?.kind === "video";
+
+const ascii = (bytes: Uint8Array, from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
+
+/** The format the file's first bytes say it is, or null */
+async function sniff(file: File): Promise<string | null> {
+  const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (b.length < 12) return null;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && ascii(b, 1, 4) === "PNG" && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return "image/png";
+  if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP") return "image/webp";
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return "video/webm";
+  if (ascii(b, 4, 8) === "ftyp") {
+    const brand = ascii(b, 8, 12);
+    if (brand === "avif" || brand === "avis") return "image/avif";
+    // HEIF family that is not AVIF (iPhone photos) — not accepted
+    if (["heic", "heix", "hevc", "hevx", "msf1"].includes(brand)) return null;
+    if (brand === "mif1") return file.type === "image/avif" ? "image/avif" : null;
+    return "video/mp4";
+  }
+  return null;
+}
+
+export type AssetCheck = { ok: true; mime: string; ext: string; kind: AssetKind } | { ok: false; message: string };
+
+export async function checkAsset(file: File, kinds: AssetKind[]): Promise<AssetCheck> {
+  const declared = TYPES[file.type];
+  if (!declared || !kinds.includes(declared.kind)) return { ok: false, message: `ไฟล์ชนิดนี้ใช้ไม่ได้ — ${hintFor(kinds)}` };
+  if (file.size === 0) return { ok: false, message: "ไฟล์ว่างเปล่า" };
+  const max = declared.kind === "image" ? IMAGE_MAX_BYTES : VIDEO_MAX_BYTES;
+  if (file.size > max) return { ok: false, message: declared.kind === "image" ? "รูปใหญ่เกิน 5 MB" : "วิดีโอใหญ่เกิน 50 MB" };
+  const actual = await sniff(file).catch(() => null);
+  if (actual !== file.type) return { ok: false, message: "เนื้อหาของไฟล์ไม่ตรงกับชนิดไฟล์ กรุณาเลือกไฟล์รูปหรือวิดีโอที่ถูกต้อง" };
+  return { ok: true, mime: file.type, ext: declared.ext, kind: declared.kind };
+}
+
+export type AssetFolder = "news" | "home" | "businesses" | "ventures";
+
+export interface UploadedAsset {
+  path: string;
+  url: string;
+  mime: string;
+}
+
+/** Checks the file again, then uploads it under a random name. Throws an Error with a Thai message. */
+export async function uploadAsset(file: File, folder: AssetFolder, kinds: AssetKind[]): Promise<UploadedAsset> {
+  const check = await checkAsset(file, kinds);
+  if (!check.ok) throw new Error(check.message);
+  const bucket = getSupabase().storage.from(ASSET_BUCKET);
+  const path = `${folder}/${crypto.randomUUID()}.${check.ext}`;
+  const { error } = await bucket.upload(path, file, { contentType: check.mime, cacheControl: "31536000", upsert: false });
+  if (error) throw new Error(`อัปโหลดไฟล์ไม่สำเร็จ: ${error.message}`);
+  return { path, url: bucket.getPublicUrl(path).data.publicUrl, mime: check.mime };
+}
