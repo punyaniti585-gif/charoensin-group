@@ -1,0 +1,124 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { ImagePlus, RotateCcw } from "lucide-react";
+import { acceptFor, checkAsset, hintFor, type AssetKind } from "@/lib/admin/upload";
+import { btnGhost } from "./ui";
+
+export interface MediaValue {
+  /** Shown now: a saved picture / clip, or the one built into the website */
+  url: string | null;
+  video: boolean;
+  /** Chosen but not saved yet — uploaded when the form is saved */
+  file: File | null;
+}
+
+/**
+ * Picture / clip chooser. The file is checked (type, real content, size) the
+ * moment it is chosen and only held in memory; the form uploads it on save.
+ * `onReset` (optional) goes back to the picture built into the website.
+ */
+export default function MediaPicker({
+  label,
+  kinds,
+  value,
+  onChange,
+  onReset,
+  note,
+  wide = false,
+}: {
+  label: string;
+  kinds: AssetKind[];
+  value: MediaValue;
+  onChange: (next: MediaValue) => void;
+  onReset?: () => void;
+  note?: string;
+  wide?: boolean;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  // Object URL for the pending file; released when it changes or the picker goes away
+  useEffect(() => {
+    if (!value.file) return;
+    const url = URL.createObjectURL(value.file);
+    const show = window.setTimeout(() => setPreview(url), 0);
+    return () => {
+      window.clearTimeout(show);
+      URL.revokeObjectURL(url);
+      setPreview(null);
+    };
+  }, [value.file]);
+
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    const check = await checkAsset(file, kinds);
+    if (!check.ok) {
+      setError(check.message);
+      return;
+    }
+    setError(null);
+    onChange({ url: value.url, video: check.kind === "video", file });
+  };
+
+  const src = value.file ? preview : value.url;
+
+  return (
+    <div>
+      <span id={id} className="mb-1 block text-sm font-semibold text-[#0F172A]/80">
+        {label}
+      </span>
+      <div className="flex flex-wrap items-start gap-3">
+        <div className={`relative shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/30 bg-[#F4F1EA] ${wide ? "h-28 w-48" : "h-24 w-24"}`}>
+          {src ? (
+            value.video ? (
+              <video src={src} muted playsInline controls preload="metadata" className="h-full w-full object-cover" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- admin preview of a blob: / storage URL
+              <img src={src} alt="" className="h-full w-full object-contain" />
+            )
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-[#0F172A]/30">
+              <ImagePlus className="h-6 w-6" aria-hidden />
+            </span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => input.current?.click()} aria-describedby={id}>
+              <ImagePlus className="h-4 w-4" aria-hidden /> เลือกไฟล์
+            </button>
+            {onReset && (
+              <button
+                type="button"
+                className={`${btnGhost} px-3 py-1.5 text-sm`}
+                onClick={() => {
+                  setError(null);
+                  onReset();
+                }}
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden /> ใช้ค่าเดิมของเว็บไซต์
+              </button>
+            )}
+          </div>
+          <input
+            ref={input}
+            type="file"
+            accept={acceptFor(kinds)}
+            className="sr-only"
+            tabIndex={-1}
+            aria-labelledby={id}
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {value.file && <p className="break-all text-[13px] text-[#0F172A]/70">เลือกแล้ว: {value.file.name} — จะอัปโหลดเมื่อกดบันทึก</p>}
+          {error ? <p className="text-[13px] text-[#A3271B]">{error}</p> : <p className="text-[13px] text-[#0F172A]/50">{note ?? hintFor(kinds)}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}

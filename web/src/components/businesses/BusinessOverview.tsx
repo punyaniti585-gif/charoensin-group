@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import type { BusinessPageData } from "@/data/businesses-data";
+import { useBusinessGroups } from "@/lib/site-content";
 import BusinessHero from "./BusinessHero";
 import BusinessStats from "./BusinessStats";
 import BusinessManifesto from "./BusinessManifesto";
@@ -23,6 +26,8 @@ function Frame({ children }: { children: React.ReactNode }) {
  * move to WordPress REST without UI changes.
  */
 export default function BusinessOverview({ data }: { data: BusinessPageData }) {
+  // Names, texts, logos and cover photos edited in /admin/site-content, over the built-in data
+  const groups = useBusinessGroups(data.groups);
   return (
     <>
       {/* Near full-width frames with an even gap, like the home page and /about */}
@@ -37,15 +42,15 @@ export default function BusinessOverview({ data }: { data: BusinessPageData }) {
           <BusinessManifesto manifesto={data.manifesto} />
         </Frame>
         <Frame>
-          <BusinessIndex groups={data.groups} />
+          <BusinessIndex groups={groups} />
         </Frame>
-        {data.groups.map((group, i) => (
+        {groups.map((group, i) => (
           <Frame key={group.id}>
             <BusinessChapter group={group} index={i} />
           </Frame>
         ))}
       </div>
-      <FloatingJumpBar groups={data.groups} revealAfterId={STATS_ID} />
+      <FloatingJumpBar groups={groups} revealAfterId={STATS_ID} />
     </>
   );
 }

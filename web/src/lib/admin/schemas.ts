@@ -100,6 +100,48 @@ export const announcementSchema = z.object({
   published: z.boolean(),
 });
 
+/** One item per line → text[], with a limit on items and on each item's length */
+const bulletListMax = (items: number, each: number) =>
+  bulletList.pipe(z.array(z.string().max(each, `แต่ละข้อ${tooLong(each)}`)).max(items, `ไม่เกิน ${items} ข้อ`));
+
+/** news_articles (006) */
+export const newsSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/, "ใช้ a–z, 0–9 และขีดกลาง (-) ยาว 2–80 ตัวอักษร ขึ้นต้นด้วยตัวอักษรหรือตัวเลข"),
+  category: z.enum(["executive", "announcements", "activities", "sustainability"], "เลือกหมวดหมู่"),
+  title_th: line(200).pipe(z.string().min(2, "กรอกหัวข้อภาษาไทย 2–200 ตัวอักษร")),
+  title_en: optionalLine(200),
+  excerpt_th: optionalLine(400),
+  excerpt_en: optionalLine(400),
+  content_th: z
+    .string()
+    .transform((v) => sanitizeText(v, true))
+    .pipe(z.string().max(20000, tooLong(20000))),
+  content_en: optionalBlock(20000),
+  highlights: bulletListMax(8, 300),
+  highlights_en: bulletListMax(8, 300),
+  // a picture of this site (/img/…) or an https address — never javascript: / data:
+  cover_image_url: z
+    .string()
+    .transform((v) => v.trim())
+    .pipe(z.union([z.literal(""), z.string().max(500, tooLong(500)).regex(/^(\/img\/|https:\/\/)[^\s<>"']+$/, "ที่อยู่รูปไม่ถูกต้อง")]))
+    .transform((v) => v || null),
+  external_url: z
+    .string()
+    .transform((v) => v.trim())
+    .pipe(z.union([z.literal(""), z.string().max(500, tooLong(500)).regex(/^https:\/\/[^\s<>"']+$/, "ลิงก์ต้องขึ้นต้นด้วย https://")]))
+    .transform((v) => v || null),
+  published_at: z.string().regex(DATE_RE, "กรุณาเลือกวันที่"),
+  published: z.boolean(),
+  featured: z.boolean(),
+});
+
+/** One editable text of /admin/site-content: plain text, "" = use the website's built-in text */
+export const siteTextSchema = (max: number, multiline: boolean, numeric: boolean) =>
+  z
+    .string()
+    .transform((v) => sanitizeText(v, multiline))
+    .pipe(numeric ? z.union([z.literal(""), z.string().max(max, tooLong(max)).regex(/^[0-9][0-9.,+]*$/, "กรอกเป็นตัวเลข")]) : z.string().max(max, tooLong(max)));
+
 /** status + internal note of an application, a contact message or a complaint */
 export const handlingSchema = <T extends string>(statuses: readonly T[], noteMax: number) =>
   z.object({

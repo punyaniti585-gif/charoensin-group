@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Briefcase, CalendarDays, ExternalLink, Inbox, LayoutDashboard, LogOut, Menu, ShieldAlert, Users, X } from "lucide-react";
+import { Briefcase, CalendarDays, ExternalLink, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, Users, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, type AppRole } from "@/lib/admin/types";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "./ui";
@@ -55,6 +55,8 @@ const NAV = [
   { href: "/admin/careers/", label: "ใบสมัครงาน", icon: Users },
   { href: "/admin/careers/positions/", label: "ตำแหน่งงาน", icon: Briefcase },
   { href: "/admin/calendar/", label: "ปฏิทินประกาศ", icon: CalendarDays },
+  { href: "/admin/news/", label: "ข่าวประชาสัมพันธ์", icon: Newspaper },
+  { href: "/admin/site-content/", label: "จัดการหน้าเว็บไซต์", icon: LayoutTemplate },
   { href: "/admin/inbox/", label: "กล่องข้อความ", icon: Inbox },
 ];
 

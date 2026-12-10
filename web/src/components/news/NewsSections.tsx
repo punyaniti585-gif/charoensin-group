@@ -5,8 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Images, Play, X } from "lucide-react";
-import { getAllNews, newsHref, type NewsCategory, type NewsItem } from "@/data/news-data";
-import { ventures, type VentureVideo } from "@/data/ventures-data";
+import { newsHref, type NewsCategory, type NewsItem } from "@/data/news-data";
+import { useNews } from "@/lib/news";
+import type { VentureVideo } from "@/data/ventures-data";
+import { useVentures } from "@/lib/site-content";
 import VideoModal from "@/components/home/VideoModal";
 import { useT } from "@/i18n";
 import NewsCard from "./NewsCard";
@@ -168,7 +170,8 @@ const AUTO_MS = 5000;
 export function ActivitiesCarousel() {
   const { t, tf, date } = useT();
   const reduce = useReducedMotion();
-  const items = useMemo(() => getAllNews().filter((n) => ACTIVITY_CATEGORIES.includes(n.category)), []);
+  const { items: all } = useNews();
+  const items = useMemo(() => all.filter((n) => ACTIVITY_CATEGORIES.includes(n.category)), [all]);
   const n = items.length;
   const [cur, setCur] = useState(0);
   const [hover, setHover] = useState(false);
@@ -318,12 +321,13 @@ export function ActivitiesCarousel() {
 export function VideoShowcase() {
   const { t, name } = useT();
   const [video, setVideo] = useState<VentureVideo | null>(null);
+  const ventures = useVentures();
   const videos = useMemo(
     () =>
       ventures
         .filter((v) => v.video)
         .map((v) => ({ id: v.id, code: v.code, video: v.video!, poster: v.mediaImage ?? v.heroImage, th: v.nameTh, en: v.nameEn })),
-    []
+    [ventures]
   );
   if (videos.length === 0) return null;
 

@@ -25,7 +25,7 @@ const types = {
 
 /* Response headers from vercel.json (next to the export folder), so the
    security headers Vercel will send — CSP, X-Frame-Options, … — can be tested
-   locally. PREVIEW_EXTRA_CONNECT_SRC adds origins to connect-src for a local
+   locally. PREVIEW_EXTRA_CONNECT_SRC adds origins to connect-src / img-src / media-src for a local
    stand-in API (testing only; Vercel never reads it). */
 const headerRules = (() => {
   try {
@@ -35,7 +35,9 @@ const headerRules = (() => {
       test: new RegExp(`^${rule.source}$`),
       headers: rule.headers.map(({ key, value }) => [
         key,
-        extra && key.toLowerCase() === "content-security-policy" ? value.replace("connect-src 'self'", `connect-src 'self' ${extra}`) : value,
+        extra && key.toLowerCase() === "content-security-policy"
+          ? ["connect-src", "img-src", "media-src"].reduce((csp, d) => csp.replace(`${d} 'self'`, () => `${d} 'self' ${extra}`), value)
+          : value,
       ]),
     }));
   } catch {

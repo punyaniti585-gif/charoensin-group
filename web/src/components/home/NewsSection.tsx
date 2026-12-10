@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Globe, MessageCircle, Play, Share2, ThumbsUp } from "lucide-react";
-import { NEWS_INDEX_HREF, getFeaturedNews, getLatestNews, newsHref } from "@/data/news-data";
+import { NEWS_INDEX_HREF, newsHref } from "@/data/news-data";
+import { featuredOf, useNews } from "@/lib/news";
 import FeaturedMedia from "@/components/news/FeaturedMedia";
 import { fadeUp, Reveal } from "./motion";
 import { useHomeCopy, useT } from "@/i18n";
@@ -40,11 +41,15 @@ export default function NewsSection() {
   const { t: tr, tf, date, lang } = useT();
   const pageName = lang === "zh-CN" || lang === "zh-TW" ? "陳振誠集團" : "Charoensin Group";
   const reduce = useReducedMotion();
-  const featured = useMemo(() => getFeaturedNews(), []);
-  const items = useMemo(() => getLatestNews(MAX_SLIDES), []);
+  // Published rows of news_articles; the built-in stories until Supabase answers
+  const { items: all } = useNews();
+  const featured = featuredOf(all)!;
+  const items = useMemo(() => all.slice(0, MAX_SLIDES), [all]);
   const n = items.length;
 
-  const [cur, setCur] = useState(0);
+  const [curRaw, setCur] = useState(0);
+  // The list can get shorter when the live data arrives
+  const cur = curRaw < n ? curRaw : 0;
   const [round, setRound] = useState(0); // restarts the progress bar
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);

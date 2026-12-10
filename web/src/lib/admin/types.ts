@@ -186,3 +186,57 @@ const dateOnly = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeZon
 export const formatDateTime = (iso: string | null) => (iso ? dateTime.format(new Date(iso)) : "—");
 /** For `date` columns (YYYY-MM-DD) — pinned to noon so the day never shifts */
 export const formatDate = (iso: string | null) => (iso ? dateOnly.format(new Date(`${iso.slice(0, 10)}T12:00:00+07:00`)) : "—");
+
+/** public.news_articles (006) */
+export type NewsCategoryKey = "executive" | "announcements" | "activities" | "sustainability";
+export const NEWS_CATEGORY_OPTIONS: { value: NewsCategoryKey; label: string }[] = [
+  { value: "executive", label: "ข่าวสารผู้บริหาร" },
+  { value: "announcements", label: "ประกาศบริษัท" },
+  { value: "activities", label: "กิจกรรมองค์กร" },
+  { value: "sustainability", label: "ความยั่งยืน" },
+];
+
+export interface NewsRow {
+  id: string;
+  slug: string;
+  category: NewsCategoryKey;
+  title_th: string;
+  title_en: string | null;
+  excerpt_th: string | null;
+  excerpt_en: string | null;
+  content_th: string;
+  content_en: string | null;
+  highlights: string[];
+  highlights_en: string[];
+  cover_image_url: string | null;
+  gallery: string[];
+  external_url: string | null;
+  published_at: string;
+  published: boolean;
+  featured: boolean;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** public.site_contents (001) */
+export interface SiteContentRow {
+  id: string;
+  page: string;
+  key: string;
+  lang: string;
+  value: string;
+  published: boolean;
+  updated_at: string;
+}
+
+/** public.site_media (001, video types from 006) */
+export interface SiteMediaRow {
+  id: string;
+  slot: string;
+  bucket: string;
+  path: string;
+  mime_type: string | null;
+  published: boolean;
+  updated_at: string;
+}

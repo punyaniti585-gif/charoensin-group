@@ -6,6 +6,10 @@
  * here (newest date first is not required — helpers sort by date) and it
  * appears everywhere at once.
  *
+ * These stories are the built-in fallback: the pages read the Supabase table
+ * `news_articles` (managed in /admin/news) and use this list only until it
+ * answers or when it cannot be reached — see src/lib/news.ts.
+ *
  * To publish a story: add one object to `newsItems` (newest dates appear
  * first automatically). It shows up on the home page deck, /news and its own
  * /news/<slug> page at the next build. Set `featured: true` to pin it as the
@@ -180,7 +184,12 @@ export function getRelatedNews(item: NewsItem, n = 3): NewsItem[] {
   return [...same, ...rest].slice(0, n);
 }
 
-export const newsHref = (item: NewsItem) => `${NEWS_INDEX_HREF}/${item.slug}`;
+/** Slugs that have a pre-built /news/<slug>/ page */
+const BUILT_SLUGS = new Set(newsItems.map((n) => n.slug));
+
+/** Stories added in the back office after the last build open in the generic viewer page */
+export const newsHref = (item: Pick<NewsItem, "slug">) =>
+  BUILT_SLUGS.has(item.slug) ? `${NEWS_INDEX_HREF}/${item.slug}` : `${NEWS_INDEX_HREF}/view/?slug=${encodeURIComponent(item.slug)}`;
 
 /** Categories that actually have items, in NEWS_CATEGORIES order */
 export function getUsedCategories(): NewsCategory[] {
