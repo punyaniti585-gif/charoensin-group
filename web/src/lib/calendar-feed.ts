@@ -6,21 +6,23 @@ import { CALENDAR_SIMULATE_LIVE, SAMPLE_ANNOUNCEMENTS, type Announcement } from 
 /* ==========================================================================
    Calendar announcements feed (browser side)
    --------------------------------------------------------------------------
-   Today: the sample list in calendarData.ts, plus (CALENDAR_SIMULATE_LIVE)
-   one fake announcement that "arrives" a few seconds after the page loads so
-   the live badge / pulse dot can be tested.
-
-   Later: build with NEXT_PUBLIC_CALENDAR_SOURCE=supabase (and the two public
-   Supabase vars already used by the forms). The hook then reads the
-   `calendar_announcements` table over PostgREST with the anon key — see
+   When the site is built with the two public Supabase vars (the ones the
+   forms use), the hook reads published rows of `calendar_announcements`
+   over PostgREST with the anon key — see
    supabase/migrations/002_calendar_announcements.sql (RLS: anon may SELECT
-   published rows only) — and polls every minute, so a notice added in the
-   back office shows up without a rebuild.
+   published rows only). It loads on page open, again every minute, and when
+   the tab comes back into view, so a notice added or edited in
+   /admin/calendar shows up without a rebuild.
+
+   The sample list in calendarData.ts is what the static HTML shows first and
+   what stays if Supabase is not configured or the request fails. Build with
+   NEXT_PUBLIC_CALENDAR_SOURCE=sample to force the sample list (then
+   CALENDAR_SIMULATE_LIVE can add a fake "arriving" notice for testing).
    ========================================================================== */
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-const USE_SUPABASE = process.env.NEXT_PUBLIC_CALENDAR_SOURCE === "supabase" && Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+const USE_SUPABASE = process.env.NEXT_PUBLIC_CALENDAR_SOURCE !== "sample" && Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 const POLL_MS = 60_000;
 const SIMULATE_AFTER_MS = 6_000;
 
@@ -36,8 +38,8 @@ interface Row {
 /** PostgREST query for published announcements, newest first */
 export async function fetchAnnouncements(signal?: AbortSignal): Promise<Announcement[]> {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/calendar_announcements?select=id,date,title,body,link,created_at&order=created_at.desc&limit=200`,
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, signal }
+    `${SUPABASE_URL}/rest/v1/calendar_announcements?select=id,date,title,body,link,created_at&published=eq.true&order=created_at.desc&limit=200`,
+    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, cache: "no-store", signal }
   );
   if (!res.ok) throw new Error(`calendar_announcements: HTTP ${res.status}`);
   const rows = (await res.json()) as Row[];
@@ -65,15 +67,20 @@ export function useCalendarFeed() {
           setSource("supabase");
         })
         .catch((e) => e?.name !== "AbortError" && console.error("[calendar] could not load announcements", e));
-    load();
-    const id = window.setInterval(() => {
+    const refresh = () => {
       ctrl.abort();
       ctrl = new AbortController();
       load();
-    }, POLL_MS);
+    };
+    // Back in view (e.g. after editing in the back office in another tab) → refresh now
+    const onVisible = () => document.visibilityState === "visible" && refresh();
+    load();
+    const id = window.setInterval(refresh, POLL_MS);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       ctrl.abort();
       window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 

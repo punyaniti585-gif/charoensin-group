@@ -93,6 +93,6 @@ comment on column public.job_applications.status is
 --   • Authentication → Sign In / Providers: turn OFF "Allow new users to
 --     sign up" so nobody can create an account with the public anon key.
 --     (An account without a user_roles row sees nothing either way.)
---   • To show these announcements on /news, build the website with
---     NEXT_PUBLIC_CALENDAR_SOURCE=supabase.
+--   • /news reads published announcements from this table whenever the
+--     website is built with the two public Supabase variables.
 -- ==========================================================================

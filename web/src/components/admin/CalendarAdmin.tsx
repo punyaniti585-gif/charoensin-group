@@ -88,7 +88,7 @@ export default function CalendarAdmin() {
       </Card>
 
       <p className="mt-3 text-sm text-[#0F172A]/50">
-        หมายเหตุ: หน้าข่าวสารจะอ่านประกาศจากฐานข้อมูลเมื่อ build เว็บไซต์ด้วย <code>NEXT_PUBLIC_CALENDAR_SOURCE=supabase</code> เท่านั้น
+        หมายเหตุ: หน้าข่าวสารอ่านประกาศที่ “เผยแพร่” จากฐานข้อมูลโดยตรง และอัปเดตเองภายในประมาณ 1 นาที ไม่ต้อง build เว็บไซต์ใหม่
       </p>
 
       {editing && (
