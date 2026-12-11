@@ -74,6 +74,8 @@ export interface ListDef {
 
 export interface Section {
   title: string;
+  /** Short label for the jump bar (the title when omitted) */
+  short?: string;
   note?: string;
   entities: Entity[];
   list?: ListDef;
@@ -165,6 +167,7 @@ export function businessSections(): Section[] {
 
   const groups: Section[] = businessGroups.map((g) => ({
     title: `${g.number} · ${g.nameTh}`,
+    short: g.nameTh,
     entities: [
       {
         id: `group-${g.id}`,
@@ -202,6 +205,7 @@ export function businessSections(): Section[] {
 
   const clips: Section = {
     title: "คลิปวิดีโอพรีเซนต์",
+    short: "คลิปวิดีโอ",
     note: "คลิปในส่วน Ventures ของหน้าแรก และส่วนวิดีโอของหน้าข่าวสาร",
     entities: ventures.map((v) => ({
       id: `venture-${v.id}`,

@@ -164,6 +164,7 @@ export function aboutSections(state: AboutState): Section[] {
     },
     {
       title: "ไทม์ไลน์เส้นทางการเติบโต",
+      short: "ไทม์ไลน์ 80 ปี",
       note: "เพิ่ม ลบ หรือเลื่อนลำดับได้ — หน้าเว็บแสดงตามลำดับในรายการนี้ ปีกรอกเป็น พ.ศ. (ภาษาอื่นแปลงเป็น ค.ศ. ให้เอง)",
       ...list("timeline", TIMELINE_BUILTIN, "เพิ่มรายการในไทม์ไลน์", timelineEntity),
     },
@@ -198,6 +199,7 @@ export function aboutSections(state: AboutState): Section[] {
     },
     {
       title: "ค่านิยมองค์กรและจรรยาบรรณ",
+      short: "ค่านิยมและจรรยาบรรณ",
       note: "ค่านิยม 4 ประการ และหลักจรรยาบรรณ 5 ประการ — แก้ข้อความได้ จำนวนข้อคงที่",
       entities: [
         {
@@ -249,6 +251,7 @@ export function aboutSections(state: AboutState): Section[] {
     },
     {
       title: "สาส์นจากประธานกิตติมศักดิ์",
+      short: "สาส์นจากประธานฯ",
       entities: [
         {
           id: "about-chairman-message",
@@ -267,6 +270,7 @@ export function aboutSections(state: AboutState): Section[] {
     },
     {
       title: "คณะกรรมการ: หัวข้อ ประธาน และรองประธาน",
+      short: "ประธาน / รองประธาน",
       note: "ประธาน 1 ท่าน และรองประธาน 3 ท่าน — แก้ข้อมูลและรูปได้ จำนวนคงที่ตามการจัดวางของหน้า",
       entities: [
         {

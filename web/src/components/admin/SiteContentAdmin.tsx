@@ -12,6 +12,7 @@ import { ABOUT_LIST, LIST_MAX, parseIdList, validYear, type AboutListName } from
 import { ASSET_BUCKET, assetUrl } from "@/lib/live";
 import { useAdmin } from "./AdminShell";
 import MediaPicker, { type MediaValue } from "./MediaPicker";
+import SectionJumpBar from "./SectionJumpBar";
 import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, useLoad, useToast } from "./ui";
 
 /* /admin/site-content — texts, pictures, logos and clips of the home page,
@@ -76,6 +77,9 @@ export default function SiteContentAdmin() {
       }),
     };
   }, [texts]);
+
+  /** Sticky jump bar: one pill per section card of the open tab */
+  const jumpTargets = useMemo(() => sections[tab].map((section, i) => ({ id: `section-${i + 1}`, label: section.short ?? section.title })), [sections, tab]);
 
   const editCount = (e: Entity) => e.texts.reduce((n, d) => n + langsOf(d).filter((l) => texts.has(textId(d, l))).length, 0) + e.media.filter((m) => media.has(m.slot)).length;
 
@@ -148,24 +152,12 @@ export default function SiteContentAdmin() {
       ) : !data ? null : (
         <div className="space-y-5">
           {/* Jump list — the longer tabs have many sections */}
-          {sections[tab].length > 3 && (
-            <nav aria-label="ไปยังหมวด" className="flex flex-wrap gap-2">
-              {sections[tab].map((section, i) => (
-                <a
-                  key={section.title}
-                  href={`#section-${i + 1}`}
-                  className="rounded-full border border-[#D4AF37]/35 bg-white px-3.5 py-1.5 text-sm text-[#0F172A]/75 transition hover:border-[#D4AF37] hover:text-[#0F172A]"
-                >
-                  {section.title}
-                </a>
-              ))}
-            </nav>
-          )}
+          {jumpTargets.length > 3 && <SectionJumpBar key={tab} targets={jumpTargets} />}
 
           {sections[tab].map((section, sectionIndex) => {
             const list = section.list;
             return (
-              <Card key={section.title} className="scroll-mt-24 overflow-hidden" id={`section-${sectionIndex + 1}`}>
+              <Card key={section.title} className="scroll-mt-36 overflow-hidden lg:scroll-mt-20" id={`section-${sectionIndex + 1}`}>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#D4AF37]/25 bg-[#FBF8F0] px-5 py-3">
                   <div className="min-w-0 flex-1 basis-64">
                     <h2 className="font-kanit text-[17px] font-semibold text-[#0F172A]">{section.title}</h2>
