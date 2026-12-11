@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { useAboutCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useAboutContent } from "@/lib/about-content";
 import "./mission-compass.css";
 
 /* ==========================================================================
@@ -81,7 +82,7 @@ const HUB_POINTS = Array.from({ length: 4 }, (_, i) => {
 const CARDINALS: [string, number][] = [["E", 90], ["S", 180], ["W", 270]];
 
 export default function MissionCompass() {
-  const { copy } = useAboutCopy();
+  const { copy } = useAboutContent();
   const { t, tf } = useT();
   const items = copy.mission.items;
 

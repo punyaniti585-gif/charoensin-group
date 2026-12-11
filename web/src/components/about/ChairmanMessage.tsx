@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { visionAndMissionData } from "@/data/about-data";
 import PopPortrait from "./PopPortrait";
-import { useAboutCopy } from "@/i18n";
+import { useAboutContent } from "@/lib/about-content";
 import { csgEase } from "@/components/ui/MotionWrapper";
 import { Quote } from "lucide-react";
 
@@ -55,8 +55,13 @@ function Signature({ src, alt, reduce }: { src: string; alt: string; reduce: boo
 export default function ChairmanMessage() {
   const shouldReduceMotion = useReducedMotion();
   const { chairmanMessage: cmData } = visionAndMissionData;
-  const { copy } = useAboutCopy();
-  const chairmanMessage = { ...cmData, ...copy.chairman };
+  const about = useAboutContent();
+  const chairmanMessage = {
+    ...cmData,
+    ...about.copy.chairman,
+    image: about.images.chairmanPhoto ?? cmData.image,
+    signature: about.images.chairmanSignature ?? cmData.signature,
+  };
 
   return (
     <section

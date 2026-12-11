@@ -37,8 +37,8 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-[#D4AF37]/25 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,23,42,0.18)] ${className}`}>{children}</div>;
+export function Card({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
+  return <div id={id} className={`rounded-2xl border border-[#D4AF37]/25 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,23,42,0.18)] ${className}`}>{children}</div>;
 }
 
 const TONES: Record<Tone, string> = {
@@ -137,7 +137,7 @@ export function Detail({ label, children }: { label: string; children: ReactNode
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="tablist" className="mb-5 flex gap-1 border-b border-[#D4AF37]/25">
+    <div role="tablist" className="mb-5 flex flex-wrap gap-1 border-b border-[#D4AF37]/25">
       {tabs.map((t) => {
         const active = t.value === value;
         return (

@@ -74,7 +74,7 @@ export async function checkAsset(file: File, kinds: AssetKind[]): Promise<AssetC
   return { ok: true, mime: file.type, ext: declared.ext, kind: declared.kind };
 }
 
-export type AssetFolder = "news" | "home" | "businesses" | "ventures";
+export type AssetFolder = "news" | "home" | "businesses" | "ventures" | "about";
 
 export interface UploadedAsset {
   path: string;

@@ -142,6 +142,13 @@ export const siteTextSchema = (max: number, multiline: boolean, numeric: boolean
     .transform((v) => sanitizeText(v, multiline))
     .pipe(numeric ? z.union([z.literal(""), z.string().max(max, tooLong(max)).regex(/^[0-9][0-9.,+]*$/, "กรอกเป็นตัวเลข")]) : z.string().max(max, tooLong(max)));
 
+/** Order and membership of an editable list of /admin/site-content (timeline, directors, advisors): unique item ids */
+export const idListSchema = z
+  .array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,23}$/, "รหัสรายการไม่ถูกต้อง"))
+  .min(1, "ต้องมีอย่างน้อย 1 รายการ")
+  .max(40, "มีได้ไม่เกิน 40 รายการ")
+  .refine((ids) => new Set(ids).size === ids.length, "มีรายการซ้ำ");
+
 /** status + internal note of an application, a contact message or a complaint */
 export const handlingSchema = <T extends string>(statuses: readonly T[], noteMax: number) =>
   z.object({

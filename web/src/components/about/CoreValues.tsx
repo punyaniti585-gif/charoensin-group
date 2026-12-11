@@ -6,7 +6,8 @@ import Link from "next/link";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import { aboutV2Data, coreValuesData } from "@/data/about-data";
 import { csgEase } from "@/components/ui/MotionWrapper";
-import { useAboutCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useAboutContent } from "@/lib/about-content";
 import {
   ShieldCheck,
   HeartHandshake,
@@ -38,7 +39,8 @@ export default function CoreValues() {
   const shouldReduceMotion = useReducedMotion();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [set, setSet] = useState<PhilosophySet>("employees");
-  const { copy } = useAboutCopy();
+  const about = useAboutContent();
+  const { copy } = about;
   const { t } = useT();
 
   // Lightbox: close on Escape + lock page scroll while open
@@ -56,7 +58,8 @@ export default function CoreValues() {
     };
   }, [isLightboxOpen]);
 
-  const { oldPhoto, codeOfConduct } = coreValuesData;
+  const { codeOfConduct } = coreValuesData;
+  const oldPhoto = about.images.valuesPhoto ?? coreValuesData.oldPhoto;
   const oldPhotoCaption = copy.values.photoCaption;
 
   /** The cards for the selected set, already translated */
@@ -248,7 +251,7 @@ export default function CoreValues() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5 relative h-56 sm:h-72 lg:h-full min-h-[240px]">
-              <Image src={codeOfConduct.image} alt={copy.conduct.title} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-center" />
+              <Image src={about.images.conduct ?? codeOfConduct.image} alt={copy.conduct.title} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-center" />
               <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#111e46]/50 via-transparent to-transparent" />
             </div>
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">

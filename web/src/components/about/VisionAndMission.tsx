@@ -12,7 +12,7 @@ import {
   type MotionValue,
   type Variants,
 } from "framer-motion";
-import { useAboutCopy } from "@/i18n";
+import { VISION_IMAGE, useAboutContent } from "@/lib/about-content";
 import { WRAP } from "./layout";
 
 /* ==========================================================================
@@ -32,7 +32,6 @@ import { WRAP } from "./layout";
    ========================================================================== */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const CUTOUT = "/img/about/vision-cutout.webp";
 
 function usePointerParallax(ref: React.RefObject<HTMLElement | null>) {
   const reduce = useReducedMotion();
@@ -78,7 +77,8 @@ const useLayer = (v: MotionValue<number>, px: number) => useTransform(v, (n) => 
 
 export default function VisionAndMission() {
   const reduce = useReducedMotion();
-  const { copy } = useAboutCopy();
+  const about = useAboutContent();
+  const { copy } = about;
   const v = copy.vision;
   const ref = useRef<HTMLElement>(null);
 
@@ -143,7 +143,7 @@ export default function VisionAndMission() {
                 transition={reduce ? undefined : { duration: 6, ease: "easeInOut", repeat: Infinity }}
               >
                 <motion.div variants={figure} className="absolute inset-0 origin-bottom">
-                  <Image src={CUTOUT} alt={v.imageAlt} fill loading="eager" sizes="(min-width: 1024px) 560px, 90vw" className="object-contain object-bottom" />
+                  <Image src={about.images.vision ?? VISION_IMAGE} alt={v.imageAlt} fill loading="eager" sizes="(min-width: 1024px) 560px, 90vw" className="object-contain object-bottom" />
                 </motion.div>
               </motion.div>
             </motion.div>

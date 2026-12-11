@@ -11,6 +11,7 @@ import {
 } from "framer-motion";
 import { aboutHeroData } from "@/data/about-data";
 import { useT } from "@/i18n";
+import { ABOUT_HERO_IMAGE, useAboutContent } from "@/lib/about-content";
 import "./about.css";
 import {
   ArrowUpRight,
@@ -58,8 +59,10 @@ function HeroTypography({
 }: HeroTypographyProps) {
   const isDesktop = variant === "desktop";
   const { t } = useT();
-  const headline = t(aboutHeroData.headline);
-  const subheadline = t(aboutHeroData.subheadline);
+  // Headline and sub-headline edited in /admin/site-content, else the built-in copy
+  const about = useAboutContent();
+  const headline = about.edit("hero.headline") ?? t(aboutHeroData.headline);
+  const subheadline = about.edit("hero.subheadline") ?? t(aboutHeroData.subheadline);
   const shimmer = t(SHIMMER_PHRASE);
   const phrases = headline.split(" ");
   const [subBefore, subAfter] = subheadline.split(shimmer);
@@ -154,6 +157,7 @@ function HeroTypography({
 
 export default function AboutHero({ showDock = true }: { showDock?: boolean } = {}) {
   const { t } = useT();
+  const heroImage = useAboutContent().images.hero ?? ABOUT_HERO_IMAGE;
   const shouldReduceMotion = useReducedMotion();
   const isMounted = useMounted();
   const [showFloatingDock, setShowFloatingDock] = useState(false);
@@ -256,7 +260,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
         {/* Top Part: Bright Full-Color Photo of Charoensin HQ */}
         <div className="relative w-full aspect-[4/3] xs:aspect-[16/11] overflow-hidden bg-[#FAF7F2]">
           <Image
-            src="/img/charoensin-building-hq.webp"
+            src={heroImage}
             alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน"
             fill
             loading="eager"
@@ -328,7 +332,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
             {/* Building photo, sepia-toned & multiplied into the cream base */}
             <div className="relative w-full h-full">
               <Image
-                src="/img/charoensin-building-hq.webp"
+                src={heroImage}
                 alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน (โทนครีมทอง)"
                 fill
                 loading="eager"
@@ -369,7 +373,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
               >
                 {/* Real Full-Color Building Photograph (Vibrant & Bright) */}
                 <Image
-                  src="/img/charoensin-building-hq.webp"
+                  src={heroImage}
                   alt="สำนักงานใหญ่ กลุ่มบริษัทเจริญสิน (ภาพถ่ายสีจริง)"
                   fill
                   loading="eager"

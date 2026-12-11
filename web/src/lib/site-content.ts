@@ -23,7 +23,7 @@ import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib
    the same pattern as the storage policy before a URL is built from them.
    ========================================================================== */
 
-export type SitePage = "home" | "businesses";
+export type SitePage = "home" | "businesses" | "about";
 
 interface Snapshot {
   /** `${page}:${key}:${lang}` → value */
@@ -32,7 +32,7 @@ interface Snapshot {
   media: Record<string, { path: string; mime: string | null }>;
 }
 
-const PATH_RE = /^(news|home|businesses|ventures)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)$/;
+const PATH_RE = /^(news|home|businesses|ventures|about)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)$/;
 
 const isSnapshot = (v: unknown): v is Snapshot =>
   typeof v === "object" && v !== null && typeof (v as Snapshot).texts === "object" && (v as Snapshot).texts !== null && typeof (v as Snapshot).media === "object" && (v as Snapshot).media !== null;
@@ -40,7 +40,7 @@ const isSnapshot = (v: unknown): v is Snapshot =>
 async function loadSnapshot(): Promise<Snapshot | null> {
   const [texts, media] = await Promise.all([
     restGet<{ page: string; key: string; lang: string; value: string }>(
-      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses)&lang=in.(th,en)&limit=2000",
+      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about)&lang=in.(th,en)&limit=3000",
       "site_contents",
     ),
     restGet<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&limit=1000`, "site_media"),

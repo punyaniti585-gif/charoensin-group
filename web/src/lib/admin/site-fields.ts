@@ -27,6 +27,12 @@ export interface TextDef {
   numeric?: boolean;
   /** one value for every language (stored under lang 'th') */
   shared?: boolean;
+  /** a Buddhist-era year (implies numeric + shared) */
+  year?: boolean;
+  /** pick one of these instead of typing ("" = the website's own value) */
+  choices?: { value: string; label: string }[];
+  /** the Thai value may not be left empty (items added in the back office have no built-in text) */
+  required?: boolean;
   th: string;
   en: string;
 }
@@ -40,6 +46,8 @@ export interface MediaDef {
   builtIn: string | null;
   builtInVideo?: boolean;
   note?: string;
+  /** a file must be uploaded (items added in the back office have no built-in picture) */
+  required?: boolean;
 }
 
 export interface Entity {
@@ -51,10 +59,24 @@ export interface Entity {
   media: MediaDef[];
 }
 
+/** A section whose entities are a list the back office can add to, remove from and reorder */
+export interface ListDef {
+  /** site_contents key (page 'about', lang 'th') holding the JSON array of ids */
+  key: string;
+  /** ids in the order shown now */
+  ids: string[];
+  /** true when a saved list replaces the built-in one */
+  edited: boolean;
+  addLabel: string;
+  /** builds the (empty) form of a new item */
+  create: (id: string) => Entity;
+}
+
 export interface Section {
   title: string;
   note?: string;
   entities: Entity[];
+  list?: ListDef;
 }
 
 /** English text the site already has for a Thai phrase ("" when there is none) */
