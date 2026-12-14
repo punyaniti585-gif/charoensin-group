@@ -21,6 +21,22 @@ export default function CalendarAdmin() {
   const { data, error, loading, reload, setData } = useLoad(load);
   const toast = useToast();
   const [editing, setEditing] = useState<CalendarRow | "new" | null>(null);
+  const [deleting, setDeleting] = useState<CalendarRow | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  /** Row-level delete. `.select()` returns the deleted rows — none back means row level security refused it. */
+  const remove = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    const { data: gone, error: err } = await getSupabase().from("calendar_announcements").delete().eq("id", deleting.id).select("id");
+    setDeleteBusy(false);
+    const target = deleting;
+    setDeleting(null);
+    if (err) return toast(false, errorText(err));
+    if (!gone || gone.length === 0) return toast(false, "ลบไม่สำเร็จ — บัญชีนี้ไม่มีสิทธิ์ลบ หรือรายการถูกลบไปแล้ว");
+    setData((list) => list.filter((r) => r.id !== target.id));
+    toast(true, `ลบประกาศ “${target.title}” แล้ว`);
+  };
 
   const sortRows = (list: CalendarRow[]) => [...list].sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at));
 
@@ -75,9 +91,14 @@ export default function CalendarAdmin() {
                     </td>
                     <td className={`${tableCls.td} whitespace-nowrap text-sm text-[#0F172A]/60`}>{formatDateTime(r.updated_at)}</td>
                     <td className={`${tableCls.td} text-right`}>
-                      <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(r)}>
-                        <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
-                      </button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(r)}>
+                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                        </button>
+                        <button type="button" className={`${btnDanger} px-3 py-1.5 text-sm`} onClick={() => setDeleting(r)} aria-label={`ลบประกาศ ${r.title}`}>
+                          <Trash2 className="h-4 w-4" aria-hidden /> ลบ
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -90,6 +111,12 @@ export default function CalendarAdmin() {
       <p className="mt-3 text-sm text-[#0F172A]/50">
         หมายเหตุ: หน้าข่าวสารอ่านประกาศที่ “เผยแพร่” จากฐานข้อมูลโดยตรง และอัปเดตเองภายในประมาณ 1 นาที ไม่ต้อง build เว็บไซต์ใหม่
       </p>
+
+      {deleting && (
+        <ConfirmDialog title="ลบประกาศนี้ถาวร?" busy={deleteBusy} onConfirm={remove} onCancel={() => setDeleting(null)}>
+          ประกาศ “{deleting.title}” วันที่ {formatDate(deleting.date)} จะถูกลบออกจากฐานข้อมูลและปฏิทินบนเว็บไซต์ กู้คืนไม่ได้
+        </ConfirmDialog>
+      )}
 
       {editing && (
         <AnnouncementForm

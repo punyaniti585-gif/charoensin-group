@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { FileText, ImagePlus, RotateCcw } from "lucide-react";
+import { FileText, ImagePlus, Images, RotateCcw } from "lucide-react";
+import { assetUrl } from "@/lib/live";
 import { acceptFor, checkAsset, hintFor, type AssetKind } from "@/lib/admin/upload";
+import { MediaLibraryModal } from "./MediaLibrary";
 import { btnGhost } from "./ui";
 
 export interface MediaValue {
@@ -11,6 +13,8 @@ export interface MediaValue {
   video: boolean;
   /** Chosen but not saved yet — uploaded when the form is saved */
   file: File | null;
+  /** Chosen from the media library but not saved yet — already in storage, so nothing is uploaded */
+  picked?: { path: string; mime: string; size: number; name: string } | null;
 }
 
 /**
@@ -42,6 +46,9 @@ export default function MediaPicker({
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  /** The library holds pictures and PDF files (no clips) */
+  const libraryKinds = kinds.filter((k) => k !== "video");
 
   // Object URL for the pending file; released when it changes or the picker goes away
   useEffect(() => {
@@ -63,7 +70,7 @@ export default function MediaPicker({
       return;
     }
     setError(null);
-    onChange({ url: value.url, video: check.kind === "video", file });
+    onChange({ url: value.url, video: check.kind === "video", file, picked: null });
   };
 
   const src = value.file ? preview : value.url;
@@ -105,6 +112,11 @@ export default function MediaPicker({
             <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => input.current?.click()} aria-describedby={id}>
               <ImagePlus className="h-4 w-4" aria-hidden /> เลือกไฟล์
             </button>
+            {libraryKinds.length > 0 && (
+              <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setLibraryOpen(true)} aria-describedby={id}>
+                <Images className="h-4 w-4" aria-hidden /> เลือกจากคลังสื่อ
+              </button>
+            )}
             {onReset && (
               <button
                 type="button"
@@ -131,9 +143,21 @@ export default function MediaPicker({
             }}
           />
           {value.file && <p className="break-all text-[13px] text-[#0F172A]/70">เลือกแล้ว: {value.file.name} — จะอัปโหลดเมื่อกดบันทึก</p>}
+          {!value.file && value.picked && <p className="break-all text-[13px] text-[#0F172A]/70">เลือกจากคลังสื่อ: {value.picked.name} — จะใช้เมื่อกดบันทึก</p>}
           {error ? <p className="text-[13px] text-[#A3271B]">{error}</p> : <p className="text-[13px] text-[#0F172A]/50">{note ?? hintFor(kinds)}</p>}
         </div>
       </div>
+      {libraryOpen && (
+        <MediaLibraryModal
+          kinds={libraryKinds}
+          onClose={() => setLibraryOpen(false)}
+          onPick={(row) => {
+            setError(null);
+            setLibraryOpen(false);
+            onChange({ url: assetUrl(row.path), video: false, file: null, picked: { path: row.path, mime: row.mime_type, size: row.size_bytes, name: row.original_name } });
+          }}
+        />
+      )}
     </div>
   );
 }

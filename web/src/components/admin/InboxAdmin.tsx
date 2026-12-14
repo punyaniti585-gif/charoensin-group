@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Loader2, Lock, Save } from "lucide-react";
+import { FileSpreadsheet, Loader2, Lock, Save, Search } from "lucide-react";
+import { downloadCsv } from "@/lib/admin/csv";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import {
   COMPLAINT_STATUSES,
@@ -16,7 +17,7 @@ import {
   type StatusOption,
 } from "@/lib/admin/types";
 import { handlingSchema } from "@/lib/admin/schemas";
-import { useAdmin } from "./AdminShell";
+import { refreshBadges, useAdmin } from "./AdminShell";
 import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
 
 /* /admin/inbox — contact_submissions (admin + assistant) and
@@ -68,9 +69,35 @@ interface Handled {
   updated_at: string;
 }
 
-function StatusFilter<T extends string>({ value, onChange, options, total, shown }: { value: string; onChange: (v: string) => void; options: StatusOption<T>[]; total: number; shown: number }) {
+function StatusFilter<T extends string>({
+  value,
+  onChange,
+  options,
+  total,
+  shown,
+  query,
+  onQuery,
+  placeholder,
+  onExport,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: StatusOption<T>[];
+  total: number;
+  shown: number;
+  query: string;
+  onQuery: (v: string) => void;
+  placeholder: string;
+  /** Left out where the list must not leave the system (whistleblowing reports) */
+  onExport?: () => void;
+}) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3">
+      <label className="relative block min-w-[220px] flex-1 sm:max-w-[360px]">
+        <span className="sr-only">ค้นหา</span>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F172A]/40" aria-hidden />
+        <input value={query} onChange={(e) => onQuery(e.target.value)} placeholder={placeholder} className={`${inputCls} pl-9`} />
+      </label>
       <select aria-label="กรองตามสถานะ" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} w-auto min-w-[180px]`}>
         <option value="all">ทุกสถานะ</option>
         {options.map((s) => (
@@ -82,6 +109,11 @@ function StatusFilter<T extends string>({ value, onChange, options, total, shown
       <span className="text-sm text-[#0F172A]/50">
         แสดง {shown} จาก {total} รายการ
       </span>
+      {onExport && (
+        <button type="button" className={`${btnGhost} ml-auto`} onClick={onExport} disabled={shown === 0} title="ส่งออกเฉพาะรายการที่ตรงกับตัวกรองและคำค้นหาขณะนี้">
+          <FileSpreadsheet className="h-4 w-4" aria-hidden /> ส่งออก CSV{shown > 0 ? ` (${shown})` : ""}
+        </button>
+      )}
     </div>
   );
 }
@@ -131,6 +163,7 @@ function HandlingForm<T extends string, R extends Handled>({
     setSaving(false);
     if (error) return toast(false, errorText(error));
     onSaved(data as R);
+    refreshBadges();
     toast(true, `บันทึกสถานะ ${subtitle.split(" · ")[0]} แล้ว`);
   };
 
@@ -171,6 +204,12 @@ function HandlingForm<T extends string, R extends Handled>({
   );
 }
 
+/** Case-insensitive "contains" over the fields a list can be searched by */
+const matches = (query: string, fields: (string | null)[]) => {
+  const q = query.trim().toLowerCase();
+  return !q || fields.some((v) => (v ?? "").toLowerCase().includes(q));
+};
+
 const rowKeys = (open: () => void) => ({
   tabIndex: 0,
   className: tableCls.row,
@@ -195,12 +234,46 @@ function ContactsPanel() {
   const [status, setStatus] = useState("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const rows = useMemo(() => (data ?? []).filter((r) => status === "all" || r.status === status), [data, status]);
+  const [query, setQuery] = useState("");
+
+  const rows = useMemo(
+    () => (data ?? []).filter((r) => (status === "all" || r.status === status) && matches(query, [r.full_name, r.company, r.email, r.phone, r.ticket_no, r.message])),
+    [data, status, query],
+  );
   const open = data?.find((r) => r.id === openId) ?? null;
+
+  /** Exactly the rows on screen: the current search and status filter */
+  const exportCsv = () =>
+    downloadCsv(
+      "contact-messages",
+      ["เลขอ้างอิง", "วันที่ส่ง", "สถานะ", "ชื่อ-นามสกุล", "บริษัท", "อีเมล", "โทรศัพท์", "เรื่อง", "ข้อความ", "บันทึกภายใน"],
+      rows.map((r) => [
+        r.ticket_no,
+        formatDateTime(r.created_at),
+        statusOf(SUBMISSION_STATUSES, r.status).label,
+        r.full_name,
+        r.company,
+        r.email,
+        { phone: r.phone },
+        CONTACT_SUBJECT_LABEL[r.subject] ?? r.subject,
+        r.message,
+        r.internal_note,
+      ]),
+    );
 
   return (
     <>
-      <StatusFilter value={status} onChange={setStatus} options={SUBMISSION_STATUSES} total={data?.length ?? 0} shown={rows.length} />
+      <StatusFilter
+        value={status}
+        onChange={setStatus}
+        options={SUBMISSION_STATUSES}
+        total={data?.length ?? 0}
+        shown={rows.length}
+        query={query}
+        onQuery={setQuery}
+        placeholder="ค้นหาชื่อ บริษัท อีเมล เบอร์โทร หรือเลขอ้างอิง"
+        onExport={exportCsv}
+      />
       {error && (
         <div className="mb-4">
           <ErrorNote message={error} onRetry={reload} />
@@ -210,7 +283,7 @@ function ContactsPanel() {
         {loading ? (
           <TableSkeleton columns={5} />
         ) : !data ? null : rows.length === 0 ? (
-          <EmptyState title={data.length === 0 ? "ยังไม่มีข้อความ" : "ไม่พบข้อความในสถานะนี้"} hint={data.length === 0 ? "ข้อความจากหน้าติดต่อเราจะแสดงที่นี่" : undefined} />
+          <EmptyState title={data.length === 0 ? "ยังไม่มีข้อความ" : "ไม่พบข้อความตามเงื่อนไขที่เลือก"} hint={data.length === 0 ? "ข้อความจากหน้าติดต่อเราจะแสดงที่นี่" : undefined} />
         ) : (
           <div className={tableCls.wrap}>
             <table className={tableCls.table}>
@@ -297,7 +370,15 @@ function ComplaintsPanel() {
   const [status, setStatus] = useState("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const rows = useMemo(() => (data ?? []).filter((r) => status === "all" || r.status === status), [data, status]);
+  const [query, setQuery] = useState("");
+
+  const rows = useMemo(
+    () =>
+      (data ?? []).filter(
+        (r) => (status === "all" || r.status === status) && matches(query, [r.ticket_no, COMPLAINT_TYPE_LABEL[r.complaint_type] ?? r.complaint_type, r.related_company, r.is_anonymous ? null : r.reporter_name, r.details]),
+      ),
+    [data, status, query],
+  );
   const open = data?.find((r) => r.id === openId) ?? null;
 
   return (
@@ -306,7 +387,17 @@ function ComplaintsPanel() {
         <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         ข้อมูลลับ — เปิดดูได้เฉพาะผู้ดูแลระบบ กรุณาอย่าคัดลอกหรือส่งต่อข้อมูลผู้แจ้งเบาะแสออกนอกระบบ
       </p>
-      <StatusFilter value={status} onChange={setStatus} options={COMPLAINT_STATUSES} total={data?.length ?? 0} shown={rows.length} />
+      {/* No CSV export here on purpose: reporters' identities must not leave the system */}
+      <StatusFilter
+        value={status}
+        onChange={setStatus}
+        options={COMPLAINT_STATUSES}
+        total={data?.length ?? 0}
+        shown={rows.length}
+        query={query}
+        onQuery={setQuery}
+        placeholder="ค้นหาเลขอ้างอิง ประเภท บริษัท หรือรายละเอียด"
+      />
       {error && (
         <div className="mb-4">
           <ErrorNote message={error} onRetry={reload} />
@@ -316,7 +407,7 @@ function ComplaintsPanel() {
         {loading ? (
           <TableSkeleton columns={5} />
         ) : !data ? null : rows.length === 0 ? (
-          <EmptyState title={data.length === 0 ? "ยังไม่มีเรื่องร้องเรียน" : "ไม่พบเรื่องร้องเรียนในสถานะนี้"} />
+          <EmptyState title={data.length === 0 ? "ยังไม่มีเรื่องร้องเรียน" : "ไม่พบเรื่องร้องเรียนตามเงื่อนไขที่เลือก"} />
         ) : (
           <div className={tableCls.wrap}>
             <table className={tableCls.table}>

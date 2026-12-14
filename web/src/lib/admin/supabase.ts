@@ -39,6 +39,14 @@ export function errorText(error: unknown): string {
   console.error("[admin]", error);
   const e = (error ?? {}) as { code?: string; message?: string; status?: number };
   const msg = e.message ?? "";
+  // Messages raised on purpose by the functions and guards in migration 009
+  if (msg.includes("CSG_NO_ACCOUNT")) return "ไม่พบบัญชีที่ใช้อีเมลนี้ใน Supabase Auth — สร้างบัญชีก่อนที่ Supabase Dashboard › Authentication › Users › Add user แล้วกลับมาเพิ่มสิทธิ์";
+  if (msg.includes("CSG_HAS_ROLE")) return "บัญชีนี้มีสิทธิ์อยู่แล้ว — แก้ไขบทบาทได้จากรายการในตาราง";
+  if (msg.includes("CSG_SELF")) return "ไม่สามารถเปลี่ยนบทบาท ระงับ หรือลบบัญชีของตัวเองได้ — ให้ผู้ดูแลระบบสูงสุดอีกท่านดำเนินการ";
+  if (msg.includes("CSG_LAST_ADMIN")) return "ต้องมีผู้ดูแลระบบสูงสุดที่ใช้งานอยู่อย่างน้อย 1 บัญชี";
+  if (msg.includes("CSG_IN_USE")) return "ลบไม่ได้ — ไฟล์นี้ยังถูกใช้อยู่บนหน้าเว็บไซต์หรือในข่าว กรุณาเปลี่ยนรูป/ไฟล์ในหน้านั้นก่อน";
+  if (msg.includes("CSG_BAD_ROLE")) return "ไม่รู้จักบทบาทนี้";
+  if (e.code === "PGRST202" || e.code === "42883") return "ไม่พบฟังก์ชันนี้ในฐานข้อมูล — ยังไม่ได้รัน migration 009_rbac_and_audit_log.sql หรือไม่";
   if (e.code === "42P01" || e.code === "PGRST205") return "ไม่พบตารางนี้ในฐานข้อมูล — ยังไม่ได้รัน migration ที่เกี่ยวข้องหรือไม่";
   if (e.code === "42501" || e.status === 401 || e.status === 403) return "บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้";
   if (e.code === "22P02") return "ฐานข้อมูลไม่รู้จักค่าสถานะนี้ — ตรวจสอบว่ารัน migration 004_admin_backoffice.sql แล้ว";

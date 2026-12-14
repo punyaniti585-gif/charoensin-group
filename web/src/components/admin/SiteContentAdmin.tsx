@@ -495,7 +495,7 @@ function EntityForm({
     }
     for (const m of entity.media) {
       const state = files[m.slot];
-      if (m.required && !state.file && (state.reset || !media.has(m.slot))) found[mediaErrorId(m.slot)] = "กรุณาเลือกรูป";
+      if (m.required && !state.file && !state.picked && (state.reset || !media.has(m.slot))) found[mediaErrorId(m.slot)] = "กรุณาเลือกรูป";
     }
     if (Object.keys(found).length > 0) {
       setErrors(found);
@@ -515,6 +515,10 @@ function EntityForm({
           mediaRows.push({ slot: m.slot, bucket: ASSET_BUCKET, path: up.path, mime_type: up.mime, published: true, uploaded_by: userId });
           // The size shown next to a document ("4.2 MB") is recorded with the file
           if (m.sizeKey) contentRows.push({ ...m.sizeKey, lang: "th", value: formatBytes(state.file.size), published: true, updated_by: userId });
+        } else if (state.picked) {
+          // A file from the media library: already in the bucket, the slot just points at it
+          mediaRows.push({ slot: m.slot, bucket: ASSET_BUCKET, path: state.picked.path, mime_type: state.picked.mime, published: true, uploaded_by: userId });
+          if (m.sizeKey) contentRows.push({ ...m.sizeKey, lang: "th", value: formatBytes(state.picked.size), published: true, updated_by: userId });
         } else if (state.reset && row) {
           mediaRows.push({ slot: m.slot, bucket: ASSET_BUCKET, path: row.path, mime_type: row.mime_type, published: false, uploaded_by: userId });
           if (m.sizeKey && texts.has(textId(m.sizeKey, "th"))) contentRows.push({ ...m.sizeKey, lang: "th", value: "", published: false, updated_by: userId });
@@ -572,7 +576,7 @@ function EntityForm({
                 note={state.reset ? (m.builtIn === null ? "ไฟล์จะถูกนำออกจากหน้าเว็บไซต์เมื่อกดบันทึก" : "จะกลับไปใช้ค่าเดิมของเว็บไซต์เมื่อกดบันทึก") : m.note}
                 onChange={(next) => setFiles((s) => ({ ...s, [m.slot]: { ...next, reset: false } }))}
                 resetLabel={m.builtIn === null ? "นำไฟล์ออก" : undefined}
-                onReset={(m.builtIn !== null || !m.required) && (saved || state.file) ? () => setFiles((s) => ({ ...s, [m.slot]: { ...builtIn(m), reset: saved } })) : undefined}
+                onReset={(m.builtIn !== null || !m.required) && (saved || state.file || state.picked) ? () => setFiles((s) => ({ ...s, [m.slot]: { ...builtIn(m), reset: saved } })) : undefined}
               />
               {failed && <p className="mt-1 text-[13px] text-[#A3271B]">{failed}</p>}
             </div>

@@ -33,7 +33,7 @@ interface Snapshot {
   media: Record<string, { path: string; mime: string | null }>;
 }
 
-const PATH_RE = /^(?:(news|home|businesses|ventures|about|foundation|global)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)|docs\/[a-z0-9][a-z0-9-]{0,99}\.pdf)$/;
+const PATH_RE = /^(?:(news|home|businesses|ventures|about|foundation|global|library)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)|docs\/[a-z0-9][a-z0-9-]{0,99}\.pdf)$/;
 
 const isSnapshot = (v: unknown): v is Snapshot =>
   typeof v === "object" && v !== null && typeof (v as Snapshot).texts === "object" && (v as Snapshot).texts !== null && typeof (v as Snapshot).media === "object" && (v as Snapshot).media !== null;

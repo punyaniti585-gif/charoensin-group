@@ -5,8 +5,87 @@
    ========================================================================== */
 
 /** public.app_role (001) */
-export type AppRole = "admin" | "assistant";
-export const ROLE_LABEL: Record<AppRole, string> = { admin: "ผู้ดูแลระบบ", assistant: "ผู้ช่วย" };
+/** public.app_role — 001 ("admin", "assistant") + 009 ("super_admin", "hr", "content") */
+export type AppRole = "super_admin" | "hr" | "content" | "admin" | "assistant";
+export const ROLE_LABEL: Record<AppRole, string> = {
+  super_admin: "ผู้ดูแลระบบสูงสุด",
+  hr: "ฝ่ายบุคคล",
+  content: "ฝ่ายสื่อสารองค์กร",
+  // The two roles from before 009 keep working: admin = super_admin, assistant = everything but the admin-only parts
+  admin: "ผู้ดูแลระบบสูงสุด",
+  assistant: "ผู้ช่วย (สิทธิ์แบบเดิม)",
+};
+export const isAppRole = (v: unknown): v is AppRole => typeof v === "string" && Object.prototype.hasOwnProperty.call(ROLE_LABEL, v);
+
+/** Roles that can be given in /admin/users (the old two are shown but no longer handed out) */
+export const ASSIGNABLE_ROLES: { value: AppRole; label: string; hint: string }[] = [
+  { value: "super_admin", label: ROLE_LABEL.super_admin, hint: "ทุกเมนู รวมเรื่องร้องเรียน ผู้ดูแลระบบ และประวัติการใช้งาน" },
+  { value: "hr", label: ROLE_LABEL.hr, hint: "ภาพรวม ใบสมัครงาน และตำแหน่งงาน" },
+  { value: "content", label: ROLE_LABEL.content, hint: "ภาพรวม ข่าวประชาสัมพันธ์ ปฏิทินประกาศ และจัดการหน้าเว็บไซต์" },
+];
+
+/** Parts of the back office. The same split is enforced in the database (can_hr / can_content / can_inbox / is_admin in 009). */
+export type AdminArea = "applications" | "positions" | "calendar" | "news" | "site" | "media" | "inbox" | "users" | "audit";
+const EVERYTHING: AdminArea[] = ["applications", "positions", "calendar", "news", "site", "media", "inbox", "users", "audit"];
+export const ROLE_AREAS: Record<AppRole, AdminArea[]> = {
+  super_admin: EVERYTHING,
+  admin: EVERYTHING,
+  hr: ["applications", "positions"],
+  content: ["news", "calendar", "site", "media"],
+  assistant: ["applications", "positions", "calendar", "news", "site", "media", "inbox"],
+};
+export const canAccess = (role: AppRole, area: AdminArea) => ROLE_AREAS[role].includes(area);
+export const isTopRole = (role: AppRole) => role === "super_admin" || role === "admin";
+
+/** One row of public.admin_list_users() (009) */
+export interface StaffRow {
+  user_id: string;
+  email: string;
+  full_name: string | null;
+  position_title: string | null;
+  role: string;
+  active: boolean;
+  created_at: string;
+  last_sign_in_at: string | null;
+}
+
+/** public.media_files (010) — one row per file in the site-assets bucket */
+export interface MediaFileRow {
+  id: string;
+  path: string;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  uploaded_by: string | null;
+  created_at: string;
+}
+
+/** public.admin_audit_logs (009) — written by database triggers, read-only here */
+export type AuditCategory = "site" | "media" | "news" | "calendar" | "positions" | "applications" | "inbox" | "users";
+export const AUDIT_CATEGORIES: { value: AuditCategory; label: string; tone: Tone }[] = [
+  { value: "site", label: "จัดการหน้าเว็บไซต์", tone: "gold" },
+  { value: "media", label: "คลังสื่อและเอกสาร", tone: "gold" },
+  { value: "news", label: "ข่าวประชาสัมพันธ์", tone: "blue" },
+  { value: "calendar", label: "ปฏิทินประกาศ", tone: "blue" },
+  { value: "positions", label: "ตำแหน่งงาน", tone: "green" },
+  { value: "applications", label: "ใบสมัครงาน", tone: "green" },
+  { value: "inbox", label: "กล่องข้อความ", tone: "gray" },
+  { value: "users", label: "ผู้ดูแลระบบ", tone: "red" },
+];
+export type AuditAction = "create" | "update" | "delete" | "status";
+export const AUDIT_ACTION_LABEL: Record<string, string> = { create: "สร้าง", update: "แก้ไข", delete: "ลบ", status: "เปลี่ยนสถานะ" };
+export interface AuditLogRow {
+  id: number;
+  created_at: string;
+  actor_id: string | null;
+  actor_email: string;
+  category: string;
+  action: string;
+  entity_id: string | null;
+  detail: string;
+}
 
 export type Tone = "gold" | "blue" | "green" | "red" | "gray";
 

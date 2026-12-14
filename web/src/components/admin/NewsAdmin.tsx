@@ -3,6 +3,7 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { ExternalLink, Loader2, Pencil, Plus, Save, Star, Trash2 } from "lucide-react";
 import { newsHref } from "@/data/news-data";
+import { assetUrl } from "@/lib/live";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { fieldErrors, newsSchema } from "@/lib/admin/schemas";
 import { NEWS_CATEGORY_OPTIONS, formatDate, formatDateTime, type NewsCategoryKey, type NewsRow } from "@/lib/admin/types";
@@ -31,7 +32,24 @@ export default function NewsAdmin() {
 
   const { data, error, loading, reload, setData } = useLoad(load);
   const toast = useToast();
+  const { isAdmin } = useAdmin();
   const [editing, setEditing] = useState<NewsRow | "new" | null>(null);
+  const [deleting, setDeleting] = useState<NewsRow | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  /** Row-level delete. `.select()` returns the deleted rows — none back means row level security refused it. */
+  const remove = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    const { data: gone, error: err } = await getSupabase().from("news_articles").delete().eq("id", deleting.id).select("id");
+    setDeleteBusy(false);
+    const target = deleting;
+    setDeleting(null);
+    if (err) return toast(false, errorText(err));
+    if (!gone || gone.length === 0) return toast(false, "ลบไม่สำเร็จ — เฉพาะผู้ดูแลระบบเท่านั้นที่ลบข่าวได้ หรือรายการถูกลบไปแล้ว");
+    setData((list) => list.filter((r) => r.id !== target.id));
+    toast(true, `ลบข่าว “${target.title_th}” แล้ว`);
+  };
 
   return (
     <>
@@ -101,9 +119,17 @@ export default function NewsAdmin() {
                       <Badge tone={r.published ? "green" : "gray"}>{r.published ? "เผยแพร่" : "ฉบับร่าง"}</Badge>
                     </td>
                     <td className={`${tableCls.td} text-right`}>
-                      <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(r)}>
-                        <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
-                      </button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(r)}>
+                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                        </button>
+                        {/* Deleting news is admin-only in the database (policy in 006) */}
+                        {isAdmin && (
+                          <button type="button" className={`${btnDanger} px-3 py-1.5 text-sm`} onClick={() => setDeleting(r)} aria-label={`ลบข่าว ${r.title_th}`}>
+                            <Trash2 className="h-4 w-4" aria-hidden /> ลบ
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -117,6 +143,12 @@ export default function NewsAdmin() {
         หมายเหตุ: หน้าเว็บไซต์อ่านข่าวที่ “เผยแพร่” จากฐานข้อมูลโดยตรง ไม่ต้อง build ใหม่ ข่าวที่มีดาวคือข่าวเด่นบนหน้าข่าวสาร (ใช้ข่าวเด่นที่วันที่ล่าสุด)
         หากไม่มีข่าวที่เผยแพร่เลย หน้าเว็บไซต์จะแสดงข่าวชุดเดิมที่อยู่ในโค้ด
       </p>
+
+      {deleting && (
+        <ConfirmDialog title="ลบข่าวนี้ถาวร?" busy={deleteBusy} onConfirm={remove} onCancel={() => setDeleting(null)}>
+          ข่าว “{deleting.title_th}” จะถูกลบออกจากฐานข้อมูลและเว็บไซต์ กู้คืนไม่ได้ หากต้องการเพียงซ่อนชั่วคราว ให้เปลี่ยนเป็นฉบับร่างแทน
+        </ConfirmDialog>
+      )}
 
       {editing && (
         <NewsForm
@@ -168,7 +200,8 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     // newsSchema strips tags / control characters and applies the same limits as the CHECK constraints in 006
-    const parsed = newsSchema.safeParse({ ...f, cover_image_url: cover.url ?? "" });
+    // a picture picked from the media library is addressed by its storage path, like a fresh upload
+    const parsed = newsSchema.safeParse({ ...f, cover_image_url: cover.picked ? "" : (cover.url ?? "") });
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       toast(false, "กรุณาตรวจสอบข้อมูลในช่องที่มีข้อความสีแดง");
@@ -179,6 +212,7 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
     try {
       let coverUrl = parsed.data.cover_image_url;
       if (cover.file) coverUrl = (await uploadAsset(cover.file, "news", ["image"])).url;
+      else if (cover.picked) coverUrl = assetUrl(cover.picked.path);
       const { slug, ...rest } = parsed.data;
       const payload = { ...rest, cover_image_url: coverUrl, updated_by: userId };
       const table = getSupabase().from("news_articles");

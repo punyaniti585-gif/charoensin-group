@@ -1,5 +1,7 @@
 import { ASSET_BUCKET } from "@/lib/live";
+import { sanitizeText } from "@/lib/submissions";
 import { getSupabase } from "./supabase";
+import type { MediaFileRow } from "./types";
 
 /* ==========================================================================
    Back office — uploads to the PUBLIC "site-assets" bucket (migration 006)
@@ -10,7 +12,10 @@ import { getSupabase } from "./supabase";
         is rejected;
      3. the size limit for its kind.
    The stored name is random and its extension comes from the detected
-   format, never from the name the user's file had.
+   format, never from the name the user's file had. That also keeps Thai
+   file names out of Storage (it refuses non-ASCII object names): the real
+   name is kept in the media_files table instead (migration 010), where the
+   media library shows and searches it.
    The bucket repeats the type / size limits and the storage policy only
    lets staff write, so skipping these checks gains nothing.
    ========================================================================== */
@@ -87,13 +92,29 @@ export async function checkAsset(file: File, kinds: AssetKind[]): Promise<AssetC
   return { ok: true, mime: file.type, ext: declared.ext, kind: declared.kind };
 }
 
-/** "docs" holds PDF only, and a PDF goes nowhere else (migration 008) */
-export type AssetFolder = "news" | "home" | "businesses" | "ventures" | "about" | "foundation" | "global" | "docs";
+/** "docs" holds PDF only, and a PDF goes nowhere else (migration 008). "library" = pictures uploaded on /admin/media (010). */
+export type AssetFolder = "news" | "home" | "businesses" | "ventures" | "about" | "foundation" | "global" | "library" | "docs";
 
 export interface UploadedAsset {
   path: string;
   url: string;
   mime: string;
+  /** The file's row in the media library; null when it could not be listed (e.g. migration 010 not run yet) */
+  listed: MediaFileRow | null;
+}
+
+/** The name shown in the media library: the user's own file name as plain text (Thai is fine) */
+export const displayName = (name: string) => sanitizeText(name.normalize("NFC")).slice(0, 200) || "file";
+
+/** Lists an uploaded file in the media library. Never throws: the upload itself has already succeeded. */
+async function listInLibrary(path: string, file: File, mime: string): Promise<MediaFileRow | null> {
+  const { data, error } = await getSupabase()
+    .from("media_files")
+    .insert({ path, original_name: displayName(file.name), mime_type: mime, size_bytes: file.size })
+    .select()
+    .single();
+  if (error) console.warn("[admin] media library", error);
+  return error ? null : (data as MediaFileRow);
 }
 
 /** Checks the file again, then uploads it under a random name. Throws an Error with a Thai message. */
@@ -105,5 +126,5 @@ export async function uploadAsset(file: File, folder: AssetFolder, kinds: AssetK
   const path = `${folder}/${crypto.randomUUID()}.${check.ext}`;
   const { error } = await bucket.upload(path, file, { contentType: check.mime, cacheControl: "31536000", upsert: false });
   if (error) throw new Error(`อัปโหลดไฟล์ไม่สำเร็จ: ${error.message}`);
-  return { path, url: bucket.getPublicUrl(path).data.publicUrl, mime: check.mime };
+  return { path, url: bucket.getPublicUrl(path).data.publicUrl, mime: check.mime, listed: await listInLibrary(path, file, check.mime) };
 }
