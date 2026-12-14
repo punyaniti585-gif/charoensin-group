@@ -118,26 +118,17 @@ export function CountUp({ value, className = "" }: { value: number; className?: 
   );
 }
 
-/** "รับสมัครด่วน" — amber→orange pill with a pinging dot (Option A) */
+/** "รับสมัครด่วน" — ruby gradient pill (no animated dot) */
 export function UrgentBadge({ size = "md" }: { size?: "md" | "lg" }) {
   const { t } = useT();
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#FBBF24] to-[#F97316] font-kanit font-semibold text-[#3B1D02] ${
+      className={`inline-flex shrink-0 items-center rounded-full bg-gradient-to-r from-[#7F1D1D] to-[#B91C1C] font-kanit font-semibold text-white ${
         size === "lg" ? "px-4 py-1.5 text-sm" : "px-3 py-1 text-sm"
       }`}
     >
-      <PingDot className="text-[#7C2D12]" />
       {t("รับสมัครด่วน")}
     </span>
   );
 }
 
-export function PingDot({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden className={`relative flex h-2 w-2 ${className}`}>
-      <span className="absolute inline-flex h-full w-full rounded-full bg-current opacity-75 motion-safe:animate-ping" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
-    </span>
-  );
-}

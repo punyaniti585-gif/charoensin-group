@@ -35,7 +35,7 @@ export default function JobCard({ job, index }: { job: JobPosition; index: numbe
         href={positionHref(job.slug)}
         className={`group block rounded-2xl border bg-white p-5 transition-[transform,border-color] ${
           job.urgent
-            ? "border-[#F5D99A] border-l-4 border-l-[#F59E0B] bg-gradient-to-r from-[#FFF9EE] to-white shadow-[0_10px_30px_-18px_rgba(200,150,58,0.55)] hover:border-[#EBB65A] hover:border-l-[#F59E0B]"
+            ? "border-[#EBD9A8] border-l-4 border-l-[#C8A96A] bg-gradient-to-r from-[#FFF9EE] to-white shadow-[0_10px_30px_-18px_rgba(200,150,58,0.55)] hover:border-[#C8A96A] hover:border-l-[#C8A96A]"
             : "border-[#C8A96A]/40 hover:border-[#C8A96A]"
         } duration-300 will-change-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7`}
       >

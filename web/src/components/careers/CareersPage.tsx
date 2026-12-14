@@ -53,7 +53,7 @@ import {
 import { telHref } from "@/data/locations-data";
 import { useCareersContent, useJobPositions } from "@/lib/careers";
 import { ghostButton, goldButton, primaryButton } from "@/components/contact/shared";
-import { CountUp, Eyebrow, GoldText, MaskLine, PingDot, SectionHeading } from "./type";
+import { CountUp, Eyebrow, GoldText, MaskLine, SectionHeading } from "./type";
 import JobCard from "./JobCard";
 import "./careers.css";
 
@@ -198,9 +198,8 @@ function Hero({
               </span>
               {urgent > 0 && (
                 <span className="inline-flex items-baseline gap-2">
-                  <PingDot className="self-center text-[#FBBF24]" />
                   <span>
-                    <Counted template={t("รับสมัครด่วน {n} ตำแหน่ง")} value={urgent} className="mx-1 font-garamond text-3xl text-[#FBBF24]" />
+                    <Counted template={t("รับสมัครด่วน {n} ตำแหน่ง")} value={urgent} className="mx-1 font-garamond text-3xl text-[#FDE68A]" />
                   </span>
                 </span>
               )}
@@ -377,13 +376,12 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
                   type="button"
                   aria-pressed={urgentOn}
                   onClick={() => setCompany("urgent")}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-kanit text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-kanit text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 ${
                     urgentOn
-                      ? "border-transparent bg-gradient-to-r from-[#FBBF24] to-[#F97316] text-[#3B1D02]"
-                      : "border-[#F59E0B]/60 bg-[#FFF8EB] text-[#9A4A07] hover:bg-[#FEF0D3]"
+                      ? "border-transparent bg-gradient-to-r from-[#7F1D1D] to-[#B91C1C] text-white"
+                      : "border-[#B91C1C]/40 bg-[#FEF2F2] text-[#991B1B] hover:bg-[#FEE2E2]"
                   }`}
                 >
-                  <PingDot className={urgentOn ? "text-[#7C2D12]" : "text-[#F59E0B]"} />
                   {tf("รับสมัครด่วน ({n})", { n: urgentCount })}
                 </button>
               )}
