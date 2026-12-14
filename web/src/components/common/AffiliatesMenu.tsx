@@ -6,13 +6,14 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { companyHref, getAffiliates } from "@/data/businesses-data";
-import { businessCategories } from "@/data/asset-map";
+import { SLOT, useMenuCategories, useSiteContent } from "@/lib/site-content";
 import { useT } from "@/i18n";
 
 const AFFILIATES = getAffiliates();
 
 /** Hero list: every company in the 5 groups (same list as the mega menu) */
-const ALL_COMPANIES = businessCategories.flatMap((cat) =>
+const listCompanies = (categories: ReturnType<typeof useMenuCategories>) =>
+  categories.flatMap((cat) =>
   cat.companies.map((c) => ({
     id: c.id,
     shortName: c.shortName,
@@ -23,7 +24,8 @@ const ALL_COMPANIES = businessCategories.flatMap((cat) =>
     group: cat.key,
     href: companyHref(c.id, cat.key),
   })),
-);
+  );
+type ListedCompany = ReturnType<typeof listCompanies>[number];
 
 /** Event the /businesses chapters listen to: open a company tab in place */
 export const OPEN_COMPANY_EVENT = "csg:open-company";
@@ -75,6 +77,8 @@ export default function AffiliatesMenu(
 export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (refocus?: boolean) => void }) {
   const { t, name } = useT();
   const ref = useRef<HTMLDivElement>(null);
+  // Names and logos follow the edits made in /admin/site-content
+  const ALL_COMPANIES = listCompanies(useMenuCategories());
 
   // Esc closes; bring the whole panel into view once it has expanded
   useEffect(() => {
@@ -89,7 +93,7 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
     };
   }, [onClose]);
 
-  const pick = (e: React.MouseEvent, c: (typeof ALL_COMPANIES)[number]) => {
+  const pick = (e: React.MouseEvent, c: ListedCompany) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     onClose();
@@ -127,6 +131,7 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
 /** Navbar mega-menu dropdown (13 affiliates → /businesses/[slug]) */
 function MegaAffiliates({ onNavigate, className = "" }: { onNavigate?: () => void; className?: string }) {
   const { t, name } = useT();
+  const site = useSiteContent();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -191,7 +196,7 @@ function MegaAffiliates({ onNavigate, className = "" }: { onNavigate?: () => voi
                 {t("บริษัทในเครือ")} · {AFFILIATES.length}
               </p>
               <ul className="grid gap-1 grid-cols-2">
-                {AFFILIATES.map((a) => (
+                {AFFILIATES.map((a) => ({ ...a, logo: site.media(SLOT.companyLogo(a.id))?.url ?? a.logo })).map((a) => (
                   <li key={a.id}>
                     <Link
                       href={a.href}

@@ -13,13 +13,13 @@ import {
 } from "lucide-react";
 import {
   brandAssets,
-  businessCategories,
   navigationMenu,
 } from "@/data/asset-map";
 import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
-import { useMenuT } from "@/i18n";
+import { useMenuT } from "@/lib/menu-labels";
 import { useGlobalContent } from "@/lib/global-content";
+import { useMenuCategories } from "@/lib/site-content";
 import { companyHref } from "@/data/businesses-data";
 import { businessesLink } from "@/data/site-links";
 
@@ -36,6 +36,8 @@ export default function Navbar() {
   const tm = useMenuT();
   // Main logo uploaded in /admin/site-content (tab "ข้อมูลติดต่อและส่วนกลาง"), else the built-in one
   const logo = useGlobalContent().logo ?? brandAssets.logos.primary;
+  // Group and company names / logos follow the edits made in /admin/site-content
+  const menuCategories = useMenuCategories();
   /** Top utility bar folded away (past the first section) */
   const [collapsed, setCollapsed] = useState(false);
   const [topBarH, setTopBarH] = useState(0);
@@ -346,7 +348,7 @@ export default function Navbar() {
                             </div>
 
                             <div className="grid grid-cols-5 gap-2 xl:gap-4">
-                              {businessCategories.map((cat) => (
+                              {menuCategories.map((cat) => (
                                 <div
                                   key={cat.key}
                                   className="group/cat flex flex-col p-2 xl:p-3 rounded-xl transition-colors duration-200 hover:bg-[#F3EDE0]/60"
@@ -599,7 +601,7 @@ export default function Navbar() {
                           >
                             {tm("ดูธุรกิจทั้งหมด")} →
                           </Link>
-                          {businessCategories.map((cat) => (
+                          {menuCategories.map((cat) => (
                             <div key={cat.key} className="space-y-1.5">
                               <span className="text-xs font-bold text-[#6B5A3A] flex items-center gap-1.5">
                                 <span className="w-4 h-4 rounded-full bg-[#B39B6B]/20 text-[10px] flex items-center justify-center">

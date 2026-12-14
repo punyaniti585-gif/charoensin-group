@@ -7,6 +7,8 @@ import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
 import { useT } from "@/i18n";
 import { useGlobalContent } from "@/lib/global-content";
+import { FOOTER_FACEBOOK_LINK, FOOTER_SECTIONS, footerKey } from "@/lib/menu-labels";
+import { useSiteContent } from "@/lib/site-content";
 
 /** The group's Chinese name — replaces "Charoensin Group" on zh-CN / zh-TW */
 const ZH_NAME = "陳振誠集團";
@@ -45,54 +47,6 @@ const socialIcons = [
   },
 ] as const;
 
-const FACEBOOK_LINK = "Facebook: Charoensin Group";
-
-const footerSections = [
-  {
-    title: "ธุรกิจของเรา",
-    links: [
-      { label: "ภาพรวมธุรกิจทั้งหมด", href: "/businesses", isExternal: false },
-      { label: "ธุรกิจอสังหาริมทรัพย์", href: "/businesses#real-estate", isExternal: false },
-      { label: "ธุรกิจผลิตหนังและรองเท้า", href: "/businesses#leather-footwear", isExternal: false },
-      { label: "ธุรกิจสิ่งทอ", href: "/businesses#non-woven", isExternal: false },
-      { label: "ธุรกิจเคมีภัณฑ์", href: "/businesses#chemical", isExternal: false },
-      { label: "ธุรกิจอื่นๆ ในเครือ", href: "/businesses#other", isExternal: false },
-    ],
-  },
-  {
-    title: "ประวัติของเรา",
-    links: [
-      { label: "ประวัติความเป็นมา 80+ ปี", href: "/about#history", isExternal: false },
-      { label: "วิสัยทัศน์และพันธกิจ", href: "/about#vision", isExternal: false },
-      { label: "ค่านิยมและปรัชญาองค์กร", href: "/about#values", isExternal: false },
-      { label: "คณะผู้บริหารและผู้นำของเรา", href: "/about#leadership", isExternal: false },
-      { label: "ดาวน์โหลดเอกสาร", href: "/downloads", isExternal: false },
-      { label: "มูลนิธิวงษ์เจริญสิน", href: "/foundation/", isExternal: false },
-    ],
-  },
-  {
-    title: "ติดต่อเรา & ร่วมงาน",
-    links: [
-      { label: "ติดต่อกลุ่มบริษัทเจริญสิน", href: "/contact/", isExternal: false },
-      { label: "ร่วมงานกับเรา (Careers)", href: "/careers/", isExternal: false },
-      { label: "นโยบายการบริหารงานบุคคล", href: "/careers/#policy", isExternal: false },
-      { label: "จรรยาบรรณธุรกิจและคู่ค้า", href: "https://csgok.sfinsulations.com/codeofconduct/", isExternal: true },
-      { label: "แจ้งเรื่องร้องเรียน / ธรรมาภิบาล", href: "/whistleblowing/", isExternal: false },
-    ],
-  },
-  {
-    title: "ติดตามเรา & นโยบาย",
-    links: [
-      { label: "ข่าวสารและกิจกรรม", href: "/news/", isExternal: false },
-      { label: "Facebook: Charoensin Group", href: "https://www.facebook.com/CharoensinGroup/", isExternal: true },
-      // No PDPA page yet — lands on the governance documents tab.
-      { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "/downloads/#governance", isExternal: false },
-      { label: "นโยบายการใช้ AI", href: "https://csgok.sfinsulations.com/ai-policy2/", isExternal: true },
-      // TODO: "เงื่อนไขการใช้งานเว็บไซต์" has no page or document yet — add the link back when it exists.
-    ],
-  },
-];
-
 const linkClass =
   "group/link inline-flex items-start gap-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-[#E5E7EB] hover:text-[#9CA3AF] transition-colors duration-200";
 
@@ -102,6 +56,8 @@ export default function Footer() {
   const { t } = useT();
   // Footer lines and social links edited in /admin/site-content, else the built-in ones
   const site = useGlobalContent();
+  // Words of the link columns edited in the back office (th / en), else the built-in ones
+  const words = useSiteContent();
   const links: Record<(typeof socialIcons)[number]["key"], string | undefined> = { ...site.social, line: site.lineUrl };
   const socials = socialIcons.map((s) => ({ ...s, href: links[s.key] })).filter((s): s is typeof s & { href: string } => Boolean(s.href));
 
@@ -181,23 +137,23 @@ export default function Footer() {
               aria-label="Footer"
               className="grid grid-cols-2 md:grid-cols-4 gap-x-5 sm:gap-x-8 gap-y-10 lg:gap-x-10"
             >
-              {footerSections.map((sec) => (
+              {FOOTER_SECTIONS.map((sec, col) => (
                 <div key={sec.title} className="min-w-0">
                   <h4 className="font-kanit text-[15px] font-medium text-[#CCA369] flex items-center gap-2 mb-5">
-                    <span>{t(sec.title)}</span>
+                    <span>{words.text("global", footerKey.title(col)) ?? t(sec.title)}</span>
                     <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#CCA369]" />
                   </h4>
                   <ul className="space-y-2.5 sm:space-y-3 font-sarabun">
-                    {sec.links.map((link) => (
+                    {sec.links.map((link, n) => (
                       <li key={link.label}>
                         {link.isExternal ? (
-                          <a href={link.label === FACEBOOK_LINK ? site.social.facebook : link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                            <span>{t(link.label)}</span>
+                          <a href={link.label === FOOTER_FACEBOOK_LINK ? site.social.facebook : link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                            <span>{words.text("global", footerKey.link(col, n)) ?? t(link.label)}</span>
                             <ArrowUpRight className="mt-[0.3em] h-3 w-3 shrink-0 text-[#CCA369]/0 group-hover/link:text-[#CCA369] transition-colors" />
                           </a>
                         ) : (
                           <Link href={link.href} className={linkClass}>
-                            <span>{t(link.label)}</span>
+                            <span>{words.text("global", footerKey.link(col, n)) ?? t(link.label)}</span>
                           </Link>
                         )}
                       </li>

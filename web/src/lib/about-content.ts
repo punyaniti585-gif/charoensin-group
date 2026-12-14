@@ -43,6 +43,8 @@ export const ABOUT_LIST = {
   timeline: "timeline.list",
   directors: "board.directors",
   advisors: "board.advisors",
+  values: "values.list",
+  principles: "conduct.list",
 } as const;
 export type AboutListName = keyof typeof ABOUT_LIST;
 
@@ -138,6 +140,13 @@ export function useAboutContent() {
       return m && !m.video ? m.url : undefined;
     };
 
+    /** Ids of a list whose built-in items are numbered "1"…"n" (saved order, else the built-in one) */
+    const numbered = (listKey: string, count: number) => {
+      const builtIn = Array.from({ length: count }, (_, i) => String(i + 1));
+      const saved = (parseIdList(site.shared("about", listKey)) ?? builtIn).filter((id) => LIST_ID_RE.test(id)).slice(0, LIST_MAX);
+      return saved.length > 0 ? saved : builtIn;
+    };
+
     const copy: AboutDict = {
       ...base,
       timeline: { ...base.timeline, kicker: tx("timeline.kicker", base.timeline.kicker), title: tx("timeline.title", base.timeline.title) },
@@ -149,11 +158,18 @@ export function useAboutContent() {
         title: tx("values.title", base.values.title),
         subtitle: tx("values.subtitle", base.values.subtitle),
         photoCaption: tx("values.photoCaption", base.values.photoCaption),
-        items: base.values.items.map((v, i) => ({
-          title: tx(`values.item.${i + 1}.title`, v.title),
-          titleEn: site.shared("about", `values.item.${i + 1}.titleEn`) ?? v.titleEn,
-          description: tx(`values.item.${i + 1}.description`, v.description),
-        })),
+        // A list: the built-in values keep the ids "1"–"4", items added in the back office get their own
+        items: numbered(ABOUT_LIST.values, base.values.items.length)
+          .map((id) => {
+            const v = base.values.items[Number(id) - 1];
+            const k = (f: string) => `values.item.${id}.${f}`;
+            return {
+              title: v ? tx(k("title"), v.title) : fresh(k("title")),
+              titleEn: site.shared("about", k("titleEn")) ?? v?.titleEn ?? "",
+              description: v ? tx(k("description"), v.description) : fresh(k("description")),
+            };
+          })
+          .filter((v) => v.title),
       },
       conduct: {
         ...base.conduct,
@@ -161,10 +177,13 @@ export function useAboutContent() {
         title: tx("conduct.title", base.conduct.title),
         description: tx("conduct.description", base.conduct.description),
         linkText: tx("conduct.linkText", base.conduct.linkText),
-        principles: base.conduct.principles.map((p, i) => ({
-          title: tx(`conduct.principle.${i + 1}.title`, p.title),
-          text: tx(`conduct.principle.${i + 1}.text`, p.text),
-        })),
+        principles: numbered(ABOUT_LIST.principles, base.conduct.principles.length)
+          .map((id) => {
+            const p = base.conduct.principles[Number(id) - 1];
+            const k = (f: string) => `conduct.principle.${id}.${f}`;
+            return { title: p ? tx(k("title"), p.title) : fresh(k("title")), text: p ? tx(k("text"), p.text) : fresh(k("text")) };
+          })
+          .filter((p) => p.title),
       },
       chairman: {
         ...base.chairman,

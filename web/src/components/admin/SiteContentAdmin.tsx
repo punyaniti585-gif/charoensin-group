@@ -93,7 +93,7 @@ export default function SiteContentAdmin() {
       home: homeSections({ philosophy: parseIdList(texts.get(`home:${HOME_LIST.philosophy}:th`)?.value), saved: (key, lang) => texts.get(`home:${key}:${lang}`)?.value ?? "" }),
       businesses: businessSections(),
       about: aboutSections({
-        lists: { timeline: listOf("timeline"), directors: listOf("directors"), advisors: listOf("advisors") },
+        lists: { timeline: listOf("timeline"), directors: listOf("directors"), advisors: listOf("advisors"), values: listOf("values"), principles: listOf("principles") },
         saved: (key, lang) => texts.get(`about:${key}:${lang}`)?.value ?? "",
       }),
       foundation: foundationSections({ items: parseIdList(texts.get(`foundation:${FOUNDATION_ITEM_LIST}:th`)?.value), saved: (key, lang) => texts.get(`foundation:${key}:${lang}`)?.value ?? "" }),

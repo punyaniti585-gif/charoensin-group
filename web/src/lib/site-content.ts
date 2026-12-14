@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
 import type { BusinessGroup, BusinessPageData, Company } from "@/data/businesses-data";
+import { businessCategories } from "@/data/asset-map";
 import { ventures, type Venture } from "@/data/ventures-data";
 import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib/live";
 
@@ -103,6 +104,7 @@ export const SLOT = {
   companyLogo: (id: string) => `businesses/company/${id}/logo`,
   companyCover: (id: string) => `businesses/company/${id}/cover`,
   ventureVideo: (id: string) => `ventures/${id}/video`,
+  companyGallery: (id: string, n: number) => `businesses/company/${id}/gallery/${n}`,
   businessTile: (n: number) => `businesses/hero/tile/${n}`,
   businessStat: (n: number) => `businesses/stat/${n}`,
 };
@@ -117,6 +119,19 @@ export const linesOf = (value: string | undefined): string[] | undefined => {
     .slice(0, LINES_MAX);
   return out.length > 0 ? out : undefined;
 };
+/** Extra photos a company page can show */
+export const GALLERY_SLOTS = 6;
+/** Figures typed one per line as "value | label" (e.g. "25 | โครงการ") */
+export const factsOf = (value: string | undefined): { value: string; label: string }[] | undefined => {
+  const out = (linesOf(value) ?? [])
+    .map((line) => {
+      const [v, ...rest] = line.split("|");
+      return { value: v.trim(), label: rest.join("|").trim() };
+    })
+    .filter((f) => f.value && f.label)
+    .slice(0, 4);
+  return out.length > 0 ? out : undefined;
+};
 const WEBSITE_RE = /^https:\/\/[^\s<>"']{4,500}$/;
 
 /** Label of the "founded" figure in businesses-data.ts */
@@ -129,11 +144,18 @@ function applyCompany(c: Company, site: SiteContent): Company {
   const nameThEdit = site.raw("businesses", k("name"), "th");
   const nameEnEdit = site.raw("businesses", k("name"), "en");
   const founded = site.shared("businesses", k("founded"));
+  const baseFacts = factsOf(site.text("businesses", k("facts"))) ?? c.facts;
+  const status = site.shared("businesses", k("status"));
+  const gallery = Array.from({ length: GALLERY_SLOTS }, (_, i) => {
+    const built = c.gallery?.[i];
+    const src = site.media(SLOT.companyGallery(c.id, i + 1))?.url ?? built?.src;
+    return src ? { src, alt: site.text("businesses", k(`gallery.${i + 1}.alt`)) ?? built?.alt ?? c.nameTh } : null;
+  }).filter((g): g is { src: string; alt: string } => g !== null);
   const facts = founded
-    ? c.facts?.some((f) => f.label === FOUNDED_LABEL)
-      ? c.facts.map((f) => (f.label === FOUNDED_LABEL ? { ...f, value: founded } : f))
-      : [{ value: founded, label: FOUNDED_LABEL }, ...(c.facts ?? [])]
-    : c.facts;
+    ? baseFacts?.some((f) => f.label === FOUNDED_LABEL)
+      ? baseFacts.map((f) => (f.label === FOUNDED_LABEL ? { ...f, value: founded } : f))
+      : [{ value: founded, label: FOUNDED_LABEL }, ...(baseFacts ?? [])]
+    : baseFacts;
   return {
     ...c,
     // English visitors read nameEn through name(); when only the English name was edited the Thai key must not win
@@ -147,6 +169,8 @@ function applyCompany(c: Company, site: SiteContent): Company {
     strengths: linesOf(site.text("businesses", k("strengths"))) ?? c.strengths,
     website: [site.shared("businesses", k("website"))].find((u) => u && WEBSITE_RE.test(u)) ?? c.website,
     facts,
+    gallery: gallery.length > 0 ? gallery : c.gallery,
+    status: status === "ready" || status === "pending" ? status : c.status,
   };
 }
 
@@ -217,6 +241,32 @@ export function useCompany(company: Company, group: BusinessGroup): { company: C
     const g = applyGroup(group, site);
     return { group: g, company: g.companies.find((c) => c.id === company.id) ?? applyCompany(company, site) };
   }, [company, group, site]);
+}
+
+/* ---------------- Menus (Navbar mega menu, mobile drawer, full-screen menu, affiliates panel) ---------------- */
+
+/** The menu's five groups and their companies, with the names and logos edited in the businesses tab */
+export function useMenuCategories() {
+  const site = useSiteContent();
+  return useMemo(
+    () =>
+      businessCategories.map((cat) => ({
+        ...cat,
+        titleTh: site.text("businesses", `group.${cat.key}.name`) ?? cat.titleTh,
+        titleEn: site.raw("businesses", `group.${cat.key}.name`, "en") ?? cat.titleEn,
+        companies: cat.companies.map((c) => {
+          const nameEn = site.raw("businesses", `company.${c.id}.name`, "en");
+          return {
+            ...c,
+            // English visitors read nameEn through the menu translator, so an English-only edit must win there
+            nameTh: site.lang === "th" ? (site.raw("businesses", `company.${c.id}.name`, "th") ?? c.nameTh) : site.lang === "en" && nameEn ? nameEn : c.nameTh,
+            nameEn: nameEn ?? c.nameEn,
+            logo: site.media(SLOT.companyLogo(c.id))?.url ?? c.logo,
+          };
+        }),
+      })),
+    [site],
+  );
 }
 
 /* ---------------- Presentation clips (home + /news) ---------------- */

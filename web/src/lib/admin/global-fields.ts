@@ -2,6 +2,8 @@ import { brandAssets } from "@/data/asset-map";
 import { companyLocations, contactChannels, mapLinkUrl } from "@/data/locations-data";
 import { contactDict } from "@/i18n/contact";
 import { CONTACT_BANNER_IMAGE, CONTACT_HERO_IMAGE, CONTACT_SLOT, FOOTER_SLOGAN, GLOBAL_SLOT } from "@/lib/global-content";
+import { translateMenuLabel } from "@/i18n/menu";
+import { FOOTER_SECTIONS, MENU_LABELS, footerKey } from "@/lib/menu-labels";
 import type { Section, TextDef } from "./site-fields";
 
 /* ==========================================================================
@@ -16,6 +18,18 @@ const one = (key: string, label: string, max: number, value: string, more: Parti
 const C = contactDict.th.contact;
 const CE = contactDict.en?.contact ?? {};
 const PHOTO_NOTE = "แนะนำ 1920 x 1080 px (แนวนอน 16:9) JPG หรือ WebP ไม่เกิน 5 MB — ข้อความสีขาวจะทับบนรูป";
+
+/** Menu labels grouped by the top-level menu they sit under ("menu.02.3" → menu 02) */
+const MENU_GROUPS = (() => {
+  const groups: { id: string; title: string; items: typeof MENU_LABELS }[] = [
+    { id: "top", title: "เมนูหลักบนแถบด้านบน", items: MENU_LABELS.filter((m) => /^menu\.(\d+|downloads)$/.test(m.key)) },
+  ];
+  for (const top of MENU_LABELS.filter((m) => /^menu\.\d+$/.test(m.key))) {
+    const items = MENU_LABELS.filter((m) => m.key.startsWith(`${top.key}.`));
+    if (items.length > 0) groups.push({ id: top.key.slice(5), title: `เมนูย่อยของ “${top.label}”`, items });
+  }
+  return groups;
+})();
 
 export function globalSections(): Section[] {
   return [
@@ -120,6 +134,30 @@ export function globalSections(): Section[] {
           media: [],
         },
         {
+          id: "contact-form-labels",
+          title: "ป้ายกำกับช่องกรอกของแบบฟอร์ม",
+          subtitle: [C.form.name, C.form.email, C.form.phone, C.form.subject, C.form.message].join(" · "),
+          texts: [
+            text("page.form.name", "ช่องชื่อ — ป้ายกำกับ", 60, C.form.name, CE.form?.name ?? ""),
+            text("page.form.namePh", "ช่องชื่อ — ข้อความตัวอย่างในช่อง", 80, C.form.namePh, CE.form?.namePh ?? ""),
+            text("page.form.company", "ช่องบริษัท — ป้ายกำกับ", 60, C.form.company, CE.form?.company ?? ""),
+            text("page.form.companyPh", "ช่องบริษัท — ข้อความตัวอย่างในช่อง", 80, C.form.companyPh, CE.form?.companyPh ?? ""),
+            text("page.form.email", "ช่องอีเมล — ป้ายกำกับ", 60, C.form.email, CE.form?.email ?? ""),
+            text("page.form.phone", "ช่องเบอร์โทร — ป้ายกำกับ", 60, C.form.phone, CE.form?.phone ?? ""),
+            text("page.form.subject", "ช่องเรื่องที่ติดต่อ — ป้ายกำกับ", 60, C.form.subject, CE.form?.subject ?? ""),
+            text("page.form.subjectPh", "ช่องเรื่องที่ติดต่อ — ข้อความก่อนเลือก", 60, C.form.subjectPh, CE.form?.subjectPh ?? ""),
+            ...C.form.subjects.map((s, i) => text(`page.form.subject.${i + 1}`, `หัวข้อให้เลือก ข้อที่ ${i + 1} (แก้คำได้ จำนวนข้อคงที่)`, 60, s, CE.form?.subjects?.[i] ?? "")),
+            text("page.form.message", "ช่องรายละเอียด — ป้ายกำกับ", 60, C.form.message, CE.form?.message ?? ""),
+            text("page.form.messagePh", "ช่องรายละเอียด — ข้อความตัวอย่างในช่อง", 120, C.form.messagePh, CE.form?.messagePh ?? ""),
+            text("page.form.consent", "ข้อความขอความยินยอม (ช่องติ๊ก)", 200, C.form.consent, CE.form?.consent ?? ""),
+            text("page.form.submit", "ข้อความบนปุ่มส่ง", 40, C.form.submit, CE.form?.submit ?? ""),
+            text("page.form.successTitle", "หลังส่งสำเร็จ — หัวข้อ", 80, C.form.successTitle, CE.form?.successTitle ?? ""),
+            text("page.form.successBody", "หลังส่งสำเร็จ — ข้อความ", 200, C.form.successBody, CE.form?.successBody ?? "", { multiline: true }),
+            text("page.form.again", "หลังส่งสำเร็จ — ปุ่มส่งข้อความใหม่", 40, C.form.again, CE.form?.again ?? ""),
+          ],
+          media: [],
+        },
+        {
           id: "contact-trust",
           title: "เหตุผลที่ลูกค้าไว้วางใจเรา (3 ข้อ)",
           subtitle: C.trust.items.map((it) => it.title).join(" · "),
@@ -159,6 +197,35 @@ export function globalSections(): Section[] {
           text(`location.${l.id}.address`, "ที่อยู่", 300, l.address, "", { multiline: true }),
           one(`location.${l.id}.phone`, "เบอร์โทรศัพท์", 30, l.phone, { format: "phone" }),
           one(`location.${l.id}.mapUrl`, "ลิงก์แผนที่ Google Maps (ปุ่ม “ดูแผนที่”)", 500, mapLinkUrl(l.mapQuery), { format: "url" }),
+        ],
+        media: [],
+      })),
+    },
+    {
+      title: "ข้อความในเมนูหลัก",
+      short: "เมนูหลัก",
+      href: "/",
+      note: "แก้ได้เฉพาะคำที่แสดง — ลิงก์ปลายทางและจำนวนเมนูคงที่ ภาษาจีนและญี่ปุ่นใช้คำแปลเดิมของเว็บไซต์",
+      entities: MENU_GROUPS.map((g) => ({
+        id: `global-menu-${g.id}`,
+        title: g.title,
+        subtitle: g.items.map((m) => m.label).slice(0, 4).join(" · "),
+        texts: g.items.map((m) => text(m.key, `“${m.label}” — ${m.where}`, 80, m.label, translateMenuLabel(m.label, "en"))),
+        media: [],
+      })),
+    },
+    {
+      title: "ลิงก์ท้ายเว็บ (Footer) 4 คอลัมน์",
+      short: "ลิงก์ท้ายเว็บ",
+      href: "/",
+      note: "แก้ได้เฉพาะคำที่แสดง — ลิงก์ปลายทางและจำนวนรายการคงที่",
+      entities: FOOTER_SECTIONS.map((sec, col) => ({
+        id: `global-footer-col-${col + 1}`,
+        title: `คอลัมน์ที่ ${col + 1} — ${sec.title}`,
+        subtitle: sec.links.map((l) => l.label).slice(0, 3).join(" · "),
+        texts: [
+          text(footerKey.title(col), "หัวข้อคอลัมน์", 60, sec.title, translateMenuLabel(sec.title, "en")),
+          ...sec.links.map((l, n) => text(footerKey.link(col, n), `ลิงก์ที่ ${n + 1} (ไปที่ ${l.href})`, 80, l.label, translateMenuLabel(l.label, "en"))),
         ],
         media: [],
       })),

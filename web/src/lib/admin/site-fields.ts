@@ -5,7 +5,7 @@ import { ventures } from "@/data/ventures-data";
 import { getHomeCopy } from "@/i18n";
 import { translateMenuLabel } from "@/i18n/menu";
 import { HOME_LIST, HOME_SLOT, PHILOSOPHY_BUILTIN } from "@/lib/home-content";
-import { FOUNDED_LABEL, LINES_MAX, SLOT, type SitePage } from "@/lib/site-content";
+import { FOUNDED_LABEL, GALLERY_SLOTS, LINES_MAX, SLOT, type SitePage } from "@/lib/site-content";
 import type { AssetFolder, AssetKind } from "./upload";
 
 /* ==========================================================================
@@ -423,6 +423,12 @@ export function businessSections(): Section[] {
     ],
   };
 
+  const STATUS_CHOICES = [
+    { value: "", label: "ค่าเดิมของเว็บไซต์" },
+    { value: "ready", label: "พร้อมแสดง — แสดงแท็บบริษัท คำอธิบาย และรูป" },
+    { value: "pending", label: "รอข้อมูล — แสดงเฉพาะโลโก้และชื่อในรายการ" },
+  ];
+
   const groups: Section[] = businessGroups.map((g) => ({
     title: `${g.number} · ${g.nameTh}`,
     short: g.nameTh,
@@ -443,6 +449,8 @@ export function businessSections(): Section[] {
       },
       ...g.companies.map((c) => {
         const founded = c.facts?.find((f) => f.label === FOUNDED_LABEL)?.value ?? "";
+        const facts = (c.facts ?? []).map((f) => `${f.value} | ${f.label}`).join("\n");
+        const factsEn = (c.facts ?? []).map((f) => `${en(f.value) || f.value} | ${en(f.label) || f.label}`).join("\n");
         return {
           id: `company-${c.id}`,
           title: c.nameTh,
@@ -456,10 +464,21 @@ export function businessSections(): Section[] {
             text(`company.${c.id}.shortName`, "ชื่อย่อ (บนแท็บเลือกบริษัท)", 40, c.shortName, en(c.shortName)),
             text(`company.${c.id}.strengths`, `จุดแข็ง — บรรทัดละ 1 ข้อ (เพิ่มหรือลบบรรทัดได้ สูงสุด ${LINES_MAX})`, 800, (c.strengths ?? []).join("\n"), (c.strengths ?? []).map(en).filter(Boolean).join("\n"), { multiline: true }),
             text(`company.${c.id}.website`, "เว็บไซต์บริษัท", 300, c.website ?? "", c.website ?? "", { format: "url" }),
+            text(`company.${c.id}.facts`, "ตัวเลขข้อมูล — บรรทัดละ 1 รายการ รูปแบบ “ค่า | คำอธิบาย” เช่น 25 | โครงการ (สูงสุด 4)", 300, facts, factsEn, { multiline: true }),
+            text(`company.${c.id}.status`, `สถานะข้อมูลบริษัท (ค่าเดิม: ${c.status === "ready" ? "พร้อมแสดง" : "รอข้อมูล"})`, 10, "", "", { choices: STATUS_CHOICES }),
+            ...Array.from({ length: GALLERY_SLOTS }, (_, i) => text(`company.${c.id}.gallery.${i + 1}.alt`, `แกลเลอรี รูปที่ ${i + 1} — คำบรรยาย`, 120, c.gallery?.[i]?.alt ?? "", en(c.gallery?.[i]?.alt))),
           ],
           media: [
             { slot: SLOT.companyLogo(c.id), label: "โลโก้", kinds: ["image"] as AssetKind[], folder: "businesses" as AssetFolder, builtIn: c.logo, note: "โลโก้พื้นหลังโปร่งใส PNG หรือ WebP แนะนำ 600 x 600 px ไม่เกิน 5 MB (ไม่รับ SVG)" },
             { slot: SLOT.companyCover(c.id), label: "รูปปกบริษัท", kinds: ["image"] as AssetKind[], folder: "businesses" as AssetFolder, builtIn: c.image ?? g.image, note: "แนะนำ 1600 x 1200 px (แนวนอน 4:3) JPG หรือ WebP ไม่เกิน 5 MB" },
+            ...Array.from({ length: GALLERY_SLOTS }, (_, i): MediaDef => ({
+              slot: SLOT.companyGallery(c.id, i + 1),
+              label: `แกลเลอรี รูปที่ ${i + 1}`,
+              kinds: ["image"],
+              folder: "businesses",
+              builtIn: c.gallery?.[i]?.src ?? null,
+              note: "แนะนำ 1600 x 1200 px (แนวนอน 4:3) JPG หรือ WebP ไม่เกิน 5 MB — เว้นว่างได้",
+            })),
           ],
         };
       }),

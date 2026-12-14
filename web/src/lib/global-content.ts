@@ -31,6 +31,12 @@ export const CONTACT_BANNER_IMAGE = "/img/charoensin-group-entrance.webp";
 /** Footer lines that are the same in every language unless edited */
 export const FOOTER_SLOGAN = "Today's Progress. Tomorrow's Greatness.";
 
+/** Words of the contact form that can be edited (keys 'page.form.<name>') */
+export const FORM_LABELS = [
+  "eyebrow", "title", "lead", "name", "namePh", "company", "companyPh", "email", "phone", "subject", "subjectPh",
+  "message", "messagePh", "consent", "submit", "successTitle", "successBody", "again",
+] as const;
+
 /** /contact texts and photos (keys 'page.*' and 'location.*' of page 'global') over the built-in dictionary */
 export function useContactPage() {
   const base = useContactCopy();
@@ -48,7 +54,12 @@ export function useContactPage() {
         ...c,
         hero: { eyebrow: tx("page.hero.eyebrow", c.hero.eyebrow), title: tx("page.hero.title", c.hero.title), lead: tx("page.hero.lead", c.hero.lead) },
         locations: { ...c.locations, eyebrow: tx("page.locations.eyebrow", c.locations.eyebrow), title: tx("page.locations.title", c.locations.title), lead: tx("page.locations.lead", c.locations.lead) },
-        form: { ...c.form, eyebrow: tx("page.form.eyebrow", c.form.eyebrow), title: tx("page.form.title", c.form.title), lead: tx("page.form.lead", c.form.lead) },
+        form: {
+          ...c.form,
+          ...Object.fromEntries(FORM_LABELS.map((f) => [f, tx(`page.form.${f}`, c.form[f])])),
+          // Only the words shown in the list change — the value sent with the form stays the fixed subject code
+          subjects: c.form.subjects.map((s, i) => tx(`page.form.subject.${i + 1}`, s)),
+        },
         trust: {
           title: tx("page.trust.title", c.trust.title),
           items: c.trust.items.map((it, i) => ({ title: tx(`page.trust.${i + 1}.title`, it.title), body: tx(`page.trust.${i + 1}.body`, it.body) })),

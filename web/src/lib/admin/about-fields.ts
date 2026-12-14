@@ -107,6 +107,45 @@ function personEntity(id: string, state: AboutState): Entity {
   };
 }
 
+/* ---------------- Values and principles (lists; built-in items are numbered "1"…"n") ---------------- */
+
+const numberedIds = (count: number) => Array.from({ length: count }, (_, i) => ({ id: String(i + 1) }));
+
+function valueEntity(id: string, state: AboutState): Entity {
+  const i = Number(id) - 1;
+  const b = TH.values.items[i];
+  const k = (f: string) => `values.item.${id}.${f}`;
+  const title = state.saved(k("title"), "th") || b?.title || "";
+  return {
+    id: `about-value-${id}`,
+    title: title || "ค่านิยมข้อใหม่",
+    subtitle: b ? b.titleEn : "เพิ่มโดยแอดมิน",
+    texts: [
+      text(k("title"), "ชื่อค่านิยม", 60, b?.title ?? "", b ? (EN.values.items[i]?.title ?? "") : "", { required: !b }),
+      text(k("titleEn"), "คำภาษาอังกฤษกำกับ (เช่น Integrity)", 40, b?.titleEn ?? "", b?.titleEn ?? "", { shared: true }),
+      text(k("description"), "คำอธิบาย", 500, b?.description ?? "", b ? (EN.values.items[i]?.description ?? "") : "", { multiline: true, required: !b }),
+    ],
+    media: [],
+  };
+}
+
+function principleEntity(id: string, state: AboutState): Entity {
+  const i = Number(id) - 1;
+  const b = TH.conduct.principles[i];
+  const k = (f: string) => `conduct.principle.${id}.${f}`;
+  const title = state.saved(k("title"), "th") || b?.title || "";
+  return {
+    id: `about-principle-${id}`,
+    title: title || "หลักจรรยาบรรณข้อใหม่",
+    subtitle: b ? undefined : "เพิ่มโดยแอดมิน",
+    texts: [
+      text(k("title"), "หัวข้อ", 80, b?.title ?? "", b ? (EN.conduct.principles[i]?.title ?? "") : "", { required: !b }),
+      text(k("text"), "คำอธิบาย", 400, b?.text ?? "", b ? (EN.conduct.principles[i]?.text ?? "") : "", { multiline: true, required: !b }),
+    ],
+    media: [],
+  };
+}
+
 /* ---------------- Sections ---------------- */
 
 export function aboutSections(state: AboutState): Section[] {
@@ -208,7 +247,7 @@ export function aboutSections(state: AboutState): Section[] {
       title: "ค่านิยมองค์กรและจรรยาบรรณ",
       href: "/about/#values",
       short: "ค่านิยมและจรรยาบรรณ",
-      note: "ค่านิยม 4 ประการ และหลักจรรยาบรรณ 5 ประการ — แก้ข้อความได้ จำนวนข้อคงที่",
+      note: "หัวข้อ รูป และข้อความของส่วนค่านิยมและจรรยาบรรณ — รายการแต่ละข้ออยู่ในสองส่วนถัดไป",
       entities: [
         {
           id: "about-values-heading",
@@ -224,17 +263,6 @@ export function aboutSections(state: AboutState): Section[] {
           media: [image(ABOUT_SLOT.valuesPhoto, "ภาพประวัติศาสตร์", coreValuesData.oldPhoto, { note: "แนะนำ 1200 x 1500 px (แนวตั้ง 4:5) JPG หรือ WebP ไม่เกิน 5 MB" })],
         },
         {
-          id: "about-values-items",
-          title: "ค่านิยม 4 ประการ",
-          subtitle: TH.values.items.map((v) => v.title).join(" · "),
-          texts: TH.values.items.flatMap((v, i) => [
-            text(`values.item.${i + 1}.title`, `ข้อที่ ${i + 1} — ชื่อค่านิยม`, 60, v.title, EN.values.items[i]?.title ?? ""),
-            text(`values.item.${i + 1}.titleEn`, `ข้อที่ ${i + 1} — คำภาษาอังกฤษกำกับ (เช่น Integrity)`, 40, v.titleEn, v.titleEn, { shared: true }),
-            text(`values.item.${i + 1}.description`, `ข้อที่ ${i + 1} — คำอธิบาย`, 500, v.description, EN.values.items[i]?.description ?? "", { multiline: true }),
-          ]),
-          media: [],
-        },
-        {
           id: "about-conduct",
           title: "จรรยาบรรณธุรกิจ",
           subtitle: TH.conduct.title,
@@ -247,17 +275,21 @@ export function aboutSections(state: AboutState): Section[] {
           ],
           media: [image(ABOUT_SLOT.conduct, "รูปประกอบจรรยาบรรณ", coreValuesData.codeOfConduct.image, { note: "แนะนำ 1200 x 900 px (แนวนอน 4:3) JPG หรือ WebP ไม่เกิน 5 MB" })],
         },
-        {
-          id: "about-conduct-principles",
-          title: "หลักจรรยาบรรณ 5 ประการ",
-          subtitle: TH.conduct.principles.map((p) => p.title).join(" · "),
-          texts: TH.conduct.principles.flatMap((p, i) => [
-            text(`conduct.principle.${i + 1}.title`, `ข้อที่ ${i + 1} — หัวข้อ`, 80, p.title, EN.conduct.principles[i]?.title ?? ""),
-            text(`conduct.principle.${i + 1}.text`, `ข้อที่ ${i + 1} — คำอธิบาย`, 400, p.text, EN.conduct.principles[i]?.text ?? "", { multiline: true }),
-          ]),
-          media: [],
-        },
       ],
+    },
+    {
+      title: "ค่านิยมองค์กร — รายการ (สำหรับพนักงาน)",
+      short: "ค่านิยม (รายการ)",
+      href: "/about/#values",
+      note: "เพิ่ม ลบ หรือเลื่อนลำดับได้ — การ์ดจัดเป็น 2 คอลัมน์ แนะนำจำนวนคู่",
+      ...list("values", numberedIds(TH.values.items.length), "เพิ่มค่านิยม", valueEntity),
+    },
+    {
+      title: "หลักจรรยาบรรณ — รายการ (สำหรับคู่ค้า)",
+      short: "จรรยาบรรณ (รายการ)",
+      href: "/about/#values",
+      note: "เพิ่ม ลบ หรือเลื่อนลำดับได้",
+      ...list("principles", numberedIds(TH.conduct.principles.length), "เพิ่มหลักจรรยาบรรณ", principleEntity),
     },
     {
       title: "สาส์นจากประธานกิตติมศักดิ์",

@@ -11,8 +11,9 @@ import { brandAssets, businessCategories, navigationMenu } from "@/data/asset-ma
 import { companyHref } from "@/data/businesses-data";
 import { LANGUAGES } from "@/data/languages";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
-import { useMenuT } from "@/i18n";
+import { useMenuT } from "@/lib/menu-labels";
 import { useGlobalContent } from "@/lib/global-content";
+import { useMenuCategories } from "@/lib/site-content";
 
 /* ==========================================================================
    Full-screen navigation overlay (navy #111e46, CI 2025).
@@ -49,6 +50,7 @@ const MENU: MenuEntry[] = navigationMenu.map((item) => {
 });
 
 const CONTACT = MENU.find((m) => m.id === "07");
+const BUSINESS_ID = navigationMenu.find((item) => item.isMega && item.megaType === "business")?.id;
 
 
 function NavLink({ href, className, children, onNavigate }: { href: string; className?: string; children: React.ReactNode; onNavigate: () => void }) {
@@ -109,6 +111,13 @@ export default function MenuOverlay({
   const [lang, setLang] = useLanguage();
   const tm = useMenuT();
   const global = useGlobalContent();
+  // Company names in the business group follow the edits made in /admin/site-content
+  const categories = useMenuCategories();
+  const menu = MENU.map((m) =>
+    m.id === BUSINESS_ID
+      ? { ...m, groups: categories.map((cat) => ({ title: `${cat.number} ${cat.titleTh}`, links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id, cat.key) })) })) }
+      : m,
+  );
   const logo = global.logo ?? brandAssets.logos.primary;
   // Social links set in /admin/site-content (tab "ข้อมูลติดต่อและส่วนกลาง"); a channel without a link is left out
   const SOCIALS = [
@@ -140,7 +149,7 @@ export default function MenuOverlay({
   }, [open, onClose, triggerRef]);
 
   if (!mounted) return null;
-  const current = MENU.find((m) => m.id === active) ?? MENU[0];
+  const current = menu.find((m) => m.id === active) ?? menu[0];
 
   return createPortal(
     <AnimatePresence>
@@ -177,7 +186,7 @@ export default function MenuOverlay({
           <div className="mx-5 sm:mx-8 lg:mx-12 flex-1 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] border-t border-white/10">
             <nav aria-label={tm("เมนูหลัก")} className="py-6 lg:py-10 lg:pr-12 lg:border-r lg:border-white/10">
               <ul>
-                {MENU.map((m) => {
+                {menu.map((m) => {
                   const on = m.id === active;
                   const isOpen = expanded === m.id;
                   return (
