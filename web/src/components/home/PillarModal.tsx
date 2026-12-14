@@ -130,10 +130,10 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-6 sm:p-7 lg:p-9">
           {shown && (
             <>
-              <span className="pillar-in font-playfair text-4xl leading-none text-[#a28757]" style={d(0)}>
+              <span className="pillar-in font-playfair text-4xl leading-none text-[#7D6532]" style={d(0)}>
                 {pillar.number.padStart(2, "0")}
               </span>
-              <p className="pillar-in mt-3 font-inter text-[10.5px] uppercase tracking-[0.22em] text-[#8a7146]" style={d(0)}>
+              <p className="leading-relaxed pillar-in mt-3 font-inter text-sm uppercase tracking-[0.22em] text-[#7D6532]" style={d(0)}>
                 {pillar.nameEn}
               </p>
               <h3 id="pillar-title" className="pillar-in mt-1 font-kanit font-normal text-2xl lg:text-[1.75rem] leading-snug text-[#14171F]" style={d(1)}>
@@ -144,7 +144,7 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
               </p>
 
               {pillar.highlights.length > 0 && (
-                <ul className="pillar-in mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sarabun text-sm text-[#6B5A3A]" style={d(3)}>
+                <ul className="leading-relaxed pillar-in mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sarabun text-[15px] text-[#6B5A3A]" style={d(3)}>
                   {pillar.highlights.map((h) => (
                     <li key={h} className="flex items-center gap-1.5">
                       <span aria-hidden className="h-1 w-1 rounded-full bg-[#a28757]" />
@@ -156,14 +156,14 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
 
               {chips.length > 0 && (
                 <div className="pillar-in mt-4" style={d(3)}>
-                  <p className="font-inter text-[10px] uppercase tracking-[0.2em] text-[#14171F]/40">{t("บริษัทในเครือ")}</p>
+                  <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.2em] text-[#14171F]/70">{t("บริษัทในเครือ")}</p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {chips.map((c) => (
-                      <li key={c} className="rounded-full bg-[#F3EDE1] px-2.5 py-1 font-sarabun text-xs text-[#6B5A3A]">
+                      <li key={c} className="leading-relaxed rounded-full bg-[#F3EDE1] px-2.5 py-1 font-sarabun text-sm text-[#6B5A3A]">
                         {name(c)}
                       </li>
                     ))}
-                    {more > 0 && <li className="rounded-full border border-[#a28757]/25 px-2.5 py-1 font-sarabun text-xs text-[#8a7146]">+{more}</li>}
+                    {more > 0 && <li className="leading-relaxed rounded-full border border-[#a28757]/25 px-2.5 py-1 font-sarabun text-sm text-[#7D6532]">+{more}</li>}
                   </ul>
                 </div>
               )}
@@ -171,7 +171,7 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
               <div className="pillar-in mt-auto flex items-center gap-3 pt-6" style={d(4)}>
                 <Link
                   href={pillar.href}
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#a28757] px-6 py-3 font-kanit text-[15px] text-white transition-colors hover:bg-[#8c7344] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#8A6F3A] px-6 py-3 font-kanit text-[15px] text-white transition-colors hover:bg-[#8c7344] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
                 >
                   {t("ดูธุรกิจนี้")}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

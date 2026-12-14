@@ -92,7 +92,7 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
                 transition={{ duration: 0.7, ease: luxEase }}
               />
               <motion.span
-                className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold"
+                className="text-sm sm:text-sm uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold"
                 initial={reduce ? false : { opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.35, ease: luxEase }}
@@ -141,10 +141,10 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
             <a
               href={`#${ctaTargetId}`}
               onClick={scrollToTarget}
-              className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#111e46] hover:bg-[#1c2b5e] text-white font-kanit text-sm font-medium shadow-[0_10px_30px_rgba(17,30,70,0.22)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
+              className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#17295e] hover:bg-[#1c2b5e] text-white font-kanit text-sm font-medium shadow-[0_10px_30px_rgba(23,41,94,0.22)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
             >
               {t("ภาพรวมกลุ่มธุรกิจ")}
-              <span className="w-8 h-8 rounded-full bg-[#C8A96A] text-[#111e46] flex items-center justify-center transition-transform duration-300 group-hover:translate-y-0.5">
+              <span className="w-8 h-8 rounded-full bg-[#C8A96A] text-[#17295e] flex items-center justify-center transition-transform duration-300 group-hover:translate-y-0.5">
                 <ArrowDown className="w-4 h-4" />
               </span>
             </a>

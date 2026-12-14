@@ -42,22 +42,22 @@ export default function JobCard({ job, index }: { job: JobPosition; index: numbe
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h3 className="min-w-0 font-kanit text-xl font-semibold leading-snug text-[#111e46] lg:text-2xl">{t(job.title)}</h3>
+              <h3 className="min-w-0 font-kanit text-xl font-semibold leading-snug text-[#17295e] lg:text-2xl">{t(job.title)}</h3>
               {job.urgent && <UrgentBadge />}
             </div>
             <p className="mt-1 font-sarabun text-base text-[#8A6F3A]">{t(job.companyName)}</p>
 
-            <ul className="mt-4 grid gap-x-8 gap-y-2.5 font-sarabun text-base text-[#111e46]/75 sm:grid-cols-2">
+            <ul className="mt-4 grid gap-x-8 gap-y-2.5 font-sarabun text-base text-[#17295e]/75 sm:grid-cols-2">
               {facts.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-start gap-2.5">
-                  <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#A28757]" />
+                  <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#7D6532]" />
                   <span className="min-w-0">{t(text)}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#C8A96A] px-5 py-2.5 font-kanit text-base text-[#111e46] transition-colors duration-300 group-hover:bg-[#111e46] group-hover:text-white">
+          <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#C8A96A] px-5 py-2.5 font-kanit text-base text-[#17295e] transition-colors duration-300 group-hover:bg-[#17295e] group-hover:text-white">
             {t("ดูรายละเอียด")}
             <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
           </span>

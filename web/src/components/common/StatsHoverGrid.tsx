@@ -100,11 +100,11 @@ export default function StatsHoverGrid({
                   duration={2}
                 />
               </span>
-              <span className="mt-3 font-sarabun text-sm sm:text-base text-[#151824]/70 transition-colors duration-500 group-hover:text-white/90 group-focus-visible:text-white/90">
+              <span className="leading-relaxed mt-3 font-sarabun text-[15px] sm:text-base text-[#151824]/70 transition-colors duration-500 group-hover:text-white/90 group-focus-visible:text-white/90">
                 {s.unit}
               </span>
               {s.note && (
-                <span className="mt-1 font-sarabun text-xs text-[#9A7B3E] transition-colors duration-500 group-hover:text-[#E8D3A8] group-focus-visible:text-[#E8D3A8]">
+                <span className="leading-relaxed mt-1 font-sarabun text-sm text-[#7D6532] transition-colors duration-500 group-hover:text-[#E8D3A8] group-focus-visible:text-[#E8D3A8]">
                   {s.note}
                 </span>
               )}

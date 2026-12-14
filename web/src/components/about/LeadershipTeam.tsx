@@ -25,7 +25,7 @@ function RowTitle({ title }: { title: string }) {
   return (
     <div className="mb-8 flex items-center justify-center gap-3">
       <span aria-hidden className="h-px w-10 bg-[#C8A96A]/60" />
-      <h4 className="font-kanit text-lg font-semibold text-[#111e46] sm:text-xl">{title}</h4>
+      <h4 className="font-kanit text-lg font-semibold text-[#17295e] sm:text-xl">{title}</h4>
       <span aria-hidden className="h-px w-10 bg-[#C8A96A]/60" />
     </div>
   );
@@ -92,16 +92,16 @@ function Person({
       />
       <PopPortrait src={p.image} alt={p.name} className={`${size} relative`} sizes={sizes} lift={on} eager={big} />
       {big && (
-        <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/40 bg-[#FAF7F2] px-3 py-1 font-kanit text-[11px] font-semibold tracking-wider text-[#6B5A3A]">
+        <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/40 bg-[#FAF7F2] px-3 py-1 font-kanit text-sm font-semibold tracking-wider text-[#6B5A3A]">
           <Crown className="h-3 w-3 text-[#C8A96A]" />
           GROUP CHAIRMAN
         </span>
       )}
-      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#111e46] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}>{p.name}</span>
-      <span className={`relative mt-0.5 font-kanit font-medium text-[#6B5A3A] ${big ? "text-sm sm:text-base" : "text-xs sm:text-sm"}`}>{p.role}</span>
+      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#17295e] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}>{p.name}</span>
+      <span className={`relative mt-0.5 font-kanit font-medium text-[#6B5A3A] ${big ? "text-sm sm:text-base" : "text-sm sm:text-sm"}`}>{p.role}</span>
       {/* "click for profile" cue: always on the chairman card (as V.1), on hover elsewhere */}
       <span
-        className={`relative mt-3 flex items-center gap-1 font-kanit text-[11px] text-[#9A7B3E] transition-[opacity,transform] duration-300 ${
+        className={`relative mt-3 flex items-center gap-1 font-kanit text-sm text-[#7D6532] transition-[opacity,transform] duration-300 ${
           big || on ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
         }`}
       >
@@ -171,11 +171,11 @@ export default function LeadershipTeam() {
           transition={{ duration: 0.7, ease: csgEase }}
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-10"
         >
-          <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{B.kicker.toUpperCase()}</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#111e46] tracking-tight">
+          <p className="leading-relaxed flex items-center justify-center gap-3 font-kanit text-sm sm:text-sm font-medium tracking-[0.28em] text-[#7D6532]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{B.kicker.toUpperCase()}</p>
+          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#17295e] tracking-tight">
             {B.title}
           </h2>
-          <p className="mt-3 text-sm sm:text-base font-sarabun text-[#5C564E] max-w-2xl mx-auto">
+          <p className="leading-relaxed mt-3 text-[17px] sm:text-lg font-sarabun text-[#5C564E] max-w-2xl mx-auto">
             {B.subtitle}
           </p>
 
@@ -187,15 +187,15 @@ export default function LeadershipTeam() {
                 setActiveTab("board");
               }}
               aria-pressed={activeTab === "board"}
-              className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
-                activeTab === "board" ? "text-white" : "text-[#5C564E] hover:text-[#111e46]"
+              className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-sm sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
+                activeTab === "board" ? "text-white" : "text-[#5C564E] hover:text-[#17295e]"
               }`}
             >
               {activeTab === "board" && (
                 <motion.span
                   layoutId="leadership-tab-pill"
                   aria-hidden
-                  className="absolute inset-0 rounded-full bg-[#111e46] shadow-xs"
+                  className="absolute inset-0 rounded-full bg-[#17295e] shadow-xs"
                   transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                 />
               )}
@@ -208,15 +208,15 @@ export default function LeadershipTeam() {
                 setActiveTab("advisors");
               }}
               aria-pressed={activeTab === "advisors"}
-              className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
-                activeTab === "advisors" ? "text-white" : "text-[#5C564E] hover:text-[#111e46]"
+              className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-sm sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
+                activeTab === "advisors" ? "text-white" : "text-[#5C564E] hover:text-[#17295e]"
               }`}
             >
               {activeTab === "advisors" && (
                 <motion.span
                   layoutId="leadership-tab-pill"
                   aria-hidden
-                  className="absolute inset-0 rounded-full bg-[#111e46] shadow-xs"
+                  className="absolute inset-0 rounded-full bg-[#17295e] shadow-xs"
                   transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                 />
               )}
@@ -280,10 +280,10 @@ export default function LeadershipTeam() {
           >
             {/* Description Banner */}
             <div className="p-6 rounded-3xl bg-white/90 backdrop-blur-md border border-[#C8A96A]/40 shadow-xs max-w-4xl mx-auto text-center">
-              <span className="text-xs uppercase font-inter font-bold text-[#9A7B3E] tracking-widest block mb-1">
+              <span className="text-sm uppercase font-inter font-bold text-[#7D6532] tracking-widest block mb-1">
                 DISTINGUISHED ADVISORS
               </span>
-              <p className="text-xs sm:text-sm md:text-base font-sarabun text-[#5C564E] leading-relaxed">
+              <p className="text-sm sm:text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed">
                 {B.advisorsDescription}
               </p>
             </div>
@@ -317,7 +317,7 @@ export default function LeadershipTeam() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               onClick={() => setSelectedPerson(null)}
-              className="fixed inset-0 bg-[#111e46]/45 backdrop-blur-sm cursor-pointer"
+              className="fixed inset-0 bg-[#17295e]/45 backdrop-blur-sm cursor-pointer"
             />
 
             {/* Modal Focus Card */}
@@ -338,7 +338,7 @@ export default function LeadershipTeam() {
                 type="button"
                 onClick={() => setSelectedPerson(null)}
                 aria-label={t("ปิด")}
-                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white hover:bg-[#111e46] text-[#111e46] hover:text-white border border-[#C8A96A]/60 flex items-center justify-center transition-colors duration-200 shadow-md cursor-pointer z-20"
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white hover:bg-[#17295e] text-[#17295e] hover:text-white border border-[#C8A96A]/60 flex items-center justify-center transition-colors duration-200 shadow-md cursor-pointer z-20"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -350,14 +350,14 @@ export default function LeadershipTeam() {
 
                 {/* Category Pill Tag */}
                 {selectedPerson.categoryTag && (
-                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#C8A96A]/50 text-[#6B5A3A] text-xs font-semibold tracking-wider font-kanit mb-3 shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#C8A96A]/50 text-[#6B5A3A] text-sm font-semibold tracking-wider font-kanit mb-3 shadow-2xs">
                     <Award className="w-3.5 h-3.5 text-[#C8A96A]" />
                     <span>{selectedPerson.categoryTag}</span>
                   </div>
                 )}
 
                 {/* Person Name */}
-                <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#111e46]">
+                <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#17295e]">
                   {selectedPerson.name}
                 </h3>
 
@@ -370,7 +370,7 @@ export default function LeadershipTeam() {
                 <div className="w-16 h-1 bg-[#C8A96A] rounded-full my-4" />
 
                 {/* Bio / Description */}
-                <p className="text-sm sm:text-base font-sarabun text-[#5C564E] leading-relaxed max-w-md">
+                <p className="text-[15px] sm:text-base font-sarabun text-[#5C564E] leading-relaxed max-w-md">
                   {"bio" in selectedPerson && selectedPerson.bio
                     ? selectedPerson.bio
                     : "desc" in selectedPerson && selectedPerson.desc
@@ -379,7 +379,7 @@ export default function LeadershipTeam() {
                 </p>
 
                 {/* Corporate Footer Stamp */}
-                <div className="mt-6 pt-4 border-t border-[#C8A96A]/25 w-full flex items-center justify-center gap-2 text-[11px] font-mono text-[#9A7B3E] uppercase tracking-wider">
+                <div className="mt-6 pt-4 border-t border-[#C8A96A]/25 w-full flex items-center justify-center gap-2 text-sm font-mono text-[#7D6532] uppercase tracking-wider">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#C8A96A]" />
                   <span>CHAROENSIN GROUP LEADERSHIP</span>
                 </div>

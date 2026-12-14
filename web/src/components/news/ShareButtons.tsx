@@ -42,7 +42,7 @@ export default function ShareButtons({ title, externalUrl }: { title: string; ex
         href={externalUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-full bg-[#14171F] px-5 py-2.5 font-kanit text-sm text-white transition-colors hover:bg-[#a28757]"
+        className="inline-flex items-center gap-2 rounded-full bg-[#14171F] px-5 py-2.5 font-kanit text-sm text-white transition-colors hover:bg-[#8A6F3A]"
       >
         {t("เปิดลิงก์ต้นฉบับ")}
         <ExternalLink className="h-4 w-4" />

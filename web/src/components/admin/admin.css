@@ -14,3 +14,9 @@
 /* Sideways-scrolling rows (jump bar) without a visible scrollbar */
 .admin-no-scrollbar { scrollbar-width: none; }
 .admin-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* The public site uses looped Thai (Sarabun) everywhere; the back office keeps its original Kanit headings */
+[data-admin] {
+  --stack-head: var(--g), var(--nf-kanit), "Noto Sans Thai", "Prompt", sans-serif;
+}
+html[lang="en"] [data-admin] { --stack-head: var(--g), Georgia, var(--nf-kanit), serif; }

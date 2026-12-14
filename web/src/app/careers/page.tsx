@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** /careers — hero, open positions, HR policy + training, benefits, values, application journey */
 export default function Careers() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#111e46] selection:bg-[#C8A96A]/25">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#17295e] selection:bg-[#C8A96A]/25">
       <Navbar />
       <main className="flex-1 py-3 sm:py-5">
         <CareersPage />

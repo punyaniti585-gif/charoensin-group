@@ -68,7 +68,7 @@ export default function PhilosophySection() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, amount: 0.2 }}
-            className="lg:col-span-6 relative min-h-[420px] lg:min-h-[480px] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#111e46] shadow-lg"
+            className="lg:col-span-6 relative min-h-[420px] lg:min-h-[480px] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#17295e] shadow-lg"
             aria-live="polite"
           >
             {/* Photo cross-fade + gentle zoom-in */}
@@ -93,7 +93,7 @@ export default function PhilosophySection() {
                 )}
               </motion.div>
             </AnimatePresence>
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#111e46]/90 via-[#111e46]/40 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#17295e]/90 via-[#17295e]/40 to-transparent" />
 
             {/* Copy */}
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
@@ -106,7 +106,7 @@ export default function PhilosophySection() {
                   transition={{ duration: 0.45, ease: luxEase }}
                 >
                   <span className="block font-playfair text-6xl lg:text-7xl leading-none text-[#cfc29f]">{p.number}</span>
-                  <p className="mt-4 font-inter text-[11px] uppercase tracking-[0.3em] text-[#cfc29f]">{p.enTitle}</p>
+                  <p className="leading-relaxed mt-4 font-inter text-sm uppercase tracking-[0.3em] text-[#cfc29f]">{p.enTitle}</p>
                   <h3 className="mt-2 font-kanit font-normal text-3xl lg:text-4xl text-white">{p.title}</h3>
                   <p className="mt-3 max-w-xl font-sarabun text-base leading-relaxed text-white/80">{p.desc}</p>
                 </motion.div>
@@ -131,18 +131,18 @@ export default function PhilosophySection() {
                         : "border-[#a28757]/15 bg-white/50 hover:bg-white/80"
                     }`}
                   >
-                    <span className={`font-playfair text-3xl lg:text-4xl leading-none transition-colors duration-300 ${on ? "text-[#a28757]" : "text-[#14171F]/25 group-hover:text-[#a28757]/60"}`}>
+                    <span className={`font-playfair text-3xl lg:text-4xl leading-none transition-colors duration-300 ${on ? "text-[#7D6532]" : "text-[#14171F]/25 group-hover:text-[#a28757]/60"}`}>
                       {ph.number}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={`block font-kanit text-lg lg:text-xl transition-colors ${on ? "text-[#14171F]" : "text-[#14171F]/60 group-hover:text-[#14171F]/85"}`}>
+                      <span className={`block font-kanit text-lg lg:text-xl transition-colors ${on ? "text-[#14171F]" : "text-[#14171F]/70 group-hover:text-[#14171F]/85"}`}>
                         {ph.title}
                       </span>
-                      <span className="mt-0.5 block font-inter text-[10px] uppercase tracking-[0.2em] text-[#14171F]/40">{ph.enTitle}</span>
+                      <span className="mt-0.5 block font-inter text-sm uppercase tracking-[0.2em] text-[#14171F]/70">{ph.enTitle}</span>
                     </span>
                     <ArrowRight
                       className={`h-5 w-5 shrink-0 transition-[transform,color] duration-300 ${
-                        on ? "translate-x-1 text-[#a28757]" : "text-[#14171F]/25 group-hover:translate-x-0.5 group-hover:text-[#a28757]/70"
+                        on ? "translate-x-1 text-[#7D6532]" : "text-[#14171F]/25 group-hover:translate-x-0.5 group-hover:text-[#a28757]/70"
                       }`}
                     />
 

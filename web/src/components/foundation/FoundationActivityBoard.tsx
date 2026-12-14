@@ -49,7 +49,7 @@ export default function FoundationActivityBoard() {
         <div>
           <FoundationTitle id="foundation-board-title" eyebrow={c.board.eyebrow} title={c.board.title} accent={c.board.accent} />
         </div>
-        <motion.p variants={fadeUp} className="max-w-sm font-sarabun text-sm font-light text-[#14171F]/60">
+        <motion.p variants={fadeUp} className="leading-relaxed max-w-sm font-sarabun text-[15px] font-light text-[#14171F]/70">
           {c.board.lead}
         </motion.p>
       </Reveal>
@@ -70,16 +70,16 @@ export default function FoundationActivityBoard() {
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={caption(i).caption}
-                className="block w-full bg-white p-2 pb-9 text-left shadow-[0_18px_30px_-20px_rgba(17,30,70,0.5)] outline-none focus-visible:ring-2 focus-visible:ring-[#111e46] sm:p-2.5 sm:pb-11"
+                className="block w-full bg-white p-2 pb-9 text-left shadow-[0_18px_30px_-20px_rgba(23,41,94,0.5)] outline-none focus-visible:ring-2 focus-visible:ring-[#17295e] sm:p-2.5 sm:pb-11"
                 whileHover={reduce ? undefined : { rotate: -t, y: -12, scale: 1.05, zIndex: 5 }}
                 whileFocus={reduce ? undefined : { rotate: -t, y: -12, scale: 1.05, zIndex: 5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
                 style={{ position: "relative" }}
               >
-                <span className="block aspect-square overflow-hidden bg-[#111e46]">
+                <span className="block aspect-square overflow-hidden bg-[#17295e]">
                   <ShotImage shot={s} />
                 </span>
-                <span className="absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-xs text-[#111e46]/70 sm:bottom-3.5">{caption(i).caption}</span>
+                <span className="leading-relaxed absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-sm text-[#17295e]/70 sm:bottom-3.5">{caption(i).caption}</span>
               </motion.button>
             </motion.li>
           );
@@ -89,7 +89,7 @@ export default function FoundationActivityBoard() {
       <FoundationDialog open={open !== null} onClose={close} label={shot ? caption(open!).caption : ""} closeLabel={c.gallery.close} onKey={onKey}>
         {shot && open !== null && (
           <div className="p-3 sm:p-4">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-[#111e46] sm:aspect-[16/10]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-[#17295e] sm:aspect-[16/10]">
               <AnimatePresence initial={false} custom={dir}>
                 <motion.div
                   key={open}
@@ -107,17 +107,17 @@ export default function FoundationActivityBoard() {
             <div className="flex flex-wrap items-center justify-between gap-4 px-2 pb-2 pt-5 sm:px-3">
               <div>
                 <p className="font-kanit text-lg font-light sm:text-xl">{caption(open).caption}</p>
-                <p className="font-sarabun text-sm text-[#14171F]/60">{caption(open).place}</p>
+                <p className="leading-relaxed font-sarabun text-[15px] text-[#14171F]/70">{caption(open).place}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-kanit text-sm tabular-nums text-[#111e46]/60">
+                <span className="font-kanit text-sm tabular-nums text-[#17295e]/70">
                   {open + 1} / {N}
                 </span>
                 <button
                   type="button"
                   aria-label={c.gallery.prev}
                   onClick={() => step(-1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C8A96A] text-[#a28757] transition-colors hover:bg-[#C8A96A] hover:text-[#111e46]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C8A96A] text-[#7D6532] transition-colors hover:bg-[#C8A96A] hover:text-[#17295e]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden />
                 </button>
@@ -125,7 +125,7 @@ export default function FoundationActivityBoard() {
                   type="button"
                   aria-label={c.gallery.next}
                   onClick={() => step(1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111e46] text-[#C8A96A] transition-colors hover:bg-[#1c2b5e]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#17295e] text-[#C8A96A] transition-colors hover:bg-[#1c2b5e]"
                 >
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>

@@ -19,7 +19,7 @@ const RING = 120; // px, scaled up to ~2.4–3.2×
 const RINGS = [
   { border: "1.5px solid rgba(200,169,106,0.6)", scale: 2.4, delay: 0 },
   { border: "1px solid rgba(200,169,106,0.35)", scale: 2.8, delay: 0.16 },
-  { border: "1px solid rgba(17,30,70,0.15)", scale: 3.2, delay: 0.32 },
+  { border: "1px solid rgba(23,41,94,0.15)", scale: 3.2, delay: 0.32 },
 ];
 
 /** Empty background zones (percent of the hero box) for ambient drops */

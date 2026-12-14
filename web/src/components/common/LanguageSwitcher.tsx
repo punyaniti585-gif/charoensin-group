@@ -92,7 +92,7 @@ export default function LanguageSwitcher({
               aria-checked={active}
               title={l.name}
               onClick={() => setLang(l.code)}
-              className={`px-3.5 py-1 rounded-full text-xs font-semibold font-inter transition-colors ${
+              className={`px-3.5 py-1 rounded-full text-sm font-semibold font-inter transition-colors ${
                 active ? "bg-[#6B5A3A] text-white" : "text-[#6B5A3A] hover:bg-[#B39B6B]/15"
               }`}
             >
@@ -143,7 +143,7 @@ export default function LanguageSwitcher({
                     setLang(l.code);
                     setOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 text-xs text-left transition-colors ${
+                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 text-sm text-left transition-colors ${
                     active ? "text-[#6B5A3A] bg-[#F2EFE9]" : "text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A]"
                   }`}
                 >

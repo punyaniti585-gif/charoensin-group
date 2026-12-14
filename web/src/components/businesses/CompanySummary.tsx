@@ -42,7 +42,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href={`/businesses#${group.id}`}
-          className="group inline-flex items-center gap-2 font-kanit text-sm text-[#6B5A3A] hover:text-[#111e46] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] rounded-full"
+          className="group inline-flex items-center gap-2 font-kanit text-sm text-[#6B5A3A] hover:text-[#17295e] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] rounded-full"
         >
           <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
           {t("กลับไปหน้าธุรกิจของเรา")}
@@ -58,18 +58,18 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
 
               <Link
                 href={`/businesses#${group.id}`}
-                className="mt-5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C8A96A]/70 bg-[#FAF7F2] text-xs font-kanit text-[#6B5A3A] hover:border-[#a28757] transition-colors"
+                className="mt-5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C8A96A]/70 bg-[#FAF7F2] text-sm font-kanit text-[#6B5A3A] hover:border-[#a28757] transition-colors"
               >
-                <span className="font-playfair font-semibold text-[#a28757]">{group.number}</span>
+                <span className="font-playfair font-semibold text-[#7D6532]">{group.number}</span>
                 <span aria-hidden="true">·</span>
                 {t(group.nameTh)}
               </Link>
 
-              <h1 className="mt-3 font-kanit text-2xl sm:text-[28px] font-semibold text-[#111e46] leading-snug">
+              <h1 className="mt-3 font-kanit text-2xl sm:text-[28px] font-semibold text-[#17295e] leading-snug">
                 {companyName}
               </h1>
               {company.nameEn && lang === "th" && (
-                <p className="mt-1 font-inter text-[11px] sm:text-xs uppercase tracking-[0.15em] text-[#9A7B3E]">
+                <p className="leading-relaxed mt-1 font-inter text-sm sm:text-sm uppercase tracking-[0.15em] text-[#7D6532]">
                   {company.nameEn}
                 </p>
               )}
@@ -78,8 +78,8 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                 <dl className="mt-6 border-t border-[#CCA369]/30 divide-y divide-[#CCA369]/20">
                   {company.facts.map((f) => (
                     <div key={f.label} className="flex items-baseline justify-between gap-4 py-3">
-                      <dt className="font-sarabun text-sm text-[#6B5A3A]">{t(f.label)}</dt>
-                      <dd className="font-playfair text-2xl sm:text-3xl font-semibold text-[#111e46] leading-none tabular-nums">
+                      <dt className="leading-relaxed font-sarabun text-[15px] text-[#6B5A3A]">{t(f.label)}</dt>
+                      <dd className="font-playfair text-2xl sm:text-3xl font-semibold text-[#17295e] leading-none tabular-nums">
                         {t(f.value)}
                       </dd>
                     </div>
@@ -92,7 +92,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                   href={company.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-6 flex w-full items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#111e46] hover:bg-[#a28757] text-white font-kanit text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
+                  className="group mt-6 flex w-full items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#17295e] hover:bg-[#8A6F3A] text-white font-kanit text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
                 >
                   {t("เยี่ยมชมเว็บไซต์บริษัทหลัก")}
                   <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -125,10 +125,10 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
               )}
               {pending ? (
                 <div className="mt-4 flex items-start gap-3 rounded-2xl border border-dashed border-[#C8A96A]/70 bg-white/70 p-4 sm:p-5">
-                  <Clock3 className="w-5 h-5 text-[#a28757] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Clock3 className="w-5 h-5 text-[#7D6532] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-kanit text-[15px] font-medium text-[#111e46]">{t("ข้อมูลบริษัทกำลังจัดเตรียม")}</p>
-                    <p className="mt-1 font-sarabun text-sm text-[#1F1F1F]/75 leading-relaxed">{t(group.description)}</p>
+                    <p className="font-kanit text-[15px] font-medium text-[#17295e]">{t("ข้อมูลบริษัทกำลังจัดเตรียม")}</p>
+                    <p className="mt-1 font-sarabun text-[15px] text-[#1F1F1F]/75 leading-relaxed">{t(group.description)}</p>
                   </div>
                 </div>
               ) : (
@@ -153,10 +153,10 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                       transition={{ duration: 0.6, delay: i * 0.07, ease: luxEase }}
                       className="flex items-start gap-3 rounded-2xl bg-white border border-[#CCA369]/25 p-4"
                     >
-                      <span className="w-7 h-7 rounded-full bg-[#111e46] text-[#C8A96A] flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-full bg-[#17295e] text-[#C8A96A] flex items-center justify-center shrink-0">
                         <Check className="w-4 h-4" aria-hidden="true" />
                       </span>
-                      <span className="font-sarabun text-sm sm:text-[15px] text-[#1F1F1F]/85 leading-relaxed">{t(s)}</span>
+                      <span className="font-sarabun text-[15px] sm:text-[15px] text-[#1F1F1F]/85 leading-relaxed">{t(s)}</span>
                     </motion.li>
                   ))}
                 </ul>
@@ -178,7 +178,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                         <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                           <Image src={p.src} alt={t(p.alt)} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
                         </span>
-                        <span className="absolute left-3 bottom-3 px-2.5 py-1 rounded-full bg-white/90 font-kanit text-xs text-[#111e46]">
+                        <span className="absolute left-3 bottom-3 px-2.5 py-1 rounded-full bg-white/90 font-kanit text-sm text-[#17295e]">
                           {t(p.alt)}
                         </span>
                         <ZoomBadge />
@@ -203,7 +203,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                           <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="44px" className="object-contain p-1" />
                         </span>
                         <span className="flex-1 min-w-0 font-kanit text-sm text-[#1F1F1F] leading-snug">{name(c.nameTh, c.nameEn)}</span>
-                        <ArrowRight className="w-4 h-4 text-[#a28757] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                        <ArrowRight className="w-4 h-4 text-[#7D6532] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
@@ -221,7 +221,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-3 font-kanit text-lg sm:text-xl font-semibold text-[#111e46]">
+    <h2 className="flex items-center gap-3 font-kanit text-lg sm:text-xl font-semibold text-[#17295e]">
       <span className="w-6 h-px bg-[#a28757]" aria-hidden="true" />
       {children}
     </h2>

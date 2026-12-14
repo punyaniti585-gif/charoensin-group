@@ -270,7 +270,7 @@ function CardFace({
   eager?: boolean;
   flatGlass?: boolean;
 }) {
-  const glass = flatGlass ? "bg-[#1F1F1F]/40" : "bg-white/15 backdrop-blur-md";
+  const glass = flatGlass ? "bg-[#0f1b40]/60" : "bg-[#0f1b40]/60 backdrop-blur-md";
   const badgeGlass = flatGlass ? "bg-[#1F1F1F]/70" : "bg-[#1F1F1F]/55 backdrop-blur-md";
   return (
     <>
@@ -282,7 +282,7 @@ function CardFace({
         loading={eager ? "eager" : "lazy"}
         className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06] motion-reduce:transition-none"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0f1b40]/80 via-black/10 to-transparent" />
 
       {/* Glass number badge */}
       <span className={`absolute top-2.5 left-2.5 inline-flex items-center justify-center min-w-10 h-10 px-2 rounded-full ${badgeGlass} border border-[#E6C786]/70 font-playfair text-base font-semibold text-[#E6C786] shadow-[0_6px_16px_rgba(0,0,0,0.3)]`}>
@@ -298,10 +298,10 @@ function CardFace({
           compact ? "px-2.5 py-1.5" : "px-3 py-2"
         }`}
       >
-        <span className={`block font-kanit font-semibold leading-tight drop-shadow ${compact ? "text-xs" : "text-sm"}`}>
+        <span className={`block font-kanit font-semibold leading-tight drop-shadow ${compact ? "text-sm" : "text-sm"}`}>
           {tile.group}
         </span>
-        <span className={`block font-sarabun text-white/85 leading-snug truncate ${compact ? "text-[10px]" : "text-[11px]"}`}>
+        <span className={`block font-sarabun text-white/85 leading-snug truncate ${compact ? "text-sm" : "text-sm"}`}>
           {tile.label}
         </span>
       </span>

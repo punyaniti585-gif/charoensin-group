@@ -21,7 +21,7 @@ export default function GlobalSection() {
         {/* Compact header: eyebrow + title left, short lead right */}
         <Reveal className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">
+            <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#7D6532]">
               <span aria-hidden className="h-px w-8 bg-[#a28757]" />
               {globalCopy.eyebrow}
             </motion.p>
@@ -31,7 +31,7 @@ export default function GlobalSection() {
           </div>
           <motion.div variants={fadeUp} className="max-w-md lg:text-right">
             <p className="font-kanit text-base text-[#6B5A3A]">{globalCopy.lead}</p>
-            <p className="mt-1 font-sarabun text-sm text-[#14171F]/60">{globalCopy.sub}</p>
+            <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#14171F]/70">{globalCopy.sub}</p>
           </motion.div>
         </Reveal>
 

@@ -133,7 +133,7 @@ export default function NewsSection() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* ---------------- Intro (4/12, centred against the cards) ---------------- */}
           <Reveal className="lg:col-span-4 lg:flex lg:flex-col lg:justify-center lg:pb-12">
-            <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">
+            <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#7D6532]">
               <span aria-hidden className="h-px w-8 bg-[#a28757]" />
               {t.eyebrow}
             </motion.p>
@@ -148,20 +148,20 @@ export default function NewsSection() {
             <motion.div variants={fadeUp} className="mt-7 max-w-[26rem]">
               <Link
                 href={newsHref(featured)}
-                className="group relative isolate block aspect-video overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
+                className="group relative isolate block aspect-video overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
               >
                 <FeaturedMedia item={featured} sizes="(max-width: 1024px) 92vw, 416px" />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b1430]/90 via-[#0b1430]/25 to-transparent" />
-                <span className="absolute left-3 top-3 rounded-full bg-[#C8A96A] px-2.5 py-0.5 font-inter text-[10px] font-medium uppercase tracking-[0.22em] text-[#111e46]">
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0f1b40]/90 via-[#0f1b40]/25 to-transparent" />
+                <span className="absolute left-3 top-3 rounded-full bg-[#C8A96A] px-2.5 py-0.5 font-inter text-sm font-medium uppercase tracking-[0.22em] text-[#17295e]">
                   Featured
                 </span>
                 {featured.video && (
-                  <span aria-hidden className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#C8A96A] text-[#111e46]">
+                  <span aria-hidden className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#C8A96A] text-[#17295e]">
                     <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 p-4">
-                  <span className="block font-kanit text-xs text-[#E8D9B5]">
+                  <span className="block font-kanit text-sm text-[#E8D9B5]">
                     {tr(featured.category)} · <time dateTime={featured.date}>{date(featured.date)}</time>
                   </span>
                   <span className="mt-0.5 block font-kanit text-base leading-snug text-white line-clamp-2">{tr(featured.title)}</span>
@@ -260,7 +260,7 @@ export default function NewsSection() {
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-kanit text-[15px] leading-tight text-[#050505]">{pageName}</span>
-                              <span className="mt-0.5 flex items-center gap-1 font-sarabun text-xs text-[#65676B]">
+                              <span className="leading-relaxed mt-0.5 flex items-center gap-1 font-sarabun text-sm text-[#65676B]">
                                 <time dateTime={item.date}>{date(item.date)}</time>
                                 <span aria-hidden>·</span>
                                 <Globe aria-hidden className="h-3 w-3" />
@@ -285,8 +285,8 @@ export default function NewsSection() {
                           {/* Short copy: 1-line headline + 2-line summary + "… see more" */}
                           <div className="px-4 pt-3">
                             <h3 className="font-kanit text-base leading-snug text-[#050505] line-clamp-1">{tr(item.title)}</h3>
-                            <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#050505]/75 line-clamp-2">{tr(item.excerpt)}</p>
-                            <span className="mt-0.5 block font-sarabun text-sm text-[#65676B] group-hover/post:underline">… {t.seeMore}</span>
+                            <p className="mt-1 font-sarabun text-[15px] leading-relaxed text-[#050505]/75 line-clamp-2">{tr(item.excerpt)}</p>
+                            <span className="leading-relaxed mt-0.5 block font-sarabun text-[15px] text-[#65676B] group-hover/post:underline">… {t.seeMore}</span>
                           </div>
 
                           {/* Like · Comment · Share */}
@@ -296,7 +296,7 @@ export default function NewsSection() {
                               { Icon: MessageCircle, label: t.comment },
                               { Icon: Share2, label: t.share },
                             ].map(({ Icon, label }) => (
-                              <span key={label} className="flex min-w-0 items-center justify-center gap-1.5 rounded-md py-1.5 font-sarabun text-[13px] text-[#65676B]">
+                              <span key={label} className="leading-relaxed flex min-w-0 items-center justify-center gap-1.5 rounded-md py-1.5 font-sarabun text-sm text-[#65676B]">
                                 <Icon aria-hidden className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{label}</span>
                               </span>
@@ -343,7 +343,7 @@ export default function NewsSection() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="mr-1 hidden font-inter text-xs tabular-nums text-[#8a7146] sm:inline" aria-live="polite">
+                  <span className="mr-1 hidden font-inter text-sm tabular-nums text-[#7D6532] sm:inline" aria-live="polite">
                     {String(cur + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                   </span>
                   {[

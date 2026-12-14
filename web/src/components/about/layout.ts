@@ -3,6 +3,6 @@
 /** Main content container — wide like V.3 */
 export const WRAP = "relative mx-auto w-full max-w-[1440px] px-6 lg:px-14";
 
-export const NAVY = "#111e46"; // footer navy CI (same as Footer.tsx)
+export const NAVY = "#17295e"; // footer navy CI (same as Footer.tsx)
 export const GOLD = "#C8A96A";
 export const CREAM = "#FAF8F3";

@@ -36,7 +36,7 @@ type Flip = { from: YM; to: YM; dir: 1 | -1 };
 const KIND_DOT: Record<CalendarEvent["kind"], string> = {
   holiday: "bg-[#C0392B]",
   substitute: "bg-[#C0392B]",
-  buddhist: "bg-[#111e46]",
+  buddhist: "bg-[#17295e]",
   important: "bg-[#C8A96A]",
 };
 
@@ -154,8 +154,8 @@ export default function DeskCalendar() {
         <div className="mx-auto mt-8 max-w-[1240px] [perspective:2200px]">
          <motion.div onPointerMove={onTilt} onPointerLeave={offTilt} style={{ rotateX: tx, rotateY: ty }} className="[transform-style:preserve-3d]">
           {/* Binding bar + rings + controls */}
-          <div className="relative z-30 flex h-12 items-center justify-between rounded-t-[1.4rem] bg-[#111e46] px-4 sm:h-14 sm:px-6">
-            <span className="font-inter text-[10px] uppercase tracking-[0.3em] text-[#E8D9B5]/80 sm:text-[11px]">{t("กลุ่มบริษัทเจริญสิน")}</span>
+          <div className="relative z-30 flex h-12 items-center justify-between rounded-t-[1.4rem] bg-[#17295e] px-4 sm:h-14 sm:px-6">
+            <span className="font-inter text-sm uppercase tracking-[0.3em] text-[#E8D9B5]/80 sm:text-sm">{t("กลุ่มบริษัทเจริญสิน")}</span>
             <div aria-hidden className="pointer-events-none absolute inset-x-[18%] -bottom-3 hidden justify-between sm:flex">
               {Array.from({ length: 12 }, (_, i) => (
                 <span key={i} className="block h-7 w-3 rounded-full border-[2.5px] border-[#C8A96A] bg-gradient-to-b from-[#E8D9B5]/40 to-transparent" />
@@ -172,7 +172,7 @@ export default function DeskCalendar() {
                     exit={{ opacity: 0, scale: 0.85 }}
                     transition={{ duration: 0.25 }}
                     onClick={() => go({ y: clock.y, m: clock.m }, clock.today)}
-                    className="rounded-full bg-[#C8A96A] px-3.5 py-1.5 font-kanit text-xs text-[#111e46] transition-colors hover:bg-[#E8D9B5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm"
+                    className="rounded-full bg-[#C8A96A] px-3.5 py-1.5 font-kanit text-sm text-[#17295e] transition-colors hover:bg-[#E8D9B5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm"
                   >
                     {t("วันนี้")}
                   </motion.button>
@@ -188,7 +188,7 @@ export default function DeskCalendar() {
                   disabled={!ok}
                   onClick={() => go(addMonths(shown.y, shown.m, d))}
                   aria-label={label}
-                  className="grid h-8 w-8 place-items-center rounded-full border border-[#C8A96A]/50 text-[#F3E7C9] transition-colors hover:bg-[#C8A96A] hover:text-[#111e46] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#F3E7C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:h-9 sm:w-9"
+                  className="grid h-8 w-8 place-items-center rounded-full border border-[#C8A96A]/50 text-[#F3E7C9] transition-colors hover:bg-[#C8A96A] hover:text-[#17295e] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#F3E7C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:h-9 sm:w-9"
                 >
                   <Icon className="h-4 w-4" />
                 </button>
@@ -259,7 +259,7 @@ function FlipSheet({ dir, onDone, children }: { dir: 1 | -1; onDone: () => void;
       {/* Shadow the moving sheet casts on the page below */}
       <motion.span
         style={{ opacity: cast }}
-        className="absolute inset-0 rounded-b-[1.4rem] bg-gradient-to-b from-[#111e46]/45 via-[#111e46]/15 to-transparent"
+        className="absolute inset-0 rounded-b-[1.4rem] bg-gradient-to-b from-[#17295e]/45 via-[#17295e]/15 to-transparent"
       />
       <motion.div style={{ transform: upper, transformOrigin: "50% 0%" }} className="absolute inset-x-0 top-0 h-1/2 [transform-style:preserve-3d]">
         <Face part="top" shade={shade}>
@@ -372,18 +372,18 @@ function CalendarPage({
       {/* Left: month + grid */}
       <div className="flex min-w-0 flex-col">
         <div className="flex items-end gap-4 border-b border-[#D4AF37]/25 pb-4">
-          <span className="font-inter text-5xl font-light leading-none tabular-nums text-[#C8A96A] sm:text-6xl">{String(m).padStart(2, "0")}</span>
+          <span className="font-inter text-5xl font-light leading-none tabular-nums text-[#8A6F3A] sm:text-6xl">{String(m).padStart(2, "0")}</span>
           <div className="min-w-0">
-            <p className="font-kanit text-xl leading-tight text-[#111e46] sm:text-2xl">
+            <p className="font-kanit text-xl leading-tight text-[#17295e] sm:text-2xl">
               {monthLocal}
-              {lang !== "en" && <span className="text-[#111e46]/40"> / </span>}
-              {lang !== "en" && <span className="font-inter text-sm tracking-[0.2em] text-[#a28757] sm:text-base">{monthEn}</span>}
+              {lang !== "en" && <span className="text-[#17295e]/70"> / </span>}
+              {lang !== "en" && <span className="font-inter text-sm tracking-[0.2em] text-[#7D6532] sm:text-base">{monthEn}</span>}
             </p>
-            <p className="font-inter text-sm tracking-[0.25em] text-[#14171F]/55">{year}</p>
+            <p className="font-inter text-sm tracking-[0.25em] text-[#14171F]/70">{year}</p>
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-7 text-center font-kanit text-xs text-[#14171F]/50">
+        <div className="mt-3 grid grid-cols-7 text-center font-kanit text-sm text-[#14171F]/70">
           {weekdays.map((w, i) => (
             <span key={w} className={`py-1.5 ${i === 0 ? "text-[#C0392B]/80" : ""}`}>
               {w}
@@ -412,10 +412,10 @@ function CalendarPage({
                 title={label}
                 aria-label={label}
                 className={`relative flex min-h-[2.6rem] flex-col items-center justify-center rounded-xl transition-[background-color,box-shadow,transform] duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] sm:min-h-[3rem] ${
-                  today ? "bg-[#111e46] text-white" : evs.length || hasNote ? "bg-[#FAF3E3] hover:bg-[#F3E7C9]" : "hover:bg-[#FAF3E3]"
+                  today ? "bg-[#17295e] text-white" : evs.length || hasNote ? "bg-[#FAF3E3] hover:bg-[#F3E7C9]" : "hover:bg-[#FAF3E3]"
                 } ${on ? "shadow-[0_0_0_2px_#C8A96A,0_0_14px_rgba(212,175,55,0.5)]" : ""}`}
               >
-                <span className={`font-inter text-sm tabular-nums sm:text-base ${today ? "" : off ? "text-[#C0392B]" : "text-[#111e46]"}`}>{d}</span>
+                <span className={`font-inter text-sm tabular-nums sm:text-base ${today ? "" : off ? "text-[#C0392B]" : "text-[#17295e]"}`}>{d}</span>
                 {kinds.length > 0 && (
                   <span className="mt-1 flex gap-1">
                     {kinds.map((k) => (
@@ -435,10 +435,10 @@ function CalendarPage({
         </div>
 
         {/* Legend */}
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-sarabun text-xs text-[#14171F]/60">
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-sarabun text-sm text-[#14171F]/70">
           {[
             { c: "bg-[#C0392B]", l: "วันหยุดราชการ / ชดเชย" },
-            { c: "bg-[#111e46]", l: "วันพระ" },
+            { c: "bg-[#17295e]", l: "วันพระ" },
             { c: "bg-[#C8A96A]", l: "วันสำคัญ" },
             { c: "bg-[#E24B4A]", l: "ประกาศใหม่", pulse: true },
           ].map(({ c, l, pulse }) => (
@@ -455,7 +455,7 @@ function CalendarPage({
       {/* Right: important days + notes */}
       <div className="grid min-h-0 grid-rows-[auto_auto] gap-4 lg:grid-rows-2">
         <div className="flex min-h-0 flex-col rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
-          <h3 className="font-kanit text-base text-[#111e46]">{t("วันสำคัญ")}</h3>
+          <h3 className="font-kanit text-base text-[#17295e]">{t("วันสำคัญ")}</h3>
           {upcoming && (
             <button
               type="button"
@@ -464,9 +464,9 @@ function CalendarPage({
               title={t("วันสำคัญถัดไป")}
               className="mt-2 flex w-full items-center gap-2 rounded-xl bg-[#FAF3E3] px-3 py-1.5 text-left font-sarabun text-sm text-[#6B5A3A] transition-colors hover:bg-[#F3E7C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
             >
-              <Hourglass aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#a28757]" />
+              <Hourglass aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#7D6532]" />
               <span className="min-w-0 truncate">
-                <span className="font-kanit text-[#111e46]">
+                <span className="font-kanit text-[#17295e]">
                   {upcoming.days === 0 ? t("วันนี้") : upcoming.days === 1 ? t("พรุ่งนี้") : tf("อีก {n} วัน", { n: upcoming.days })}
                 </span>
                 {": "}
@@ -475,19 +475,19 @@ function CalendarPage({
             </button>
           )}
           <ul className="-mx-1.5 mt-1.5 min-h-0 flex-1 space-y-0.5 overflow-hidden px-1.5 py-0.5">
-            {listed.length === 0 && <li className="font-sarabun text-sm text-[#14171F]/45">{t("ไม่มีวันหยุดหรือวันสำคัญในเดือนนี้")}</li>}
+            {listed.length === 0 && <li className="font-sarabun text-sm text-[#14171F]/70">{t("ไม่มีวันหยุดหรือวันสำคัญในเดือนนี้")}</li>}
             {listed.slice(0, 6).map((e) => (
               <li key={e.date + e.title} data-row={e.date} className={`flex items-start gap-3 rounded-lg px-2 py-1 font-sarabun text-sm transition-[background-color,box-shadow] duration-300 ${selected === e.date ? GLOW : ""}`}>
-                <span className="w-14 shrink-0 font-inter text-xs tabular-nums text-[#a28757]">{dayLabel(e.date)}</span>
+                <span className="w-14 shrink-0 font-inter text-sm tabular-nums text-[#7D6532]">{dayLabel(e.date)}</span>
                 <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${KIND_DOT[e.kind]}`} />
                 <span className="min-w-0 text-[#14171F]/80">{evTitle(e)}</span>
               </li>
             ))}
-            {listed.length > 6 && <li className="font-sarabun text-xs text-[#14171F]/45">{tf("และอีก {n} วัน", { n: listed.length - 6 })}</li>}
+            {listed.length > 6 && <li className="font-sarabun text-sm text-[#14171F]/70">{tf("และอีก {n} วัน", { n: listed.length - 6 })}</li>}
           </ul>
           {holyDays.length > 0 && (
-            <p className="mt-2 border-t border-[#D4AF37]/20 pt-2 font-sarabun text-xs text-[#14171F]/60">
-              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111e46] align-middle" />
+            <p className="mt-2 border-t border-[#D4AF37]/20 pt-2 font-sarabun text-sm text-[#14171F]/70">
+              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#17295e] align-middle" />
               {t("วันพระ")}:{" "}
               {holyDays.map((d, i) => {
                 const date = iso(y, m, d);
@@ -497,7 +497,7 @@ function CalendarPage({
                     {/* A listed holiday on the same day already owns the scroll target */}
                     <span
                       data-row={listed.some((e) => e.date === date) ? undefined : date}
-                      className={`rounded px-0.5 transition-[background-color,box-shadow] duration-300 ${selected === date ? `${GLOW} text-[#111e46]` : ""}`}
+                      className={`rounded px-0.5 transition-[background-color,box-shadow] duration-300 ${selected === date ? `${GLOW} text-[#17295e]` : ""}`}
                     >
                       {d}
                     </span>
@@ -508,7 +508,7 @@ function CalendarPage({
           )}
         </div>
 
-        <div className="flex min-h-0 flex-col rounded-2xl border border-[#D4AF37]/25 bg-[#111e46] p-4 text-white">
+        <div className="flex min-h-0 flex-col rounded-2xl border border-[#D4AF37]/25 bg-[#17295e] p-4 text-white">
           <h3 className="flex items-center gap-2 font-kanit text-base text-[#F3E7C9]">
             <BellRing aria-hidden className="h-4 w-4" />
             {t("บันทึกของเดือนนี้ / ประกาศอัปเดต")}
@@ -517,10 +517,10 @@ function CalendarPage({
             {notes.length === 0 && <li className="font-sarabun text-sm text-white/50">{t("ยังไม่มีประกาศในเดือนนี้")}</li>}
             {notes.slice(0, 4).map((a) => (
               <li key={a.id} data-row={noteRow(a, listed)} className={`rounded-lg px-2 py-1 font-sarabun text-sm transition-[background-color,box-shadow] duration-300 ${selected === a.date ? GLOW : ""}`}>
-                <span className="flex items-center gap-2 font-inter text-xs text-[#C8A96A]">
+                <span className="flex items-center gap-2 font-inter text-sm text-[#C8A96A]">
                   {dayLabel(a.date)}
                   {now !== null && isNew(a, now) && (
-                    <span className="rounded-full bg-[#E24B4A] px-1.5 py-px font-kanit text-[10px] text-white">{t("ใหม่")}</span>
+                    <span className="rounded-full bg-[#E24B4A] px-1.5 py-px font-kanit text-[12px] text-white">{t("ใหม่")}</span>
                   )}
                 </span>
                 <span className="mt-0.5 block text-white/90 line-clamp-2">{t(a.title)}</span>
@@ -540,7 +540,7 @@ const noteRow = (a: Announcement, listed: CalendarEvent[]) => (listed.some((e) =
 /** "อ่านรายละเอียด" under an announcement that carries a link (site path or full URL) */
 function NoteLink({ href, label, live }: { href: string; label: string; live: boolean }) {
   const cls =
-    "mt-1 inline-flex items-center gap-1 font-kanit text-xs text-[#E8D9B5] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]";
+    "mt-1 inline-flex items-center gap-1 font-kanit text-sm text-[#E8D9B5] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]";
   const inner = (
     <>
       {label}
@@ -576,9 +576,9 @@ function Ticker({ items, onPick }: { items: Announcement[]; onPick: (a: Announce
     <button
       type="button"
       onClick={() => onPick(a)}
-      className="group flex max-w-[min(30rem,100%)] items-center gap-3 rounded-full border border-[#D4AF37]/30 bg-[#111e46] py-1.5 pl-2 pr-4 text-left text-white transition-colors hover:bg-[#1b2a5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
+      className="group flex max-w-[min(30rem,100%)] items-center gap-3 rounded-full border border-[#D4AF37]/30 bg-[#17295e] py-1.5 pl-2 pr-4 text-left text-white transition-colors hover:bg-[#1b2a5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
     >
-      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#E24B4A] px-2.5 py-1 font-kanit text-xs">
+      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#E24B4A] px-2.5 py-1 font-kanit text-sm">
         <span className="relative flex h-1.5 w-1.5">
           <span className="absolute inset-0 rounded-full bg-white opacity-80 motion-safe:animate-ping" />
           <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
@@ -630,8 +630,8 @@ function MonthChips({
             type="button"
             aria-pressed={shown.y === y}
             onClick={() => onPick({ y, m: shown.m })}
-            className={`rounded-full px-3 py-1 font-inter text-xs tabular-nums transition-colors ${
-              shown.y === y ? "bg-[#111e46] text-white" : "text-[#111e46]/70 hover:bg-[#FAF3E3]"
+            className={`rounded-full px-3 py-1 font-inter text-sm tabular-nums transition-colors ${
+              shown.y === y ? "bg-[#17295e] text-white" : "text-[#17295e]/70 hover:bg-[#FAF3E3]"
             }`}
           >
             {lang === "th" ? y + 543 : y}
@@ -647,8 +647,8 @@ function MonthChips({
               type="button"
               aria-pressed={on}
               onClick={() => onPick({ y: shown.y, m })}
-              className={`shrink-0 rounded-full border px-3 py-1 font-kanit text-xs transition-colors ${
-                on ? "border-[#C8A96A] bg-[#FAF3E3] text-[#6B5A3A]" : "border-transparent text-[#14171F]/60 hover:border-[#D4AF37]/40"
+              className={`shrink-0 rounded-full border px-3 py-1 font-kanit text-sm transition-colors ${
+                on ? "border-[#C8A96A] bg-[#FAF3E3] text-[#6B5A3A]" : "border-transparent text-[#14171F]/70 hover:border-[#D4AF37]/40"
               }`}
             >
               {fmt.format(Date.UTC(shown.y, m - 1, 1))}

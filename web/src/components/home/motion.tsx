@@ -55,7 +55,7 @@ export function SectionHeading({
     <Reveal className={align === "center" ? "text-center mx-auto max-w-3xl" : "max-w-3xl"}>
       <motion.p
         variants={fadeUp}
-        className={`inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] ${dark ? "text-[#cfc29f]" : "text-[#a28757]"}`}
+        className={`inline-flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] ${dark ? "text-[#cfc29f]" : "text-[#7D6532]"}`}
       >
         <span aria-hidden className={`h-px w-8 ${dark ? "bg-[#cfc29f]" : "bg-[#a28757]"}`} />
         {eyebrow}
@@ -67,7 +67,7 @@ export function SectionHeading({
         {title}
       </motion.h2>
       {lead && (
-        <motion.p variants={fadeUp} className={`mt-4 font-sarabun text-base lg:text-lg leading-relaxed ${dark ? "text-white/65" : "text-[#14171F]/65"}`}>
+        <motion.p variants={fadeUp} className={`mt-4 font-sarabun text-base lg:text-lg leading-relaxed ${dark ? "text-white/65" : "text-[#14171F]/70"}`}>
           {lead}
         </motion.p>
       )}

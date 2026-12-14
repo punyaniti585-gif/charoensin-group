@@ -48,7 +48,7 @@ const socialIcons = [
 ] as const;
 
 const linkClass =
-  "group/link inline-flex items-start gap-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-[#E5E7EB] hover:text-[#9CA3AF] transition-colors duration-200";
+  "group/link inline-flex items-start gap-1.5 text-sm sm:text-sm leading-relaxed text-[#E5E7EB] hover:text-[#9CA3AF] transition-colors duration-200";
 
 export default function Footer() {
   const [lang] = useLanguage();
@@ -66,7 +66,7 @@ export default function Footer() {
       {/* ========================================================
           MAIN FOOTER (navy)
          ======================================================== */}
-      <div className="relative overflow-hidden bg-[#111e46] text-[#E5E7EB]">
+      <div className="relative overflow-hidden bg-[#17295e] text-[#E5E7EB]">
         {/* Faint architectural backdrop (static → filter is free after first paint) */}
         <div
           aria-hidden
@@ -81,7 +81,7 @@ export default function Footer() {
           />
         </div>
         {/* Indigo wash so the photo reads as texture, not image */}
-        <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#111e46]/40 via-[#111e46]/70 to-[#111e46]" />
+        <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#17295e]/40 via-[#17295e]/70 to-[#17295e]" />
         {/* Thin pale-gold top rule */}
         <div aria-hidden className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#CCA369]/70 to-transparent" />
 
@@ -109,7 +109,7 @@ export default function Footer() {
               <p className="mt-5 font-kanit text-base sm:text-lg text-[#E5E7EB]/85">
                 {site.footer.tagline ?? t("สร้างคุณค่า เติบโตอย่างมั่นคง")}
               </p>
-              <p className="mt-1 font-sarabun text-xs text-[#9CA3AF]">
+              <p className="leading-relaxed mt-1 font-sarabun text-sm text-[#9CA3AF]">
                 {site.footer.established ?? t("สถาปนา พ.ศ. 2489")} · {site.footer.slogan}
               </p>
 
@@ -121,7 +121,7 @@ export default function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={s.label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CCA369]/45 text-[#CCA369] transition-colors duration-200 hover:bg-[#CCA369] hover:border-[#CCA369] hover:text-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]/70"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CCA369]/45 text-[#CCA369] transition-colors duration-200 hover:bg-[#CCA369] hover:border-[#CCA369] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]/70"
                     >
                       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
                         <path d={s.path} />
@@ -165,7 +165,7 @@ export default function Footer() {
           </div>
 
           {/* ---------------- Bottom Bar ---------------- */}
-          <div className="mt-14 lg:mt-16 pt-6 border-t border-[#CCA369]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-[#9CA3AF] font-sarabun text-center md:text-left">
+          <div className="leading-relaxed mt-14 lg:mt-16 pt-6 border-t border-[#CCA369]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-[#9CA3AF] font-sarabun text-center md:text-left">
             <p>&copy; {new Date().getFullYear()} {site.footer.name ?? (zh ? ZH_NAME : "Charoensin Group")} &mdash; All Rights Reserved.</p>
             <p className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1">
               <span className="whitespace-nowrap">{site.footer.note ?? t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>

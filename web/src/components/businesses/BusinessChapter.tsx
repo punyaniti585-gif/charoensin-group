@@ -145,7 +145,7 @@ export default function BusinessChapter({ group, index }: Props) {
             transition={{ duration: 0.9, delay: 0.15, ease: luxEase }}
             className="lg:col-span-6"
           >
-            <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#9A7B3E] font-inter font-semibold">
+            <span className="inline-flex items-center gap-2 text-sm sm:text-sm uppercase tracking-[0.3em] text-[#7D6532] font-inter font-semibold">
               <span className="w-8 h-px bg-[#CCA369]" />
               {group.number} · {group.nameEn}
             </span>
@@ -156,14 +156,14 @@ export default function BusinessChapter({ group, index }: Props) {
               {t(group.nameTh)}
             </h2>
             <p className="mt-2 font-kanit text-base sm:text-lg text-[#6B5A3A]">{t(group.tagline)}</p>
-            <p className="mt-4 font-sarabun text-sm sm:text-base text-[#1F1F1F]/75 leading-relaxed">
+            <p className="mt-4 font-sarabun text-[15px] sm:text-base text-[#1F1F1F]/75 leading-relaxed">
               {t(group.description)}
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {group.highlights.map((h) => (
                 <li
                   key={h}
-                  className="px-3.5 py-1.5 rounded-full border border-[#CCA369]/50 bg-white/80 text-xs sm:text-[13px] font-kanit text-[#6B5A3A]"
+                  className="px-3.5 py-1.5 rounded-full border border-[#CCA369]/50 bg-white/80 text-sm sm:text-sm font-kanit text-[#6B5A3A]"
                 >
                   {t(h)}
                 </li>
@@ -198,7 +198,7 @@ export default function BusinessChapter({ group, index }: Props) {
                     className={`relative snap-start shrink-0 flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 mb-2 rounded-full border transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369] ${
                       selected
                         ? "border-[#CCA369] bg-white text-[#1F1F1F]"
-                        : "border-transparent text-[#1F1F1F]/65 hover:text-[#1F1F1F] hover:bg-white/70"
+                        : "border-transparent text-[#1F1F1F]/70 hover:text-[#1F1F1F] hover:bg-white/70"
                     }`}
                   >
                     <span className="relative w-8 h-8 rounded-full overflow-hidden bg-white border border-[#CCA369]/30 shrink-0">
@@ -268,7 +268,7 @@ export default function BusinessChapter({ group, index }: Props) {
                       <span className="block font-kanit text-sm font-medium text-[#1F1F1F] leading-snug">
                         {name(c.nameTh, c.nameEn)}
                       </span>
-                      <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-sarabun text-[#9A7B3E]">
+                      <span className="leading-relaxed mt-1 inline-flex items-center gap-1 text-sm font-sarabun text-[#7D6532]">
                         <Clock3 className="w-3 h-3" aria-hidden="true" />
                         {t("รอข้อมูลจากบริษัท")}
                       </span>
@@ -296,12 +296,12 @@ export function CompanyActions({
   className?: string;
 }) {
   const { t } = useT();
-  const pad = size === "sm" ? "px-3.5 py-1.5 text-xs" : "px-5 py-2.5 text-sm";
+  const pad = size === "sm" ? "px-3.5 py-1.5 text-sm" : "px-5 py-2.5 text-sm";
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
       <Link
         href={`/businesses/${company.slug}`}
-        className={`group inline-flex items-center gap-2 ${pad} rounded-full bg-[#111e46] hover:bg-[#a28757] text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
+        className={`group inline-flex items-center gap-2 ${pad} rounded-full bg-[#17295e] hover:bg-[#8A6F3A] text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
       >
         {t("ดูรายละเอียด")}
         <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
@@ -311,7 +311,7 @@ export function CompanyActions({
           href={company.website}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-2 ${pad} rounded-full border border-[#a28757] text-[#111e46] bg-white hover:bg-[#111e46] hover:border-[#111e46] hover:text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
+          className={`inline-flex items-center gap-2 ${pad} rounded-full border border-[#a28757] text-[#17295e] bg-white hover:bg-[#17295e] hover:border-[#17295e] hover:text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
         >
           {t("เยี่ยมชมเว็บไซต์")}
           <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -392,7 +392,7 @@ function CompanyPanel({ company, group }: { company: Company; group: BusinessGro
               {companyName}
             </h3>
             {company.nameEn && lang === "th" && (
-              <p className="font-inter text-[11px] sm:text-xs uppercase tracking-[0.15em] text-[#9A7B3E] mt-0.5">
+              <p className="leading-relaxed font-inter text-sm sm:text-sm uppercase tracking-[0.15em] text-[#7D6532] mt-0.5">
                 {company.nameEn}
               </p>
             )}
@@ -419,14 +419,14 @@ function CompanyPanel({ company, group }: { company: Company; group: BusinessGro
                 <dd className="font-playfair text-2xl sm:text-3xl font-semibold text-[#1F1F1F] leading-none">
                   {t(f.value)}
                 </dd>
-                <dd className="mt-1.5 font-sarabun text-xs text-[#6B5A3A]">{t(f.label)}</dd>
+                <dd className="leading-relaxed mt-1.5 font-sarabun text-sm text-[#6B5A3A]">{t(f.label)}</dd>
               </div>
             ))}
           </dl>
         )}
 
         {company.description && (
-          <p className="mt-5 font-sarabun text-sm sm:text-[15px] text-[#1F1F1F]/80 leading-relaxed">
+          <p className="mt-5 font-sarabun text-[15px] sm:text-[15px] text-[#1F1F1F]/80 leading-relaxed">
             {t(company.description)}
           </p>
         )}

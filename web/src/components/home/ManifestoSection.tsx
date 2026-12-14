@@ -94,7 +94,7 @@ export default function ManifestoSection() {
                 el.style.setProperty("--x", `${e.clientX - r.left}px`);
                 el.style.setProperty("--y", `${e.clientY - r.top}px`);
               }}
-              className="group relative mx-auto aspect-[4/3] w-full lg:flex-1 lg:max-w-[min(100%,calc((100svh-13rem)*4/3))] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#111e46] shadow-lg"
+              className="group relative mx-auto aspect-[4/3] w-full lg:flex-1 lg:max-w-[min(100%,calc((100svh-13rem)*4/3))] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#17295e] shadow-lg"
             >
               {/* Photo swap: the new photo wipes in from the right (clip-path)
                   while settling 1.05 → 1; the old one holds underneath until
@@ -111,7 +111,7 @@ export default function ManifestoSection() {
                   <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" style={{ objectPosition: s.position }} />
                 </motion.div>
               </AnimatePresence>
-              <div aria-hidden className="absolute inset-0 z-[1] bg-gradient-to-t from-[#111e46]/85 via-[#111e46]/25 to-transparent" />
+              <div aria-hidden className="absolute inset-0 z-[1] bg-gradient-to-t from-[#17295e]/85 via-[#17295e]/25 to-transparent" />
               {/* Pointer glare (hover devices) — soft gold light at --x/--y */}
               <div
                 aria-hidden
@@ -133,7 +133,7 @@ export default function ManifestoSection() {
                         onClick={() => setActive(i)}
                         className="group flex flex-col items-start gap-1.5 focus-visible:outline-none"
                       >
-                        <span className={`font-inter text-[11px] tracking-[0.14em] transition-colors ${on ? "text-white" : "text-white/50 group-hover:text-white/80"}`}>
+                        <span className={`font-inter text-sm tracking-[0.14em] transition-colors ${on ? "text-white" : "text-white/50 group-hover:text-white/80"}`}>
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className={`relative block h-[2px] overflow-hidden rounded-full bg-white/25 transition-[width] duration-300 ${on ? "w-12 sm:w-14" : "w-5 sm:w-6"} group-focus-visible:ring-2 group-focus-visible:ring-[#cfc29f]`}>
@@ -166,7 +166,7 @@ export default function ManifestoSection() {
                         <span className="ml-1.5 font-kanit text-xl md:text-2xl font-normal text-white/85">{statCopy.unit}</span>
                       </p>
                       <p className="mt-2 font-kanit text-sm md:text-base text-[#cfc29f]">{statCopy.label}</p>
-                      <p className="mt-0.5 hidden sm:block font-sarabun text-xs text-white/65">{statCopy.note}</p>
+                      <p className="leading-relaxed mt-0.5 hidden sm:block font-sarabun text-sm text-white/65">{statCopy.note}</p>
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -182,7 +182,7 @@ export default function ManifestoSection() {
             <div>
               <motion.p
                 variants={fadeUp}
-                className="inline-flex items-center gap-2.5 rounded-full border border-[#a28757]/30 bg-white/60 px-4 py-1.5 font-inter text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#a28757]"
+                className="inline-flex items-center gap-2.5 rounded-full border border-[#a28757]/30 bg-white/60 px-4 py-1.5 font-inter text-sm font-medium uppercase tracking-[0.26em] text-[#7D6532]"
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#a28757]" />
                 {t.tag}
@@ -199,7 +199,7 @@ export default function ManifestoSection() {
                 <motion.p variants={fadeUp} className="font-sarabun text-base xl:text-[1.05rem] leading-relaxed text-[#1C1F26]/75">
                   {t.vision}
                 </motion.p>
-                <motion.p variants={fadeUp} className="font-sarabun text-[15px] xl:text-base leading-relaxed text-[#1C1F26]/60">
+                <motion.p variants={fadeUp} className="font-sarabun text-[15px] xl:text-base leading-relaxed text-[#1C1F26]/70">
                   {t.story}
                 </motion.p>
               </div>
@@ -222,10 +222,10 @@ export default function ManifestoSection() {
                       aria-hidden
                       className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#a28757] via-[#cfb27a] to-[#a28757] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
                     />
-                    <p className="font-playfair text-3xl sm:text-[2.1rem] leading-none tabular-nums text-[#a28757] transition-colors duration-500 group-hover:text-[#6B5A3A]">
+                    <p className="font-playfair text-3xl sm:text-[2.1rem] leading-none tabular-nums text-[#7D6532] transition-colors duration-500 group-hover:text-[#6B5A3A]">
                       <CountUp value={Number(it.value)} pad={2} duration={1.4} />
                     </p>
-                    <p className="mt-2 font-sarabun text-[13px] sm:text-sm leading-snug text-[#1C1F26]/70">{it.label}</p>
+                    <p className="mt-2 font-sarabun text-sm sm:text-[15px] leading-snug text-[#1C1F26]/70">{it.label}</p>
                   </li>
                 ))}
               </motion.ul>

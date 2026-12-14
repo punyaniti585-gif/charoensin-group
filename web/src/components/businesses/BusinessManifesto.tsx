@@ -56,7 +56,7 @@ export default function BusinessManifesto({ manifesto }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, delay: 0.9, ease: luxEase }}
-          className="mt-8 font-sarabun text-sm sm:text-base text-[#1F1F1F]/70 max-w-2xl mx-auto leading-relaxed"
+          className="mt-8 font-sarabun text-[15px] sm:text-base text-[#1F1F1F]/70 max-w-2xl mx-auto leading-relaxed"
         >
           {manifesto.body}
         </motion.p>

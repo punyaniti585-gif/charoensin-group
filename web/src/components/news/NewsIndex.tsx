@@ -220,12 +220,12 @@ function OrbitalHero({ all }: { all: NewsItem[] }) {
         {/* Top line: page title + counter */}
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="font-inter text-[11px] font-medium uppercase tracking-[0.32em] text-[#E8D9B5]/80">News &amp; Activities</p>
+            <p className="leading-relaxed font-inter text-sm font-medium uppercase tracking-[0.32em] text-[#E8D9B5]/80">News &amp; Activities</p>
             <h1 id="news-title" className="mt-2 font-kanit text-xl font-light text-[#F3E7C9] sm:text-2xl">
               {t("ข่าวสารและกิจกรรม")}
             </h1>
           </div>
-          <div className="flex items-center gap-3 font-inter text-xs tabular-nums text-white/70" aria-live="polite">
+          <div className="flex items-center gap-3 font-inter text-sm tabular-nums text-white/70" aria-live="polite">
             <span className="text-white">{String(cur + 1).padStart(2, "0")}</span>
             <span className="relative block h-px w-16 overflow-hidden bg-white/25">
               <span
@@ -387,19 +387,19 @@ function CapsuleBar({
         aria-expanded={open}
         className="flex min-w-0 shrink-0 items-center gap-2 rounded-full px-3 py-2 text-left transition-colors hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] sm:px-4"
       >
-        <LayoutGrid aria-hidden className="h-4 w-4 shrink-0 text-[#a28757]" />
+        <LayoutGrid aria-hidden className="h-4 w-4 shrink-0 text-[#7D6532]" />
         <span className="min-w-0">
-          <span className="hidden font-inter text-[10px] uppercase tracking-[0.18em] text-[#a28757] sm:block">{t("หมวดหมู่")}</span>
-          <span className="block max-w-[6.5rem] truncate font-kanit text-sm text-[#111e46] sm:max-w-[11rem]">{label}</span>
+          <span className="hidden font-inter text-sm uppercase tracking-[0.18em] text-[#7D6532] sm:block">{t("หมวดหมู่")}</span>
+          <span className="block max-w-[6.5rem] truncate font-kanit text-sm text-[#17295e] sm:max-w-[11rem]">{label}</span>
         </span>
-        <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-[#111e46]/50 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-[#17295e]/70 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
 
       <span aria-hidden className="h-8 w-px shrink-0 bg-[#D4AF37]/30" />
 
       {/* 2 · Live search */}
       <label className="relative flex min-w-0 flex-1 items-center gap-2 px-2 sm:px-3">
-        <Search aria-hidden className="h-4 w-4 shrink-0 text-[#a28757]" />
+        <Search aria-hidden className="h-4 w-4 shrink-0 text-[#7D6532]" />
         <span className="sr-only">{t("ค้นหาข่าวสารและกิจกรรม")}</span>
         <input
           type="search"
@@ -407,10 +407,10 @@ function CapsuleBar({
           onChange={(e) => onQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && onGo()}
           placeholder={t("ค้นหาหัวข้อหรือคำสำคัญ")}
-          className="w-full min-w-0 bg-transparent py-2 font-sarabun text-sm text-[#14171F] placeholder:text-[#14171F]/40 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="leading-relaxed w-full min-w-0 bg-transparent py-2 font-sarabun text-[15px] text-[#14171F] placeholder:text-[#14171F]/70 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
-          <button type="button" onClick={() => onQuery("")} aria-label={t("ล้างคำค้นหา")} className="shrink-0 rounded-full p-1 text-[#14171F]/45 hover:text-[#14171F]">
+          <button type="button" onClick={() => onQuery("")} aria-label={t("ล้างคำค้นหา")} className="shrink-0 rounded-full p-1 text-[#14171F]/70 hover:text-[#14171F]">
             <X className="h-4 w-4" />
           </button>
         )}
@@ -421,7 +421,7 @@ function CapsuleBar({
         type="button"
         onClick={onGo}
         aria-label={t("ดูผลการค้นหา")}
-        className="group grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#111e46] text-[#C8A96A] transition-colors duration-300 hover:bg-[#C8A96A] hover:text-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
+        className="group grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#17295e] text-[#C8A96A] transition-colors duration-300 hover:bg-[#C8A96A] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
       >
         <ArrowDown aria-hidden className="h-5 w-5 transition-transform duration-300 group-hover:translate-y-0.5" />
       </button>
@@ -449,12 +449,12 @@ function CapsuleBar({
                       setOpen(false);
                     }}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left font-kanit text-sm transition-colors ${
-                      on ? "bg-[#111e46] text-white" : "text-[#111e46]/80 hover:bg-[#FAF3E3]"
+                      on ? "bg-[#17295e] text-white" : "text-[#17295e]/80 hover:bg-[#FAF3E3]"
                     }`}
                   >
                     <span>{c === "all" ? t("ทั้งหมด") : t(c)}</span>
                     <span className="flex items-center gap-2">
-                      <span className={`font-inter text-[11px] ${on ? "text-[#E8D9B5]" : "text-[#a28757]"}`}>{counts[c] ?? 0}</span>
+                      <span className={`font-inter text-sm ${on ? "text-[#E8D9B5]" : "text-[#7D6532]"}`}>{counts[c] ?? 0}</span>
                       {on && <Check aria-hidden className="h-4 w-4 text-[#C8A96A]" />}
                     </span>
                   </button>

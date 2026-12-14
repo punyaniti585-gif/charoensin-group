@@ -18,7 +18,7 @@ import LeadershipTeam from "./LeadershipTeam";
      #history     ประวัติความเป็นมา — sticky scroll timeline (2488 → ปัจจุบัน)
      #vision      วิสัยทัศน์ — pop-out arch
      #mission     พันธกิจ — scroll-pinned compass
-     #values      ปรัชญาการทำงาน — employee / partner toggle
+     #values      ปรัชญาการทำงาน — partner / employee toggle
      #leadership  ผู้นำของเรา — honorary chairman's message, board, advisors
    then the footer. Section cards alternate warm cream / champagne cream with
    a thin gold edge. The hero's five jump cards lead in; once the timeline

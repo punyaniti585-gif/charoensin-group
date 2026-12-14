@@ -38,7 +38,7 @@ const EMPLOYEE_ICONS = [ShieldCheck, HeartHandshake, Mountain, Users2];
 export default function CoreValues() {
   const shouldReduceMotion = useReducedMotion();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [set, setSet] = useState<PhilosophySet>("employees");
+  const [set, setSet] = useState<PhilosophySet>("partners");
   const about = useAboutContent();
   const { copy } = about;
   const { t } = useT();
@@ -85,8 +85,8 @@ export default function CoreValues() {
       ? copy.values.subtitle
       : t("หลักการที่เรายึดถือในการทำงานร่วมกับคู่ค้า ลูกค้า และพันธมิตรทุกราย เพื่อความสัมพันธ์ที่โปร่งใส เป็นธรรม และเติบโตไปด้วยกัน");
   const tabs: { id: PhilosophySet; label: string }[] = [
-    { id: "employees", label: t("ปรัชญาสำหรับพนักงาน") },
     { id: "partners", label: t("ปรัชญาสำหรับคู่ค้า") },
+    { id: "employees", label: t("ปรัชญาสำหรับพนักงาน") },
   ];
   const fade = shouldReduceMotion ? 0 : 20;
 
@@ -104,12 +104,12 @@ export default function CoreValues() {
           transition={{ duration: 0.7, ease: csgEase }}
           className="shrink-0 text-center max-w-4xl mx-auto"
         >
-          <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
-          <h2 className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#111e46] tracking-tight">{copy.values.title}</h2>
+          <p className="leading-relaxed flex items-center justify-center gap-3 font-kanit text-sm sm:text-sm font-medium tracking-[0.28em] text-[#7D6532]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
+          <h2 className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#17295e] tracking-tight">{copy.values.title}</h2>
           <div
             role="tablist"
             aria-label={t("เลือกกลุ่มปรัชญา")}
-            className="relative mx-auto mt-3 inline-grid grid-cols-2 rounded-full border border-[#C8A96A]/40 bg-white p-1 shadow-[0_8px_24px_-16px_rgba(17,30,70,0.4)]"
+            className="relative mx-auto mt-3 inline-grid grid-cols-2 rounded-full border border-[#C8A96A]/40 bg-white p-1 shadow-[0_8px_24px_-16px_rgba(23,41,94,0.4)]"
           >
             {tabs.map((tab) => {
               const on = tab.id === set;
@@ -121,13 +121,13 @@ export default function CoreValues() {
                   aria-selected={on}
                   onClick={() => setSet(tab.id)}
                   className={`relative z-10 rounded-full px-4 sm:px-6 py-2.5 font-kanit text-sm sm:text-[15px] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
-                    on ? "text-[#B5924C]" : "text-[#5C564E] hover:text-[#111e46]"
+                    on ? "text-[#7D6532]" : "text-[#5C564E] hover:text-[#17295e]"
                   }`}
                 >
                   {on && (
                     <motion.span
                       layoutId="philosophy-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-[#111e46]"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#17295e]"
                       transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -143,7 +143,7 @@ export default function CoreValues() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -fade / 2 }}
               transition={{ duration: 0.3, ease: csgEase }}
-              className="mt-2 text-sm sm:text-base font-sarabun text-[#5C564E] max-w-4xl mx-auto lg:line-clamp-1 lg:[@media(max-height:820px)]:hidden"
+              className="leading-relaxed mt-2 text-[15px] sm:text-base font-sarabun text-[#5C564E] max-w-4xl mx-auto lg:line-clamp-1 lg:[@media(max-height:820px)]:hidden"
             >
               {subtitle}
             </motion.p>
@@ -167,7 +167,7 @@ export default function CoreValues() {
                 setIsLightboxOpen(true);
               }
             }}
-            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(17,30,70,0.45)] bg-[#111e46] min-h-[300px] lg:sticky lg:top-28 lg:h-[min(520px,calc(100vh-21rem))] lg:min-h-[340px] lg:self-start flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
+            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(23,41,94,0.45)] bg-[#17295e] min-h-[300px] lg:sticky lg:top-28 lg:h-[min(520px,calc(100vh-21rem))] lg:min-h-[340px] lg:self-start flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
           >
             <Image
               src={oldPhoto}
@@ -176,7 +176,7 @@ export default function CoreValues() {
               sizes="(max-width: 1024px) 100vw, 560px"
               className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111e46]/90 via-[#111e46]/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#17295e]/90 via-[#17295e]/25 to-transparent" />
             <span
               aria-hidden="true"
               className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/45 border border-white/30 text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
@@ -184,9 +184,9 @@ export default function CoreValues() {
               <ZoomIn className="w-4 h-4" />
             </span>
             <div className="relative p-6 xl:p-7 text-white z-10">
-              <span className="text-xs uppercase font-inter tracking-[0.2em] text-[#C8A96A] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
+              <span className="text-sm uppercase font-inter tracking-[0.2em] text-[#C8A96A] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
               <h3 className="text-xl sm:text-2xl font-semibold font-kanit text-white leading-snug">{t("พลังแห่งความผูกพันและวัฒนธรรมเจริญสิน")}</h3>
-              <p className="mt-2 text-xs sm:text-sm font-sarabun text-white/85 leading-relaxed">
+              <p className="mt-2 text-sm sm:text-[15px] font-sarabun text-white/85 leading-relaxed">
                 {t("รากฐานความสำเร็จตลอดกว่า 9 ทศวรรษ เกิดจากหัวใจของบุคลากรทุกคนที่ยึดถือคุณธรรมร่วมกันเสมือนครอบครัว")}
               </p>
             </div>
@@ -219,19 +219,19 @@ export default function CoreValues() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3 lg:[@media(max-height:820px)]:mb-2 gap-3">
-                      <div className="w-10 h-10 lg:[@media(max-height:820px)]:w-8 lg:[@media(max-height:820px)]:h-8 rounded-2xl bg-[#FAF8F3] border border-[#C8A96A]/30 flex items-center justify-center text-[#111e46] transition-transform duration-300 group-hover:scale-110">
+                      <div className="w-10 h-10 lg:[@media(max-height:820px)]:w-8 lg:[@media(max-height:820px)]:h-8 rounded-2xl bg-[#FAF8F3] border border-[#C8A96A]/30 flex items-center justify-center text-[#17295e] transition-transform duration-300 group-hover:scale-110">
                         <Icon className="w-5 h-5" />
                       </div>
                       <span className="flex items-center gap-2">
                         <span className="font-playfair text-sm text-[#C8A96A]">{String(idx + 1).padStart(2, "0")}</span>
-                        <span className="rounded-full bg-[#111e46]/[0.06] px-3 py-1 font-kanit text-[11px] text-[#5C564E]">{setLabel}</span>
+                        <span className="rounded-full bg-[#17295e]/[0.06] px-3 py-1 font-kanit text-sm text-[#5C564E]">{setLabel}</span>
                       </span>
                     </div>
-                    <h4 className="text-lg sm:text-xl lg:[@media(max-height:820px)]:text-base font-semibold font-kanit text-[#111e46]">{title}</h4>
+                    <h4 className="text-lg sm:text-xl lg:[@media(max-height:820px)]:text-base font-semibold font-kanit text-[#17295e]">{title}</h4>
                     {sub && (
-                      <span className="text-[11px] font-inter uppercase text-[#9A7B3E] font-semibold tracking-wider block mt-0.5">{sub}</span>
+                      <span className="text-sm font-inter uppercase text-[#7D6532] font-semibold tracking-wider block mt-0.5">{sub}</span>
                     )}
-                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-sm lg:[@media(max-height:820px)]:text-[13px] font-sarabun text-[#5C564E] leading-relaxed lg:[@media(max-height:820px)]:leading-snug">{text}</p>
+                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-[15px] lg:[@media(max-height:820px)]:text-sm font-sarabun text-[#5C564E] leading-relaxed lg:[@media(max-height:820px)]:leading-snug">{text}</p>
                   </div>
                 </motion.div>
               ))}
@@ -252,24 +252,24 @@ export default function CoreValues() {
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5 relative h-56 sm:h-72 lg:h-full min-h-[240px]">
               <Image src={about.images.conduct ?? codeOfConduct.image} alt={copy.conduct.title} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-center" />
-              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#111e46]/50 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#17295e]/50 via-transparent to-transparent" />
             </div>
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F3] border border-[#C8A96A]/40 text-[#111e46] text-xs font-semibold tracking-wider font-kanit">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F3] border border-[#C8A96A]/40 text-[#17295e] text-sm font-semibold tracking-wider font-kanit">
                 <FileText className="w-3.5 h-3.5 text-[#C8A96A]" />
                 <span>{copy.conduct.eyebrow}</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#111e46]">{copy.conduct.title}</h3>
-              <p className="text-sm md:text-base font-sarabun text-[#5C564E] leading-relaxed">{copy.conduct.description}</p>
+              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#17295e]">{copy.conduct.title}</h3>
+              <p className="text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed">{copy.conduct.description}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
                   href={codeOfConduct.href}
-                  className="group/cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111e46] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#111e46] font-kanit text-sm font-medium transition-colors duration-200"
+                  className="group/cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#17295e] hover:bg-[#C8A96A] text-[#C8A96A] hover:text-[#17295e] font-kanit text-sm font-medium transition-colors duration-200"
                 >
                   <span>{copy.conduct.linkText}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
                 </Link>
-                <span className="text-xs font-sarabun text-[#5C564E]">{t("(คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)")}</span>
+                <span className="leading-relaxed text-sm font-sarabun text-[#5C564E]">{t("(คู่มือธรรมาภิบาลและการกำกับดูแลกิจการ)")}</span>
               </div>
             </div>
           </div>
@@ -304,7 +304,7 @@ export default function CoreValues() {
             }}
             aria-label={t("ปิดภาพขยาย")}
             autoFocus
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-[#C8A96A] border border-white/30 hover:border-[#C8A96A] text-white hover:text-[#111e46] flex items-center justify-center transition-all duration-200 cursor-pointer"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-[#C8A96A] border border-white/30 hover:border-[#C8A96A] text-white hover:text-[#17295e] flex items-center justify-center transition-all duration-200 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -328,7 +328,7 @@ export default function CoreValues() {
                 className="object-contain"
               />
             </div>
-            <figcaption className="mt-3 text-center text-xs sm:text-sm font-sarabun text-white/85">
+            <figcaption className="leading-relaxed mt-3 text-center text-sm sm:text-[15px] font-sarabun text-white/85">
               {oldPhotoCaption}
             </figcaption>
           </motion.figure>

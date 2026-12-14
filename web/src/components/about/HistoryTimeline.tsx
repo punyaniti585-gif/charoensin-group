@@ -53,7 +53,7 @@ function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: bool
           <Image src={/^\/img\/about\/l-[^/]+\.webp$/.test(era.src) && !era.src.endsWith("-trim.webp") ? era.src.replace(/\.webp$/, "-trim.webp") : era.src} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
         </div>
       </div>
-      <span className="absolute right-3 top-3 rounded-full bg-[#111e46] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
+      <span className="absolute right-3 top-3 rounded-full bg-[#17295e] px-3 py-1 font-kanit text-sm text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
         {badge}
       </span>
     </div>
@@ -139,18 +139,18 @@ export default function HistoryTimeline() {
           <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col justify-center gap-[2.2vh] px-5 py-5 sm:px-8 lg:gap-[3vh] lg:px-14 lg:py-6">
             {/* Heading */}
             <div>
-              <p className="flex items-center gap-3 font-kanit text-xs sm:text-sm tracking-[0.2em] text-[#9A7B3E]">
+              <p className="leading-relaxed flex items-center gap-3 font-kanit text-sm sm:text-sm tracking-[0.2em] text-[#7D6532]">
                 <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                 {copy.timeline.kicker}
               </p>
-              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-tight text-[#111e46]">
+              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-tight text-[#17295e]">
                 {copy.timeline.title}
               </h2>
             </div>
 
             {/* Photo + card */}
             <div className="grid min-h-0 grid-cols-1 items-center gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-              <div className="relative h-[24svh] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(17,30,70,0.45)] sm:h-[30svh] lg:h-[min(48vh,540px)] lg:rounded-[24px]">
+              <div className="relative h-[24svh] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(23,41,94,0.45)] sm:h-[30svh] lg:h-[min(48vh,540px)] lg:rounded-[24px]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={era.id}
@@ -175,7 +175,7 @@ export default function HistoryTimeline() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: reduce ? 0 : -60 }}
                       transition={{ duration: dur(0.7), ease: EASE }}
-                      className="block whitespace-nowrap font-playfair text-[5rem] leading-[0.85] tracking-tight text-[#111e46]/[0.08] sm:text-[7rem] lg:text-[clamp(8rem,13vw,13.5rem)]"
+                      className="block whitespace-nowrap font-playfair text-[5rem] leading-[0.85] tracking-tight text-[#17295e]/[0.08] sm:text-[7rem] lg:text-[clamp(8rem,13vw,13.5rem)]"
                     >
                       {year}
                     </motion.span>
@@ -191,8 +191,8 @@ export default function HistoryTimeline() {
                     transition={{ duration: dur(0.45), ease: EASE }}
                     className="relative flex max-h-[34svh] flex-col rounded-[20px] border border-[#C8A96A]/30 bg-white/85 p-5 sm:max-h-[36svh] sm:p-7 lg:max-h-[52vh] lg:rounded-[24px] xl:p-9"
                   >
-                    <span className="inline-block self-start rounded-full bg-[#111e46] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
-                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#111e46] sm:text-2xl xl:text-3xl">{era.title}</h3>
+                    <span className="inline-block self-start rounded-full bg-[#17295e] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
+                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#17295e] sm:text-2xl xl:text-3xl">{era.title}</h3>
                     {/* long eras scroll inside the card instead of overflowing the pinned screen */}
                     <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px]">
                       {era.description}
@@ -204,7 +204,7 @@ export default function HistoryTimeline() {
 
             {/* Year-dot rail */}
             <div className="relative px-1 pb-7 pt-2 lg:pb-9" role="tablist" aria-label={copy.timeline.title}>
-              <div className="relative mx-[0.5625rem] h-px bg-[#111e46]/15">
+              <div className="relative mx-[0.5625rem] h-px bg-[#17295e]/15">
                 <motion.div className="absolute inset-0 origin-left bg-[#C8A96A]" style={{ scaleX: rail }} />
               </div>
               <ol className="absolute inset-x-1 top-[calc(0.5rem-0.5625rem)] flex justify-between">
@@ -222,13 +222,13 @@ export default function HistoryTimeline() {
                         initial={false}
                         animate={{ scale: i === active ? 1.4 : 1, opacity: i <= active ? 1 : 0.5 }}
                         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24 }}
-                        className={`block h-[1.125rem] w-[1.125rem] rounded-full border-2 border-[#C8A96A] group-focus-visible:ring-2 group-focus-visible:ring-[#111e46]/40 ${
+                        className={`block h-[1.125rem] w-[1.125rem] rounded-full border-2 border-[#C8A96A] group-focus-visible:ring-2 group-focus-visible:ring-[#17295e]/40 ${
                           i <= active ? "bg-[#C8A96A]" : "bg-white"
                         }`}
                       />
                       <span
-                        className={`whitespace-nowrap font-kanit text-[11px] transition-colors duration-300 sm:text-sm ${
-                          i === active ? "font-semibold text-[#111e46]" : "text-[#111e46]/40 group-hover:text-[#5C564E]"
+                        className={`whitespace-nowrap font-kanit text-sm transition-colors duration-300 sm:text-sm ${
+                          i === active ? "font-semibold text-[#17295e]" : "text-[#17295e]/70 group-hover:text-[#5C564E]"
                         }`}
                       >
                         {yearLabel(e.be)}

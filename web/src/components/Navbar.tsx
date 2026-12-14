@@ -16,6 +16,7 @@ import {
   navigationMenu,
 } from "@/data/asset-map";
 import LanguageSwitcher from "@/components/common/LanguageSwitcher";
+import GroupIcon from "@/components/common/GroupIcon";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useMenuT } from "@/lib/menu-labels";
 import { useGlobalContent } from "@/lib/global-content";
@@ -48,6 +49,27 @@ export default function Navbar() {
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const topBarRef = useRef<HTMLDivElement>(null);
   const mainBarRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  /** The desktop menu does not fit (e.g. with the accessibility zoom up): use the drawer */
+  const [tooTight, setTooTight] = useState(false);
+
+  // Tailwind breakpoints ignore the zoom widget (root font-size), so measure:
+  // natural nav width + logo vs. the room in the row.
+  useEffect(() => {
+    const row = rowRef.current;
+    const nav = navRef.current;
+    if (!row || !nav) return;
+    const measure = () => {
+      const logoW = (row.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+      setTooTight(nav.offsetWidth + logoW + 24 > row.clientWidth);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, []);
 
   // Top bar height (0 below lg, where it is hidden) — the header slides up by
   // exactly this much when collapsed, so only the main bar stays pinned.
@@ -147,11 +169,11 @@ export default function Navbar() {
       <div
         ref={topBarRef}
         inert={collapsed}
-        className={`hidden lg:block border-b border-black/5 transition-opacity duration-300 ease-out ${
+        className={`${tooTight ? "hidden" : "hidden lg:block"} border-b border-black/5 transition-opacity duration-300 ease-out ${
           collapsed ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-9 flex items-center justify-end gap-6 text-xs md:text-sm">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-9 flex items-center justify-end gap-6 text-sm">
           <Link
             href="/downloads"
             className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
@@ -171,7 +193,7 @@ export default function Navbar() {
                 {tm(careersItem.label)}
                 {careersItem.children && careersItem.children.length > 0 && (
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${careersOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${careersOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"}`}
                   />
                 )}
               </Link>
@@ -189,7 +211,7 @@ export default function Navbar() {
                         <Link
                           key={tm(sub.label)}
                           href={sub.href}
-                          className="block px-4 py-2.5 text-xs text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
+                          className="block px-4 py-2.5 text-sm text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
                         >
                           {tm(sub.label)}
                         </Link>
@@ -230,7 +252,7 @@ export default function Navbar() {
                 >
                   <ChevronDown
                     aria-hidden
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${contactOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${contactOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"}`}
                   />
                 </button>
               )}
@@ -250,7 +272,7 @@ export default function Navbar() {
                           key={sub.href}
                           href={sub.href}
                           onClick={() => setContactOpen(false)}
-                          className="block px-4 py-2.5 text-xs text-[#111e46] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
+                          className="block px-4 py-2.5 text-sm text-[#17295e] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
                         >
                           {tm(sub.label)}
                         </Link>
@@ -268,7 +290,7 @@ export default function Navbar() {
 
       {/* ================= Main Navigation Bar ================= */}
       <div ref={mainBarRef} className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-2 sm:py-2.5">
-        <div className="flex items-center justify-between">
+        <div ref={rowRef} className={`relative flex items-center justify-between ${tooTight ? "overflow-hidden" : ""}`}>
           {/* Brand Logo - Slim and Elegant (h-8 to h-10 on Desktop) */}
           <Link
             href="/"
@@ -287,7 +309,11 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links - Single-line whitespace-nowrap */}
-          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-3 2xl:gap-5 shrink-0">
+          <nav
+            ref={navRef}
+            inert={tooTight}
+            className={`hidden lg:flex items-center gap-1.5 xl:gap-3 2xl:gap-5 shrink-0 ${tooTight ? "!absolute left-0 top-0 invisible pointer-events-none" : ""}`}
+          >
             {/* 6 main items — ร่วมงานกับเรา / ติดต่อเรา live in the top utility bar */}
             {mainMenu.map((item) => {
               const isHovered = activeMega === item.id;
@@ -311,7 +337,7 @@ export default function Navbar() {
                       <span className="whitespace-nowrap">{tm(item.label)}</span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                          isHovered ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/60"
+                          isHovered ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"
                         }`}
                       />
                     </Link>
@@ -330,14 +356,14 @@ export default function Navbar() {
                           <div className="bg-[#FAF8F3] rounded-2xl shadow-2xl border border-[#C8A96A]/40 px-5 py-4 xl:px-6 xl:py-5 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain">
                             <div className="flex items-end justify-between gap-4 pb-3 mb-3 border-b border-[#C8A96A]/30">
                               <div>
-                                <span className="text-[11px] uppercase tracking-widest text-[#9A7B3E] font-semibold font-inter">
+                                <span className="text-[11px] uppercase tracking-widest text-[#7D6532] font-semibold font-inter">
                                   Charoensin Group Businesses
                                 </span>
-                                <h3 className="text-xl font-semibold text-[#111e46] font-kanit">
+                                <h3 className="text-xl font-semibold text-[#17295e] font-kanit">
                                   <Link
                                     href={item.href}
                                     onClick={() => setActiveMega(null)}
-                                    className="hover:text-[#9A7B3E] transition-colors"
+                                    className="hover:text-[#7D6532] transition-colors"
                                   >
                                     {tm("5 เสาหลักกลุ่มธุรกิจเจริญสิน")}
                                   </Link>
@@ -354,10 +380,10 @@ export default function Navbar() {
                                   className="group/cat flex flex-col p-2 xl:p-3 rounded-xl transition-colors duration-200 hover:bg-[#F3EDE0]/60"
                                 >
                                   <div className="flex items-center gap-2 mb-1">
-                                    <span className="w-5 h-5 rounded-full bg-[#C8A96A]/25 text-[#6B5A3A] text-xs font-bold flex items-center justify-center shrink-0">
-                                      {cat.number}
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#17295e]/[0.07] text-[#17295e] ring-1 ring-[#C8A96A]/60 transition-colors group-hover/cat:bg-[#17295e] group-hover/cat:text-[#E2CB9A]">
+                                      <GroupIcon groupKey={cat.key} className="h-4 w-4" />
                                     </span>
-                                    <h4 className="text-sm font-semibold text-[#111e46] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
+                                    <h4 className="text-sm font-semibold text-[#17295e] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
                                       <Link
                                         href={businessesLink({ group: cat.key })}
                                         onClick={() => setActiveMega(null)}
@@ -367,7 +393,7 @@ export default function Navbar() {
                                       </Link>
                                     </h4>
                                   </div>
-                                  <p className="text-[12px] text-[#5C564E] mb-2 line-clamp-2 min-h-[2.4rem] leading-snug">
+                                  <p className="text-sm text-[#5C564E] mb-2 line-clamp-2 min-h-[2.8rem] leading-snug">
                                     {tm(cat.description)}
                                   </p>
 
@@ -390,7 +416,7 @@ export default function Navbar() {
                                             className="object-contain mix-blend-multiply"
                                           />
                                         </div>
-                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#111e46] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
+                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#17295e] line-clamp-2 group-hover/item:text-[#7D6532] transition-colors">
                                           {company.shortName || tm(company.nameTh)}
                                         </span>
                                       </Link>
@@ -426,7 +452,7 @@ export default function Navbar() {
                       <span className="whitespace-nowrap">{tm(item.label)}</span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                          isHovered ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/60"
+                          isHovered ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"
                         }`}
                       />
                     </Link>
@@ -451,7 +477,7 @@ export default function Navbar() {
                                   {tm("รายงานกำกับดูแลและนโยบายองค์กร")}
                                 </h3>
                               </div>
-                              <span className="text-xs text-[#1F1F1F]/60">
+                              <span className="text-sm text-[#1F1F1F]/70">
                                 {tm("ดำเนินงานด้วยความซื่อสัตย์ โปร่งใส มีธรรมาภิบาล")}
                               </span>
                             </div>
@@ -467,7 +493,7 @@ export default function Navbar() {
                                       <li key={tm(sub.label)}>
                                         <Link
                                           href={sub.href}
-                                          className="text-xs text-[#1F1F1F]/80 hover:text-[#6B5A3A] hover:translate-x-1 transition-all flex items-center justify-between group/link py-1"
+                                          className="text-sm text-[#1F1F1F]/80 hover:text-[#6B5A3A] hover:translate-x-1 transition-all flex items-center justify-between group/link py-1"
                                         >
                                           <span className="line-clamp-1">{tm(sub.label)}</span>
                                           <ChevronRight className="w-3 h-3 text-[#B39B6B] opacity-0 group-hover/link:opacity-100 transition-opacity" />
@@ -505,7 +531,7 @@ export default function Navbar() {
                       <span className="whitespace-nowrap">{tm(item.label)}</span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                          isHovered ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/60"
+                          isHovered ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"
                         }`}
                       />
                     </Link>
@@ -524,7 +550,7 @@ export default function Navbar() {
                             <Link
                               key={tm(sub.label)}
                               href={sub.href}
-                              className="block px-4 py-2.5 text-xs text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
+                              className="block px-4 py-2.5 text-sm text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
                             >
                               {tm(sub.label)}
                             </Link>
@@ -549,7 +575,7 @@ export default function Navbar() {
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className={`flex items-center gap-2 ${tooTight ? "" : "lg:hidden"}`}>
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -570,7 +596,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.35, ease: easeCurve }}
-            className="lg:hidden bg-[#F2EFE9] border-b border-[#B39B6B]/30 px-4 pt-3 pb-8 max-h-[80vh] overflow-y-auto"
+            className={`${tooTight ? "" : "lg:hidden"} bg-[#F2EFE9] border-b border-[#B39B6B]/30 px-4 pt-3 pb-8 max-h-[80vh] overflow-y-auto`}
           >
             <div className="flex flex-col space-y-1">
               {navigationMenu.map((item) => {
@@ -597,15 +623,15 @@ export default function Navbar() {
                           <Link
                             href={item.href}
                             onClick={() => setMobileOpen(false)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#111e46] px-4 py-1.5 font-kanit text-sm text-white"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#17295e] px-4 py-1.5 font-kanit text-sm text-white"
                           >
                             {tm("ดูธุรกิจทั้งหมด")} →
                           </Link>
                           {menuCategories.map((cat) => (
                             <div key={cat.key} className="space-y-1.5">
-                              <span className="text-xs font-bold text-[#6B5A3A] flex items-center gap-1.5">
-                                <span className="w-4 h-4 rounded-full bg-[#B39B6B]/20 text-[10px] flex items-center justify-center">
-                                  {cat.number}
+                              <span className="text-sm font-bold text-[#6B5A3A] flex items-center gap-1.5">
+                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#17295e]/[0.07] text-[#17295e] ring-1 ring-[#C8A96A]/60">
+                                  <GroupIcon groupKey={cat.key} className="h-3.5 w-3.5" />
                                 </span>
                                 {tm(cat.titleTh)}
                               </span>
@@ -615,7 +641,7 @@ export default function Navbar() {
                                     key={c.id}
                                     href={companyHref(c.id, cat.key)}
                                     onClick={() => setMobileOpen(false)}
-                                    className="flex items-center gap-2 text-xs text-[#1F1F1F]/80 hover:text-[#6B5A3A] py-0.5"
+                                    className="flex items-center gap-2 text-sm text-[#1F1F1F]/80 hover:text-[#6B5A3A] py-0.5"
                                   >
                                     <div className="relative w-8 h-6 shrink-0">
                                       <Image
@@ -658,7 +684,7 @@ export default function Navbar() {
                         <div className="pl-3 mt-2 space-y-3">
                           {item.governanceCategories?.map((g) => (
                             <div key={tm(g.title)} className="space-y-1">
-                              <span className="text-xs font-semibold text-[#6B5A3A] block">
+                              <span className="text-sm font-semibold text-[#6B5A3A] block">
                                 {tm(g.title)}
                               </span>
                               <div className="space-y-1 pl-2">
@@ -667,7 +693,7 @@ export default function Navbar() {
                                     key={tm(sub.label)}
                                     href={sub.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className="block text-xs text-[#1F1F1F]/80 py-0.5 hover:text-[#6B5A3A]"
+                                    className="block text-sm text-[#1F1F1F]/80 py-0.5 hover:text-[#6B5A3A]"
                                   >
                                     {tm(sub.label)}
                                   </Link>
@@ -704,7 +730,7 @@ export default function Navbar() {
                               key={tm(sub.label)}
                               href={sub.href}
                               onClick={() => setMobileOpen(false)}
-                              className="block py-1 text-xs text-[#1F1F1F]/80 hover:text-[#6B5A3A]"
+                              className="block py-1 text-sm text-[#1F1F1F]/80 hover:text-[#6B5A3A]"
                             >
                               {tm(sub.label)}
                             </Link>
