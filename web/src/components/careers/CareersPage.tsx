@@ -53,7 +53,7 @@ import {
 import { telHref } from "@/data/locations-data";
 import { useCareersContent, useJobPositions } from "@/lib/careers";
 import { ghostButton, goldButton, primaryButton } from "@/components/contact/shared";
-import { CountUp, Eyebrow, GoldText, MaskLine, PingDot, SectionHeading } from "./type";
+import { CountUp, Eyebrow, GoldText, MaskLine, SectionHeading } from "./type";
 import JobCard from "./JobCard";
 import "./careers.css";
 
@@ -198,9 +198,8 @@ function Hero({
               </span>
               {urgent > 0 && (
                 <span className="inline-flex items-baseline gap-2">
-                  <PingDot className="self-center text-[#FBBF24]" />
                   <span>
-                    <Counted template={t("รับสมัครด่วน {n} ตำแหน่ง")} value={urgent} className="mx-1 font-garamond text-3xl text-[#FBBF24]" />
+                    <Counted template={t("รับสมัครด่วน {n} ตำแหน่ง")} value={urgent} className="mx-1 font-garamond text-3xl text-[#FDE68A]" />
                   </span>
                 </span>
               )}
@@ -377,13 +376,12 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
                   type="button"
                   aria-pressed={urgentOn}
                   onClick={() => setCompany("urgent")}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-kanit text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-kanit text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 ${
                     urgentOn
-                      ? "border-transparent bg-gradient-to-r from-[#FBBF24] to-[#F97316] text-[#3B1D02]"
-                      : "border-[#F59E0B]/60 bg-[#FFF8EB] text-[#9A4A07] hover:bg-[#FEF0D3]"
+                      ? "border-transparent bg-gradient-to-r from-[#7F1D1D] to-[#B91C1C] text-white"
+                      : "border-[#B91C1C]/40 bg-[#FEF2F2] text-[#991B1B] hover:bg-[#FEE2E2]"
                   }`}
                 >
-                  <PingDot className={urgentOn ? "text-[#7C2D12]" : "text-[#F59E0B]"} />
                   {tf("รับสมัครด่วน ({n})", { n: urgentCount })}
                 </button>
               )}
@@ -470,6 +468,22 @@ function PolicyAndTraining() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  /** Training box scrolls inside itself on wide screens; the fade hints there is more below */
+  const trainRef = useRef<HTMLElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  useEffect(() => {
+    const el = trainRef.current;
+    if (!el) return;
+    const check = () => setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", check);
+      ro.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (reduce || paused) return;
@@ -591,10 +605,12 @@ function PolicyAndTraining() {
         </div>
       </section>
 
+      <div className="relative xl:sticky xl:top-24 xl:self-start">
       <section
+        ref={trainRef}
         id="training"
         aria-labelledby="careers-training-title"
-        className={`flex scroll-mt-28 flex-col border-[#17295e] bg-[#17295e] px-6 py-9 text-white sm:px-10 sm:py-11 lg:px-12 lg:py-12 ${card}`}
+        className={`training-scroll flex scroll-mt-28 flex-col border-[#17295e] bg-[#17295e] px-6 py-9 text-white sm:px-10 sm:py-11 lg:px-12 lg:py-12 xl:max-h-[calc(100vh-7.5rem)] xl:overflow-y-auto ${card}`}
       >
         <Rise>
           <SectionHeading id="careers-training-title" eyebrow="Learning & development" light>
@@ -638,6 +654,11 @@ function PolicyAndTraining() {
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
         </Link>
       </section>
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-px bottom-px hidden h-24 rounded-b-3xl bg-gradient-to-t from-[#17295e] via-[#17295e]/80 to-transparent transition-opacity duration-300 xl:block ${moreBelow ? "opacity-100" : "opacity-0"}`}
+      />
+      </div>
     </div>
   );
 }
