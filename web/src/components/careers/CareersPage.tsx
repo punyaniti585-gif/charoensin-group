@@ -468,6 +468,22 @@ function PolicyAndTraining() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  /** Training box scrolls inside itself on wide screens; the fade hints there is more below */
+  const trainRef = useRef<HTMLElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  useEffect(() => {
+    const el = trainRef.current;
+    if (!el) return;
+    const check = () => setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", check);
+      ro.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (reduce || paused) return;
@@ -589,10 +605,12 @@ function PolicyAndTraining() {
         </div>
       </section>
 
+      <div className="relative xl:sticky xl:top-24 xl:self-start">
       <section
+        ref={trainRef}
         id="training"
         aria-labelledby="careers-training-title"
-        className={`flex scroll-mt-28 flex-col border-[#17295e] bg-[#17295e] px-6 py-9 text-white sm:px-10 sm:py-11 lg:px-12 lg:py-12 ${card}`}
+        className={`training-scroll flex scroll-mt-28 flex-col border-[#17295e] bg-[#17295e] px-6 py-9 text-white sm:px-10 sm:py-11 lg:px-12 lg:py-12 xl:max-h-[calc(100vh-7.5rem)] xl:overflow-y-auto ${card}`}
       >
         <Rise>
           <SectionHeading id="careers-training-title" eyebrow="Learning & development" light>
@@ -636,6 +654,11 @@ function PolicyAndTraining() {
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
         </Link>
       </section>
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-px bottom-px hidden h-24 rounded-b-3xl bg-gradient-to-t from-[#17295e] via-[#17295e]/80 to-transparent transition-opacity duration-300 xl:block ${moreBelow ? "opacity-100" : "opacity-0"}`}
+      />
+      </div>
     </div>
   );
 }
