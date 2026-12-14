@@ -5,11 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { motion, type Variants } from "framer-motion";
-import { heroCopy, heroPillars } from "./hero-data";
+import { heroCopy } from "./hero-data";
 import MenuOverlay from "@/components/common/MenuOverlay";
 import HeroWordmark from "./HeroWordmark";
 import PillarModal from "./PillarModal";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import { SLOT, useSiteContent } from "@/lib/site-content";
 
 /* ==========================================================================
@@ -75,7 +76,8 @@ const INTRO_END_MS = 2400;
 
 export default function HeroStage() {
   const [reduce, setReduce] = useState(false);
-  const tx = useHomeCopy().hero;
+  const home = useHomeContent();
+  const tx = home.hero;
   // Hero background uploaded in /admin/site-content (photo or muted clip); the HQ photo otherwise
   const heroMedia = useSiteContent().media(SLOT.homeHero);
   const { t } = useT();
@@ -346,7 +348,7 @@ export default function HeroStage() {
               style={{ aspectRatio: "var(--va, 16 / 9)" }}
             />
 
-            {heroPillars.map((p, i) => {
+            {home.pillars.map((p, i) => {
               const shown = reduce || stage2;
               return (
               // Wrapper = grid placement + hover spotlight (CSS `scale`/opacity,
@@ -572,7 +574,7 @@ export default function HeroStage() {
       {openPillar && (
         <PillarModal
           key={openPillar.index}
-          pillar={heroPillars[openPillar.index]}
+          pillar={home.pillars[openPillar.index]}
           origin={openPillar.rect}
           trigger={openPillar.trigger}
           onClose={closePillar}

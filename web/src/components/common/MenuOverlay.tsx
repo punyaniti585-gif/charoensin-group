@@ -11,7 +11,9 @@ import { brandAssets, businessCategories, navigationMenu } from "@/data/asset-ma
 import { companyHref } from "@/data/businesses-data";
 import { LANGUAGES } from "@/data/languages";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
-import { useMenuT } from "@/i18n";
+import { useMenuT } from "@/lib/menu-labels";
+import { useGlobalContent } from "@/lib/global-content";
+import { useMenuCategories } from "@/lib/site-content";
 
 /* ==========================================================================
    Full-screen navigation overlay (navy #111e46, CI 2025).
@@ -48,16 +50,8 @@ const MENU: MenuEntry[] = navigationMenu.map((item) => {
 });
 
 const CONTACT = MENU.find((m) => m.id === "07");
+const BUSINESS_ID = navigationMenu.find((item) => item.isMega && item.megaType === "business")?.id;
 
-// TODO: only the Facebook URL is in the project — replace the "#" placeholders
-// with the official X / Instagram / LinkedIn / TikTok channels.
-const SOCIALS = [
-  { label: "Facebook", href: "https://www.facebook.com/CharoensinGroup/" },
-  { label: "X", href: "#" },
-  { label: "Instagram", href: "#" },
-  { label: "LinkedIn", href: "#" },
-  { label: "TikTok", href: "#" },
-];
 
 function NavLink({ href, className, children, onNavigate }: { href: string; className?: string; children: React.ReactNode; onNavigate: () => void }) {
   return isExternal(href) ? (
@@ -116,6 +110,23 @@ export default function MenuOverlay({
   const [expanded, setExpanded] = useState<string | null>(null);
   const [lang, setLang] = useLanguage();
   const tm = useMenuT();
+  const global = useGlobalContent();
+  // Company names in the business group follow the edits made in /admin/site-content
+  const categories = useMenuCategories();
+  const menu = MENU.map((m) =>
+    m.id === BUSINESS_ID
+      ? { ...m, groups: categories.map((cat) => ({ title: `${cat.number} ${cat.titleTh}`, links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id, cat.key) })) })) }
+      : m,
+  );
+  const logo = global.logo ?? brandAssets.logos.primary;
+  // Social links set in /admin/site-content (tab "ข้อมูลติดต่อและส่วนกลาง"); a channel without a link is left out
+  const SOCIALS = [
+    { label: "Facebook", href: global.social.facebook },
+    { label: "LINE", href: global.lineUrl },
+    { label: "YouTube", href: global.social.youtube ?? "#" },
+    { label: "LinkedIn", href: global.social.linkedin ?? "#" },
+    { label: "Instagram", href: global.social.instagram ?? "#" },
+  ];
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Lock page scroll, Esc to close, focus management
@@ -138,7 +149,7 @@ export default function MenuOverlay({
   }, [open, onClose, triggerRef]);
 
   if (!mounted) return null;
-  const current = MENU.find((m) => m.id === active) ?? MENU[0];
+  const current = menu.find((m) => m.id === active) ?? menu[0];
 
   return createPortal(
     <AnimatePresence>
@@ -158,7 +169,7 @@ export default function MenuOverlay({
           {/* Top bar */}
           <div className="flex items-center justify-between px-5 sm:px-8 lg:px-12 py-5 lg:py-6">
             <Link href="/" onClick={onClose} className="relative block h-7 sm:h-8 aspect-[1490/351]" aria-label={tm("Charoensin Group — หน้าแรก")}>
-              <Image src={brandAssets.logos.primary} alt={tm("กลุ่มบริษัทเจริญสิน")} fill sizes="200px" className="object-contain brightness-0 invert" />
+              <Image src={logo} alt={tm("กลุ่มบริษัทเจริญสิน")} fill sizes="200px" className="object-contain brightness-0 invert" />
             </Link>
             <button
               ref={closeRef}
@@ -175,7 +186,7 @@ export default function MenuOverlay({
           <div className="mx-5 sm:mx-8 lg:mx-12 flex-1 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] border-t border-white/10">
             <nav aria-label={tm("เมนูหลัก")} className="py-6 lg:py-10 lg:pr-12 lg:border-r lg:border-white/10">
               <ul>
-                {MENU.map((m) => {
+                {menu.map((m) => {
                   const on = m.id === active;
                   const isOpen = expanded === m.id;
                   return (

@@ -2,7 +2,7 @@
 
 import React from "react";
 import type { BusinessPageData } from "@/data/businesses-data";
-import { useBusinessGroups } from "@/lib/site-content";
+import { useBusinessGroups, useBusinessPage } from "@/lib/site-content";
 import BusinessHero from "./BusinessHero";
 import BusinessStats from "./BusinessStats";
 import BusinessManifesto from "./BusinessManifesto";
@@ -28,18 +28,19 @@ function Frame({ children }: { children: React.ReactNode }) {
 export default function BusinessOverview({ data }: { data: BusinessPageData }) {
   // Names, texts, logos and cover photos edited in /admin/site-content, over the built-in data
   const groups = useBusinessGroups(data.groups);
+  const page = useBusinessPage(data);
   return (
     <>
       {/* Near full-width frames with an even gap, like the home page and /about */}
       <div className="flex flex-col gap-2 p-2 pt-3 sm:gap-3 sm:p-3 sm:pt-4">
         <Frame>
-          <BusinessHero hero={data.hero} ctaTargetId={STATS_ID} />
+          <BusinessHero hero={page.hero} ctaTargetId={STATS_ID} />
         </Frame>
         <Frame>
-          <BusinessStats id={STATS_ID} stats={data.stats} />
+          <BusinessStats id={STATS_ID} stats={page.stats} />
         </Frame>
         <Frame>
-          <BusinessManifesto manifesto={data.manifesto} />
+          <BusinessManifesto manifesto={page.manifesto} />
         </Frame>
         <Frame>
           <BusinessIndex groups={groups} />

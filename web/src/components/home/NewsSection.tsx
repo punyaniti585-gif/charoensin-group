@@ -9,7 +9,8 @@ import { NEWS_INDEX_HREF, newsHref } from "@/data/news-data";
 import { featuredOf, useNews } from "@/lib/news";
 import FeaturedMedia from "@/components/news/FeaturedMedia";
 import { fadeUp, Reveal } from "./motion";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 
 /** 5 real posts (the 6th item in news-data is still a placeholder) */
 const MAX_SLIDES = 5;
@@ -36,7 +37,7 @@ const FB_PATH =
  * Dots, ← → buttons, arrow keys and swipe drive it manually.
  */
 export default function NewsSection() {
-  const t = useHomeCopy().news;
+  const t = useHomeContent().news;
   // News items (title, excerpt, date) follow the chosen language
   const { t: tr, tf, date, lang } = useT();
   const pageName = lang === "zh-CN" || lang === "zh-TW" ? "陳振誠集團" : "Charoensin Group";

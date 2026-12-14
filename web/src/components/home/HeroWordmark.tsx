@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { heroCopy } from "./hero-data";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 
 /* ==========================================================================
    Hero wordmark (V.3) — italic kicker "Trusted. Established. Future-Focused."
@@ -47,7 +48,8 @@ export default function HeroWordmark({ replay, fast = false, reduce }: { replay:
   });
   const wordRef = useRef<HTMLSpanElement>(null);
   // zh-CN / zh-TW show the Chinese name 陳振誠集團; other languages "Charoensin"
-  const display = useHomeCopy().hero.display;
+  const hero = useHomeContent().hero;
+  const display = hero.display;
   const { t } = useT();
   const chars = Array.from(display);
 
@@ -81,7 +83,7 @@ export default function HeroWordmark({ replay, fast = false, reduce }: { replay:
           animate="show"
           className="block mb-2.5 font-playfair italic font-normal text-lg sm:text-xl leading-snug text-[#E6C786] will-change-transform"
         >
-          {heroCopy.script}
+          {hero.script}
         </motion.span>
 
         {/* V.3 size: 14.5vw on phones, 10.5vw from 640px */}

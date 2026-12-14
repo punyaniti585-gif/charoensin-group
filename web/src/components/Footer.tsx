@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
 import { useT } from "@/i18n";
+import { useGlobalContent } from "@/lib/global-content";
+import { FOOTER_FACEBOOK_LINK, FOOTER_SECTIONS, footerKey } from "@/lib/menu-labels";
+import { useSiteContent } from "@/lib/site-content";
 
 /** The group's Chinese name — replaces "Charoensin Group" on zh-CN / zh-TW */
 const ZH_NAME = "陳振誠集團";
@@ -13,72 +16,36 @@ const ZH_NAME = "陳振誠集團";
 /* ------------------------------------------------------------------
    Social channels. lucide-react 1.x ships no brand icons, so the
    glyphs are inline SVG paths (24×24 viewBox, currentColor fill).
-   TODO: Instagram / YouTube URLs are not in the project yet — replace
-   the "#" placeholders with the official channel links.
+   Links come from /admin/site-content (tab "ข้อมูลติดต่อและส่วนกลาง");
+   a channel without a link is not shown.
    ------------------------------------------------------------------ */
-const socials = [
+const socialIcons = [
   {
     label: "Facebook",
-    href: "https://www.facebook.com/CharoensinGroup/",
+    key: "facebook",
     path: "M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.87.25-1.46 1.5-1.46h1.6V4.46A21 21 0 0 0 14.27 4.3c-2.3 0-3.87 1.4-3.87 3.98v2.22H7.8v3h2.6V21h3.1Z",
   },
   {
     label: "Instagram",
-    href: "#",
+    key: "instagram",
     path: "M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2Zm0 7.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm4.8-8.9a1.08 1.08 0 1 0 0 2.16 1.08 1.08 0 0 0 0-2.16ZM12 3.6c-2.28 0-2.57.01-3.46.05-.9.04-1.5.18-2.04.39a4.1 4.1 0 0 0-1.49.97 4.1 4.1 0 0 0-.97 1.49c-.21.54-.35 1.15-.39 2.04C3.61 9.43 3.6 9.72 3.6 12s.01 2.57.05 3.46c.04.9.18 1.5.39 2.04.21.55.5 1.02.97 1.49.47.47.94.76 1.49.97.54.21 1.15.35 2.04.39.89.04 1.18.05 3.46.05s2.57-.01 3.46-.05c.9-.04 1.5-.18 2.04-.39a4.1 4.1 0 0 0 1.49-.97c.47-.47.76-.94.97-1.49.21-.54.35-1.15.39-2.04.04-.89.05-1.18.05-3.46s-.01-2.57-.05-3.46c-.04-.9-.18-1.5-.39-2.04a4.1 4.1 0 0 0-.97-1.49 4.1 4.1 0 0 0-1.49-.97c-.54-.21-1.15-.35-2.04-.39-.89-.04-1.18-.05-3.46-.05Zm0 1.51c2.24 0 2.5.01 3.39.05.82.04 1.26.17 1.56.29.39.15.67.33.96.62.29.29.47.57.62.96.12.3.25.74.29 1.56.04.89.05 1.15.05 3.39s-.01 2.5-.05 3.39c-.04.82-.17 1.26-.29 1.56-.15.39-.33.67-.62.96-.29.29-.57.47-.96.62-.3.12-.74.25-1.56.29-.89.04-1.15.05-3.39.05s-2.5-.01-3.39-.05c-.82-.04-1.26-.17-1.56-.29a2.6 2.6 0 0 1-.96-.62 2.6 2.6 0 0 1-.62-.96c-.12-.3-.25-.74-.29-1.56-.04-.89-.05-1.15-.05-3.39s.01-2.5.05-3.39c.04-.82.17-1.26.29-1.56.15-.39.33-.67.62-.96.29-.29.57-.47.96-.62.3-.12.74-.25 1.56-.29.89-.04 1.15-.05 3.39-.05Z",
   },
   {
     label: "YouTube",
-    href: "#",
+    key: "youtube",
     path: "M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z",
   },
-];
-
-const footerSections = [
   {
-    title: "ธุรกิจของเรา",
-    links: [
-      { label: "ภาพรวมธุรกิจทั้งหมด", href: "/businesses", isExternal: false },
-      { label: "ธุรกิจอสังหาริมทรัพย์", href: "/businesses#real-estate", isExternal: false },
-      { label: "ธุรกิจผลิตหนังและรองเท้า", href: "/businesses#leather-footwear", isExternal: false },
-      { label: "ธุรกิจสิ่งทอ", href: "/businesses#non-woven", isExternal: false },
-      { label: "ธุรกิจเคมีภัณฑ์", href: "/businesses#chemical", isExternal: false },
-      { label: "ธุรกิจอื่นๆ ในเครือ", href: "/businesses#other", isExternal: false },
-    ],
+    label: "LinkedIn",
+    key: "linkedin",
+    path: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125ZM7.119 20.452H3.555V9h3.564v11.452Z",
   },
   {
-    title: "ประวัติของเรา",
-    links: [
-      { label: "ประวัติความเป็นมา 80+ ปี", href: "/about#history", isExternal: false },
-      { label: "วิสัยทัศน์และพันธกิจ", href: "/about#vision", isExternal: false },
-      { label: "ค่านิยมและปรัชญาองค์กร", href: "/about#values", isExternal: false },
-      { label: "คณะผู้บริหารและผู้นำของเรา", href: "/about#leadership", isExternal: false },
-      { label: "ดาวน์โหลดเอกสาร", href: "/downloads", isExternal: false },
-      { label: "มูลนิธิวงษ์เจริญสิน", href: "/foundation/", isExternal: false },
-    ],
+    label: "LINE",
+    key: "line",
+    path: "M12 4C7.03 4 3 7.13 3 11c0 2.4 1.56 4.52 3.94 5.78-.14.9-.5 2.2-1.24 3.22 1.9-.2 3.6-1.1 4.7-2.05.52.07 1.05.1 1.6.1 4.97 0 9-3.13 9-7.05S16.97 4 12 4Z",
   },
-  {
-    title: "ติดต่อเรา & ร่วมงาน",
-    links: [
-      { label: "ติดต่อกลุ่มบริษัทเจริญสิน", href: "/contact/", isExternal: false },
-      { label: "ร่วมงานกับเรา (Careers)", href: "/careers/", isExternal: false },
-      { label: "นโยบายการบริหารงานบุคคล", href: "/careers/#policy", isExternal: false },
-      { label: "จรรยาบรรณธุรกิจและคู่ค้า", href: "https://csgok.sfinsulations.com/codeofconduct/", isExternal: true },
-      { label: "แจ้งเรื่องร้องเรียน / ธรรมาภิบาล", href: "/whistleblowing/", isExternal: false },
-    ],
-  },
-  {
-    title: "ติดตามเรา & นโยบาย",
-    links: [
-      { label: "ข่าวสารและกิจกรรม", href: "/news/", isExternal: false },
-      { label: "Facebook: Charoensin Group", href: "https://www.facebook.com/CharoensinGroup/", isExternal: true },
-      // No PDPA page yet — lands on the governance documents tab.
-      { label: "นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)", href: "/downloads/#governance", isExternal: false },
-      { label: "นโยบายการใช้ AI", href: "https://csgok.sfinsulations.com/ai-policy2/", isExternal: true },
-      // TODO: "เงื่อนไขการใช้งานเว็บไซต์" has no page or document yet — add the link back when it exists.
-    ],
-  },
-];
+] as const;
 
 const linkClass =
   "group/link inline-flex items-start gap-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-[#E5E7EB] hover:text-[#9CA3AF] transition-colors duration-200";
@@ -87,6 +54,12 @@ export default function Footer() {
   const [lang] = useLanguage();
   const zh = lang === "zh-CN" || lang === "zh-TW";
   const { t } = useT();
+  // Footer lines and social links edited in /admin/site-content, else the built-in ones
+  const site = useGlobalContent();
+  // Words of the link columns edited in the back office (th / en), else the built-in ones
+  const words = useSiteContent();
+  const links: Record<(typeof socialIcons)[number]["key"], string | undefined> = { ...site.social, line: site.lineUrl };
+  const socials = socialIcons.map((s) => ({ ...s, href: links[s.key] })).filter((s): s is typeof s & { href: string } => Boolean(s.href));
 
   return (
     <footer className="relative w-full">
@@ -134,19 +107,19 @@ export default function Footer() {
               <div className="mt-5 h-px w-14 bg-[#CCA369]/60" />
 
               <p className="mt-5 font-kanit text-base sm:text-lg text-[#E5E7EB]/85">
-                {t("สร้างคุณค่า เติบโตอย่างมั่นคง")}
+                {site.footer.tagline ?? t("สร้างคุณค่า เติบโตอย่างมั่นคง")}
               </p>
               <p className="mt-1 font-sarabun text-xs text-[#9CA3AF]">
-                {t("สถาปนา พ.ศ. 2489")} · Today&apos;s Progress. Tomorrow&apos;s Greatness.
+                {site.footer.established ?? t("สถาปนา พ.ศ. 2489")} · {site.footer.slogan}
               </p>
 
               <ul className="mt-7 flex items-center gap-3">
-                {socials.filter((s) => s.href !== "#").map((s) => (
+                {socials.map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}
-                      target={s.href.startsWith("http") ? "_blank" : undefined}
-                      rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       aria-label={s.label}
                       className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CCA369]/45 text-[#CCA369] transition-colors duration-200 hover:bg-[#CCA369] hover:border-[#CCA369] hover:text-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]/70"
                     >
@@ -164,23 +137,23 @@ export default function Footer() {
               aria-label="Footer"
               className="grid grid-cols-2 md:grid-cols-4 gap-x-5 sm:gap-x-8 gap-y-10 lg:gap-x-10"
             >
-              {footerSections.map((sec) => (
+              {FOOTER_SECTIONS.map((sec, col) => (
                 <div key={sec.title} className="min-w-0">
                   <h4 className="font-kanit text-[15px] font-medium text-[#CCA369] flex items-center gap-2 mb-5">
-                    <span>{t(sec.title)}</span>
+                    <span>{words.text("global", footerKey.title(col)) ?? t(sec.title)}</span>
                     <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#CCA369]" />
                   </h4>
                   <ul className="space-y-2.5 sm:space-y-3 font-sarabun">
-                    {sec.links.map((link) => (
+                    {sec.links.map((link, n) => (
                       <li key={link.label}>
                         {link.isExternal ? (
-                          <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                            <span>{t(link.label)}</span>
+                          <a href={link.label === FOOTER_FACEBOOK_LINK ? site.social.facebook : link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                            <span>{words.text("global", footerKey.link(col, n)) ?? t(link.label)}</span>
                             <ArrowUpRight className="mt-[0.3em] h-3 w-3 shrink-0 text-[#CCA369]/0 group-hover/link:text-[#CCA369] transition-colors" />
                           </a>
                         ) : (
                           <Link href={link.href} className={linkClass}>
-                            <span>{t(link.label)}</span>
+                            <span>{words.text("global", footerKey.link(col, n)) ?? t(link.label)}</span>
                           </Link>
                         )}
                       </li>
@@ -193,11 +166,9 @@ export default function Footer() {
 
           {/* ---------------- Bottom Bar ---------------- */}
           <div className="mt-14 lg:mt-16 pt-6 border-t border-[#CCA369]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-[#9CA3AF] font-sarabun text-center md:text-left">
-            <p>&copy; 2026 {zh ? ZH_NAME : "Charoensin Group"} &mdash; All Rights Reserved.</p>
+            <p>&copy; {new Date().getFullYear()} {site.footer.name ?? (zh ? ZH_NAME : "Charoensin Group")} &mdash; All Rights Reserved.</p>
             <p className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1">
-              <span className="whitespace-nowrap">{t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>
-              <span aria-hidden className="text-[#6B7280]">|</span>
-              <span className="whitespace-nowrap font-inter">Static Export Production Ready</span>
+              <span className="whitespace-nowrap">{site.footer.note ?? t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>
             </p>
           </div>
         </div>

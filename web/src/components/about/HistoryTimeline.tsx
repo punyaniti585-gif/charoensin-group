@@ -10,8 +10,8 @@ import {
   useReducedMotion,
   useScroll,
 } from "framer-motion";
-import { aboutV2Data, historyTimelineData } from "@/data/about-data";
-import { useAboutCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { PRESENT_IMAGE, useAboutContent } from "@/lib/about-content";
 
 /* ==========================================================================
    History — sticky scroll timeline (พ.ศ. 2488 → ปัจจุบัน)
@@ -35,12 +35,6 @@ type Era = {
   description: string;
 };
 
-/** Same rows as the dictionary's timeline.steps (same filter, same order) */
-const ROWS = historyTimelineData.rows.filter(
-  (r) => r.type === "content" && /^\d+$/.test(r.yearNumber ?? "") && Number(r.yearNumber) >= aboutV2Data.timelineFrom,
-);
-
-const PRESENT_IMAGE = "/img/charoensin-group-entrance.webp";
 /** Scroll distance per era, in viewport heights */
 const STEP_VH = 60;
 /** Extra scroll after the last era before the pin releases */
@@ -55,8 +49,8 @@ function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: bool
     <div className="absolute inset-0 overflow-hidden bg-[#FAF8F3]">
       <div className="absolute inset-0 grid place-items-center">
         <div className="relative h-[64%] w-[76%]">
-          {/* -trim.webp: same logo with the square file padding cut off, so it really fills ~76% */}
-          <Image src={era.src.replace(/\.webp$/, "-trim.webp")} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
+          {/* -trim.webp: the built-in logos with the square file padding cut off, so they really fill ~76%; an uploaded logo is used as it is */}
+          <Image src={/^\/img\/about\/l-[^/]+\.webp$/.test(era.src) && !era.src.endsWith("-trim.webp") ? era.src.replace(/\.webp$/, "-trim.webp") : era.src} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
         </div>
       </div>
       <span className="absolute right-3 top-3 rounded-full bg-[#111e46] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
@@ -72,26 +66,21 @@ function Visual({ era, badge, eager = false }: { era: Era; badge: string; eager?
 }
 
 export default function HistoryTimeline() {
-  const { lang, copy } = useAboutCopy();
+  // Built-in timeline with the edits, additions and order saved in /admin/site-content
+  const about = useAboutContent();
+  const { lang, copy } = about;
   const { t } = useT();
   const reduce = useReducedMotion();
 
   const eras: Era[] = [
-    ...ROWS.map((r, i) => ({
-      id: r.id,
-      be: Number(r.yearNumber),
-      src: r.images[0] ?? r.logo ?? "",
-      isLogo: !!r.isLogo,
-      title: copy.timeline.steps[i]?.title ?? r.title ?? "",
-      description: copy.timeline.steps[i]?.description ?? r.description ?? "",
-    })),
+    ...about.eras,
     {
       id: "present",
       be: null,
-      src: PRESENT_IMAGE,
+      src: about.images.present ?? PRESENT_IMAGE,
       isLogo: false,
-      title: t("5 กลุ่มธุรกิจเจริญสินในวันนี้"),
-      description: t(
+      title: about.edit("timeline.present.title") ?? t("5 กลุ่มธุรกิจเจริญสินในวันนี้"),
+      description: about.edit("timeline.present.description") ?? t(
         "วันนี้กลุ่มบริษัทเจริญสินดำเนินธุรกิจครอบคลุม 5 กลุ่มหลัก ได้แก่ อสังหาริมทรัพย์ หนังและรองเท้า สิ่งทอ เคมีภัณฑ์ และธุรกิจอื่นๆ ในเครือ พร้อมเติบโตอย่างยั่งยืนด้วยนวัตกรรมและการบริหารจัดการยุคใหม่",
       ),
     },
@@ -130,7 +119,8 @@ export default function HistoryTimeline() {
     window.scrollTo({ top: m.start + i * m.step + 1, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const era = eras[active];
+  // The list can get shorter while the page is open (an edit arriving from the back office)
+  const era = eras[Math.min(active, n - 1)];
   const year = yearLabel(era.be);
   const pill = era.be === null ? year : `${copy.timeline.eraLabel} ${year}`;
   const dur = (s: number) => (reduce ? 0 : s);

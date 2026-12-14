@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Download, FileText, Loader2, Save, Search } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, Loader2, Save, Search } from "lucide-react";
+import { downloadCsv } from "@/lib/admin/csv";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { handlingSchema } from "@/lib/admin/schemas";
 import { APPLICATION_STATUSES, RESUME_BUCKET, formatDateTime, statusOf, type JobApplicationRow } from "@/lib/admin/types";
-import { useAdmin } from "./AdminShell";
+import { refreshBadges, useAdmin } from "./AdminShell";
 import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
 
 const applicationSchema = handlingSchema(
@@ -59,11 +60,42 @@ export default function ApplicationsPanel() {
   }, [data, position, status, query]);
 
   const open = data?.applications.find((a) => a.id === openId) ?? null;
-  const onSaved = (row: JobApplicationRow) => setData((d) => ({ ...d, applications: d.applications.map((a) => (a.id === row.id ? row : a)) }));
+  const onSaved = (row: JobApplicationRow) => {
+    setData((d) => ({ ...d, applications: d.applications.map((a) => (a.id === row.id ? row : a)) }));
+    refreshBadges();
+  };
+
+  /** Exactly the rows on screen: the current search and both filters */
+  const exportCsv = () =>
+    downloadCsv(
+      "job-applications",
+      ["เลขที่ใบสมัคร", "วันที่สมัคร", "สถานะ", "ชื่อ-นามสกุล", "อีเมล", "โทรศัพท์", "ตำแหน่ง", "บริษัท", "แนะนำตัว", "เรซูเม่", "บันทึกภายใน"],
+      rows.map((a) => [
+        a.application_no,
+        formatDateTime(a.created_at),
+        statusOf(APPLICATION_STATUSES, a.status).label,
+        a.full_name,
+        a.email,
+        { phone: a.phone },
+        a.position_title,
+        a.company,
+        a.message,
+        a.attachment_path ? "มีไฟล์แนบ" : "ไม่มี",
+        a.internal_note,
+      ]),
+    );
 
   return (
     <>
-      <PageHeader title="ใบสมัครงาน" description="ค้นหาและกรองใบสมัคร เปิดดูรายละเอียดและเรซูเม่ แล้วอัปเดตสถานะผู้สมัคร" />
+      <PageHeader
+        title="ใบสมัครงาน"
+        description="ค้นหาและกรองใบสมัคร เปิดดูรายละเอียดและเรซูเม่ แล้วอัปเดตสถานะผู้สมัคร"
+        actions={
+          <button type="button" className={btnGhost} onClick={exportCsv} disabled={rows.length === 0} title="ส่งออกเฉพาะรายการที่ตรงกับตัวกรองและคำค้นหาขณะนี้">
+            <FileSpreadsheet className="h-4 w-4" aria-hidden /> ส่งออก CSV{rows.length > 0 ? ` (${rows.length})` : ""}
+          </button>
+        }
+      />
       <Card className="mb-4 p-4">
         <div className="grid gap-3 md:grid-cols-[1fr_220px_180px]">
           <label className="relative block">

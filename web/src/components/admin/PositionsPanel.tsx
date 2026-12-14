@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { Loader2, Pencil, Plus, Save } from "lucide-react";
+import { Copy, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { fieldErrors, positionSchema } from "@/lib/admin/schemas";
 import { COMPANY_KEYS, formatDate, type CompanyKey, type JobPositionRow } from "@/lib/admin/types";
 import { useAdmin } from "./AdminShell";
-import { Badge, Card, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
 
 /* job_positions (003). The public site lists rows where published = true,
    ordered by sort_order. The table has one text per field (no separate
@@ -14,7 +14,7 @@ import { Badge, Card, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSke
 
 /** /admin/careers/positions */
 export default function PositionsPanel() {
-  const { userId } = useAdmin();
+  const { userId, isAdmin } = useAdmin();
   const toast = useToast();
   const load = useCallback(async () => {
     const { data, error } = await getSupabase().from("job_positions").select("*").order("sort_order", { ascending: true }).order("posted_at", { ascending: false });
@@ -24,6 +24,10 @@ export default function PositionsPanel() {
 
   const { data, error, loading, reload, setData } = useLoad(load);
   const [editing, setEditing] = useState<JobPositionRow | "new" | null>(null);
+  /** The position a new one is being copied from (opens the "add" form already filled in) */
+  const [copyOf, setCopyOf] = useState<JobPositionRow | null>(null);
+  const [deleting, setDeleting] = useState<JobPositionRow | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [toggling, setToggling] = useState<string | null>(null);
 
   const upsertLocal = (row: JobPositionRow) =>
@@ -41,6 +45,21 @@ export default function PositionsPanel() {
     if (err) return toast(false, errorText(err));
     upsertLocal(saved as JobPositionRow);
     toast(true, `${row.published ? "ปิดรับสมัคร" : "เปิดรับสมัคร"}ตำแหน่ง ${row.title} แล้ว`);
+  };
+
+
+  /** Row-level delete. `.select()` returns the deleted rows — none back means row level security refused it. */
+  const remove = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    const { data: gone, error: err } = await getSupabase().from("job_positions").delete().eq("id", deleting.id).select("id");
+    setDeleteBusy(false);
+    const target = deleting;
+    setDeleting(null);
+    if (err) return toast(false, errorText(err));
+    if (!gone || gone.length === 0) return toast(false, "ลบไม่สำเร็จ — เฉพาะผู้ดูแลระบบเท่านั้นที่ลบตำแหน่งงานได้ หรือรายการถูกลบไปแล้ว");
+    setData((list) => list.filter((r) => r.id !== target.id));
+    toast(true, `ลบตำแหน่ง ${target.title} แล้ว`);
   };
 
   return (
@@ -77,7 +96,7 @@ export default function PositionsPanel() {
                   <th className={tableCls.th}>สถานะ</th>
                   <th className={tableCls.th}>เปิด / ปิดรับสมัคร</th>
                   <th className={tableCls.th}>
-                    <span className="sr-only">แก้ไข</span>
+                    <span className="sr-only">จัดการ</span>
                   </th>
                 </tr>
               </thead>
@@ -113,9 +132,20 @@ export default function PositionsPanel() {
                       </button>
                     </td>
                     <td className={`${tableCls.td} text-right`}>
-                      <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(p)}>
-                        <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
-                      </button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setCopyOf(p)} title="สร้างตำแหน่งใหม่จากข้อมูลของตำแหน่งนี้">
+                          <Copy className="h-4 w-4" aria-hidden /> คัดลอก
+                        </button>
+                        <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(p)}>
+                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                        </button>
+                        {/* Deleting a position is admin-only in the database (policy "positions: admin delete") */}
+                        {isAdmin && (
+                          <button type="button" className={`${btnDanger} px-3 py-1.5 text-sm`} onClick={() => setDeleting(p)} aria-label={`ลบตำแหน่ง ${p.title}`}>
+                            <Trash2 className="h-4 w-4" aria-hidden /> ลบ
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -124,6 +154,28 @@ export default function PositionsPanel() {
           </div>
         )}
       </Card>
+
+      {copyOf && (
+        <PositionForm
+          key={`copy-${copyOf.id}`}
+          row={null}
+          seed={copyOf}
+          takenSlugs={(data ?? []).map((p) => p.slug)}
+          nextOrder={Math.max(0, ...(data ?? []).map((p) => p.sort_order)) + 10}
+          onClose={() => setCopyOf(null)}
+          onSaved={(row) => {
+            upsertLocal(row);
+            setCopyOf(null);
+            toast(true, `สร้างตำแหน่ง ${row.title} จากสำเนาแล้ว — สถานะเริ่มต้นคือปิดรับสมัคร`);
+          }}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog title="ลบตำแหน่งงานนี้ถาวร?" busy={deleteBusy} onConfirm={remove} onCancel={() => setDeleting(null)}>
+          ตำแหน่ง “{deleting.title}” จะถูกลบออกจากฐานข้อมูลและหน้าร่วมงานกับเรา กู้คืนไม่ได้ ใบสมัครที่ส่งเข้ามาแล้วยังอยู่ในหน้าใบสมัครงาน หากต้องการเพียงซ่อนชั่วคราว ให้ปิดรับสมัครแทน
+        </ConfirmDialog>
+      )}
 
       {editing && (
         <PositionForm
@@ -142,26 +194,53 @@ export default function PositionsPanel() {
   );
 }
 
-function PositionForm({ row, nextOrder, onClose, onSaved }: { row: JobPositionRow | null; nextOrder: number; onClose: () => void; onSaved: (row: JobPositionRow) => void }) {
+/** "sales-officer" → "sales-officer-copy", then "-copy-2", … (within the 80 characters a slug may have) */
+function copySlug(slug: string, taken: string[]): string {
+  const base = `${slug.replace(/-copy(-\d+)?$/, "").slice(0, 70)}-copy`;
+  for (let n = 1; n < 100; n++) {
+    const next = n === 1 ? base : `${base}-${n}`;
+    if (!taken.includes(next)) return next;
+  }
+  return base;
+}
+
+function PositionForm({
+  row,
+  seed,
+  takenSlugs = [],
+  nextOrder,
+  onClose,
+  onSaved,
+}: {
+  /** The position being edited; null = a new one */
+  row: JobPositionRow | null;
+  /** New position only: start from a copy of this one (closed, today's date, last in the order) */
+  seed?: JobPositionRow;
+  takenSlugs?: string[];
+  nextOrder: number;
+  onClose: () => void;
+  onSaved: (row: JobPositionRow) => void;
+}) {
+  const from = row ?? seed;
   const { userId } = useAdmin();
   const toast = useToast();
   const [f, setF] = useState({
-    slug: row?.slug ?? "",
-    title: row?.title ?? "",
-    company_key: (row?.company_key ?? "csh") as CompanyKey,
-    company_name: row?.company_name ?? "",
-    urgent: row?.urgent ?? false,
-    employment_type: row?.employment_type ?? "",
-    experience: row?.experience ?? "",
-    education: row?.education ?? "",
-    salary: row?.salary ?? "",
-    location: row?.location ?? "",
-    work_hours: row?.work_hours ?? "",
-    map_query: row?.map_query ?? "",
-    responsibilities: (row?.responsibilities ?? []).join("\n"),
-    qualifications: (row?.qualifications ?? []).join("\n"),
-    about: row?.about ?? "",
-    eservice_url: row?.eservice_url ?? "",
+    slug: row?.slug ?? (seed ? copySlug(seed.slug, takenSlugs) : ""),
+    title: row?.title ?? (seed ? `${seed.title} (สำเนา)`.slice(0, 200) : ""),
+    company_key: (from?.company_key ?? "csh") as CompanyKey,
+    company_name: from?.company_name ?? "",
+    urgent: from?.urgent ?? false,
+    employment_type: from?.employment_type ?? "",
+    experience: from?.experience ?? "",
+    education: from?.education ?? "",
+    salary: from?.salary ?? "",
+    location: from?.location ?? "",
+    work_hours: from?.work_hours ?? "",
+    map_query: from?.map_query ?? "",
+    responsibilities: (from?.responsibilities ?? []).join("\n"),
+    qualifications: (from?.qualifications ?? []).join("\n"),
+    about: from?.about ?? "",
+    eservice_url: from?.eservice_url ?? "",
     posted_at: row?.posted_at ?? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" }),
     sort_order: String(row?.sort_order ?? nextOrder),
     published: row?.published ?? false,
@@ -198,8 +277,8 @@ function PositionForm({ row, nextOrder, onClose, onSaved }: { row: JobPositionRo
 
   return (
     <Drawer
-      title={row ? "แก้ไขตำแหน่งงาน" : "เพิ่มตำแหน่งงาน"}
-      subtitle={row?.title}
+      title={row ? "แก้ไขตำแหน่งงาน" : seed ? "คัดลอกตำแหน่งงาน" : "เพิ่มตำแหน่งงาน"}
+      subtitle={row?.title ?? (seed ? `สำเนาจาก ${seed.title} — ตรวจชื่อและ Slug แล้วกดบันทึก` : undefined)}
       onClose={onClose}
       footer={
         <>

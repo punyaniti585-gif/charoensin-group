@@ -4,9 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Briefcase, CalendarDays, ExternalLink, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, Users, X } from "lucide-react";
+import { Briefcase, CalendarDays, ExternalLink, History, Images, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
-import { ROLE_LABEL, type AppRole } from "@/lib/admin/types";
+import { ROLE_LABEL, canAccess, isAppRole, isTopRole, type AdminArea, type AppRole } from "@/lib/admin/types";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "./ui";
 
 /* ==========================================================================
@@ -18,6 +18,9 @@ import { Spinner, ToastProvider, btnGhost, btnPrimary } from "./ui";
    request carries the user's own token and Postgres checks user_roles
    (is_staff / is_admin) before returning or changing a row. An account
    without a role gets no data even if it bypasses this component.
+   The same goes for the per-department menu below (hr / content / super
+   admin): hiding a menu and blocking its page is for a clear UI — the
+   restrictive policies of migration 009 are what stop the queries.
    ========================================================================== */
 
 type AuthState =
@@ -25,6 +28,7 @@ type AuthState =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "no-role"; email: string }
+  | { status: "suspended"; email: string }
   | { status: "error"; message: string }
   | { status: "ready"; userId: string; email: string; role: AppRole };
 
@@ -32,8 +36,10 @@ export interface AdminSession {
   userId: string;
   email: string;
   role: AppRole;
-  /** complaint_submissions and deletes are admin-only in the database */
+  /** Super admin: complaint_submissions, deletes, staff and the audit log are admin-only in the database */
   isAdmin: boolean;
+  /** May this role open that part of the back office? */
+  can: (area: AdminArea) => boolean;
 }
 
 const AdminContext = createContext<AdminSession | null>(null);
@@ -50,17 +56,25 @@ const LOGIN_PATH = "/admin/login/";
 const IDLE_MS = 30 * 60_000;
 const IDLE_FLAG = "csg-admin-idle";
 
-const NAV = [
+/** area: who may see the entry (none = every signed-in staff member) */
+const NAV: { href: string; label: string; icon: typeof Users; area?: AdminArea }[] = [
   { href: "/admin/", label: "ภาพรวม", icon: LayoutDashboard },
-  { href: "/admin/careers/", label: "ใบสมัครงาน", icon: Users },
-  { href: "/admin/careers/positions/", label: "ตำแหน่งงาน", icon: Briefcase },
-  { href: "/admin/calendar/", label: "ปฏิทินประกาศ", icon: CalendarDays },
-  { href: "/admin/news/", label: "ข่าวประชาสัมพันธ์", icon: Newspaper },
-  { href: "/admin/site-content/", label: "จัดการหน้าเว็บไซต์", icon: LayoutTemplate },
-  { href: "/admin/inbox/", label: "กล่องข้อความ", icon: Inbox },
+  { href: "/admin/careers/", label: "ใบสมัครงาน", icon: Users, area: "applications" },
+  { href: "/admin/careers/positions/", label: "ตำแหน่งงาน", icon: Briefcase, area: "positions" },
+  { href: "/admin/calendar/", label: "ปฏิทินประกาศ", icon: CalendarDays, area: "calendar" },
+  { href: "/admin/news/", label: "ข่าวประชาสัมพันธ์", icon: Newspaper, area: "news" },
+  { href: "/admin/site-content/", label: "จัดการหน้าเว็บไซต์", icon: LayoutTemplate, area: "site" },
+  { href: "/admin/media/", label: "คลังสื่อและเอกสาร", icon: Images, area: "media" },
+  { href: "/admin/inbox/", label: "กล่องข้อความ", icon: Inbox, area: "inbox" },
+  { href: "/admin/users/", label: "ผู้ดูแลระบบ", icon: ShieldCheck, area: "users" },
+  { href: "/admin/audit-logs/", label: "ประวัติการใช้งาน", icon: History, area: "audit" },
 ];
 
-const isRole = (v: unknown): v is AppRole => v === "admin" || v === "assistant";
+/** Tells the sidebar to count the "new" items again (after a status was saved) */
+const BADGE_EVENT = "csg-admin-badges";
+export const refreshBadges = () => window.dispatchEvent(new Event(BADGE_EVENT));
+const BADGE_REFRESH_MS = 60_000;
+
 const withSlash = (p: string) => (p.endsWith("/") ? p : `${p}/`);
 
 export default function AdminShell({ children }: { children: ReactNode }) {
@@ -84,11 +98,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         return;
       }
       // RLS: a user can read only their own row (policy "roles: read own or admin")
-      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
+      // "*" and not a column list: the "active" column only exists once migration 009 has been run
+      const { data, error } = await supabase.from("user_roles").select("*").eq("user_id", user.id).maybeSingle();
       if (!alive || current !== user.id) return;
       const email = user.email ?? "";
       if (error) setAuth({ status: "error", message: errorText(error) });
-      else if (!data || !isRole(data.role)) setAuth({ status: "no-role", email });
+      else if (!data || !isAppRole(data.role)) setAuth({ status: "no-role", email });
+      else if (data.active === false) setAuth({ status: "suspended", email });
       else setAuth({ status: "ready", userId: user.id, email, role: data.role });
     };
 
@@ -141,6 +157,38 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     };
   }, [signedIn, signOut]);
 
+  // Sidebar badges: how many items still have the status "new". Head-only count queries — no rows
+  // are downloaded, and row level security decides what each role may count (complaints: admin only).
+  const role = auth.status === "ready" ? auth.role : null;
+  const [badges, setBadges] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!signedIn) return;
+    let alive = true;
+    const supabase = getSupabase();
+    const countNew = async (table: "job_applications" | "contact_submissions" | "complaint_submissions") => {
+      const { count, error } = await supabase.from(table).select("id", { count: "exact", head: true }).eq("status", "new");
+      return error ? 0 : (count ?? 0);
+    };
+    const run = async () => {
+      if (!role) return;
+      const [applications, contacts, complaints] = await Promise.all([
+        canAccess(role, "applications") ? countNew("job_applications") : 0,
+        canAccess(role, "inbox") ? countNew("contact_submissions") : 0,
+        isTopRole(role) ? countNew("complaint_submissions") : 0,
+      ]);
+      if (alive) setBadges({ "/admin/careers/": applications, "/admin/inbox/": contacts + complaints });
+    };
+    run();
+    const timer = window.setInterval(() => document.visibilityState === "visible" && run(), BADGE_REFRESH_MS);
+    window.addEventListener(BADGE_EVENT, run);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener(BADGE_EVENT, run);
+    };
+    // pathname: count again whenever the user moves to another admin page
+  }, [signedIn, role, pathname]);
+
   if (auth.status === "unconfigured") {
     return (
       <Screen>
@@ -163,6 +211,21 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             </button>
             <button type="button" className={btnGhost} onClick={signOut}>
               ออกจากระบบ
+            </button>
+          </div>
+        </Notice>
+      </Screen>
+    );
+  }
+
+  if (auth.status === "suspended") {
+    return (
+      <Screen>
+        <Notice title="บัญชีนี้ถูกระงับการใช้งาน">
+          <strong className="break-all">{auth.email || "บัญชีนี้"}</strong> ถูกระงับสิทธิ์เข้าใช้ระบบหลังบ้านชั่วคราว กรุณาติดต่อผู้ดูแลระบบสูงสุด
+          <div className="mt-5 flex justify-center">
+            <button type="button" className={btnPrimary} onClick={signOut}>
+              <LogOut className="h-4 w-4" aria-hidden /> ออกจากระบบ
             </button>
           </div>
         </Notice>
@@ -199,9 +262,20 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const session: AdminSession = { userId: auth.userId, email: auth.email, role: auth.role, isAdmin: auth.role === "admin" };
+  const session: AdminSession = {
+    userId: auth.userId,
+    email: auth.email,
+    role: auth.role,
+    isAdmin: isTopRole(auth.role),
+    can: (area) => canAccess(auth.role, area),
+  };
+  const allowed = (area?: AdminArea) => !area || canAccess(auth.role, area);
+  const nav = NAV.filter((n) => allowed(n.area));
   // The longest matching href wins, so /admin/careers/positions/ does not also light up /admin/careers/
-  const activeHref = NAV.map((n) => n.href)
+  const matched = NAV.filter((n) => (n.href === "/admin/" ? pathname === n.href : pathname.startsWith(n.href))).sort((a, b) => b.href.length - a.href.length)[0];
+  // Route guard: a page of another department is not rendered at all (typing its address does not help)
+  const blocked = matched ? !allowed(matched.area) : false;
+  const activeHref = nav.map((n) => n.href)
     .filter((href) => (href === "/admin/" ? pathname === href : pathname.startsWith(href)))
     .sort((a, b) => b.length - a.length)[0];
 
@@ -237,8 +311,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             </div>
 
             <nav aria-label="เมนูระบบหลังบ้าน" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-              {NAV.map(({ href, label, icon: Icon }) => {
+              {nav.map(({ href, label, icon: Icon }) => {
                 const active = href === activeHref;
+                const pending = badges[href] ?? 0;
                 return (
                   <Link
                     key={href}
@@ -250,7 +325,15 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                     }`}
                   >
                     <Icon className={`h-5 w-5 ${active ? "text-[#D4AF37]" : "text-white/45"}`} aria-hidden />
-                    {label}
+                    <span className="min-w-0 flex-1">{label}</span>
+                    {pending > 0 && (
+                      <span
+                        aria-label={`รายการใหม่ ${pending} รายการ`}
+                        className="min-w-[22px] shrink-0 rounded-full bg-[#D4AF37] px-1.5 text-center font-sarabun text-[12px] font-bold leading-[22px] text-[#0F172A]"
+                      >
+                        {pending > 99 ? "99+" : pending}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -275,7 +358,22 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           </aside>
 
           <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
-            <div className="mx-auto w-full max-w-[1200px]">{children}</div>
+            <div className="mx-auto w-full max-w-[1200px]">
+              {blocked ? (
+                <div className="flex min-h-[60vh] items-center justify-center">
+                  <Notice title="บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้">
+                    หน้า “{matched?.label}” เปิดได้เฉพาะบทบาทที่เกี่ยวข้อง บัญชีของคุณเข้าใช้งานในฐานะ{ROLE_LABEL[auth.role]} หากจำเป็นต้องใช้งานกรุณาติดต่อผู้ดูแลระบบสูงสุด
+                    <div className="mt-5 flex justify-center">
+                      <Link href="/admin/" className={btnPrimary}>
+                        กลับหน้าภาพรวม
+                      </Link>
+                    </div>
+                  </Notice>
+                </div>
+              ) : (
+                children
+              )}
+            </div>
           </main>
         </div>
       </ToastProvider>

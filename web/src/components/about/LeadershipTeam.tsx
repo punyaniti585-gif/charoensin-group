@@ -3,13 +3,10 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import {
-  leadershipData,
-  LeaderPerson,
-  AdvisoryPerson,
-} from "@/data/about-data";
+import type { LeaderPerson, AdvisoryPerson } from "@/data/about-data";
 import { csgEase } from "@/components/ui/MotionWrapper";
-import { useAboutCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useAboutContent, type AboutPerson } from "@/lib/about-content";
 import { WRAP } from "./layout";
 import PopPortrait from "./PopPortrait";
 import { useMounted } from "@/lib/use-mounted";
@@ -150,22 +147,15 @@ export default function LeadershipTeam() {
     };
   }, [selectedPerson]);
 
-  const {
-    groupChairman,
-    viceChairmen,
-    executiveDirectors,
-    advisors,
-    advisorsDescription,
-  } = leadershipData;
-
-  const { copy } = useAboutCopy();
+  const about = useAboutContent();
   const { t } = useT();
-  const B = copy.board;
-  /** Translated name / role / bio, falling back to the Thai data */
-  const chairmanT = { ...groupChairman, ...B.chairman };
-  const viceT = viceChairmen.map((p, i) => ({ ...p, ...B.vice[i] }));
-  const directorsT = executiveDirectors.map((p, i) => ({ ...p, ...B.directors[i] }));
-  const advisorsT = advisors.map((p, i) => ({ ...p, ...B.advisors[i] }));
+  const B = about.copy.board;
+  /** Names, roles, biographies and photos: the built-in (translated) data with the edits from /admin/site-content */
+  const leader = (p: AboutPerson): LeaderPerson => ({ name: p.name, role: p.role, image: p.image, bio: p.about || undefined });
+  const chairmanT = leader(about.board.chairman);
+  const viceT = about.board.vice.map(leader);
+  const directorsT = about.board.directors.map(leader);
+  const advisorsT: AdvisoryPerson[] = about.board.advisors.map((p) => ({ name: p.name, role: p.role, image: p.image, desc: p.about || undefined }));
 
   return (
     <section
@@ -210,7 +200,7 @@ export default function LeadershipTeam() {
                 />
               )}
               <Crown className="relative w-3.5 h-3.5" />
-              <span className="relative">{B.boardLabel} ({1 + viceChairmen.length + executiveDirectors.length})</span>
+              <span className="relative">{B.boardLabel} ({1 + viceT.length + directorsT.length})</span>
             </button>
             <button
               type="button"
@@ -231,7 +221,7 @@ export default function LeadershipTeam() {
                 />
               )}
               <ShieldAlert className="relative w-3.5 h-3.5" />
-              <span className="relative">{B.advisorsLabel} ({advisors.length})</span>
+              <span className="relative">{B.advisorsLabel} ({advisorsT.length})</span>
             </button>
           </div>
         </motion.div>
@@ -294,7 +284,7 @@ export default function LeadershipTeam() {
                 DISTINGUISHED ADVISORS
               </span>
               <p className="text-xs sm:text-sm md:text-base font-sarabun text-[#5C564E] leading-relaxed">
-                {B.advisorsDescription || advisorsDescription}
+                {B.advisorsDescription}
               </p>
             </div>
 

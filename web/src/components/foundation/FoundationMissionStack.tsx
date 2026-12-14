@@ -4,13 +4,13 @@ import { useCallback, useState } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { foundationImpact } from "@/data/foundation-data";
-import { useFoundationCopy } from "@/i18n";
+import { useFoundationContent } from "@/lib/foundation-content";
 import FoundationTitle from "./FoundationTitle";
 import { useAutoPlay } from "./useAutoPlay";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
 
-const PILLARS = foundationImpact.pillars;
-const N = PILLARS.length;
+/** Four pillars — fixed by the layout of the stacked deck */
+const N = foundationImpact.pillars.length;
 
 /* Resting pose of a card by its depth behind the front card */
 const POSE = [
@@ -30,7 +30,9 @@ const FRAME = ["#ffffff", "#C8A96A", "#E6D9BF", "#E6D9BF"];
  * the list or the cards holds it, any manual step restarts the timer.
  */
 export default function FoundationMissionStack() {
-  const c = useFoundationCopy();
+  const f = useFoundationContent();
+  const c = f.copy;
+  const PILLARS = f.pillars;
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const advance = useCallback(() => setActive((a) => (a + 1) % N), []);

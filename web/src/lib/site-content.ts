@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
-import type { BusinessGroup, Company } from "@/data/businesses-data";
+import type { BusinessGroup, BusinessPageData, Company } from "@/data/businesses-data";
+import { businessCategories } from "@/data/asset-map";
 import { ventures, type Venture } from "@/data/ventures-data";
 import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib/live";
 
@@ -23,7 +24,7 @@ import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib
    the same pattern as the storage policy before a URL is built from them.
    ========================================================================== */
 
-export type SitePage = "home" | "businesses";
+export type SitePage = "home" | "businesses" | "about" | "foundation" | "downloads" | "global";
 
 interface Snapshot {
   /** `${page}:${key}:${lang}` → value */
@@ -32,7 +33,7 @@ interface Snapshot {
   media: Record<string, { path: string; mime: string | null }>;
 }
 
-const PATH_RE = /^(news|home|businesses|ventures)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)$/;
+const PATH_RE = /^(?:(news|home|businesses|ventures|about|foundation|global|library)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)|docs\/[a-z0-9][a-z0-9-]{0,99}\.pdf)$/;
 
 const isSnapshot = (v: unknown): v is Snapshot =>
   typeof v === "object" && v !== null && typeof (v as Snapshot).texts === "object" && (v as Snapshot).texts !== null && typeof (v as Snapshot).media === "object" && (v as Snapshot).media !== null;
@@ -40,7 +41,7 @@ const isSnapshot = (v: unknown): v is Snapshot =>
 async function loadSnapshot(): Promise<Snapshot | null> {
   const [texts, media] = await Promise.all([
     restGet<{ page: string; key: string; lang: string; value: string }>(
-      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses)&lang=in.(th,en)&limit=2000",
+      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global)&lang=in.(th,en)&limit=5000",
       "site_contents",
     ),
     restGet<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&limit=1000`, "site_media"),
@@ -66,7 +67,7 @@ export interface SiteContent {
   /** One specific language's edit */
   raw: (page: SitePage, key: string, lang: "th" | "en") => string | undefined;
   /** An uploaded picture or clip for this slot */
-  media: (slot: string) => { url: string; video: boolean } | undefined;
+  media: (slot: string) => { url: string; video: boolean; pdf: boolean } | undefined;
   lang: string;
 }
 
@@ -88,7 +89,7 @@ export function useSiteContent(): SiteContent {
       media: (slot) => {
         const m = snap ? own(snap.media, slot) : undefined;
         if (!m || typeof m.path !== "string" || !PATH_RE.test(m.path)) return undefined;
-        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path) };
+        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path), pdf: m.path.endsWith(".pdf") };
       },
     };
   }, [snap, lang]);
@@ -103,7 +104,35 @@ export const SLOT = {
   companyLogo: (id: string) => `businesses/company/${id}/logo`,
   companyCover: (id: string) => `businesses/company/${id}/cover`,
   ventureVideo: (id: string) => `ventures/${id}/video`,
+  companyGallery: (id: string, n: number) => `businesses/company/${id}/gallery/${n}`,
+  businessTile: (n: number) => `businesses/hero/tile/${n}`,
+  businessStat: (n: number) => `businesses/stat/${n}`,
 };
+
+/** A list typed one item per line in the back office (chips, strengths) */
+export const LINES_MAX = 8;
+export const linesOf = (value: string | undefined): string[] | undefined => {
+  const out = (value ?? "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, LINES_MAX);
+  return out.length > 0 ? out : undefined;
+};
+/** Extra photos a company page can show */
+export const GALLERY_SLOTS = 6;
+/** Figures typed one per line as "value | label" (e.g. "25 | โครงการ") */
+export const factsOf = (value: string | undefined): { value: string; label: string }[] | undefined => {
+  const out = (linesOf(value) ?? [])
+    .map((line) => {
+      const [v, ...rest] = line.split("|");
+      return { value: v.trim(), label: rest.join("|").trim() };
+    })
+    .filter((f) => f.value && f.label)
+    .slice(0, 4);
+  return out.length > 0 ? out : undefined;
+};
+const WEBSITE_RE = /^https:\/\/[^\s<>"']{4,500}$/;
 
 /** Label of the "founded" figure in businesses-data.ts */
 export const FOUNDED_LABEL = "ปีที่ก่อตั้ง";
@@ -115,11 +144,18 @@ function applyCompany(c: Company, site: SiteContent): Company {
   const nameThEdit = site.raw("businesses", k("name"), "th");
   const nameEnEdit = site.raw("businesses", k("name"), "en");
   const founded = site.shared("businesses", k("founded"));
+  const baseFacts = factsOf(site.text("businesses", k("facts"))) ?? c.facts;
+  const status = site.shared("businesses", k("status"));
+  const gallery = Array.from({ length: GALLERY_SLOTS }, (_, i) => {
+    const built = c.gallery?.[i];
+    const src = site.media(SLOT.companyGallery(c.id, i + 1))?.url ?? built?.src;
+    return src ? { src, alt: site.text("businesses", k(`gallery.${i + 1}.alt`)) ?? built?.alt ?? c.nameTh } : null;
+  }).filter((g): g is { src: string; alt: string } => g !== null);
   const facts = founded
-    ? c.facts?.some((f) => f.label === FOUNDED_LABEL)
-      ? c.facts.map((f) => (f.label === FOUNDED_LABEL ? { ...f, value: founded } : f))
-      : [{ value: founded, label: FOUNDED_LABEL }, ...(c.facts ?? [])]
-    : c.facts;
+    ? baseFacts?.some((f) => f.label === FOUNDED_LABEL)
+      ? baseFacts.map((f) => (f.label === FOUNDED_LABEL ? { ...f, value: founded } : f))
+      : [{ value: founded, label: FOUNDED_LABEL }, ...(baseFacts ?? [])]
+    : baseFacts;
   return {
     ...c,
     // English visitors read nameEn through name(); when only the English name was edited the Thai key must not win
@@ -127,9 +163,14 @@ function applyCompany(c: Company, site: SiteContent): Company {
     nameEn: nameEnEdit ?? c.nameEn,
     logo: site.media(SLOT.companyLogo(c.id))?.url ?? c.logo,
     image: site.media(SLOT.companyCover(c.id))?.url ?? c.image,
+    shortName: site.text("businesses", k("shortName")) ?? c.shortName,
     tagline: site.text("businesses", k("tagline")) ?? c.tagline,
     description: site.text("businesses", k("description")) ?? c.description,
+    strengths: linesOf(site.text("businesses", k("strengths"))) ?? c.strengths,
+    website: [site.shared("businesses", k("website"))].find((u) => u && WEBSITE_RE.test(u)) ?? c.website,
     facts,
+    gallery: gallery.length > 0 ? gallery : c.gallery,
+    status: status === "ready" || status === "pending" ? status : c.status,
   };
 }
 
@@ -141,6 +182,7 @@ function applyGroup(g: BusinessGroup, site: SiteContent): BusinessGroup {
     nameEn: site.raw("businesses", k("name"), "en") ?? g.nameEn,
     tagline: site.text("businesses", k("tagline")) ?? g.tagline,
     description: site.text("businesses", k("description")) ?? g.description,
+    highlights: linesOf(site.text("businesses", k("highlights"))) ?? g.highlights,
     image: site.media(SLOT.groupCover(g.id))?.url ?? g.image,
     companies: g.companies.map((c) => applyCompany(c, site)),
   };
@@ -152,6 +194,46 @@ export function useBusinessGroups(groups: BusinessGroup[]): BusinessGroup[] {
   return useMemo(() => groups.map((g) => applyGroup(g, site)), [groups, site]);
 }
 
+/** Hero, stats band and manifesto of /businesses with the back office's edits */
+export function useBusinessPage(data: BusinessPageData): Pick<BusinessPageData, "hero" | "stats" | "manifesto"> {
+  const site = useSiteContent();
+  return useMemo(() => {
+    const tx = (key: string, fallback: string) => site.text("businesses", key) ?? fallback;
+    return {
+      hero: {
+        ...data.hero,
+        eyebrow: tx("hero.eyebrow", data.hero.eyebrow),
+        title: tx("hero.title", data.hero.title),
+        subtitle: tx("hero.subtitle", data.hero.subtitle),
+        tiles: data.hero.tiles.map((t, i) => ({
+          ...t,
+          group: tx(`hero.tile.${i + 1}.group`, t.group),
+          label: tx(`hero.tile.${i + 1}.label`, t.label),
+          src: site.media(SLOT.businessTile(i + 1))?.url ?? t.src,
+        })),
+      },
+      stats: data.stats.map((s, i) => {
+        const n = Number(site.shared("businesses", `stat.${i + 1}.value`));
+        const suffix = site.shared("businesses", `stat.${i + 1}.suffix`);
+        return {
+          ...s,
+          title: tx(`stat.${i + 1}.title`, s.title),
+          value: Number.isFinite(n) && n > 0 ? n : s.value,
+          suffix: suffix ?? s.suffix,
+          unit: tx(`stat.${i + 1}.unit`, s.unit),
+          note: tx(`stat.${i + 1}.note`, s.note ?? "") || undefined,
+          image: site.media(SLOT.businessStat(i + 1))?.url ?? s.image,
+        };
+      }),
+      manifesto: {
+        lead: tx("manifesto.lead", data.manifesto.lead),
+        words: data.manifesto.words.map((w, i) => tx(`manifesto.word.${i + 1}`, w)),
+        body: tx("manifesto.body", data.manifesto.body),
+      },
+    };
+  }, [data, site]);
+}
+
 /** One company (and its group) with the edits applied — for /businesses/<slug>/ */
 export function useCompany(company: Company, group: BusinessGroup): { company: Company; group: BusinessGroup } {
   const site = useSiteContent();
@@ -159,6 +241,32 @@ export function useCompany(company: Company, group: BusinessGroup): { company: C
     const g = applyGroup(group, site);
     return { group: g, company: g.companies.find((c) => c.id === company.id) ?? applyCompany(company, site) };
   }, [company, group, site]);
+}
+
+/* ---------------- Menus (Navbar mega menu, mobile drawer, full-screen menu, affiliates panel) ---------------- */
+
+/** The menu's five groups and their companies, with the names and logos edited in the businesses tab */
+export function useMenuCategories() {
+  const site = useSiteContent();
+  return useMemo(
+    () =>
+      businessCategories.map((cat) => ({
+        ...cat,
+        titleTh: site.text("businesses", `group.${cat.key}.name`) ?? cat.titleTh,
+        titleEn: site.raw("businesses", `group.${cat.key}.name`, "en") ?? cat.titleEn,
+        companies: cat.companies.map((c) => {
+          const nameEn = site.raw("businesses", `company.${c.id}.name`, "en");
+          return {
+            ...c,
+            // English visitors read nameEn through the menu translator, so an English-only edit must win there
+            nameTh: site.lang === "th" ? (site.raw("businesses", `company.${c.id}.name`, "th") ?? c.nameTh) : site.lang === "en" && nameEn ? nameEn : c.nameTh,
+            nameEn: nameEn ?? c.nameEn,
+            logo: site.media(SLOT.companyLogo(c.id))?.url ?? c.logo,
+          };
+        }),
+      })),
+    [site],
+  );
 }
 
 /* ---------------- Presentation clips (home + /news) ---------------- */

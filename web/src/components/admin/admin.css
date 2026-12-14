@@ -10,3 +10,7 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-fade, .admin-slide, .admin-pop { animation: none; }
 }
+
+/* Sideways-scrolling rows (jump bar) without a visible scrollbar */
+.admin-no-scrollbar { scrollbar-width: none; }
+.admin-no-scrollbar::-webkit-scrollbar { display: none; }

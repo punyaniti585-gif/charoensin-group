@@ -2,7 +2,7 @@
 
 import { useCallback, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Inbox, ShieldAlert, UserPlus } from "lucide-react";
+import { ArrowRight, Briefcase, CalendarDays, Inbox, Newspaper, ShieldAlert, UserPlus } from "lucide-react";
 import { getSupabase } from "@/lib/admin/supabase";
 import {
   APPLICATION_STATUSES,
@@ -21,18 +21,23 @@ type RecentApplication = Pick<JobApplicationRow, "id" | "application_no" | "full
 type RecentContact = Pick<ContactRow, "id" | "ticket_no" | "full_name" | "subject" | "status" | "created_at">;
 
 interface Summary {
-  newApplications: number;
-  openPositions: number;
-  newContacts: number;
-  /** null = this role may not read complaints */
+  /** null = this role may not read that part (the query is not even sent) */
+  newApplications: number | null;
+  openPositions: number | null;
+  newContacts: number | null;
   newComplaints: number | null;
+  publishedNews: number | null;
+  publishedNotices: number | null;
   applications: RecentApplication[];
   contacts: RecentContact[];
 }
 
 /** /admin — summary numbers and latest activity. Counts are HEAD requests; RLS decides what the role may count. */
 export default function Dashboard() {
-  const { email, role, isAdmin } = useAdmin();
+  const { email, role, isAdmin, can } = useAdmin();
+  const hr = can("applications");
+  const inbox = can("inbox");
+  const content = can("news");
 
   const load = useCallback(async (): Promise<Summary> => {
     const supabase = getSupabase();
@@ -46,26 +51,38 @@ export default function Dashboard() {
       if (error) throw error;
       return (data ?? []) as T[];
     };
-    const [newApplications, openPositions, newContacts, newComplaints, applications, contacts] = await Promise.all([
-      count("job_applications", "status", "new"),
-      count("job_positions", "published", true),
-      count("contact_submissions", "status", "new"),
-      isAdmin ? count("complaint_submissions", "status", "new") : Promise.resolve(null),
-      latest<RecentApplication>("job_applications", "id, application_no, full_name, position_title, status, created_at"),
-      latest<RecentContact>("contact_submissions", "id, ticket_no, full_name, subject, status, created_at"),
+    const none = Promise.resolve(null);
+    const [newApplications, openPositions, newContacts, newComplaints, publishedNews, publishedNotices, applications, contacts] = await Promise.all([
+      hr ? count("job_applications", "status", "new") : none,
+      hr ? count("job_positions", "published", true) : none,
+      inbox ? count("contact_submissions", "status", "new") : none,
+      isAdmin ? count("complaint_submissions", "status", "new") : none,
+      content ? count("news_articles", "published", true) : none,
+      content ? count("calendar_announcements", "published", true) : none,
+      hr ? latest<RecentApplication>("job_applications", "id, application_no, full_name, position_title, status, created_at") : Promise.resolve([]),
+      inbox ? latest<RecentContact>("contact_submissions", "id, ticket_no, full_name, subject, status, created_at") : Promise.resolve([]),
     ]);
-    return { newApplications, openPositions, newContacts, newComplaints, applications, contacts };
-  }, [isAdmin]);
+    return { newApplications, openPositions, newContacts, newComplaints, publishedNews, publishedNotices, applications, contacts };
+  }, [hr, inbox, content, isAdmin]);
 
   const { data, error, loading, reload } = useLoad(load);
 
+  // Each role sees the numbers of its own department only
   const stats = [
-    { label: "ผู้สมัครใหม่", value: data?.newApplications, hint: "ใบสมัครที่ยังไม่ได้ดำเนินการ", href: "/admin/careers/", icon: UserPlus },
-    { label: "ตำแหน่งที่เปิดรับ", value: data?.openPositions, hint: "แสดงอยู่บนหน้าร่วมงานกับเรา", href: "/admin/careers/positions/", icon: Briefcase },
-    { label: "ข้อความที่ยังไม่ได้อ่าน", value: data?.newContacts, hint: "ข้อความติดต่อทั่วไปสถานะ “ใหม่”", href: "/admin/inbox/", icon: Inbox },
-    ...(isAdmin
-      ? [{ label: "เรื่องร้องเรียนใหม่", value: data?.newComplaints ?? undefined, hint: "เห็นเฉพาะผู้ดูแลระบบ", href: "/admin/inbox/?tab=complaints", icon: ShieldAlert }]
+    ...(hr
+      ? [
+          { label: "ผู้สมัครใหม่", value: data?.newApplications, hint: "ใบสมัครที่ยังไม่ได้ดำเนินการ", href: "/admin/careers/", icon: UserPlus },
+          { label: "ตำแหน่งที่เปิดรับ", value: data?.openPositions, hint: "แสดงอยู่บนหน้าร่วมงานกับเรา", href: "/admin/careers/positions/", icon: Briefcase },
+        ]
       : []),
+    ...(content
+      ? [
+          { label: "ข่าวที่เผยแพร่", value: data?.publishedNews, hint: "แสดงอยู่บนหน้าข่าวสารและกิจกรรม", href: "/admin/news/", icon: Newspaper },
+          { label: "ประกาศบนปฏิทิน", value: data?.publishedNotices, hint: "ประกาศที่เผยแพร่อยู่", href: "/admin/calendar/", icon: CalendarDays },
+        ]
+      : []),
+    ...(inbox ? [{ label: "ข้อความที่ยังไม่ได้อ่าน", value: data?.newContacts, hint: "ข้อความติดต่อทั่วไปสถานะ “ใหม่”", href: "/admin/inbox/", icon: Inbox }] : []),
+    ...(isAdmin ? [{ label: "เรื่องร้องเรียนใหม่", value: data?.newComplaints, hint: "เห็นเฉพาะผู้ดูแลระบบสูงสุด", href: "/admin/inbox/?tab=complaints", icon: ShieldAlert }] : []),
   ];
 
   return (
@@ -78,7 +95,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className={`grid gap-4 sm:grid-cols-2 ${isAdmin ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
+      <div className={`grid gap-4 sm:grid-cols-2 ${stats.length >= 4 ? "xl:grid-cols-3 2xl:grid-cols-4" : stats.length === 3 ? "xl:grid-cols-3" : ""}`}>
         {stats.map(({ label, value, hint, href, icon: Icon }) => (
           <Link key={label} href={href} className="group rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]">
             <Card className="h-full p-5 transition duration-200 group-hover:-translate-y-0.5 group-hover:border-[#D4AF37]/70 group-hover:shadow-lg">
@@ -100,7 +117,8 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className={`mt-6 grid gap-6 ${hr && inbox ? "xl:grid-cols-2" : ""}`}>
+        {hr && (
         <Recent title="ใบสมัครล่าสุด" href="/admin/careers/" loading={loading} empty={!data || data.applications.length === 0} emptyTitle="ยังไม่มีใบสมัคร">
           {data?.applications.map((r) => {
             const s = statusOf(APPLICATION_STATUSES, r.status);
@@ -111,6 +129,8 @@ export default function Dashboard() {
             );
           })}
         </Recent>
+        )}
+        {inbox && (
         <Recent title="ข้อความล่าสุด" href="/admin/inbox/" loading={loading} empty={!data || data.contacts.length === 0} emptyTitle="ยังไม่มีข้อความ">
           {data?.contacts.map((r) => {
             const s = statusOf(SUBMISSION_STATUSES, r.status);
@@ -121,6 +141,7 @@ export default function Dashboard() {
             );
           })}
         </Recent>
+        )}
       </div>
     </>
   );

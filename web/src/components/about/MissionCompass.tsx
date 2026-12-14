@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { useAboutCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useAboutContent } from "@/lib/about-content";
 import "./mission-compass.css";
 
 /* ==========================================================================
@@ -81,7 +82,7 @@ const HUB_POINTS = Array.from({ length: 4 }, (_, i) => {
 const CARDINALS: [string, number][] = [["E", 90], ["S", 180], ["W", 270]];
 
 export default function MissionCompass() {
-  const { copy } = useAboutCopy();
+  const { copy } = useAboutContent();
   const { t, tf } = useT();
   const items = copy.mission.items;
 
@@ -409,7 +410,7 @@ export default function MissionCompass() {
     <section ref={sectionRef} id="mission" className="csg-mission" aria-labelledby="vw-m-title">
       <div ref={stageRef} className="vw-m-stage vw-card">
         <div ref={headRef} className="vw-m-head">
-          <div className="vw-eyebrow"><i /><span>Mission</span><i className="vw-eyebrow-end" /></div>
+          <div className="vw-eyebrow"><i /><span>{copy.mission.kicker}</span><i className="vw-eyebrow-end" /></div>
           <h2 className="vw-m-title" id="vw-m-title">{copy.mission.title}</h2>
           <div className="vw-m-count" aria-hidden="true">
             <span ref={dirRef}>{tf("ทิศ {d}", { d: "N" })}</span>

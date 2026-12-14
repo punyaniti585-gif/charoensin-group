@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import type { BusinessGroup } from "@/data/businesses-data";
 import { luxEase } from "./motion";
+import { useSiteContent } from "@/lib/site-content";
 
 /**
  * Group index: 5 large rows. Hover/focus a row to preview that group's
@@ -15,6 +16,8 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const current = groups[active];
+  // Heading edited in /admin/site-content (page 'businesses')
+  const site = useSiteContent();
 
   return (
     <section
@@ -25,10 +28,10 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8 lg:mb-12">
           <div>
             <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold">
-              Business Groups
+              {site.text("businesses", "index.eyebrow") ?? "Business Groups"}
             </span>
             <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit tracking-tight text-[#1F1F1F]">
-              กลุ่มธุรกิจในเครือ
+              {site.text("businesses", "index.title") ?? "กลุ่มธุรกิจในเครือ"}
             </h2>
           </div>
           <p className="font-sarabun text-sm text-[#6B5A3A] max-w-xs sm:text-right">

@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import FootprintMap from "./FootprintMap";
-import { useHomeCopy } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import GrowthTimeline from "./GrowthTimeline";
 import { Reveal, VIEWPORT, fadeUp } from "./motion";
 
@@ -14,7 +14,7 @@ import { Reveal, VIEWPORT, fadeUp } from "./motion";
  * that draws across as it scrolls into view. Transform/opacity only.
  */
 export default function GlobalSection() {
-  const globalCopy = useHomeCopy().global;
+  const globalCopy = useHomeContent().global;
   return (
     <section aria-labelledby="global-title" className="relative bg-white py-8 lg:py-10">
       <div className="home-shell">

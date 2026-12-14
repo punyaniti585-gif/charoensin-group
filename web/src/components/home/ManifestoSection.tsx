@@ -7,7 +7,8 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-mot
 import { ChevronRight } from "lucide-react";
 import { manifesto, manifestoStats as builtInSlides } from "@/data/home-data";
 import { SLOT, useSiteContent } from "@/lib/site-content";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import { CountUp, Reveal, fadeUp, luxEase } from "./motion";
 
 const CYCLE_S = 3.2;
@@ -31,7 +32,7 @@ const CYCLE_S = 3.2;
  */
 export default function ManifestoSection() {
   const reduce = useReducedMotion();
-  const base = useHomeCopy().manifesto;
+  const base = useHomeContent().manifesto;
   const { t: tr } = useT();
   // Edits from /admin/site-content (page 'home') laid over the built-in copy and photos
   const site = useSiteContent();

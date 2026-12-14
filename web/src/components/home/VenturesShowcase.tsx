@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } f
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import type { VentureVideo } from "@/data/ventures-data";
 import { useVentures } from "@/lib/site-content";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import { SectionHeading, luxEase } from "./motion";
 import VideoModal from "./VideoModal";
 
@@ -40,7 +41,7 @@ const swapV: Variants = {
  * 0.06s stagger. transform + opacity only.
  */
 export default function VenturesShowcase() {
-  const venturesCopy = useHomeCopy().ventures;
+  const venturesCopy = useHomeContent().ventures;
   // Built-in ventures, with presentation clips uploaded in /admin/site-content
   const ventures = useVentures();
   const count = ventures.length;
