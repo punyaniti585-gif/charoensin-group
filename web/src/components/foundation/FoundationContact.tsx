@@ -20,7 +20,7 @@ export default function FoundationContact() {
   const facebook = useGlobalContent().social.facebook;
 
   return (
-    <section id="contact" aria-labelledby="foundation-contact-title" className="relative isolate overflow-hidden bg-[#1E3A8A] py-20 sm:py-28 lg:py-32 text-white">
+    <section id="contact" aria-labelledby="foundation-contact-title" className="relative isolate overflow-hidden bg-[#17295e] py-20 sm:py-28 lg:py-32 text-white">
       <RatchaphruekDecor />
 
       <Reveal className="home-shell flex flex-col items-center text-center">
@@ -75,7 +75,7 @@ function Magnetic({ href, primary = false, children }: { href: string; primary?:
         my.set(0);
       }}
       className={`group inline-flex items-center gap-2 rounded-full px-8 py-4 font-kanit text-base transition-colors ${
-        primary ? "bg-[#C8A96A] text-[#1E3A8A] hover:bg-[#d8bd85]" : "border border-white/25 text-white hover:border-[#C8A96A] hover:text-[#C8A96A]"
+        primary ? "bg-[#C8A96A] text-[#17295e] hover:bg-[#d8bd85]" : "border border-white/25 text-white hover:border-[#C8A96A] hover:text-[#C8A96A]"
       }`}
     >
       {children}

@@ -83,10 +83,10 @@ export default function ContactForm() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
         <div className="min-w-0">
           <Eyebrow>{c.eyebrow}</Eyebrow>
-          <h2 id="contact-form-title" className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-tight text-[#1E3A8A]">
+          <h2 id="contact-form-title" className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-tight text-[#17295e]">
             {c.title}
           </h2>
-          <p className="mt-2 font-sarabun text-sm leading-relaxed text-[#1E3A8A]/65">{c.lead}</p>
+          <p className="mt-2 font-sarabun text-sm leading-relaxed text-[#17295e]/65">{c.lead}</p>
 
           {ticket ? (
             <div
@@ -96,9 +96,9 @@ export default function ContactForm() {
               className="mt-7 rounded-2xl border border-[#C8A96A]/50 bg-[#FDFBF6] p-6 text-center focus:outline-none sm:p-8"
             >
               <CheckCircle2 aria-hidden className="mx-auto h-9 w-9 text-[#2E7D4F]" />
-              <h3 className="mt-3 font-kanit text-xl text-[#1E3A8A]">{c.successTitle}</h3>
-              <p className="mt-1 font-sarabun text-sm text-[#1E3A8A]/70">{c.successBody}</p>
-              <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#1E3A8A]">{ticket}</p>
+              <h3 className="mt-3 font-kanit text-xl text-[#17295e]">{c.successTitle}</h3>
+              <p className="mt-1 font-sarabun text-sm text-[#17295e]/70">{c.successBody}</p>
+              <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#17295e]">{ticket}</p>
               <button type="button" onClick={() => setTicket(null)} className={`${ghostButton} mt-6`}>
                 {c.again}
               </button>
@@ -108,13 +108,13 @@ export default function ContactForm() {
               <Honeypot value={honeypot} onChange={setHoneypot} />
 
               {!submissionsConfigured && (
-                <p className="rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-sm text-[#1E3A8A]/80 sm:col-span-2">
+                <p className="rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-sm text-[#17295e]/80 sm:col-span-2">
                   {copy.errors.notConfigured}{" "}
-                  <a href={`mailto:${contactChannels.email}`} className="font-medium text-[#1E3A8A] underline underline-offset-2">
+                  <a href={`mailto:${contactChannels.email}`} className="font-medium text-[#17295e] underline underline-offset-2">
                     {contactChannels.email}
                   </a>{" "}
                   ·{" "}
-                  <a href={telHref(contactChannels.phone)} className="font-medium text-[#1E3A8A] underline underline-offset-2">
+                  <a href={telHref(contactChannels.phone)} className="font-medium text-[#17295e] underline underline-offset-2">
                     {contactChannels.phone}
                   </a>
                 </p>
@@ -203,7 +203,7 @@ export default function ContactForm() {
               </Field>
 
               <div className="sm:col-span-2">
-                <label className="flex items-start gap-3 font-sarabun text-sm text-[#1E3A8A]/80">
+                <label className="flex items-start gap-3 font-sarabun text-sm text-[#17295e]/80">
                   <input
                     id="contact-consent"
                     type="checkbox"
@@ -212,7 +212,7 @@ export default function ContactForm() {
                     aria-describedby={errors.consent ? "contact-consent-error" : undefined}
                     checked={values.consent}
                     onChange={(e) => set("consent", e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#1E3A8A]/30 accent-[#1E3A8A]"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#17295e]/30 accent-[#17295e]"
                   />
                   <span>
                     {c.consent} <span className="text-[#B4232A]" aria-hidden>*</span>
@@ -240,10 +240,10 @@ export default function ContactForm() {
 
         <aside aria-labelledby="contact-trust-title" className="self-start rounded-2xl border border-[#C8A96A]/35 bg-[#FDFBF6] p-6 sm:p-7">
           <span aria-hidden className="block h-px w-10 bg-[#C8A96A]" />
-          <h2 id="contact-trust-title" className="mt-4 font-kanit text-xl text-[#1E3A8A]">
+          <h2 id="contact-trust-title" className="mt-4 font-kanit text-xl text-[#17295e]">
             {trust.title}
           </h2>
-          <ul className="mt-5 divide-y divide-[#1E3A8A]/10">
+          <ul className="mt-5 divide-y divide-[#17295e]/10">
             {trust.items.map((item, i) => {
               const Icon = TRUST_ICONS[i] ?? ShieldCheck;
               return (
@@ -252,8 +252,8 @@ export default function ContactForm() {
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <div>
-                    <h3 className="font-kanit text-base text-[#1E3A8A]">{item.title}</h3>
-                    <p className="mt-0.5 font-sarabun text-sm leading-relaxed text-[#1E3A8A]/65">{item.body}</p>
+                    <h3 className="font-kanit text-base text-[#17295e]">{item.title}</h3>
+                    <p className="mt-0.5 font-sarabun text-sm leading-relaxed text-[#17295e]/65">{item.body}</p>
                   </div>
                 </li>
               );

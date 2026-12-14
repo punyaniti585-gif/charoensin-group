@@ -48,7 +48,7 @@ export default function FoundationTitle({
       </p>
       <h2
         id={id}
-        className={`mt-5 font-kanit font-light leading-[1.1] tracking-tight text-[clamp(2.2rem,4.6vw,4rem)] ${dark ? "text-[#FAF8F3]" : "text-[#1E3A8A]"}`}
+        className={`mt-5 font-kanit font-light leading-[1.1] tracking-tight text-[clamp(2.2rem,4.6vw,4rem)] ${dark ? "text-[#FAF8F3]" : "text-[#17295e]"}`}
       >
         <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
           <motion.span className="inline-block" variants={rise(0.1)}>

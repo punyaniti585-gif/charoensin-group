@@ -89,7 +89,7 @@ export function SectionHeading({
             {eyebrow}
           </p>
         </FadeItem>
-        <h2 id={id} className="mt-2 font-kanit text-2xl font-normal text-[#1E3A8A] sm:text-3xl lg:text-[2.1rem]">
+        <h2 id={id} className="mt-2 font-kanit text-2xl font-normal text-[#17295e] sm:text-3xl lg:text-[2.1rem]">
           <MaskLine>{title}</MaskLine>
         </h2>
         {lead && (

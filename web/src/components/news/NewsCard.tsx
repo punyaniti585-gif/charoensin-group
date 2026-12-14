@@ -39,12 +39,12 @@ export default function NewsCard({
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 font-kanit text-[12px] ${press ? "bg-white text-[#1E3A8A] shadow-sm" : "border border-[#D4AF37]/40 bg-[#FAF3E3]/95 text-[#6B5A3A]"}`}>
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 font-kanit text-[12px] ${press ? "bg-white text-[#17295e] shadow-sm" : "border border-[#D4AF37]/40 bg-[#FAF3E3]/95 text-[#6B5A3A]"}`}>
           {t(item.category)}
         </span>
         <span
           aria-hidden
-          className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-white/95 text-[#1E3A8A] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100"
+          className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-white/95 text-[#17295e] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100"
         >
           <ArrowUpRight className="h-4 w-4" />
         </span>
@@ -53,7 +53,7 @@ export default function NewsCard({
         <time dateTime={item.date} className="font-sarabun text-xs text-[#a28757]">
           {date(item.date)}
         </time>
-        <h3 className="mt-1.5 font-kanit text-lg font-normal leading-snug text-[#1E3A8A] line-clamp-2 transition-colors group-hover:text-[#6B5A3A]">
+        <h3 className="mt-1.5 font-kanit text-lg font-normal leading-snug text-[#17295e] line-clamp-2 transition-colors group-hover:text-[#6B5A3A]">
           {t(item.title)}
         </h3>
         {!press && <p className="mt-1.5 font-sarabun text-sm leading-relaxed text-[#14171F]/60 line-clamp-2">{t(item.excerpt)}</p>}

@@ -94,7 +94,7 @@ export default function ManifestoSection() {
                 el.style.setProperty("--x", `${e.clientX - r.left}px`);
                 el.style.setProperty("--y", `${e.clientY - r.top}px`);
               }}
-              className="group relative mx-auto aspect-[4/3] w-full lg:flex-1 lg:max-w-[min(100%,calc((100svh-13rem)*4/3))] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#1E3A8A] shadow-lg"
+              className="group relative mx-auto aspect-[4/3] w-full lg:flex-1 lg:max-w-[min(100%,calc((100svh-13rem)*4/3))] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#17295e] shadow-lg"
             >
               {/* Photo swap: the new photo wipes in from the right (clip-path)
                   while settling 1.05 → 1; the old one holds underneath until
@@ -111,7 +111,7 @@ export default function ManifestoSection() {
                   <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" style={{ objectPosition: s.position }} />
                 </motion.div>
               </AnimatePresence>
-              <div aria-hidden className="absolute inset-0 z-[1] bg-gradient-to-t from-[#1E3A8A]/85 via-[#1E3A8A]/25 to-transparent" />
+              <div aria-hidden className="absolute inset-0 z-[1] bg-gradient-to-t from-[#17295e]/85 via-[#17295e]/25 to-transparent" />
               {/* Pointer glare (hover devices) — soft gold light at --x/--y */}
               <div
                 aria-hidden

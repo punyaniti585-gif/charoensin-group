@@ -59,13 +59,13 @@ export default function ZoomControl() {
 
   // Fixed px sizes on purpose: the control itself must not grow with the zoom
   const btn =
-    "grid h-8 min-w-8 place-items-center rounded-full text-[#1E3A8A] transition-colors hover:bg-[#1E3A8A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#1E3A8A]";
+    "grid h-8 min-w-8 place-items-center rounded-full text-[#17295e] transition-colors hover:bg-[#17295e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#17295e]";
 
   return (
     <div
       role="group"
       aria-label={t("ปรับขนาดการแสดงผล")}
-      className="fixed bottom-24 right-3 z-[45] flex flex-col items-center gap-0.5 rounded-full border border-[#C8A96A]/70 bg-[#FAF8F3]/95 p-1 shadow-[0_8px_22px_-10px_rgba(30,58,138,0.5)] backdrop-blur-sm sm:right-4 lg:bottom-6"
+      className="fixed bottom-24 right-3 z-[45] flex flex-col items-center gap-0.5 rounded-full border border-[#C8A96A]/70 bg-[#FAF8F3]/95 p-1 shadow-[0_8px_22px_-10px_rgba(23,41,94,0.5)] backdrop-blur-sm sm:right-4 lg:bottom-6"
     >
       <button type="button" className={btn} onClick={() => change(level + STEP)} disabled={level >= MAX} aria-label={t("ขยายขนาดหน้าจอ")} title={t("ขยายขนาดหน้าจอ")}>
         <Plus className="h-4 w-4" aria-hidden />

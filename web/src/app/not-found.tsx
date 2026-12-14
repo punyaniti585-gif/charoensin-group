@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#1E3A8A] selection:bg-[#C8A96A]/25">
+    <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#17295e] selection:bg-[#C8A96A]/25">
       <Navbar />
       <main className="flex flex-1 flex-col">
         <NotFoundContent />

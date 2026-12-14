@@ -173,10 +173,10 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
             exit={hidden}
             transition={{ duration: reduce ? 0.2 : 0.5, ease: EASE }}
           >
-            <header className="flex items-start justify-between gap-4 border-b border-[#1E3A8A]/10 px-5 py-4 sm:px-7 sm:py-5">
+            <header className="flex items-start justify-between gap-4 border-b border-[#17295e]/10 px-5 py-4 sm:px-7 sm:py-5">
               <div className="min-w-0">
                 <p className="font-inter text-[11px] font-medium uppercase tracking-[0.24em] text-[#9A7B3C]">Application</p>
-                <h2 id="apply-title" className="mt-1 font-kanit text-xl leading-snug text-[#1E3A8A]">
+                <h2 id="apply-title" className="mt-1 font-kanit text-xl leading-snug text-[#17295e]">
                   {t("แบบฟอร์มสมัครงาน")}
                 </h2>
               </div>
@@ -184,7 +184,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                 type="button"
                 onClick={close}
                 aria-label={t("ปิดแบบฟอร์ม")}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#1E3A8A]/15 text-[#1E3A8A] transition-colors hover:bg-[#F1E9D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#17295e]/15 text-[#17295e] transition-colors hover:bg-[#F1E9D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
               >
                 <X aria-hidden className="h-5 w-5" />
               </button>
@@ -200,9 +200,9 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                   className="rounded-2xl border border-[#C8A96A]/50 bg-[#FDFBF6] p-6 text-center sm:p-8"
                 >
                   <CheckCircle2 aria-hidden className="mx-auto h-10 w-10 text-[#2E7D4F]" />
-                  <h3 className="mt-3 font-kanit text-xl text-[#1E3A8A]">{t("ส่งใบสมัครเรียบร้อยแล้ว")}</h3>
-                  <p className="mt-1 font-sarabun text-sm text-[#1E3A8A]/70">{t("กรุณาเก็บเลขที่ใบสมัครไว้สำหรับติดตามผล")}</p>
-                  <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#1E3A8A]">{applicationNo}</p>
+                  <h3 className="mt-3 font-kanit text-xl text-[#17295e]">{t("ส่งใบสมัครเรียบร้อยแล้ว")}</h3>
+                  <p className="mt-1 font-sarabun text-sm text-[#17295e]/70">{t("กรุณาเก็บเลขที่ใบสมัครไว้สำหรับติดตามผล")}</p>
+                  <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#17295e]">{applicationNo}</p>
                   <button type="button" onClick={close} className={`${ghostButton} mt-6`}>
                     {t("ปิดหน้าต่าง")}
                   </button>
@@ -212,7 +212,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                   <Honeypot value={honeypot} onChange={setHoneypot} />
 
                   {!careersConfigured && (
-                    <p className="rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-sm text-[#1E3A8A]/80">
+                    <p className="rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-sm text-[#17295e]/80">
                       {t(APPLY_ERRORS.notConfigured)}
                       {job.eserviceUrl && (
                         <>
@@ -221,7 +221,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                             href={job.eserviceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#1E3A8A] underline underline-offset-2"
+                            className="inline-flex items-center gap-1 font-medium text-[#17295e] underline underline-offset-2"
                           >
                             {t("เปิดระบบ E-Service")}
                             <ExternalLink aria-hidden className="h-3.5 w-3.5" />
@@ -240,7 +240,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                         tabIndex={-1}
                         aria-readonly="true"
                         value={`${t(job.title)} — ${t(job.companyName)}`}
-                        className={`${inputClass} cursor-not-allowed bg-[#F6F2E8] pr-11 text-[#1E3A8A]/80`}
+                        className={`${inputClass} cursor-not-allowed bg-[#F6F2E8] pr-11 text-[#17295e]/80`}
                       />
                       <Lock aria-hidden className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A28757]" />
                     </div>
@@ -332,14 +332,14 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                       >
                         <FileText aria-hidden className="h-5 w-5 shrink-0 text-[#A28757]" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-sarabun text-[15px] text-[#1E3A8A]">{resume.name}</span>
-                          <span className="block font-sarabun text-xs text-[#1E3A8A]/55">{fileSize(resume.size)}</span>
+                          <span className="block truncate font-sarabun text-[15px] text-[#17295e]">{resume.name}</span>
+                          <span className="block font-sarabun text-xs text-[#17295e]/55">{fileSize(resume.size)}</span>
                         </span>
                         <button
                           type="button"
                           onClick={clearFile}
                           aria-label={t("ลบไฟล์แนบ")}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#1E3A8A]/60 hover:bg-[#F1E9D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#17295e]/60 hover:bg-[#F1E9D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                         >
                           <X aria-hidden className="h-4 w-4" />
                         </button>
@@ -347,7 +347,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                     ) : (
                       <label
                         htmlFor="apply-resume"
-                        className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#C8A96A] bg-[#FDFBF6] px-4 py-5 font-kanit text-[15px] text-[#1E3A8A] transition-colors hover:bg-[#FAF3E3] peer-focus-visible:ring-2 peer-focus-visible:ring-[#C8A96A]"
+                        className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#C8A96A] bg-[#FDFBF6] px-4 py-5 font-kanit text-[15px] text-[#17295e] transition-colors hover:bg-[#FAF3E3] peer-focus-visible:ring-2 peer-focus-visible:ring-[#C8A96A]"
                       >
                         <Paperclip aria-hidden className="h-4 w-4 text-[#A28757]" />
                         {t("เลือกไฟล์")}
@@ -356,7 +356,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                   </Field>
 
                   <div>
-                    <label className="flex items-start gap-3 font-sarabun text-sm text-[#1E3A8A]/80">
+                    <label className="flex items-start gap-3 font-sarabun text-sm text-[#17295e]/80">
                       <input
                         id="apply-consent"
                         type="checkbox"
@@ -365,7 +365,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                         aria-describedby={errors.consent ? "apply-consent-error" : undefined}
                         checked={values.consent}
                         onChange={(e) => set("consent", e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#1E3A8A]/30 accent-[#1E3A8A]"
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#17295e]/30 accent-[#17295e]"
                       />
                       <span>
                         {t("ข้าพเจ้ายินยอมให้กลุ่มบริษัทเจริญสินเก็บและใช้ข้อมูลนี้เพื่อการพิจารณารับสมัครงาน")}{" "}
@@ -392,13 +392,13 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                   </div>
 
                   {job.eserviceUrl && (
-                    <p className="border-t border-[#1E3A8A]/10 pt-4 font-sarabun text-xs text-[#1E3A8A]/55">
+                    <p className="border-t border-[#17295e]/10 pt-4 font-sarabun text-xs text-[#17295e]/55">
                       {t("หรือสมัครผ่านระบบ E-Service ของฝ่ายทรัพยากรบุคคล")}{" "}
                       <a
                         href={job.eserviceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#1E3A8A] underline underline-offset-2"
+                        className="inline-flex items-center gap-1 font-medium text-[#17295e] underline underline-offset-2"
                       >
                         {t("ดูประกาศต้นฉบับ")}
                         <ExternalLink aria-hidden className="h-3 w-3" />

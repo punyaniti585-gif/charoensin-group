@@ -23,7 +23,7 @@ export default function NotFoundContent() {
     <div className="flex flex-1 items-center justify-center px-3 py-10 sm:px-6 sm:py-16 lg:py-20">
       <section
         aria-labelledby="not-found-title"
-        className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-[#D4AF37]/25 bg-[#FAF8F3] px-6 py-12 text-center shadow-[0_30px_70px_-45px_rgba(30,58,138,0.45)] sm:px-12 sm:py-16"
+        className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-[#D4AF37]/25 bg-[#FAF8F3] px-6 py-12 text-center shadow-[0_30px_70px_-45px_rgba(23,41,94,0.45)] sm:px-12 sm:py-16"
       >
         {/* Champagne rings — decoration only */}
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-[#D4AF37]/20" />
@@ -38,7 +38,7 @@ export default function NotFoundContent() {
           404
         </p>
 
-        <h1 id="not-found-title" className="relative mt-5 font-kanit text-2xl font-light leading-snug text-[#1E3A8A] sm:text-3xl">
+        <h1 id="not-found-title" className="relative mt-5 font-kanit text-2xl font-light leading-snug text-[#17295e] sm:text-3xl">
           {t("ไม่พบหน้าที่คุณต้องการ")}
         </h1>
         <p className="relative mx-auto mt-3 max-w-md font-sarabun text-base leading-relaxed text-[#14171F]/70">
@@ -53,8 +53,8 @@ export default function NotFoundContent() {
                   href={href}
                   className={`group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border px-6 py-3 font-kanit text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3] sm:w-auto ${
                     primary
-                      ? "border-[#1E3A8A] bg-[#1E3A8A] text-[#FAF8F3] hover:border-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#1E3A8A]"
-                      : "border-[#D4AF37]/45 text-[#1E3A8A] hover:border-[#C8A96A] hover:bg-[#C8A96A]/15"
+                      ? "border-[#17295e] bg-[#17295e] text-[#FAF8F3] hover:border-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#17295e]"
+                      : "border-[#D4AF37]/45 text-[#17295e] hover:border-[#C8A96A] hover:bg-[#C8A96A]/15"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden />

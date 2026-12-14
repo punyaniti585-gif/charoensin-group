@@ -131,7 +131,7 @@ export const foundationGallery = {
   /** The 4 real projects. `pillar` = index into foundationImpact.pillars,
       `frame` = card frame colour in the stacked deck. */
   items: [
-    { src: foundationPhotos.hospital, caption: "อาคารภูมิสิริมังคลานุสรณ์", place: "รพ.จุฬาลงกรณ์ สภากาชาดไทย", amount: 15_000_000, pillar: 2, frame: "#1E3A8A" },
+    { src: foundationPhotos.hospital, caption: "อาคารภูมิสิริมังคลานุสรณ์", place: "รพ.จุฬาลงกรณ์ สภากาชาดไทย", amount: 15_000_000, pillar: 2, frame: "#17295e" },
     { src: foundationPhotos.temple, caption: "สร้างศาลาการเปรียญ", place: "ศาสนสถาน", amount: 6_000_000, pillar: 1, frame: "#C8A96A" },
     { src: foundationPhotos.ventilator, caption: "มอบเครื่องช่วยหายใจ", place: "สาธารณสุข", amount: 1_000_000, pillar: 2, frame: "#a28757" },
     { src: foundationPhotos.school, caption: "สนับสนุนการศึกษาเด็ก", place: "โรงเรียน", amount: 500_000, pillar: 0, frame: "#E6D9BF" },

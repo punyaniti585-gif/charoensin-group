@@ -69,9 +69,9 @@ export default function FoundationDialog({
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.3 }}
         >
-          <button type="button" aria-label={closeLabel} tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-default bg-[#13265F]/85" />
+          <button type="button" aria-label={closeLabel} tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-default bg-[#0f1b40]/85" />
           <motion.div
-            className="relative z-10 max-h-full w-full max-w-5xl overflow-y-auto rounded-[1.5rem] bg-[#FAF8F3] text-[#1E3A8A]"
+            className="relative z-10 max-h-full w-full max-w-5xl overflow-y-auto rounded-[1.5rem] bg-[#FAF8F3] text-[#17295e]"
             initial={reduce ? false : { opacity: 0, y: 30, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 20, scale: 0.98 }}
@@ -82,7 +82,7 @@ export default function FoundationDialog({
               type="button"
               onClick={onClose}
               aria-label={closeLabel}
-              className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[#1E3A8A] text-[#C8A96A] transition-colors hover:bg-[#1c2b5e]"
+              className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[#17295e] text-[#C8A96A] transition-colors hover:bg-[#1c2b5e]"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>

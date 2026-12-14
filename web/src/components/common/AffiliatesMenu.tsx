@@ -33,7 +33,7 @@ export type OpenCompanyDetail = { id: string; group: string };
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const HERO_BUTTON =
-  "group inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#a28757] bg-white/70 text-[#1E3A8A] hover:bg-[#1E3A8A] hover:border-[#1E3A8A] hover:text-white font-kanit text-sm font-medium transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2";
+  "group inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#a28757] bg-white/70 text-[#17295e] hover:bg-[#17295e] hover:border-[#17295e] hover:text-white font-kanit text-sm font-medium transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2";
 
 /**
  * "บริษัทในเครือ ▾"
@@ -102,7 +102,7 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
   };
 
   return (
-    <div ref={ref} id={id} className="scroll-mb-4 rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 sm:p-4 shadow-[0_18px_44px_rgba(30,58,138,0.10)]">
+    <div ref={ref} id={id} className="scroll-mb-4 rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 sm:p-4 shadow-[0_18px_44px_rgba(23,41,94,0.10)]">
       <p className="px-2 pb-2 mb-1 border-b border-[#CCA369]/30 font-inter text-[11px] uppercase tracking-[0.2em] text-[#9A7B3E]">
         {t("บริษัทในเครือ")} · {ALL_COMPANIES.length}
       </p>
@@ -118,7 +118,7 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
               <span className="relative hidden sm:block w-7 h-7 rounded-md overflow-hidden bg-white border border-[#CCA369]/40 shrink-0">
                 <Image src={c.logo} alt="" fill sizes="28px" className="object-contain p-0.5" />
               </span>
-              <span className="min-w-0 flex-1 break-words leading-tight sm:truncate sm:leading-normal font-kanit text-xs sm:text-[13px] font-medium text-[#1E3A8A]">{c.shortName}</span>
+              <span className="min-w-0 flex-1 break-words leading-tight sm:truncate sm:leading-normal font-kanit text-xs sm:text-[13px] font-medium text-[#17295e]">{c.shortName}</span>
               <span className="hidden sm:inline shrink-0 font-playfair text-xs text-[#a28757]">{c.number}</span>
             </a>
           </li>
@@ -171,7 +171,7 @@ function MegaAffiliates({ onNavigate, className = "" }: { onNavigate?: () => voi
         aria-controls={panelId}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#CCA369]/60 text-xs font-medium text-[#6B5A3A] hover:border-[#a28757] hover:text-[#1E3A8A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#CCA369]/60 text-xs font-medium text-[#6B5A3A] hover:border-[#a28757] hover:text-[#17295e] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
       >
         {t("บริษัทในเครือ")}
         <ChevronDown
@@ -191,7 +191,7 @@ function MegaAffiliates({ onNavigate, className = "" }: { onNavigate?: () => voi
             transition={{ duration: 0.25, ease }}
             className="absolute right-0 top-full z-20 pt-2 w-[min(520px,90vw)]"
           >
-            <div className="rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 shadow-[0_20px_50px_rgba(30,58,138,0.16)]">
+            <div className="rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 shadow-[0_20px_50px_rgba(23,41,94,0.16)]">
               <p className="px-2 pb-2 mb-1 border-b border-[#CCA369]/30 font-inter text-[11px] uppercase tracking-[0.2em] text-[#9A7B3E]">
                 {t("บริษัทในเครือ")} · {AFFILIATES.length}
               </p>
@@ -206,7 +206,7 @@ function MegaAffiliates({ onNavigate, className = "" }: { onNavigate?: () => voi
                       }}
                       className="group flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                     >
-                      <span className="min-w-0 font-kanit text-[13px] leading-snug text-[#1F1F1F]/85 group-hover:text-[#1E3A8A] transition-colors">
+                      <span className="min-w-0 font-kanit text-[13px] leading-snug text-[#1F1F1F]/85 group-hover:text-[#17295e] transition-colors">
                         {name(a.label)}
                       </span>
                     </Link>

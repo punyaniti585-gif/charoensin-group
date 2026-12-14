@@ -17,7 +17,7 @@ import { useMenuCategories } from "@/lib/site-content";
 import GroupIcon from "@/components/common/GroupIcon";
 
 /* ==========================================================================
-   Full-screen navigation overlay (navy #1E3A8A, CI 2025).
+   Full-screen navigation overlay (navy #17295e, CI 2025).
    Built from the SAME `navigationMenu` / `businessCategories` data as the
    Navbar, so labels, links and sub-menus stay identical site-wide.
    • Desktop: main list (left) — hovering/focusing an item shows its
@@ -168,7 +168,7 @@ export default function MenuOverlay({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -16 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain bg-[#1E3A8A] text-white"
+          className="fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain bg-[#17295e] text-white"
         >
           {/* Top bar */}
           <div className="flex items-center justify-between px-5 sm:px-8 lg:px-12 py-5 lg:py-6">
@@ -206,7 +206,7 @@ export default function MenuOverlay({
                         onNavigate={onClose}
                         className="group hidden lg:flex items-center gap-5 py-2.5 xl:py-3"
                       >
-                        <span className="w-7 font-playfair text-sm text-[#a28757]">{m.id}</span>
+                        <span className="w-7 font-playfair text-sm text-[#C8A96A]">{m.id}</span>
                         <span
                           className={`font-kanit text-2xl xl:text-[1.9rem] leading-tight transition-colors duration-300 ${on ? "text-[#cfc29f]" : "text-white/85 group-hover:text-[#cfc29f]"}`}
                         >
@@ -220,7 +220,7 @@ export default function MenuOverlay({
                       {/* Mobile row: expand sub-menu in place */}
                       <div className="lg:hidden">
                         <div className="flex items-center gap-4 py-3.5">
-                          <span className="w-6 font-playfair text-sm text-[#a28757]">{m.id}</span>
+                          <span className="w-6 font-playfair text-sm text-[#C8A96A]">{m.id}</span>
                           <NavLink href={m.href} onNavigate={onClose} className="flex-1 font-kanit text-xl text-white/90 active:text-[#cfc29f]">
                             {tm(m.label)}
                           </NavLink>
@@ -268,7 +268,7 @@ export default function MenuOverlay({
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <p className="font-playfair text-sm text-[#a28757]">{current.id}</p>
+                  <p className="font-playfair text-sm text-[#C8A96A]">{current.id}</p>
                   <h2 className="mt-1 mb-8 font-kanit font-normal text-3xl text-white">{tm(current.label)}</h2>
                   <SubMenu entry={current} onNavigate={onClose} />
                 </motion.div>

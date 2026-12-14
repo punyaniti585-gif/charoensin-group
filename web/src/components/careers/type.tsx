@@ -79,7 +79,7 @@ export function SectionHeading({
       </motion.div>
       <h2
         id={id}
-        className={`mt-3 font-kanit text-3xl font-semibold leading-[1.2] sm:text-4xl ${light ? "text-white" : "text-[#1E3A8A]"}`}
+        className={`mt-3 font-kanit text-3xl font-semibold leading-[1.2] sm:text-4xl ${light ? "text-white" : "text-[#17295e]"}`}
       >
         <MaskLine delay={0.12}>{children}</MaskLine>
       </h2>

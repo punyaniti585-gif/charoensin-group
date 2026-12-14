@@ -215,7 +215,7 @@ export default function Navbar() {
                                 <span className="text-[11px] uppercase tracking-widest text-[#9A7B3E] font-semibold font-inter">
                                   Charoensin Group Businesses
                                 </span>
-                                <h3 className="text-xl font-semibold text-[#1E3A8A] font-kanit">
+                                <h3 className="text-xl font-semibold text-[#17295e] font-kanit">
                                   <Link
                                     href={item.href}
                                     onClick={() => setActiveMega(null)}
@@ -236,10 +236,10 @@ export default function Navbar() {
                                   className="group/cat flex flex-col p-2 xl:p-3 rounded-xl transition-colors duration-200 hover:bg-[#F3EDE0]/60"
                                 >
                                   <div className="flex items-center gap-2 mb-1">
-                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1E3A8A]/[0.07] text-[#1E3A8A] ring-1 ring-[#C8A96A]/60 transition-colors group-hover/cat:bg-[#1E3A8A] group-hover/cat:text-[#E2CB9A]">
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#17295e]/[0.07] text-[#17295e] ring-1 ring-[#C8A96A]/60 transition-colors group-hover/cat:bg-[#17295e] group-hover/cat:text-[#E2CB9A]">
                                       <GroupIcon groupKey={cat.key} className="h-4 w-4" />
                                     </span>
-                                    <h4 className="text-sm font-semibold text-[#1E3A8A] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
+                                    <h4 className="text-sm font-semibold text-[#17295e] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
                                       <Link
                                         href={businessesLink({ group: cat.key })}
                                         onClick={() => setActiveMega(null)}
@@ -272,7 +272,7 @@ export default function Navbar() {
                                             className="object-contain mix-blend-multiply"
                                           />
                                         </div>
-                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#1E3A8A] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
+                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#17295e] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
                                           {company.shortName || tm(company.nameTh)}
                                         </span>
                                       </Link>
@@ -527,7 +527,7 @@ export default function Navbar() {
                           key={sub.href}
                           href={sub.href}
                           onClick={() => setContactOpen(false)}
-                          className="block px-4 py-2.5 text-xs text-[#1E3A8A] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
+                          className="block px-4 py-2.5 text-xs text-[#17295e] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
                         >
                           {tm(sub.label)}
                         </Link>
@@ -591,14 +591,14 @@ export default function Navbar() {
                           <Link
                             href={item.href}
                             onClick={() => setMobileOpen(false)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A] px-4 py-1.5 font-kanit text-sm text-white"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#17295e] px-4 py-1.5 font-kanit text-sm text-white"
                           >
                             {tm("ดูธุรกิจทั้งหมด")} →
                           </Link>
                           {menuCategories.map((cat) => (
                             <div key={cat.key} className="space-y-1.5">
                               <span className="text-xs font-bold text-[#6B5A3A] flex items-center gap-1.5">
-                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#1E3A8A]/[0.07] text-[#1E3A8A] ring-1 ring-[#C8A96A]/60">
+                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#17295e]/[0.07] text-[#17295e] ring-1 ring-[#C8A96A]/60">
                                   <GroupIcon groupKey={cat.key} className="h-3.5 w-3.5" />
                                 </span>
                                 {tm(cat.titleTh)}
