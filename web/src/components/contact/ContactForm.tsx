@@ -2,9 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Send, ShieldCheck, TrendingUp, Users } from "lucide-react";
-import { useContactCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import { telHref } from "@/data/locations-data";
-import { useGlobalContent } from "@/lib/global-content";
+import { useContactPage, useGlobalContent } from "@/lib/global-content";
 import {
   CONTACT_SUBJECTS,
   LIMITS,
@@ -24,7 +24,7 @@ const TRUST_ICONS = [ShieldCheck, Users, TrendingUp];
 
 /** "ส่งข้อความถึงเรา" form + "เหตุผลที่ลูกค้าไว้วางใจเรา" */
 export default function ContactForm() {
-  const copy = useContactCopy();
+  const copy = useContactPage();
   const contactChannels = useGlobalContent();
   const c = copy.contact.form;
   const trust = copy.contact.trust;

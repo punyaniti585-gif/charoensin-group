@@ -49,8 +49,8 @@ function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: bool
     <div className="absolute inset-0 overflow-hidden bg-[#FAF8F3]">
       <div className="absolute inset-0 grid place-items-center">
         <div className="relative h-[64%] w-[76%]">
-          {/* -trim.webp: same logo with the square file padding cut off, so it really fills ~76% */}
-          <Image src={era.src.replace(/\.webp$/, "-trim.webp")} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
+          {/* -trim.webp: the built-in logos with the square file padding cut off, so they really fill ~76%; an uploaded logo is used as it is */}
+          <Image src={/^\/img\/about\/l-[^/]+\.webp$/.test(era.src) && !era.src.endsWith("-trim.webp") ? era.src.replace(/\.webp$/, "-trim.webp") : era.src} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
         </div>
       </div>
       <span className="absolute right-3 top-3 rounded-full bg-[#111e46] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">

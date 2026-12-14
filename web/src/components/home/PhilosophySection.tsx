@@ -4,8 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { philosophies } from "@/data/home-data";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import { Reveal, SectionHeading, fadeUp, luxEase } from "./motion";
 
 const SHOWCASE_S = 5;
@@ -22,7 +22,7 @@ const SHOWCASE_S = 5;
  * the section is off screen. Transform + opacity only.
  */
 export default function PhilosophySection() {
-  const philosophyCopy = useHomeCopy().philosophy;
+  const philosophyCopy = useHomeContent().philosophy;
   const { t: tr } = useT();
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -31,7 +31,10 @@ export default function PhilosophySection() {
   const holdTimer = useRef<number | undefined>(undefined);
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { amount: 0.25 });
-  const p = philosophies[active];
+  const philosophies = philosophyCopy.items;
+  // The list can get shorter while the page is open (an item removed in the back office)
+  const current = philosophies.length > 0 ? active % philosophies.length : 0;
+  const p = philosophies[current];
 
   const paused = hovering || hold || !inView || !!reduce;
   const next = () => setActive((i) => (i + 1) % philosophies.length);
@@ -44,6 +47,8 @@ export default function PhilosophySection() {
     holdTimer.current = window.setTimeout(() => setHold(false), 8000);
   };
   useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+
+  if (!p) return null;
 
   return (
     <section ref={sectionRef} aria-labelledby="philosophy-title" className="relative bg-[#FAF8F3] py-16 sm:py-20 lg:py-24">
@@ -69,21 +74,23 @@ export default function PhilosophySection() {
             {/* Photo cross-fade + gentle zoom-in */}
             <AnimatePresence initial={false}>
               <motion.div
-                key={p.number}
+                key={p.id}
                 className="absolute inset-0"
                 initial={{ opacity: 0, scale: 1.05 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ opacity: { duration: 0.7, ease: "easeOut" }, scale: { duration: 1.4, ease: luxEase } }}
               >
-                <Image
-                  src={p.image}
-                  alt={tr(p.imageAlt)}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                  style={{ objectPosition: p.imagePosition === "top" ? "center 25%" : "center" }}
-                />
+                {p.image && (
+                  <Image
+                    src={p.image}
+                    alt={tr(p.imageAlt)}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                    style={{ objectPosition: p.imagePosition === "top" ? "center 25%" : "center" }}
+                  />
+                )}
               </motion.div>
             </AnimatePresence>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#111e46]/90 via-[#111e46]/40 to-transparent" />
@@ -92,7 +99,7 @@ export default function PhilosophySection() {
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  key={p.number}
+                  key={p.id}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -100,8 +107,8 @@ export default function PhilosophySection() {
                 >
                   <span className="block font-playfair text-6xl lg:text-7xl leading-none text-[#cfc29f]">{p.number}</span>
                   <p className="mt-4 font-inter text-[11px] uppercase tracking-[0.3em] text-[#cfc29f]">{p.enTitle}</p>
-                  <h3 className="mt-2 font-kanit font-normal text-3xl lg:text-4xl text-white">{philosophyCopy.items[active]?.title ?? p.title}</h3>
-                  <p className="mt-3 max-w-xl font-sarabun text-base leading-relaxed text-white/80">{philosophyCopy.items[active]?.desc ?? p.desc}</p>
+                  <h3 className="mt-2 font-kanit font-normal text-3xl lg:text-4xl text-white">{p.title}</h3>
+                  <p className="mt-3 max-w-xl font-sarabun text-base leading-relaxed text-white/80">{p.desc}</p>
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -110,9 +117,9 @@ export default function PhilosophySection() {
           {/* ---------------- Selectable principle cards ---------------- */}
           <Reveal as="ul" gap={0.08} className="lg:col-span-6 flex flex-col gap-3 lg:justify-between" >
             {philosophies.map((ph, i) => {
-              const on = i === active;
+              const on = i === current;
               return (
-                <motion.li key={ph.number} variants={fadeUp} className="lg:flex-1">
+                <motion.li key={ph.id} variants={fadeUp} className="lg:flex-1">
                   <button
                     type="button"
                     aria-pressed={on}
@@ -129,7 +136,7 @@ export default function PhilosophySection() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={`block font-kanit text-lg lg:text-xl transition-colors ${on ? "text-[#14171F]" : "text-[#14171F]/60 group-hover:text-[#14171F]/85"}`}>
-                        {philosophyCopy.items[i]?.title ?? ph.title}
+                        {ph.title}
                       </span>
                       <span className="mt-0.5 block font-inter text-[10px] uppercase tracking-[0.2em] text-[#14171F]/40">{ph.enTitle}</span>
                     </span>
@@ -143,7 +150,7 @@ export default function PhilosophySection() {
                     {on && (
                       <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-[#a28757]/12">
                         <span
-                          key={`${ph.number}-${active}`}
+                          key={`${ph.id}-${current}`}
                           className={`block h-full w-full origin-left bg-gradient-to-r from-[#cfc29f] to-[#a28757] ${reduce ? "" : "hero-dock-progress"}`}
                           style={{ animationDuration: `${SHOWCASE_S}s`, animationPlayState: paused ? "paused" : "running" }}
                           onAnimationEnd={next}

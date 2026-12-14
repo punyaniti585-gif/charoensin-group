@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
-import type { BusinessGroup, Company } from "@/data/businesses-data";
+import type { BusinessGroup, BusinessPageData, Company } from "@/data/businesses-data";
 import { ventures, type Venture } from "@/data/ventures-data";
 import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib/live";
 
@@ -103,7 +103,21 @@ export const SLOT = {
   companyLogo: (id: string) => `businesses/company/${id}/logo`,
   companyCover: (id: string) => `businesses/company/${id}/cover`,
   ventureVideo: (id: string) => `ventures/${id}/video`,
+  businessTile: (n: number) => `businesses/hero/tile/${n}`,
+  businessStat: (n: number) => `businesses/stat/${n}`,
 };
+
+/** A list typed one item per line in the back office (chips, strengths) */
+export const LINES_MAX = 8;
+export const linesOf = (value: string | undefined): string[] | undefined => {
+  const out = (value ?? "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, LINES_MAX);
+  return out.length > 0 ? out : undefined;
+};
+const WEBSITE_RE = /^https:\/\/[^\s<>"']{4,500}$/;
 
 /** Label of the "founded" figure in businesses-data.ts */
 export const FOUNDED_LABEL = "ปีที่ก่อตั้ง";
@@ -127,8 +141,11 @@ function applyCompany(c: Company, site: SiteContent): Company {
     nameEn: nameEnEdit ?? c.nameEn,
     logo: site.media(SLOT.companyLogo(c.id))?.url ?? c.logo,
     image: site.media(SLOT.companyCover(c.id))?.url ?? c.image,
+    shortName: site.text("businesses", k("shortName")) ?? c.shortName,
     tagline: site.text("businesses", k("tagline")) ?? c.tagline,
     description: site.text("businesses", k("description")) ?? c.description,
+    strengths: linesOf(site.text("businesses", k("strengths"))) ?? c.strengths,
+    website: [site.shared("businesses", k("website"))].find((u) => u && WEBSITE_RE.test(u)) ?? c.website,
     facts,
   };
 }
@@ -141,6 +158,7 @@ function applyGroup(g: BusinessGroup, site: SiteContent): BusinessGroup {
     nameEn: site.raw("businesses", k("name"), "en") ?? g.nameEn,
     tagline: site.text("businesses", k("tagline")) ?? g.tagline,
     description: site.text("businesses", k("description")) ?? g.description,
+    highlights: linesOf(site.text("businesses", k("highlights"))) ?? g.highlights,
     image: site.media(SLOT.groupCover(g.id))?.url ?? g.image,
     companies: g.companies.map((c) => applyCompany(c, site)),
   };
@@ -150,6 +168,46 @@ function applyGroup(g: BusinessGroup, site: SiteContent): BusinessGroup {
 export function useBusinessGroups(groups: BusinessGroup[]): BusinessGroup[] {
   const site = useSiteContent();
   return useMemo(() => groups.map((g) => applyGroup(g, site)), [groups, site]);
+}
+
+/** Hero, stats band and manifesto of /businesses with the back office's edits */
+export function useBusinessPage(data: BusinessPageData): Pick<BusinessPageData, "hero" | "stats" | "manifesto"> {
+  const site = useSiteContent();
+  return useMemo(() => {
+    const tx = (key: string, fallback: string) => site.text("businesses", key) ?? fallback;
+    return {
+      hero: {
+        ...data.hero,
+        eyebrow: tx("hero.eyebrow", data.hero.eyebrow),
+        title: tx("hero.title", data.hero.title),
+        subtitle: tx("hero.subtitle", data.hero.subtitle),
+        tiles: data.hero.tiles.map((t, i) => ({
+          ...t,
+          group: tx(`hero.tile.${i + 1}.group`, t.group),
+          label: tx(`hero.tile.${i + 1}.label`, t.label),
+          src: site.media(SLOT.businessTile(i + 1))?.url ?? t.src,
+        })),
+      },
+      stats: data.stats.map((s, i) => {
+        const n = Number(site.shared("businesses", `stat.${i + 1}.value`));
+        const suffix = site.shared("businesses", `stat.${i + 1}.suffix`);
+        return {
+          ...s,
+          title: tx(`stat.${i + 1}.title`, s.title),
+          value: Number.isFinite(n) && n > 0 ? n : s.value,
+          suffix: suffix ?? s.suffix,
+          unit: tx(`stat.${i + 1}.unit`, s.unit),
+          note: tx(`stat.${i + 1}.note`, s.note ?? "") || undefined,
+          image: site.media(SLOT.businessStat(i + 1))?.url ?? s.image,
+        };
+      }),
+      manifesto: {
+        lead: tx("manifesto.lead", data.manifesto.lead),
+        words: data.manifesto.words.map((w, i) => tx(`manifesto.word.${i + 1}`, w)),
+        body: tx("manifesto.body", data.manifesto.body),
+      },
+    };
+  }, [data, site]);
 }
 
 /** One company (and its group) with the edits applied — for /businesses/<slug>/ */

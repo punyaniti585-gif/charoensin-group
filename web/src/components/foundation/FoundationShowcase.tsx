@@ -3,7 +3,6 @@
 import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play, Plus } from "lucide-react";
-import { foundationGallery } from "@/data/foundation-data";
 import { useFoundationContent } from "@/lib/foundation-content";
 import FoundationTitle from "./FoundationTitle";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
@@ -12,9 +11,7 @@ import ShotImage from "./ShotImage";
 import { useAutoPlay } from "./useAutoPlay";
 
 /** Four projects — fixed by the layout of the curved showcase */
-const N = foundationGallery.items.length;
 const SPAN = 2; // slots rendered either side (only ±1 visible: 4 projects, no visible repeats)
-const mod = (k: number) => ((k % N) + N) % N;
 
 /* Pose on the concave arc for a slot offset from the centre */
 function arc(offset: number) {
@@ -41,6 +38,9 @@ export default function FoundationShowcase() {
   const f = useFoundationContent();
   const c = f.copy;
   const ITEMS = f.items;
+  // The list of projects is edited in the back office, so its length varies
+  const N = ITEMS.length;
+  const mod = (k: number) => ((k % N) + N) % N;
   const reduce = useReducedMotion();
   const [pos, setPos] = useState(0);
   const [open, setOpen] = useState<number | null>(null);

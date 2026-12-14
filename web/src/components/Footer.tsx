@@ -154,7 +154,7 @@ export default function Footer() {
                 {site.footer.tagline ?? t("สร้างคุณค่า เติบโตอย่างมั่นคง")}
               </p>
               <p className="mt-1 font-sarabun text-xs text-[#9CA3AF]">
-                {site.footer.established ?? t("สถาปนา พ.ศ. 2489")} · Today&apos;s Progress. Tomorrow&apos;s Greatness.
+                {site.footer.established ?? t("สถาปนา พ.ศ. 2489")} · {site.footer.slogan}
               </p>
 
               <ul className="mt-7 flex items-center gap-3">
@@ -210,11 +210,9 @@ export default function Footer() {
 
           {/* ---------------- Bottom Bar ---------------- */}
           <div className="mt-14 lg:mt-16 pt-6 border-t border-[#CCA369]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-[#9CA3AF] font-sarabun text-center md:text-left">
-            <p>&copy; 2026 {site.footer.name ?? (zh ? ZH_NAME : "Charoensin Group")} &mdash; All Rights Reserved.</p>
+            <p>&copy; {new Date().getFullYear()} {site.footer.name ?? (zh ? ZH_NAME : "Charoensin Group")} &mdash; All Rights Reserved.</p>
             <p className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1">
-              <span className="whitespace-nowrap">{t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>
-              <span aria-hidden className="text-[#6B7280]">|</span>
-              <span className="whitespace-nowrap font-inter">Static Export Production Ready</span>
+              <span className="whitespace-nowrap">{site.footer.note ?? t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>
             </p>
           </div>
         </div>

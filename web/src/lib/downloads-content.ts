@@ -63,7 +63,7 @@ export function useDownloadCategories(): DownloadCategory[] {
 
     return downloadCategories.map((c) => {
       const ids = parseIdList(shared(DOWNLOADS_LIST(c.id))) ?? c.items.map((it) => it.id);
-      return { ...c, items: ids.map(doc).filter((d): d is DownloadItem => d !== null) };
+      return { ...c, title: site.text("downloads", `category.${c.id}.title`) ?? c.title, items: ids.map(doc).filter((d): d is DownloadItem => d !== null) };
     });
   }, [site]);
 }

@@ -410,7 +410,7 @@ export default function MissionCompass() {
     <section ref={sectionRef} id="mission" className="csg-mission" aria-labelledby="vw-m-title">
       <div ref={stageRef} className="vw-m-stage vw-card">
         <div ref={headRef} className="vw-m-head">
-          <div className="vw-eyebrow"><i /><span>Mission</span><i className="vw-eyebrow-end" /></div>
+          <div className="vw-eyebrow"><i /><span>{copy.mission.kicker}</span><i className="vw-eyebrow-end" /></div>
           <h2 className="vw-m-title" id="vw-m-title">{copy.mission.title}</h2>
           <div className="vw-m-count" aria-hidden="true">
             <span ref={dirRef}>{tf("ทิศ {d}", { d: "N" })}</span>

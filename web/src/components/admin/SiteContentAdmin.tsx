@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, FileText, Film, Loader2, Pencil, Plus, RotateCcw, Save, Search, Trash2, Type, X } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { idListSchema, siteTextSchema } from "@/lib/admin/schemas";
 import { aboutSections } from "@/lib/admin/about-fields";
@@ -16,6 +16,8 @@ import { ABOUT_LIST, LIST_MAX, parseIdList, validYear, type AboutListName } from
 import { downloadCategories } from "@/data/downloads-data";
 import { DOWNLOADS_LIST } from "@/lib/downloads-content";
 import { EMAIL_RE, HTTPS_RE, PHONE_RE } from "@/lib/global-content";
+import { FOUNDATION_ITEM_LIST } from "@/lib/foundation-content";
+import { HOME_LIST } from "@/lib/home-content";
 import { ASSET_BUCKET, assetUrl } from "@/lib/live";
 import { useAdmin } from "./AdminShell";
 import MediaPicker, { type MediaValue } from "./MediaPicker";
@@ -34,6 +36,8 @@ import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, Table
 type Tab = "home" | "businesses" | "about" | "foundation" | "downloads" | "global";
 
 const PAGES = ["home", "businesses", "about", "foundation", "downloads", "global"];
+/** The public page each tab edits — opened by "ดูหน้าเว็บ" when a section has no place of its own */
+const TAB_HREF: Record<Tab, string> = { home: "/", businesses: "/businesses/", about: "/about/", foundation: "/foundation/", downloads: "/downloads/", global: "/contact/" };
 /** Zod check for fields with a fixed shape (link, e-mail, phone); the public pages re-check before use */
 const FORMAT: Record<NonNullable<TextDef["format"]>, z.ZodString> = {
   url: z.string().regex(HTTPS_RE, "กรอกลิงก์ที่ขึ้นต้นด้วย https://"),
@@ -76,6 +80,8 @@ export default function SiteContentAdmin() {
   const [removing, setRemoving] = useState<{ list: ListDef; id: string; title: string } | null>(null);
   const [resetting, setResetting] = useState<ListDef | null>(null);
   const [listBusy, setListBusy] = useState(false);
+  const [query, setQuery] = useState("");
+  const [onlyEdited, setOnlyEdited] = useState(false);
 
   // Only published, non-empty rows count as an edit
   const texts = useMemo(() => new Map((data?.contents ?? []).filter((r) => r.published && r.value.trim()).map((r) => [textId(r as { page: TextDef["page"]; key: string }, r.lang as Lang), r])), [data]);
@@ -84,13 +90,13 @@ export default function SiteContentAdmin() {
   const sections = useMemo<Record<Tab, Section[]>>(() => {
     const listOf = (name: AboutListName) => parseIdList(texts.get(`about:${ABOUT_LIST[name]}:th`)?.value);
     return {
-      home: homeSections(),
+      home: homeSections({ philosophy: parseIdList(texts.get(`home:${HOME_LIST.philosophy}:th`)?.value), saved: (key, lang) => texts.get(`home:${key}:${lang}`)?.value ?? "" }),
       businesses: businessSections(),
       about: aboutSections({
         lists: { timeline: listOf("timeline"), directors: listOf("directors"), advisors: listOf("advisors") },
         saved: (key, lang) => texts.get(`about:${key}:${lang}`)?.value ?? "",
       }),
-      foundation: foundationSections(),
+      foundation: foundationSections({ items: parseIdList(texts.get(`foundation:${FOUNDATION_ITEM_LIST}:th`)?.value), saved: (key, lang) => texts.get(`foundation:${key}:${lang}`)?.value ?? "" }),
       downloads: downloadsSections({
         lists: Object.fromEntries(downloadCategories.map((c) => [c.id, parseIdList(texts.get(`downloads:${DOWNLOADS_LIST(c.id)}:th`)?.value)])),
         saved: (key, lang) => texts.get(`downloads:${key}:${lang}`)?.value ?? "",
@@ -99,10 +105,37 @@ export default function SiteContentAdmin() {
     };
   }, [texts]);
 
-  /** Sticky jump bar: one pill per section card of the open tab */
-  const jumpTargets = useMemo(() => sections[tab].map((section, i) => ({ id: `section-${i + 1}`, label: section.short ?? section.title })), [sections, tab]);
+  const editCount = useCallback(
+    (e: Entity) => e.texts.reduce((n, d) => n + langsOf(d).filter((l) => texts.has(textId(d, l))).length, 0) + e.media.filter((m) => media.has(m.slot)).length,
+    [texts, media],
+  );
 
-  const editCount = (e: Entity) => e.texts.reduce((n, d) => n + langsOf(d).filter((l) => texts.has(textId(d, l))).length, 0) + e.media.filter((m) => media.has(m.slot)).length;
+  /** The open tab after the search box and the "edited only" switch: sections keep their number, rows keep their place in the list */
+  const filtering = query.trim() !== "" || onlyEdited;
+  const view = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let total = 0;
+    let edited = 0;
+    const shown = sections[tab].map((section, i) => {
+      const inTitle = q !== "" && `${section.title} ${section.note ?? ""}`.toLowerCase().includes(q);
+      const rows = section.entities
+        .map((e, index) => ({ e, index, n: editCount(e) }))
+        .filter(({ e, n }) => {
+          total += 1;
+          if (n > 0) edited += 1;
+          if (onlyEdited && n === 0) return false;
+          if (q === "" || inTitle) return true;
+          return [e.title, e.subtitle ?? "", ...e.texts.map((d) => d.label), ...e.media.map((m) => m.label)].join(" ").toLowerCase().includes(q);
+        });
+      return { section, id: `section-${i + 1}`, rows };
+    });
+    // A list whose order or membership was changed counts as edited even when no item was
+    const sectionsShown = filtering ? shown.filter((s) => s.rows.length > 0 || (onlyEdited && q === "" && s.section.list?.edited)) : shown;
+    return { sections: sectionsShown, total, edited };
+  }, [sections, tab, query, onlyEdited, filtering, editCount]);
+
+  /** Sticky jump bar: one pill per section card on screen */
+  const jumpTargets = useMemo(() => view.sections.map((s) => ({ id: s.id, label: s.section.short ?? s.section.title })), [view]);
 
   const mergeContents = (rows: SiteContentRow[]) => setData((d) => ({ ...d, contents: [...d.contents.filter((r) => !rows.some((x) => x.id === r.id)), ...rows] }));
 
@@ -158,8 +191,8 @@ export default function SiteContentAdmin() {
 
       <Tabs<Tab>
         tabs={[
-          { value: "home", label: "หน้าแรก (Hero และ About)" },
-          { value: "businesses", label: "กลุ่มธุรกิจและโลโก้" },
+          { value: "home", label: "หน้าแรก (/)" },
+          { value: "businesses", label: "กลุ่มธุรกิจและโลโก้ (/businesses/)" },
           { value: "about", label: "เกี่ยวกับเรา (/about/)" },
           { value: "foundation", label: "มูลนิธิ (/foundation/)" },
           { value: "downloads", label: "ดาวน์โหลดเอกสาร (/downloads/)" },
@@ -175,18 +208,68 @@ export default function SiteContentAdmin() {
         </Card>
       ) : !data ? null : (
         <div className="space-y-5">
-          {/* Jump list — the longer tabs have many sections */}
-          {jumpTargets.length > 3 && <SectionJumpBar key={tab} targets={jumpTargets} />}
+          {/* Find a section, or see only what differs from the website's own content */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <label className="relative min-w-0 flex-1 basis-64">
+              <span className="sr-only">ค้นหาหัวข้อในแท็บนี้</span>
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F172A]/40" />
+              <input
+                type="search"
+                value={query}
+                maxLength={80}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="ค้นหาหัวข้อ เช่น Hero, โลโก้, วิสัยทัศน์"
+                className="w-full rounded-xl border border-[#0F172A]/15 bg-white py-2 pl-9 pr-9 text-[15px] text-[#0F172A] placeholder:text-[#0F172A]/35 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query !== "" && (
+                <button type="button" aria-label="ล้างคำค้นหา" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#0F172A]/45 hover:text-[#0F172A]">
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              )}
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-[#0F172A]/80">
+              <input type="checkbox" checked={onlyEdited} onChange={(e) => setOnlyEdited(e.target.checked)} className="h-4 w-4 rounded border-[#0F172A]/30 accent-[#0F172A]" />
+              แสดงเฉพาะส่วนที่แก้ไขแล้ว
+            </label>
+            <span className="text-sm text-[#0F172A]/55" aria-live="polite">
+              แก้ไขแล้ว {view.edited} จาก {view.total} รายการ
+            </span>
+            <a href={TAB_HREF[tab]} target="_blank" rel="noopener noreferrer" className={`${btnGhost} px-3 py-1.5 text-sm`}>
+              <ExternalLink className="h-4 w-4" aria-hidden /> เปิดหน้าเว็บจริง
+            </a>
+          </div>
 
-          {sections[tab].map((section, sectionIndex) => {
+          {/* Jump list — one pill per section card */}
+          {jumpTargets.length > 1 && <SectionJumpBar key={tab} targets={jumpTargets} />}
+
+          {view.sections.length === 0 && (
+            <Card className="px-5 py-10 text-center">
+              <p className="text-[#0F172A]/70">{onlyEdited && query.trim() === "" ? "แท็บนี้ยังไม่มีส่วนที่แก้ไข — ทุกส่วนใช้ค่าเดิมของเว็บไซต์" : "ไม่พบหัวข้อที่ตรงกับคำค้นหา"}</p>
+              <button
+                type="button"
+                className={`${btnGhost} mt-3 px-3 py-1.5 text-sm`}
+                onClick={() => {
+                  setQuery("");
+                  setOnlyEdited(false);
+                }}
+              >
+                แสดงทุกส่วน
+              </button>
+            </Card>
+          )}
+
+          {view.sections.map(({ section, id: sectionId, rows }) => {
             const list = section.list;
             return (
-              <Card key={section.title} className="scroll-mt-36 overflow-hidden lg:scroll-mt-20" id={`section-${sectionIndex + 1}`}>
+              <Card key={section.title} className="scroll-mt-36 overflow-hidden lg:scroll-mt-20" id={sectionId}>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#D4AF37]/25 bg-[#FBF8F0] px-5 py-3">
                   <div className="min-w-0 flex-1 basis-64">
                     <h2 className="font-kanit text-[17px] font-semibold text-[#0F172A]">{section.title}</h2>
                     {section.note && <p className="text-sm text-[#0F172A]/55">{section.note}</p>}
                   </div>
+                  <a href={section.href ?? TAB_HREF[tab]} target="_blank" rel="noopener noreferrer" className={`${btnGhost} px-3 py-1.5 text-sm`} aria-label={`ดูหน้าเว็บส่วน “${section.title}” (เปิดแท็บใหม่)`}>
+                    <ExternalLink className="h-4 w-4" aria-hidden /> ดูหน้าเว็บส่วนนี้
+                  </a>
                   {list && (
                     <div className="flex flex-wrap items-center gap-2">
                       {list.edited && (
@@ -210,17 +293,21 @@ export default function SiteContentAdmin() {
                   )}
                 </div>
                 <ul className="divide-y divide-[#F1E9D6]">
-                  {section.entities.map((e, index) => {
-                    const n = editCount(e);
+                  {rows.length === 0 && <li className="px-5 py-4 text-sm text-[#0F172A]/55">ลำดับหรือรายการของส่วนนี้ถูกแก้ไข แต่ยังไม่มีรายการใดที่แก้ข้อความหรือรูป</li>}
+                  {rows.map(({ e, index, n }) => {
                     const thumb = e.media.map((m) => media.get(m.slot)).find((r) => r && !isVideoType(r.mime_type) && !isPdfType(r.mime_type));
                     const src = thumb ? assetUrl(thumb.path) : e.thumb;
+                    // No picture to show: an icon says what kind of content the row holds
+                    const KindIcon = e.media.some((m) => m.kinds.includes("pdf")) ? FileText : e.media.some((m) => m.kinds.includes("video")) ? Film : Type;
                     return (
                       <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
                         {list && <span className="w-6 shrink-0 text-center font-kanit text-sm text-[#0F172A]/40">{index + 1}</span>}
                         <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#D4AF37]/25 bg-[#F4F1EA]">
-                          {src && (
+                          {src ? (
                             // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail (site file or storage URL)
-                            <img src={src} alt="" loading="lazy" className="h-full w-full object-contain" />
+                            <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          ) : (
+                            <KindIcon className="h-5 w-5 text-[#0F172A]/35" aria-hidden />
                           )}
                         </span>
                         <div className="min-w-0 flex-1 basis-48">

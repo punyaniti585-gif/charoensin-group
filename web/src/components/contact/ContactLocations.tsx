@@ -3,10 +3,10 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Building2, ChevronRight, MapPin, Phone, Search } from "lucide-react";
-import { useContactCopy, useT, fill } from "@/i18n";
+import { useT, fill } from "@/i18n";
 import { companyHref } from "@/data/businesses-data";
+import { useContactPage } from "@/lib/global-content";
 import {
-  companyLocations,
   LOCATION_GROUPS,
   mapEmbedUrl,
   mapLinkUrl,
@@ -25,7 +25,9 @@ const COLLAPSED = 7;
  * pick a company; the info card and the Google Map follow the selection.
  */
 export default function ContactLocations() {
-  const c = useContactCopy().contact.locations;
+  const page = useContactPage();
+  const c = page.contact.locations;
+  const companyLocations = page.locations;
   const { t, name, lang } = useT();
   const zh = lang === "zh-CN" || lang === "zh-TW";
 
@@ -43,7 +45,7 @@ export default function ContactLocations() {
       if (!q) return true;
       return l.nameTh.toLowerCase().includes(q) || l.nameEn.toLowerCase().includes(q);
     });
-  }, [query, group]);
+  }, [query, group, companyLocations]);
 
   const filtering = query.trim() !== "" || group !== "";
   const visible = filtering || expanded ? matches : matches.slice(0, COLLAPSED);
@@ -156,7 +158,7 @@ export default function ContactLocations() {
             </a>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#111e46]/10 pt-3 font-kanit text-sm">
               <a
-                href={mapLinkUrl(selected.mapQuery)}
+                href={selected.mapUrl ?? mapLinkUrl(selected.mapQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[#111e46] hover:text-[#9A7B3C]"

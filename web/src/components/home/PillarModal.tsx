@@ -7,7 +7,8 @@ import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { useMounted } from "@/lib/use-mounted";
 import type { HeroPillar } from "./hero-data";
-import { useHomeCopy, useT } from "@/i18n";
+import { useT } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 
 /* ==========================================================================
    Expanded business card (Hero Act 2 → click a card).
@@ -36,7 +37,7 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
   const closeRef = useRef<HTMLButtonElement>(null);
   const mounted = useMounted();
   const { t, name } = useT();
-  const pillarCopy = useHomeCopy().hero.pillars[pillar.id];
+  const pillarCopy = useHomeContent().hero.pillars[pillar.id];
   const [shown, setShown] = useState(false); // backdrop + content state
   const closing = useRef(false);
 

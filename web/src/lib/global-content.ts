@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { contactChannels, mapLinkUrl } from "@/data/locations-data";
+import { companyLocations, contactChannels, mapLinkUrl } from "@/data/locations-data";
+import { useContactCopy } from "@/i18n";
 import { useSiteContent } from "@/lib/site-content";
 
 /* ==========================================================================
@@ -23,6 +24,53 @@ export const EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{
 export const PHONE_RE = /^\+?[0-9][0-9 ()\-]{4,28}$/;
 
 const FACEBOOK = "https://www.facebook.com/CharoensinGroup/";
+
+export const CONTACT_SLOT = { hero: "global/contact/hero", banner: "global/contact/banner" };
+export const CONTACT_HERO_IMAGE = "/img/charoensin-building-hq.webp";
+export const CONTACT_BANNER_IMAGE = "/img/charoensin-group-entrance.webp";
+/** Footer lines that are the same in every language unless edited */
+export const FOOTER_SLOGAN = "Today's Progress. Tomorrow's Greatness.";
+
+/** /contact texts and photos (keys 'page.*' and 'location.*' of page 'global') over the built-in dictionary */
+export function useContactPage() {
+  const base = useContactCopy();
+  const site = useSiteContent();
+  return useMemo(() => {
+    const tx = (key: string, fallback: string) => site.text("global", key) ?? fallback;
+    const image = (slot: string) => {
+      const m = site.media(slot);
+      return m && !m.video && !m.pdf ? m.url : undefined;
+    };
+    const c = base.contact;
+    return {
+      ...base,
+      contact: {
+        ...c,
+        hero: { eyebrow: tx("page.hero.eyebrow", c.hero.eyebrow), title: tx("page.hero.title", c.hero.title), lead: tx("page.hero.lead", c.hero.lead) },
+        locations: { ...c.locations, eyebrow: tx("page.locations.eyebrow", c.locations.eyebrow), title: tx("page.locations.title", c.locations.title), lead: tx("page.locations.lead", c.locations.lead) },
+        form: { ...c.form, eyebrow: tx("page.form.eyebrow", c.form.eyebrow), title: tx("page.form.title", c.form.title), lead: tx("page.form.lead", c.form.lead) },
+        trust: {
+          title: tx("page.trust.title", c.trust.title),
+          items: c.trust.items.map((it, i) => ({ title: tx(`page.trust.${i + 1}.title`, it.title), body: tx(`page.trust.${i + 1}.body`, it.body) })),
+        },
+        banner: { title: tx("page.banner.title", c.banner.title), lead: tx("page.banner.lead", c.banner.lead), cta: tx("page.banner.cta", c.banner.cta) },
+      },
+      heroImage: image(CONTACT_SLOT.hero) ?? CONTACT_HERO_IMAGE,
+      bannerImage: image(CONTACT_SLOT.banner) ?? CONTACT_BANNER_IMAGE,
+      /** Offices of the group companies with the address, phone and map link edited in the back office */
+      locations: companyLocations.map((l) => {
+        const phone = site.shared("global", `location.${l.id}.phone`);
+        const map = site.shared("global", `location.${l.id}.mapUrl`);
+        return {
+          ...l,
+          address: tx(`location.${l.id}.address`, l.address),
+          phone: phone && PHONE_RE.test(phone) ? phone : l.phone,
+          mapUrl: map && HTTPS_RE.test(map) ? map : undefined,
+        };
+      }),
+    };
+  }, [base, site]);
+}
 
 export function useGlobalContent() {
   const site = useSiteContent();
@@ -60,6 +108,9 @@ export function useGlobalContent() {
         established: text("footer.established"),
         /** Company name of the copyright line */
         name: shared("footer.name"),
+        slogan: shared("footer.slogan") ?? FOOTER_SLOGAN,
+        /** Right-hand line of the bottom bar (undefined = the built-in line) */
+        note: text("footer.note"),
       },
     };
   }, [site]);

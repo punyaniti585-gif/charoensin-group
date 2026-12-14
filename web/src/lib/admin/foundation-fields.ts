@@ -1,15 +1,15 @@
-import { foundationGallery, foundationImpact, foundationLogo } from "@/data/foundation-data";
+import { foundationImpact, foundationLogo } from "@/data/foundation-data";
 import { foundationDict } from "@/i18n/foundation";
-import { FOUNDATION_SLOT } from "@/lib/foundation-content";
-import type { MediaDef, Section, TextDef } from "./site-fields";
+import { FOUNDATION_ITEM_LIST, FOUNDATION_SLOT, ITEM_BUILTIN, PROJECT_SLOTS } from "@/lib/foundation-content";
+import type { Entity, MediaDef, Section, TextDef } from "./site-fields";
 
 /* ==========================================================================
    /admin/site-content, tab "มูลนิธิ (/foundation/)" — what can be edited.
    --------------------------------------------------------------------------
    Same storage as the other tabs (site_contents page 'foundation' +
    site_media), read back by src/lib/foundation-content.ts: a key or slot
-   added here needs a reader there. The page is designed around 4 pillars
-   and 4 projects, so these are edited in place (no add / remove).
+   added here needs a reader there. The page is designed around 4 pillars,
+   edited in place; the showcase projects are a list (add / remove / reorder).
    ========================================================================== */
 
 const TH = foundationDict.th;
@@ -27,12 +27,40 @@ const text = (key: string, label: string, max: number, th: string | undefined, e
 const image = (slot: string, label: string, builtIn: string | null, more: Partial<MediaDef> = {}): MediaDef => ({ slot, label, kinds: ["image"], folder: "foundation", builtIn, ...more });
 const number = (key: string, label: string, value: number | string, max = 15): TextDef => text(key, label, max, String(value), String(value), { numeric: true, shared: true });
 
-export function foundationSections(): Section[] {
+/** Saved state the foundation tab needs: the project list (null = built-in) and a lookup of saved texts */
+export interface FoundationState {
+  items: string[] | null;
+  saved: (key: string, lang: "th" | "en") => string;
+}
+
+const PILLAR_CHOICES = [{ value: "", label: "ค่าเดิมของเว็บไซต์ (รายการใหม่ = เสาหลักที่ 1)" }, ...foundationImpact.pillars.map((p, i) => ({ value: String(i + 1), label: `เสาหลักที่ ${i + 1}: ${p.name}` }))];
+
+export function foundationSections(state: FoundationState): Section[] {
   const eh = EN.hero ?? {};
   const eb = EN.book ?? {};
+  const itemEntity = (id: string, position: number): Entity => {
+    const b = ITEM_BUILTIN.find((x) => x.id === id);
+    const k = (field: string) => `item.${id}.${field}`;
+    const caption = state.saved(k("caption"), "th") || b?.caption || "";
+    return {
+      id: `foundation-item-${id}`,
+      title: caption ? `โครงการที่ ${position + 1}: ${caption}` : "โครงการใหม่",
+      subtitle: b ? `${b.place} · ${b.amount.toLocaleString("en-US")} บาท` : "เพิ่มโดยแอดมิน",
+      thumb: b?.src ?? null,
+      texts: [
+        text(k("caption"), "ชื่อโครงการ", 120, b?.caption, b ? EN.gallery?.items?.[b.index]?.caption : "", { required: !b }),
+        text(k("place"), "สถานที่ / หมวด", 120, b?.place, b ? EN.gallery?.items?.[b.index]?.place : ""),
+        number(k("amount"), "ยอดสนับสนุน (บาท)", b?.amount ?? ""),
+        text(k("pillar"), "อยู่ในเสาหลัก (ใช้เป็นป้ายและคำอธิบายในหน้าต่างรายละเอียด)", 1, "", "", { choices: PILLAR_CHOICES }),
+      ],
+      media: [image(FOUNDATION_SLOT.item(id), "รูปโครงการ", b?.src ?? null, { required: !b, note: "แนะนำ 1600 x 1200 px (แนวนอน 4:3) JPG หรือ WebP ไม่เกิน 5 MB — ใช้ในการ์ดโครงการและบอร์ดภาพกิจกรรม" })],
+    };
+  };
+  const itemIds = state.items ?? ITEM_BUILTIN.map((b) => b.id);
   return [
     {
       title: "Hero และโลโก้มูลนิธิ",
+      href: "/foundation/",
       short: "Hero และโลโก้",
       note: "จอแรกของหน้า /foundation/ — ชื่อมูลนิธิ พาดหัว และประโยคที่มีคำสีทองสลับ",
       entities: [
@@ -59,12 +87,13 @@ export function foundationSections(): Section[] {
           subtitle: "แสดงบนปกและหน้าสุดท้ายของหนังสือเส้นทางของมูลนิธิ",
           thumb: foundationLogo,
           texts: [],
-          media: [image(FOUNDATION_SLOT.logo, "โลโก้มูลนิธิ", foundationLogo, { note: "รูปสี่เหลี่ยมจัตุรัส JPG หรือ PNG ไม่เกิน 5 MB (แสดงในกรอบวงกลม)" })],
+          media: [image(FOUNDATION_SLOT.logo, "โลโก้มูลนิธิ", foundationLogo, { note: "แนะนำ 600 x 600 px (สี่เหลี่ยมจัตุรัส 1:1) JPG หรือ PNG ไม่เกิน 5 MB — แสดงในกรอบวงกลม" })],
         },
       ],
     },
     {
       title: "ตัวเลขผลงาน 4 ช่อง",
+      href: "/foundation/",
       short: "ตัวเลขผลงาน",
       note: "ตัวเลขนับขึ้นใต้พาดหัวของ Hero",
       entities: [
@@ -83,6 +112,7 @@ export function foundationSections(): Section[] {
     },
     {
       title: "เจตนารมณ์และเรื่องราวของมูลนิธิ",
+      href: "/foundation/",
       short: "เจตนารมณ์และเรื่องราว",
       note: "เนื้อหาในหนังสือ “เส้นทางของเรา” ที่เปิดจากหน้า Hero",
       entities: [
@@ -112,12 +142,19 @@ export function foundationSections(): Section[] {
           title: "จุดเริ่มต้นและเส้นทางของเรา",
           subtitle: `${TH.book.journey.title}${TH.book.journey.accent}`,
           texts: [
+            text("book.hint", "ข้อความชวนเปิดหนังสือ (ใต้หนังสือ)", 120, TH.book.hint, eb.hint),
+            text("book.cover.tag", "ข้อความเล็กบนปกหนังสือ", 40, TH.book.cover.tag, eb.cover?.tag),
+            text("book.start.year", "จุดเริ่มต้น — ปีที่ก่อตั้ง (แสดงทุกภาษา)", 4, TH.book.start.year, TH.book.start.year, { numeric: true, shared: true }),
             text("book.start.title", "จุดเริ่มต้น — หัวข้อ", 120, TH.book.start.title, eb.start?.title),
             text("book.start.body", "จุดเริ่มต้น — เนื้อหา", 800, TH.book.start.body, eb.start?.body, { multiline: true }),
             text("book.journey.title", "เส้นทางของเรา — หัวข้อ", 80, TH.book.journey.title, eb.journey?.title),
             text("book.journey.accent", "เส้นทางของเรา — หัวข้อ (ส่วนสีทอง)", 80, TH.book.journey.accent, eb.journey?.accent),
             text("book.journey.lead", "เส้นทางของเรา — ข้อความนำ", 200, TH.book.journey.lead, eb.journey?.lead),
             text("book.journey.body", "เส้นทางของเรา — เนื้อหา", 800, TH.book.journey.body, eb.journey?.body, { multiline: true }),
+            ...TH.book.journey.milestones.flatMap((m, i) => [
+              text(`book.journey.milestone.${i + 1}.when`, `เหตุการณ์สำคัญที่ ${i + 1} — ช่วงเวลา`, 20, m.when, eb.journey?.milestones?.[i]?.when),
+              text(`book.journey.milestone.${i + 1}.what`, `เหตุการณ์สำคัญที่ ${i + 1} — รายละเอียด`, 120, m.what, eb.journey?.milestones?.[i]?.what),
+            ]),
           ],
           media: [],
         },
@@ -143,8 +180,9 @@ export function foundationSections(): Section[] {
     },
     {
       title: "สี่เสาหลักแห่งการให้",
+      href: "/foundation/#foundation-mission",
       short: "สี่เสาหลัก",
-      note: "การ์ดซ้อน 4 ใบ — แก้ชื่อ คำอธิบาย รูป และโครงการของแต่ละเสาหลักได้ จำนวนเสาหลักคงที่",
+      note: `การ์ดซ้อน 4 ใบ (จำนวนเสาหลักคงที่) — แก้ชื่อ คำอธิบาย รูป และเพิ่มโครงการใต้แต่ละเสาหลักได้สูงสุด ${PROJECT_SLOTS} โครงการ`,
       entities: [
         {
           id: "foundation-mission-heading",
@@ -155,6 +193,7 @@ export function foundationSections(): Section[] {
             text("mission.title", "หัวข้อ", 80, TH.mission.title, EN.mission?.title),
             text("mission.accent", "หัวข้อ (ส่วนสีทอง)", 80, TH.mission.accent, EN.mission?.accent),
             text("impact.lead", "ข้อความนำ", 400, TH.impact.lead, EN.impact?.lead, { multiline: true }),
+            text("mission.noProjects", "ข้อความเมื่อเสาหลักไม่มีโครงการ", 80, TH.mission.noProjects, EN.mission?.noProjects),
           ],
           media: [],
         },
@@ -167,19 +206,19 @@ export function foundationSections(): Section[] {
             text(`pillar.${i + 1}.name`, "ชื่อเสาหลัก", 80, p.name, EN.impact?.pillars?.[i]?.name),
             text(`pillar.${i + 1}.area`, "ด้าน (ป้ายบนรูป)", 80, TH.hero.pillars[i]?.area, eh.pillars?.[i]?.area),
             text(`pillar.${i + 1}.desc`, "คำอธิบาย", 400, p.desc, EN.impact?.pillars?.[i]?.desc, { multiline: true }),
-            ...p.projects.flatMap((x, j) => [
-              text(`pillar.${i + 1}.project.${j + 1}.title`, `โครงการที่ ${j + 1} — ชื่อ`, 160, x.title, EN.impact?.pillars?.[i]?.projects?.[j]),
-              number(`pillar.${i + 1}.project.${j + 1}.amount`, `โครงการที่ ${j + 1} — ยอดสนับสนุน (บาท)`, x.amount),
-            ]),
+            ...Array.from({ length: PROJECT_SLOTS }, (_, j) => [
+              text(`pillar.${i + 1}.project.${j + 1}.title`, `โครงการที่ ${j + 1} — ชื่อ${p.projects[j] ? "" : " (เว้นว่าง = ไม่แสดง)"}`, 160, p.projects[j]?.title, EN.impact?.pillars?.[i]?.projects?.[j]),
+              number(`pillar.${i + 1}.project.${j + 1}.amount`, `โครงการที่ ${j + 1} — ยอดสนับสนุน (บาท)`, p.projects[j]?.amount ?? ""),
+            ]).flat(),
           ],
-          media: [image(FOUNDATION_SLOT.pillar(i + 1), "รูปของเสาหลัก", p.image)],
+          media: [image(FOUNDATION_SLOT.pillar(i + 1), "รูปของเสาหลัก", p.image, { note: "แนะนำ 1200 x 1500 px (แนวตั้ง 4:5) JPG หรือ WebP ไม่เกิน 5 MB" })],
         })),
       ],
     },
     {
-      title: "โครงการเพื่อสังคม (Interactive Showcase)",
-      short: "โครงการเพื่อสังคม",
-      note: "การ์ดโครงการ 4 ใบในแถบโค้ง — รูปของแต่ละโครงการใช้ซ้ำในบอร์ดภาพกิจกรรมด้วย จำนวนโครงการคงที่",
+      title: "โครงการเพื่อสังคม — หัวข้อ",
+      short: "โครงการ (หัวข้อ)",
+      href: "/foundation/#foundation-showcase-title",
       entities: [
         {
           id: "foundation-showcase-heading",
@@ -189,26 +228,24 @@ export function foundationSections(): Section[] {
             text("showcase.eyebrow", "ข้อความเหนือหัวข้อ", 80, TH.showcase.eyebrow, EN.showcase?.eyebrow),
             text("showcase.title", "หัวข้อ", 80, TH.showcase.title, EN.showcase?.title),
             text("showcase.accent", "หัวข้อ (ส่วนสีทอง)", 80, TH.showcase.accent, EN.showcase?.accent),
+            text("showcase.hint", "คำแนะนำใต้แถบโครงการ", 80, TH.showcase.hint, EN.showcase?.hint),
           ],
           media: [],
         },
-        ...foundationGallery.items.map((it, i) => ({
-          id: `foundation-item-${i + 1}`,
-          title: `โครงการที่ ${i + 1}: ${it.caption}`,
-          subtitle: `${it.place} · ${it.amount.toLocaleString("en-US")} บาท`,
-          thumb: it.src,
-          texts: [
-            text(`item.${i + 1}.caption`, "ชื่อโครงการ", 120, it.caption, EN.gallery?.items?.[i]?.caption),
-            text(`item.${i + 1}.place`, "สถานที่ / หมวด", 120, it.place, EN.gallery?.items?.[i]?.place),
-            number(`item.${i + 1}.amount`, "ยอดสนับสนุน (บาท)", it.amount),
-          ],
-          media: [image(FOUNDATION_SLOT.item(i + 1), "รูปโครงการ", it.src, { note: "ภาพแนวนอน ไม่เกิน 5 MB — ใช้ในการ์ดโครงการและบอร์ดภาพกิจกรรม" })],
-        })),
       ],
+    },
+    {
+      title: "โครงการเพื่อสังคม — รายการ (Interactive Showcase)",
+      short: "โครงการ (รายการ)",
+      href: "/foundation/#foundation-showcase-title",
+      note: "เพิ่ม ลบ หรือเลื่อนลำดับโครงการได้ — รูปของแต่ละโครงการใช้ซ้ำในบอร์ดภาพกิจกรรม แนะนำอย่างน้อย 3 โครงการเพื่อให้แถบโค้งไม่แสดงรูปซ้ำ",
+      entities: itemIds.map((id, i) => itemEntity(id, i)),
+      list: { page: "foundation", key: FOUNDATION_ITEM_LIST, ids: itemIds, edited: state.items !== null, addLabel: "เพิ่มโครงการ", create: (id) => itemEntity(id, itemIds.length) },
     },
     {
       title: "ภาพกิจกรรมและส่วนเชิญชวน",
       short: "ภาพกิจกรรมและเชิญชวน",
+      href: "/foundation/#foundation-board-title",
       entities: [
         {
           id: "foundation-board",
@@ -232,6 +269,7 @@ export function foundationSections(): Section[] {
             text("contact.accent", "หัวข้อ (ส่วนสีทอง)", 80, TH.contact.accent, EN.contact?.accent),
             text("contact.lead", "ข้อความนำ", 400, TH.contact.lead, EN.contact?.lead, { multiline: true }),
             text("contact.support", "ข้อความบนปุ่มหลัก", 40, TH.contact.support, EN.contact?.support),
+            text("contact.under", "ข้อความใต้ปุ่ม", 120, TH.contact.under, EN.contact?.under),
           ],
           media: [],
         },

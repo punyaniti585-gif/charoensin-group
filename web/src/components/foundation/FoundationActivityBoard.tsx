@@ -11,7 +11,6 @@ import ShotImage from "./ShotImage";
 
 /* Interleaved so the same photo never sits next to itself in any grid width */
 const ORDER = [0, 5, 10, 3, 6, 11, 4, 1, 8, 2, 7, 9];
-const N = ORDER.length;
 /* Hand-placed tilt and nudge per polaroid (repeats every 6) */
 const TILT = [-4, 3, -1.5, 5, -3, 2];
 const NUDGE = [0, 14, -6, 8, -10, 4];
@@ -24,7 +23,9 @@ const NUDGE = [0, 14, -6, 8, -10, 4];
 export default function FoundationActivityBoard() {
   const f = useFoundationContent();
   const c = f.copy;
-  const SHOTS = ORDER.map((i) => f.shots[i]);
+  // The hand-shuffled order fits the built-in 12 shots; any other count keeps its own order
+  const SHOTS = f.shots.length === ORDER.length ? ORDER.map((i) => f.shots[i]) : f.shots;
+  const N = SHOTS.length;
   const reduce = useReducedMotion();
   const [open, setOpen] = useState<number | null>(null);
   const [dir, setDir] = useState(1);
@@ -33,7 +34,7 @@ export default function FoundationActivityBoard() {
   const step = useCallback((d: number) => {
     setDir(d);
     setOpen((o) => (o === null ? o : (o + d + N) % N));
-  }, []);
+  }, [N]);
   const onKey = useCallback((k: string) => (k === "ArrowRight" ? step(1) : k === "ArrowLeft" ? step(-1) : undefined), [step]);
 
   const shot = open === null ? null : SHOTS[open];

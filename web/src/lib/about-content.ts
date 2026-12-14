@@ -120,6 +120,9 @@ interface PersonBase {
   about: string;
 }
 
+/** Eyebrow of the mission compass (the same word in every language unless edited) */
+export const MISSION_KICKER = "Mission";
+
 export function useAboutContent() {
   const { lang, copy: base } = useAboutCopy();
   const site = useSiteContent();
@@ -138,10 +141,11 @@ export function useAboutContent() {
     const copy: AboutDict = {
       ...base,
       timeline: { ...base.timeline, kicker: tx("timeline.kicker", base.timeline.kicker), title: tx("timeline.title", base.timeline.title) },
-      vision: { ...base.vision, title: tx("vision.title", base.vision.title), lead: tx("vision.lead", base.vision.lead) },
-      mission: { ...base.mission, title: tx("mission.title", base.mission.title), items: base.mission.items.map((m, i) => tx(`mission.item.${i + 1}`, m)) },
+      vision: { ...base.vision, kicker: tx("vision.kicker", base.vision.kicker), title: tx("vision.title", base.vision.title), lead: tx("vision.lead", base.vision.lead) },
+      mission: { ...base.mission, kicker: tx("mission.kicker", MISSION_KICKER), title: tx("mission.title", base.mission.title), items: base.mission.items.map((m, i) => tx(`mission.item.${i + 1}`, m)) },
       values: {
         ...base.values,
+        kicker: tx("values.kicker", base.values.kicker),
         title: tx("values.title", base.values.title),
         subtitle: tx("values.subtitle", base.values.subtitle),
         photoCaption: tx("values.photoCaption", base.values.photoCaption),
@@ -156,6 +160,7 @@ export function useAboutContent() {
         eyebrow: tx("conduct.eyebrow", base.conduct.eyebrow),
         title: tx("conduct.title", base.conduct.title),
         description: tx("conduct.description", base.conduct.description),
+        linkText: tx("conduct.linkText", base.conduct.linkText),
         principles: base.conduct.principles.map((p, i) => ({
           title: tx(`conduct.principle.${i + 1}.title`, p.title),
           text: tx(`conduct.principle.${i + 1}.text`, p.text),
@@ -170,6 +175,9 @@ export function useAboutContent() {
       },
       board: {
         ...base.board,
+        kicker: tx("board.kicker", base.board.kicker),
+        boardLabel: tx("board.boardLabel", base.board.boardLabel),
+        advisorsLabel: tx("board.advisorsLabel", base.board.advisorsLabel),
         title: tx("board.title", base.board.title),
         subtitle: tx("board.subtitle", base.board.subtitle),
         advisorsDescription: tx("board.advisorsDescription", base.board.advisorsDescription),

@@ -152,13 +152,13 @@ export type ActivityShot = {
   zoom: number;
 };
 
-const CROPS: { pos: string; zoom: number }[] = [
+export const ACTIVITY_CROPS: { pos: string; zoom: number }[] = [
   { pos: "50% 50%", zoom: 1 },
   { pos: "30% 25%", zoom: 1.35 },
   { pos: "70% 75%", zoom: 1.6 },
 ];
 
-export const activityShots: ActivityShot[] = CROPS.flatMap((crop) =>
+export const activityShots: ActivityShot[] = ACTIVITY_CROPS.flatMap((crop) =>
   foundationGallery.items.map((it, i) => ({ src: it.src, item: i, ...crop })),
 );
 

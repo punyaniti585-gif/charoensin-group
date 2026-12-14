@@ -50,15 +50,6 @@ const MENU: MenuEntry[] = navigationMenu.map((item) => {
 
 const CONTACT = MENU.find((m) => m.id === "07");
 
-// TODO: only the Facebook URL is in the project — replace the "#" placeholders
-// with the official X / Instagram / LinkedIn / TikTok channels.
-const SOCIALS = [
-  { label: "Facebook", href: "https://www.facebook.com/CharoensinGroup/" },
-  { label: "X", href: "#" },
-  { label: "Instagram", href: "#" },
-  { label: "LinkedIn", href: "#" },
-  { label: "TikTok", href: "#" },
-];
 
 function NavLink({ href, className, children, onNavigate }: { href: string; className?: string; children: React.ReactNode; onNavigate: () => void }) {
   return isExternal(href) ? (
@@ -117,7 +108,16 @@ export default function MenuOverlay({
   const [expanded, setExpanded] = useState<string | null>(null);
   const [lang, setLang] = useLanguage();
   const tm = useMenuT();
-  const logo = useGlobalContent().logo ?? brandAssets.logos.primary;
+  const global = useGlobalContent();
+  const logo = global.logo ?? brandAssets.logos.primary;
+  // Social links set in /admin/site-content (tab "ข้อมูลติดต่อและส่วนกลาง"); a channel without a link is left out
+  const SOCIALS = [
+    { label: "Facebook", href: global.social.facebook },
+    { label: "LINE", href: global.lineUrl },
+    { label: "YouTube", href: global.social.youtube ?? "#" },
+    { label: "LinkedIn", href: global.social.linkedin ?? "#" },
+    { label: "Instagram", href: global.social.instagram ?? "#" },
+  ];
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Lock page scroll, Esc to close, focus management

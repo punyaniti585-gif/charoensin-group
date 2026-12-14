@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { ATLAS_INSET, ATLAS_VIEWBOX, ATLAS_ZONES, type AtlasZone } from "@/data/atlas-map";
-import { useHomeCopy } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import { luxEase } from "./motion";
 
 /* ==========================================================================
@@ -93,7 +93,7 @@ const MAP_ZONES = ATLAS_ZONES.filter((z) => z.key !== "us");
 
 export default function FootprintMap() {
   const reduce = useReducedMotion();
-  const copy = useHomeCopy().global.map;
+  const copy = useHomeContent().global.map;
   /** locked = clicked country; hover = mouse preview (wins while present) */
   const [locked, setLocked] = useState<Key>("th");
   const [hover, setHover] = useState<Key | null>(null);

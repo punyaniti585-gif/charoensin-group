@@ -2,8 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
-import { growthMilestones } from "@/data/home-data";
-import { fill, useHomeCopy } from "@/i18n";
+import { fill } from "@/i18n";
+import { useHomeContent } from "@/lib/home-content";
 import { CountUp, luxEase } from "./motion";
 
 /**
@@ -55,7 +55,8 @@ const dotV: Variants = {
 };
 
 export default function GrowthTimeline({ title, subtitle }: { title: string; subtitle?: string }) {
-  const g = useHomeCopy().global;
+  const home = useHomeContent();
+  const g = home.global;
   const frameRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -231,9 +232,9 @@ export default function GrowthTimeline({ title, subtitle }: { title: string; sub
 
           {/* Stepped staircase columns — centred */}
           <ul className="relative grid grid-cols-1 md:grid-cols-3">
-            {growthMilestones.map((m, i) => (
+            {home.growth.map((m, i) => (
               <motion.li
-                key={m.year}
+                key={i}
                 custom={i}
                 variants={colV}
                 className={`group flex flex-col items-center text-center md:px-5 lg:px-6 max-md:py-5 max-md:first:pt-0 max-md:last:pb-0 border-[#a28757]/15 max-md:border-b max-md:last:border-b-0 ${

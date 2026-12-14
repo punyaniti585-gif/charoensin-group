@@ -15,6 +15,7 @@ import {
 } from "@/data/downloads-data";
 import { useT } from "@/i18n";
 import { useDownloadCategories } from "@/lib/downloads-content";
+import { useSiteContent } from "@/lib/site-content";
 import { WRAP } from "@/components/about/layout";
 
 /* ==========================================================================
@@ -266,6 +267,9 @@ export default function DownloadsContent() {
   const { t, tf, lang } = useT();
   // The three built-in categories, with the document list edited in /admin/site-content
   const downloadCategories = useDownloadCategories();
+  // Page texts edited in /admin/site-content (page 'downloads'), else the built-in phrase in the visitor's language
+  const site = useSiteContent();
+  const tx = (key: string, phrase: string) => site.text("downloads", key) ?? t(phrase);
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -366,12 +370,12 @@ export default function DownloadsContent() {
           >
             <p className="inline-flex items-center gap-3 font-playfair text-sm tracking-[0.25em] text-[#C8A96A]">
               <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
-              DOCUMENT CENTER
+              {site.text("downloads", "page.eyebrow") ?? "DOCUMENT CENTER"}
             </p>
-            <h1 className="mt-4 font-kanit text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight">{t("ดาวน์โหลดเอกสาร")}</h1>
-            <p className="mt-2 font-kanit text-lg sm:text-xl text-[#C8A96A]">{t("เอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน")}</p>
+            <h1 className="mt-4 font-kanit text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight">{tx("page.title", "ดาวน์โหลดเอกสาร")}</h1>
+            <p className="mt-2 font-kanit text-lg sm:text-xl text-[#C8A96A]">{tx("page.subtitle", "เอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน")}</p>
             <p className="mt-5 max-w-2xl font-sarabun text-base sm:text-lg leading-relaxed text-white/75">
-              {t("รวมเอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน ทั้งข้อมูลองค์กร รายงานประจำปี และนโยบายสำคัญ ในที่เดียว")}
+              {tx("page.lead", "รวมเอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน ทั้งข้อมูลองค์กร รายงานประจำปี และนโยบายสำคัญ ในที่เดียว")}
             </p>
           </motion.div>
         </div>
@@ -479,9 +483,9 @@ export default function DownloadsContent() {
           {/* Contact */}
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#C8A96A]/40 bg-[#F3EDE0] p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
-              <h2 className="font-kanit text-xl sm:text-2xl font-semibold text-[#111e46]">{t("ต้องการเอกสารเพิ่มเติม?")}</h2>
+              <h2 className="font-kanit text-xl sm:text-2xl font-semibold text-[#111e46]">{tx("more.title", "ต้องการเอกสารเพิ่มเติม?")}</h2>
               <p className="mt-1.5 font-sarabun text-sm sm:text-base text-[#5C564E]">
-                {t("ติดต่อฝ่ายสื่อสารองค์กรของกลุ่มบริษัทเจริญสิน เพื่อขอรับเอกสารที่ไม่มีในหน้านี้")}
+                {tx("more.body", "ติดต่อฝ่ายสื่อสารองค์กรของกลุ่มบริษัทเจริญสิน เพื่อขอรับเอกสารที่ไม่มีในหน้านี้")}
               </p>
             </div>
             <a
