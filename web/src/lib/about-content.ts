@@ -46,7 +46,7 @@ export const ABOUT_LIST = {
 } as const;
 export type AboutListName = keyof typeof ABOUT_LIST;
 
-export const LIST_ID_RE = /^[a-z0-9][a-z0-9-]{0,23}$/;
+export const LIST_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 export const LIST_MAX = 40;
 /** The closing "today" step of the timeline (always last, not part of the list) */
 export const PRESENT_ID = "present";

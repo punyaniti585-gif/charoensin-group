@@ -3,8 +3,7 @@
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { activityShots } from "@/data/foundation-data";
-import { useFoundationCopy } from "@/i18n";
+import { useFoundationContent } from "@/lib/foundation-content";
 import FoundationTitle from "./FoundationTitle";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
 import FoundationDialog from "./FoundationDialog";
@@ -12,8 +11,7 @@ import ShotImage from "./ShotImage";
 
 /* Interleaved so the same photo never sits next to itself in any grid width */
 const ORDER = [0, 5, 10, 3, 6, 11, 4, 1, 8, 2, 7, 9];
-const SHOTS = ORDER.map((i) => activityShots[i]);
-const N = SHOTS.length;
+const N = ORDER.length;
 /* Hand-placed tilt and nudge per polaroid (repeats every 6) */
 const TILT = [-4, 3, -1.5, 5, -3, 2];
 const NUDGE = [0, 14, -6, 8, -10, 4];
@@ -24,7 +22,9 @@ const NUDGE = [0, 14, -6, 8, -10, 4];
  * (← → keys, prev / next, caption, n / total).
  */
 export default function FoundationActivityBoard() {
-  const c = useFoundationCopy();
+  const f = useFoundationContent();
+  const c = f.copy;
+  const SHOTS = ORDER.map((i) => f.shots[i]);
   const reduce = useReducedMotion();
   const [open, setOpen] = useState<number | null>(null);
   const [dir, setDir] = useState(1);

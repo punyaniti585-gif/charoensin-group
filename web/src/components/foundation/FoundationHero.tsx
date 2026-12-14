@@ -13,8 +13,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { ArrowDown } from "lucide-react";
-import { foundationImpact } from "@/data/foundation-data";
-import { useFoundationCopy } from "@/i18n";
+import { useFoundationContent } from "@/lib/foundation-content";
 import { luxEase } from "@/components/home/motion";
 import FoundationBook from "./FoundationBook";
 
@@ -43,7 +42,9 @@ const ROTATE_MS = 2600;
  * different depths. Reduced motion: everything rests, first keyword only.
  */
 export default function FoundationHero() {
-  const c = useFoundationCopy();
+  // Built-in copy and figures with the edits from /admin/site-content
+  const f = useFoundationContent();
+  const c = f.copy;
   const reduce = !!useReducedMotion();
   const words = c.hero.title;
   const [open, setOpen] = useState(false);
@@ -210,7 +211,7 @@ export default function FoundationHero() {
 
         {/* Impact counters */}
         <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-          {foundationImpact.stats.map((s, i) => (
+          {f.stats.map((s, i) => (
             <motion.div
               key={i}
               className="flex flex-col-reverse rounded-2xl bg-[#FAF8F3] px-4 py-4 text-[#111e46] sm:px-6 sm:py-5"

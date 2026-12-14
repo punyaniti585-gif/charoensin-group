@@ -31,6 +31,8 @@ export interface TextDef {
   year?: boolean;
   /** pick one of these instead of typing ("" = the website's own value) */
   choices?: { value: string; label: string }[];
+  /** the value must look like this (checked when not empty); implies one value for every language */
+  format?: "url" | "email" | "phone";
   /** the Thai value may not be left empty (items added in the back office have no built-in text) */
   required?: boolean;
   th: string;
@@ -48,6 +50,8 @@ export interface MediaDef {
   note?: string;
   /** a file must be uploaded (items added in the back office have no built-in picture) */
   required?: boolean;
+  /** site_contents key (same page as the entity, lang 'th') that keeps the uploaded file's size, e.g. "4.2 MB" */
+  sizeKey?: { page: SitePage; key: string };
 }
 
 export interface Entity {
@@ -61,7 +65,8 @@ export interface Entity {
 
 /** A section whose entities are a list the back office can add to, remove from and reorder */
 export interface ListDef {
-  /** site_contents key (page 'about', lang 'th') holding the JSON array of ids */
+  page: SitePage;
+  /** site_contents key (lang 'th') holding the JSON array of ids */
   key: string;
   /** ids in the order shown now */
   ids: string[];

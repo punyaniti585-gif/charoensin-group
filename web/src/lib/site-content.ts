@@ -23,7 +23,7 @@ import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib
    the same pattern as the storage policy before a URL is built from them.
    ========================================================================== */
 
-export type SitePage = "home" | "businesses" | "about";
+export type SitePage = "home" | "businesses" | "about" | "foundation" | "downloads" | "global";
 
 interface Snapshot {
   /** `${page}:${key}:${lang}` → value */
@@ -32,7 +32,7 @@ interface Snapshot {
   media: Record<string, { path: string; mime: string | null }>;
 }
 
-const PATH_RE = /^(news|home|businesses|ventures|about)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)$/;
+const PATH_RE = /^(?:(news|home|businesses|ventures|about|foundation|global)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)|docs\/[a-z0-9][a-z0-9-]{0,99}\.pdf)$/;
 
 const isSnapshot = (v: unknown): v is Snapshot =>
   typeof v === "object" && v !== null && typeof (v as Snapshot).texts === "object" && (v as Snapshot).texts !== null && typeof (v as Snapshot).media === "object" && (v as Snapshot).media !== null;
@@ -40,7 +40,7 @@ const isSnapshot = (v: unknown): v is Snapshot =>
 async function loadSnapshot(): Promise<Snapshot | null> {
   const [texts, media] = await Promise.all([
     restGet<{ page: string; key: string; lang: string; value: string }>(
-      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about)&lang=in.(th,en)&limit=3000",
+      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global)&lang=in.(th,en)&limit=5000",
       "site_contents",
     ),
     restGet<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&limit=1000`, "site_media"),
@@ -66,7 +66,7 @@ export interface SiteContent {
   /** One specific language's edit */
   raw: (page: SitePage, key: string, lang: "th" | "en") => string | undefined;
   /** An uploaded picture or clip for this slot */
-  media: (slot: string) => { url: string; video: boolean } | undefined;
+  media: (slot: string) => { url: string; video: boolean; pdf: boolean } | undefined;
   lang: string;
 }
 
@@ -88,7 +88,7 @@ export function useSiteContent(): SiteContent {
       media: (slot) => {
         const m = snap ? own(snap.media, slot) : undefined;
         if (!m || typeof m.path !== "string" || !PATH_RE.test(m.path)) return undefined;
-        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path) };
+        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path), pdf: m.path.endsWith(".pdf") };
       },
     };
   }, [snap, lang]);

@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Clock, Download, Eye, FileArchive, FileText, Globe, Search, X } from "lucide-react";
 import { csgEase } from "@/components/ui/MotionWrapper";
 import {
-  downloadCategories,
+  downloadCategories as BUILT_IN_CATEGORIES,
   downloadsContactHref,
   HIGHLIGHT_ON_HASH,
   type DownloadCategory,
@@ -14,6 +14,7 @@ import {
   type DownloadItem,
 } from "@/data/downloads-data";
 import { useT } from "@/i18n";
+import { useDownloadCategories } from "@/lib/downloads-content";
 import { WRAP } from "@/components/about/layout";
 
 /* ==========================================================================
@@ -29,7 +30,7 @@ import { WRAP } from "@/components/about/layout";
    ========================================================================== */
 
 type Tab = "all" | DownloadCategoryId;
-const TABS: Tab[] = ["all", ...downloadCategories.map((c) => c.id)];
+const TABS: Tab[] = ["all", ...BUILT_IN_CATEGORIES.map((c) => c.id)];
 const isTab = (s: string): s is Tab => (TABS as string[]).includes(s);
 const noopSubscribe = () => () => {};
 
@@ -263,6 +264,8 @@ function PreviewModal({
 export default function DownloadsContent() {
   const reduce = useReducedMotion();
   const { t, tf, lang } = useT();
+  // The three built-in categories, with the document list edited in /admin/site-content
+  const downloadCategories = useDownloadCategories();
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -287,7 +290,7 @@ export default function DownloadsContent() {
         }),
       }))
       .filter((c) => c.items.length > 0);
-  }, [tab, query, t, lang]);
+  }, [downloadCategories, tab, query, t, lang]);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 
   // Hash deep links: select the tab, then scroll to / highlight the document

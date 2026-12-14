@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ImagePlus, RotateCcw } from "lucide-react";
+import { FileText, ImagePlus, RotateCcw } from "lucide-react";
 import { acceptFor, checkAsset, hintFor, type AssetKind } from "@/lib/admin/upload";
 import { btnGhost } from "./ui";
 
@@ -26,6 +26,7 @@ export default function MediaPicker({
   onReset,
   note,
   wide = false,
+  resetLabel = "ใช้ค่าเดิมของเว็บไซต์",
 }: {
   label: string;
   kinds: AssetKind[];
@@ -34,6 +35,8 @@ export default function MediaPicker({
   onReset?: () => void;
   note?: string;
   wide?: boolean;
+  /** Label of the reset button ("ใช้ค่าเดิมของเว็บไซต์" by default) */
+  resetLabel?: string;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -64,6 +67,7 @@ export default function MediaPicker({
   };
 
   const src = value.file ? preview : value.url;
+  const document = kinds.length === 1 && kinds[0] === "pdf";
 
   return (
     <div>
@@ -72,7 +76,18 @@ export default function MediaPicker({
       </span>
       <div className="flex flex-wrap items-start gap-3">
         <div className={`relative shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/30 bg-[#F4F1EA] ${wide ? "h-28 w-48" : "h-24 w-24"}`}>
-          {src ? (
+          {document ? (
+            <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#0F172A]/55">
+              <FileText className="h-7 w-7" aria-hidden />
+              {src ? (
+                <a href={src} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold text-[#0F172A] underline underline-offset-2">
+                  เปิดไฟล์ PDF
+                </a>
+              ) : (
+                <span className="text-[13px]">ยังไม่มีไฟล์</span>
+              )}
+            </span>
+          ) : src ? (
             value.video ? (
               <video src={src} muted playsInline controls preload="metadata" className="h-full w-full object-cover" />
             ) : (
@@ -99,7 +114,7 @@ export default function MediaPicker({
                   onReset();
                 }}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden /> ใช้ค่าเดิมของเว็บไซต์
+                <RotateCcw className="h-4 w-4" aria-hidden /> {resetLabel}
               </button>
             )}
           </div>

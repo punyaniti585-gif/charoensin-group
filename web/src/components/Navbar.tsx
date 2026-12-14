@@ -19,6 +19,7 @@ import {
 import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useMenuT } from "@/i18n";
+import { useGlobalContent } from "@/lib/global-content";
 import { companyHref } from "@/data/businesses-data";
 import { businessesLink } from "@/data/site-links";
 
@@ -33,6 +34,8 @@ const mainMenu = navigationMenu.filter((i) => i.id !== CAREERS_ID && i.id !== CO
 
 export default function Navbar() {
   const tm = useMenuT();
+  // Main logo uploaded in /admin/site-content (tab "ข้อมูลติดต่อและส่วนกลาง"), else the built-in one
+  const logo = useGlobalContent().logo ?? brandAssets.logos.primary;
   /** Top utility bar folded away (past the first section) */
   const [collapsed, setCollapsed] = useState(false);
   const [topBarH, setTopBarH] = useState(0);
@@ -271,7 +274,7 @@ export default function Navbar() {
           >
             <div className="relative h-8 sm:h-9 md:h-10 w-auto aspect-[1490/351]">
               <Image
-                src={brandAssets.logos.primary}
+                src={logo}
                 alt={tm("กลุ่มบริษัทเจริญสิน (Charoensin Group)")}
                 fill
                 sizes="(max-width: 640px) 130px, (max-width: 1024px) 150px, 170px"

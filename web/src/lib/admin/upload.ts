@@ -15,7 +15,7 @@ import { getSupabase } from "./supabase";
    lets staff write, so skipping these checks gains nothing.
    ========================================================================== */
 
-export type AssetKind = "image" | "video";
+export type AssetKind = "image" | "video" | "pdf";
 
 const TYPES: Record<string, { ext: string; kind: AssetKind }> = {
   "image/jpeg": { ext: "jpg", kind: "image" },
@@ -24,10 +24,18 @@ const TYPES: Record<string, { ext: string; kind: AssetKind }> = {
   "image/avif": { ext: "avif", kind: "image" },
   "video/mp4": { ext: "mp4", kind: "video" },
   "video/webm": { ext: "webm", kind: "video" },
+  "application/pdf": { ext: "pdf", kind: "pdf" },
 };
 
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+export const PDF_MAX_BYTES = 20 * 1024 * 1024;
+
+const LIMIT: Record<AssetKind, { bytes: number; message: string }> = {
+  image: { bytes: IMAGE_MAX_BYTES, message: "รูปใหญ่เกิน 5 MB" },
+  video: { bytes: VIDEO_MAX_BYTES, message: "วิดีโอใหญ่เกิน 50 MB" },
+  pdf: { bytes: PDF_MAX_BYTES, message: "ไฟล์ PDF ใหญ่เกิน 20 MB" },
+};
 
 export const acceptFor = (kinds: AssetKind[]) =>
   Object.entries(TYPES)
@@ -36,9 +44,13 @@ export const acceptFor = (kinds: AssetKind[]) =>
     .join(",");
 
 export const hintFor = (kinds: AssetKind[]) =>
-  [kinds.includes("image") ? "รูป JPG, PNG, WebP, AVIF ไม่เกิน 5 MB" : "", kinds.includes("video") ? "วิดีโอ MP4, WebM ไม่เกิน 50 MB" : ""].filter(Boolean).join(" · ");
+  [kinds.includes("image") ? "รูป JPG, PNG, WebP, AVIF ไม่เกิน 5 MB" : "", kinds.includes("video") ? "วิดีโอ MP4, WebM ไม่เกิน 50 MB" : "", kinds.includes("pdf") ? "ไฟล์ PDF ไม่เกิน 20 MB" : ""].filter(Boolean).join(" · ");
 
 export const isVideoType = (mime: string | null | undefined) => TYPES[mime ?? ""]?.kind === "video";
+export const isPdfType = (mime: string | null | undefined) => mime === "application/pdf";
+
+/** "4.2 MB" / "380 KB" — the size shown next to a document on /downloads */
+export const formatBytes = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 const ascii = (bytes: Uint8Array, from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
 
@@ -46,6 +58,7 @@ const ascii = (bytes: Uint8Array, from: number, to: number) => String.fromCharCo
 async function sniff(file: File): Promise<string | null> {
   const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   if (b.length < 12) return null;
+  if (ascii(b, 0, 5) === "%PDF-") return "application/pdf";
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
   if (b[0] === 0x89 && ascii(b, 1, 4) === "PNG" && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return "image/png";
   if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP") return "image/webp";
@@ -67,14 +80,15 @@ export async function checkAsset(file: File, kinds: AssetKind[]): Promise<AssetC
   const declared = TYPES[file.type];
   if (!declared || !kinds.includes(declared.kind)) return { ok: false, message: `ไฟล์ชนิดนี้ใช้ไม่ได้ — ${hintFor(kinds)}` };
   if (file.size === 0) return { ok: false, message: "ไฟล์ว่างเปล่า" };
-  const max = declared.kind === "image" ? IMAGE_MAX_BYTES : VIDEO_MAX_BYTES;
-  if (file.size > max) return { ok: false, message: declared.kind === "image" ? "รูปใหญ่เกิน 5 MB" : "วิดีโอใหญ่เกิน 50 MB" };
+  const limit = LIMIT[declared.kind];
+  if (file.size > limit.bytes) return { ok: false, message: limit.message };
   const actual = await sniff(file).catch(() => null);
-  if (actual !== file.type) return { ok: false, message: "เนื้อหาของไฟล์ไม่ตรงกับชนิดไฟล์ กรุณาเลือกไฟล์รูปหรือวิดีโอที่ถูกต้อง" };
+  if (actual !== file.type) return { ok: false, message: "เนื้อหาของไฟล์ไม่ตรงกับชนิดไฟล์ กรุณาเลือกไฟล์ที่ถูกต้อง" };
   return { ok: true, mime: file.type, ext: declared.ext, kind: declared.kind };
 }
 
-export type AssetFolder = "news" | "home" | "businesses" | "ventures" | "about";
+/** "docs" holds PDF only, and a PDF goes nowhere else (migration 008) */
+export type AssetFolder = "news" | "home" | "businesses" | "ventures" | "about" | "foundation" | "global" | "docs";
 
 export interface UploadedAsset {
   path: string;
@@ -86,6 +100,7 @@ export interface UploadedAsset {
 export async function uploadAsset(file: File, folder: AssetFolder, kinds: AssetKind[]): Promise<UploadedAsset> {
   const check = await checkAsset(file, kinds);
   if (!check.ok) throw new Error(check.message);
+  if ((check.kind === "pdf") !== (folder === "docs")) throw new Error("ไฟล์ชนิดนี้ใช้กับช่องนี้ไม่ได้");
   const bucket = getSupabase().storage.from(ASSET_BUCKET);
   const path = `${folder}/${crypto.randomUUID()}.${check.ext}`;
   const { error } = await bucket.upload(path, file, { contentType: check.mime, cacheControl: "31536000", upsert: false });

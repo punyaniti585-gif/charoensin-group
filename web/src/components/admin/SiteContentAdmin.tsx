@@ -1,14 +1,21 @@
 "use client";
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { z } from "zod";
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { idListSchema, siteTextSchema } from "@/lib/admin/schemas";
 import { aboutSections } from "@/lib/admin/about-fields";
+import { downloadsSections } from "@/lib/admin/downloads-fields";
+import { foundationSections } from "@/lib/admin/foundation-fields";
+import { globalSections } from "@/lib/admin/global-fields";
 import { businessSections, homeSections, type Entity, type ListDef, type MediaDef, type Section, type TextDef } from "@/lib/admin/site-fields";
 import type { SiteContentRow, SiteMediaRow } from "@/lib/admin/types";
-import { isVideoType, uploadAsset } from "@/lib/admin/upload";
+import { formatBytes, isPdfType, isVideoType, uploadAsset } from "@/lib/admin/upload";
 import { ABOUT_LIST, LIST_MAX, parseIdList, validYear, type AboutListName } from "@/lib/about-content";
+import { downloadCategories } from "@/data/downloads-data";
+import { DOWNLOADS_LIST } from "@/lib/downloads-content";
+import { EMAIL_RE, HTTPS_RE, PHONE_RE } from "@/lib/global-content";
 import { ASSET_BUCKET, assetUrl } from "@/lib/live";
 import { useAdmin } from "./AdminShell";
 import MediaPicker, { type MediaValue } from "./MediaPicker";
@@ -24,7 +31,15 @@ import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, Table
    membership are one JSON row each, saved the moment an item is added, moved
    or removed. */
 
-type Tab = "home" | "businesses" | "about";
+type Tab = "home" | "businesses" | "about" | "foundation" | "downloads" | "global";
+
+const PAGES = ["home", "businesses", "about", "foundation", "downloads", "global"];
+/** Zod check for fields with a fixed shape (link, e-mail, phone); the public pages re-check before use */
+const FORMAT: Record<NonNullable<TextDef["format"]>, z.ZodString> = {
+  url: z.string().regex(HTTPS_RE, "กรอกลิงก์ที่ขึ้นต้นด้วย https://"),
+  email: z.string().regex(EMAIL_RE, "รูปแบบอีเมลไม่ถูกต้อง"),
+  phone: z.string().regex(PHONE_RE, "กรอกเฉพาะตัวเลข เว้นวรรค ขีด วงเล็บ หรือ + นำหน้า"),
+};
 type Lang = "th" | "en";
 
 interface Data {
@@ -34,7 +49,7 @@ interface Data {
 
 const CONTENT_COLUMNS = "id, page, key, lang, value, published, updated_at";
 const textId = (d: Pick<TextDef, "page" | "key">, lang: Lang) => `${d.page}:${d.key}:${lang}`;
-const langsOf = (d: TextDef): Lang[] => (d.shared || d.year || d.choices ? ["th"] : ["th", "en"]);
+const langsOf = (d: TextDef): Lang[] => (d.shared || d.year || d.choices || d.format ? ["th"] : ["th", "en"]);
 const mediaErrorId = (slot: string) => `media:${slot}`;
 /** New list item: a short random id (letter first, so it can never look like a built-in one) */
 const newItemId = () => `n${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
@@ -43,7 +58,7 @@ export default function SiteContentAdmin() {
   const load = useCallback(async (): Promise<Data> => {
     const supabase = getSupabase();
     const [contents, media] = await Promise.all([
-      supabase.from("site_contents").select(CONTENT_COLUMNS).in("page", ["home", "businesses", "about"]).in("lang", ["th", "en"]),
+      supabase.from("site_contents").select(CONTENT_COLUMNS).in("page", PAGES).in("lang", ["th", "en"]),
       supabase.from("site_media").select("id, slot, bucket, path, mime_type, published, updated_at").eq("bucket", ASSET_BUCKET),
     ]);
     if (contents.error) throw contents.error;
@@ -75,6 +90,12 @@ export default function SiteContentAdmin() {
         lists: { timeline: listOf("timeline"), directors: listOf("directors"), advisors: listOf("advisors") },
         saved: (key, lang) => texts.get(`about:${key}:${lang}`)?.value ?? "",
       }),
+      foundation: foundationSections(),
+      downloads: downloadsSections({
+        lists: Object.fromEntries(downloadCategories.map((c) => [c.id, parseIdList(texts.get(`downloads:${DOWNLOADS_LIST(c.id)}:th`)?.value)])),
+        saved: (key, lang) => texts.get(`downloads:${key}:${lang}`)?.value ?? "",
+      }),
+      global: globalSections(),
     };
   }, [texts]);
 
@@ -96,7 +117,7 @@ export default function SiteContentAdmin() {
     try {
       const { data: rows, error: failed } = await getSupabase()
         .from("site_contents")
-        .upsert([{ page: "about", key: list.key, lang: "th", value: JSON.stringify(parsed.data), published: ids !== null, updated_by: userId }], { onConflict: "page,key,lang" })
+        .upsert([{ page: list.page, key: list.key, lang: "th", value: JSON.stringify(parsed.data), published: ids !== null, updated_by: userId }], { onConflict: "page,key,lang" })
         .select(CONTENT_COLUMNS);
       if (failed) throw failed;
       mergeContents((rows ?? []) as SiteContentRow[]);
@@ -126,7 +147,7 @@ export default function SiteContentAdmin() {
     <>
       <PageHeader
         title="จัดการหน้าเว็บไซต์"
-        description="แก้ไขข้อความ รูปภาพ โลโก้ และคลิปของหน้าแรก หน้าธุรกิจของเรา และหน้าเกี่ยวกับเรา — ช่องที่เว้นว่างจะใช้ค่าเดิมของเว็บไซต์"
+        description="แก้ไขข้อความ รูปภาพ โลโก้ คลิป และเอกสารของทุกหน้าในเว็บไซต์ — ช่องที่เว้นว่างจะใช้ค่าเดิมของเว็บไซต์"
       />
 
       {error && (
@@ -140,6 +161,9 @@ export default function SiteContentAdmin() {
           { value: "home", label: "หน้าแรก (Hero และ About)" },
           { value: "businesses", label: "กลุ่มธุรกิจและโลโก้" },
           { value: "about", label: "เกี่ยวกับเรา (/about/)" },
+          { value: "foundation", label: "มูลนิธิ (/foundation/)" },
+          { value: "downloads", label: "ดาวน์โหลดเอกสาร (/downloads/)" },
+          { value: "global", label: "ข้อมูลติดต่อและส่วนกลาง" },
         ]}
         value={tab}
         onChange={setTab}
@@ -188,7 +212,7 @@ export default function SiteContentAdmin() {
                 <ul className="divide-y divide-[#F1E9D6]">
                   {section.entities.map((e, index) => {
                     const n = editCount(e);
-                    const thumb = e.media.map((m) => media.get(m.slot)).find((r) => r && !isVideoType(r.mime_type));
+                    const thumb = e.media.map((m) => media.get(m.slot)).find((r) => r && !isVideoType(r.mime_type) && !isPdfType(r.mime_type));
                     const src = thumb ? assetUrl(thumb.path) : e.thumb;
                     return (
                       <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
@@ -365,6 +389,13 @@ function EntityForm({
           found[id] = "กรอกปี พ.ศ. 4 หลัก เช่น 2518";
           continue;
         }
+        if (d.format && value !== "") {
+          const shaped = FORMAT[d.format].safeParse(value);
+          if (!shaped.success) {
+            found[id] = shaped.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง";
+            continue;
+          }
+        }
         if (d.choices && !d.choices.some((c) => c.value === value)) {
           found[id] = "เลือกจากรายการ";
           continue;
@@ -395,8 +426,11 @@ function EntityForm({
         if (state.file) {
           const up = await uploadAsset(state.file, m.folder, m.kinds);
           mediaRows.push({ slot: m.slot, bucket: ASSET_BUCKET, path: up.path, mime_type: up.mime, published: true, uploaded_by: userId });
+          // The size shown next to a document ("4.2 MB") is recorded with the file
+          if (m.sizeKey) contentRows.push({ ...m.sizeKey, lang: "th", value: formatBytes(state.file.size), published: true, updated_by: userId });
         } else if (state.reset && row) {
           mediaRows.push({ slot: m.slot, bucket: ASSET_BUCKET, path: row.path, mime_type: row.mime_type, published: false, uploaded_by: userId });
+          if (m.sizeKey && texts.has(textId(m.sizeKey, "th"))) contentRows.push({ ...m.sizeKey, lang: "th", value: "", published: false, updated_by: userId });
         }
       }
       let savedContents: SiteContentRow[] = [];
@@ -448,9 +482,10 @@ function EntityForm({
                 kinds={m.kinds}
                 wide={m.kinds.includes("video") || !(m.slot.endsWith("/logo") || m.slot.startsWith("about/person/"))}
                 value={state}
-                note={state.reset ? "จะกลับไปใช้ค่าเดิมของเว็บไซต์เมื่อกดบันทึก" : m.note}
+                note={state.reset ? (m.builtIn === null ? "ไฟล์จะถูกนำออกจากหน้าเว็บไซต์เมื่อกดบันทึก" : "จะกลับไปใช้ค่าเดิมของเว็บไซต์เมื่อกดบันทึก") : m.note}
                 onChange={(next) => setFiles((s) => ({ ...s, [m.slot]: { ...next, reset: false } }))}
-                onReset={m.builtIn !== null && (saved || state.file) ? () => setFiles((s) => ({ ...s, [m.slot]: { ...builtIn(m), reset: saved } })) : undefined}
+                resetLabel={m.builtIn === null ? "นำไฟล์ออก" : undefined}
+                onReset={(m.builtIn !== null || !m.required) && (saved || state.file) ? () => setFiles((s) => ({ ...s, [m.slot]: { ...builtIn(m), reset: saved } })) : undefined}
               />
               {failed && <p className="mt-1 text-[13px] text-[#A3271B]">{failed}</p>}
             </div>
@@ -466,7 +501,7 @@ function EntityForm({
             {langsOf(d).map((lang) => {
               const id = textId(d, lang);
               const setValue = (e: { target: { value: string } }) => setValues((s) => ({ ...s, [id]: e.target.value }));
-              const label = d.choices ? "เลือกรูปแบบ" : d.shared || d.year ? "ค่าที่ใช้ทุกภาษา" : lang === "th" ? "ไทย" : "English";
+              const label = d.choices ? "เลือกรูปแบบ" : d.shared || d.year || d.format ? "ค่าที่ใช้ทุกภาษา" : lang === "th" ? "ไทย" : "English";
               if (d.choices) {
                 return (
                   <Field key={id} label={label} error={errors[id]}>

@@ -3,16 +3,16 @@
 import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play, Plus } from "lucide-react";
-import { activityShots, foundationGallery } from "@/data/foundation-data";
-import { useFoundationCopy } from "@/i18n";
+import { foundationGallery } from "@/data/foundation-data";
+import { useFoundationContent } from "@/lib/foundation-content";
 import FoundationTitle from "./FoundationTitle";
 import { Reveal, fadeUp, luxEase } from "@/components/home/motion";
 import FoundationDialog from "./FoundationDialog";
 import ShotImage from "./ShotImage";
 import { useAutoPlay } from "./useAutoPlay";
 
-const ITEMS = foundationGallery.items;
-const N = ITEMS.length;
+/** Four projects — fixed by the layout of the curved showcase */
+const N = foundationGallery.items.length;
 const SPAN = 2; // slots rendered either side (only ±1 visible: 4 projects, no visible repeats)
 const mod = (k: number) => ((k % N) + N) % N;
 
@@ -38,7 +38,9 @@ function arc(offset: number) {
  * and the pause button hold it, manual steps restart the timer.
  */
 export default function FoundationShowcase() {
-  const c = useFoundationCopy();
+  const f = useFoundationContent();
+  const c = f.copy;
+  const ITEMS = f.items;
   const reduce = useReducedMotion();
   const [pos, setPos] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
@@ -68,7 +70,7 @@ export default function FoundationShowcase() {
   for (let k = pos - SPAN - 1; k <= pos + SPAN + 1; k++) slots.push(k);
 
   const item = open === null ? null : ITEMS[open];
-  const extra = open === null ? [] : activityShots.filter((s) => s.item === open);
+  const extra = open === null ? [] : f.shots.filter((s) => s.item === open);
 
   return (
     <section

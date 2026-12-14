@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowRight, Lock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useContactCopy } from "@/i18n";
 import { SITE_LINKS } from "@/data/site-links";
-import { contactChannels, mapLinkUrl, telHref } from "@/data/locations-data";
+import { telHref } from "@/data/locations-data";
+import { useGlobalContent } from "@/lib/global-content";
 import { Eyebrow, PhotoCard, Reveal, goldButton } from "./shared";
 
 const HERO_IMAGE = "/img/charoensin-building-hq.webp";
@@ -37,6 +38,8 @@ function ChannelIcon({ children }: { children: React.ReactNode }) {
 /** Four contact cards: phone, email, LINE Official, head office */
 export function ContactChannels() {
   const c = useContactCopy().contact.channels;
+  // Phone, fax, e-mail, hours, LINE and head office as edited in /admin/site-content, else the built-in ones
+  const contactChannels = useGlobalContent();
   const label = "mt-4 font-sarabun text-xs text-[#111e46]/60";
   const main = "mt-1 font-kanit text-lg leading-snug text-[#111e46] break-words";
   const note = "mt-1 font-sarabun text-sm text-[#111e46]/65";
@@ -50,7 +53,12 @@ export function ContactChannels() {
           </ChannelIcon>
           <p className={label}>{c.phone}</p>
           <p className={`${main} font-inter`}>{contactChannels.phone}</p>
-          <p className={note}>{c.hours}</p>
+          {contactChannels.fax && (
+            <p className={`${note} font-inter`}>
+              {c.fax} {contactChannels.fax}
+            </p>
+          )}
+          <p className={note}>{contactChannels.hours ?? c.hours}</p>
         </a>
       </Reveal>
       <Reveal delay={0.06}>
@@ -74,12 +82,12 @@ export function ContactChannels() {
         </a>
       </Reveal>
       <Reveal delay={0.18}>
-        <a href={mapLinkUrl(contactChannels.headOffice.mapQuery)} target="_blank" rel="noopener noreferrer" className={cardClass}>
+        <a href={contactChannels.mapUrl} target="_blank" rel="noopener noreferrer" className={cardClass}>
           <ChannelIcon>
             <MapPin aria-hidden className="h-5 w-5" />
           </ChannelIcon>
           <p className={label}>{c.office}</p>
-          <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#111e46]">{contactChannels.headOffice.address}</p>
+          <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#111e46]">{contactChannels.address}</p>
           <p className="mt-auto inline-flex items-center gap-1.5 pt-2 font-kanit text-sm text-[#9A7B3C]">
             {c.viewMap}
             <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

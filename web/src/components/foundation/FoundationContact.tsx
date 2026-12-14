@@ -4,7 +4,8 @@ import { useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { foundationLinks } from "@/data/foundation-data";
-import { useFoundationCopy } from "@/i18n";
+import { useFoundationContent } from "@/lib/foundation-content";
+import { useGlobalContent } from "@/lib/global-content";
 import { Reveal, fadeUp } from "@/components/home/motion";
 
 /* Leaf shapes echoing the foundation logo, drifting slowly behind the copy */
@@ -22,7 +23,8 @@ const LEAVES = [
  * Channels come from the group (the foundation export lists none of its own).
  */
 export default function FoundationContact() {
-  const c = useFoundationCopy().contact;
+  const c = useFoundationContent().copy.contact;
+  const facebook = useGlobalContent().social.facebook;
   const reduce = useReducedMotion();
 
   return (
@@ -58,7 +60,7 @@ export default function FoundationContact() {
           <Magnetic href={foundationLinks.contact} primary>
             {c.support}
           </Magnetic>
-          <Magnetic href={foundationLinks.facebook}>{c.facebook}</Magnetic>
+          <Magnetic href={facebook}>{c.facebook}</Magnetic>
         </motion.div>
         <motion.p variants={fadeUp} className="mt-12 font-sarabun text-sm text-white/45">
           {c.under}

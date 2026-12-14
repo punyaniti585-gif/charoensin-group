@@ -12,6 +12,7 @@ import { companyHref } from "@/data/businesses-data";
 import { LANGUAGES } from "@/data/languages";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
 import { useMenuT } from "@/i18n";
+import { useGlobalContent } from "@/lib/global-content";
 
 /* ==========================================================================
    Full-screen navigation overlay (navy #111e46, CI 2025).
@@ -116,6 +117,7 @@ export default function MenuOverlay({
   const [expanded, setExpanded] = useState<string | null>(null);
   const [lang, setLang] = useLanguage();
   const tm = useMenuT();
+  const logo = useGlobalContent().logo ?? brandAssets.logos.primary;
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Lock page scroll, Esc to close, focus management
@@ -158,7 +160,7 @@ export default function MenuOverlay({
           {/* Top bar */}
           <div className="flex items-center justify-between px-5 sm:px-8 lg:px-12 py-5 lg:py-6">
             <Link href="/" onClick={onClose} className="relative block h-7 sm:h-8 aspect-[1490/351]" aria-label={tm("Charoensin Group — หน้าแรก")}>
-              <Image src={brandAssets.logos.primary} alt={tm("กลุ่มบริษัทเจริญสิน")} fill sizes="200px" className="object-contain brightness-0 invert" />
+              <Image src={logo} alt={tm("กลุ่มบริษัทเจริญสิน")} fill sizes="200px" className="object-contain brightness-0 invert" />
             </Link>
             <button
               ref={closeRef}

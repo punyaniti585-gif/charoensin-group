@@ -144,7 +144,7 @@ export const siteTextSchema = (max: number, multiline: boolean, numeric: boolean
 
 /** Order and membership of an editable list of /admin/site-content (timeline, directors, advisors): unique item ids */
 export const idListSchema = z
-  .array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,23}$/, "รหัสรายการไม่ถูกต้อง"))
+  .array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, "รหัสรายการไม่ถูกต้อง"))
   .min(1, "ต้องมีอย่างน้อย 1 รายการ")
   .max(40, "มีได้ไม่เกิน 40 รายการ")
   .refine((ids) => new Set(ids).size === ids.length, "มีรายการซ้ำ");

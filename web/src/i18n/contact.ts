@@ -21,6 +21,7 @@ const th = {
     },
     channels: {
       phone: "โทรศัพท์",
+      fax: "แฟกซ์",
       hours: "จันทร์ – ศุกร์ 8:30 – 17:30 น.",
       email: "อีเมล",
       emailNote: "สำหรับบุคคลภายนอก",
@@ -190,6 +191,7 @@ const en: DeepPartial<ContactDict> = {
     },
     channels: {
       phone: "Phone",
+      fax: "Fax",
       hours: "Mon – Fri, 8:30 – 17:30",
       email: "Email",
       emailNote: "For external enquiries",
@@ -347,6 +349,7 @@ const zhCN: DeepPartial<ContactDict> = {
     hero: { title: "联系我们", lead: "请选择方便的联系方式，或通过表单提交详情，我们的团队会将您的事项转交相关部门。" },
     channels: {
       phone: "电话",
+      fax: "传真",
       hours: "周一至周五 8:30 – 17:30",
       email: "电子邮箱",
       emailNote: "对外联络",
@@ -480,6 +483,7 @@ const zhTW: DeepPartial<ContactDict> = {
     hero: { title: "聯絡我們", lead: "請選擇方便的聯絡方式，或透過表單提交詳情，我們的團隊會將您的事項轉交相關部門。" },
     channels: {
       phone: "電話",
+      fax: "傳真",
       hours: "週一至週五 8:30 – 17:30",
       email: "電子郵件",
       emailNote: "對外聯絡",
@@ -613,6 +617,7 @@ const ja: DeepPartial<ContactDict> = {
     hero: { title: "お問い合わせ", lead: "ご都合のよい方法でご連絡いただくか、フォームから詳細をお送りください。担当部署へおつなぎします。" },
     channels: {
       phone: "電話",
+      fax: "FAX",
       hours: "月〜金 8:30 – 17:30",
       email: "メール",
       emailNote: "社外の方向け",

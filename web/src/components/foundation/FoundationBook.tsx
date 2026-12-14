@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, type PanInfo } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { foundationLogo, foundationPhotos } from "@/data/foundation-data";
-import { fill, useFoundationCopy } from "@/i18n";
+import { fill } from "@/i18n";
+import { useFoundationContent } from "@/lib/foundation-content";
 import type { FoundationDict } from "@/i18n/foundation";
 import { luxEase } from "@/components/home/motion";
 
@@ -41,7 +41,7 @@ function useWide() {
  * swipe or buttons, cross-fading. ← → keys, Esc closes.
  */
 export default function FoundationBook({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const c = useFoundationCopy();
+  const c = useFoundationContent().copy;
   const b = c.book;
   const reduce = !!useReducedMotion();
   const wide = useWide();
@@ -319,6 +319,7 @@ function Cover({ c, reduce, onOpen, width, ref }: CoverProps) {
 }
 
 function CoverFace({ c, sheen = false }: { c: FoundationDict; sheen?: boolean }) {
+  const { logo } = useFoundationContent();
   return (
     <span className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[6px_14px_14px_6px] bg-[#111e46] px-[12%] text-center text-[#FAF8F3] shadow-[inset_14px_0_0_#0b1430,inset_16px_0_0_#C8A96A55]">
       {/* gold frame */}
@@ -326,7 +327,7 @@ function CoverFace({ c, sheen = false }: { c: FoundationDict; sheen?: boolean })
       <span aria-hidden className="absolute inset-[9%] left-[13%] rounded-[4px] border border-[#C8A96A]/30" />
       <span className="font-inter text-[10px] uppercase tracking-[0.35em] text-[#C8A96A] sm:text-[11px]">{c.book.cover.tag}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={foundationLogo} alt="" className="mt-[10%] aspect-square w-[42%] rounded-full bg-[#FAF8F3] object-contain p-[6%] ring-1 ring-[#C8A96A]" />
+      <img src={logo} alt="" className="mt-[10%] aspect-square w-[42%] rounded-full bg-[#FAF8F3] object-contain p-[6%] ring-1 ring-[#C8A96A]" />
       <span className="mt-[10%] font-kanit text-[clamp(1.05rem,1.9vw,1.6rem)] font-light leading-snug">{c.book.cover.name}</span>
       <span aria-hidden className="mt-3 h-px w-10 bg-[#C8A96A]" />
       <span className="mt-3 font-sarabun text-xs tracking-[0.2em] text-[#C8A96A] sm:text-sm">{c.book.cover.year}</span>
@@ -368,6 +369,8 @@ const h3 = "font-kanit font-light leading-tight text-[#111e46] text-[clamp(1.3re
 
 function PageStart({ c }: { c: FoundationDict }) {
   const p = c.book.start;
+  // The school project photo (the 4th project of the showcase)
+  const photo = useFoundationContent().items[3]?.src;
   return (
     <div className="flex h-full flex-col">
       <Eyebrow>{p.eyebrow}</Eyebrow>
@@ -379,7 +382,7 @@ function PageStart({ c }: { c: FoundationDict }) {
       <p className={`mt-2 ${body}`}>{p.body}</p>
       <div className="mt-auto overflow-hidden rounded-lg pt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={foundationPhotos.school} alt="" className="aspect-[16/10] w-full rounded-lg object-cover" />
+        <img src={photo} alt="" className="aspect-[16/10] w-full rounded-lg object-cover" />
       </div>
     </div>
   );
@@ -459,6 +462,7 @@ function PageIntention({ c }: { c: FoundationDict }) {
 
 function PageTransparency({ c }: { c: FoundationDict }) {
   const p = c.book.transparency;
+  const { logo } = useFoundationContent();
   return (
     <div className="flex h-full flex-col">
       <Eyebrow>{p.eyebrow}</Eyebrow>
@@ -467,7 +471,7 @@ function PageTransparency({ c }: { c: FoundationDict }) {
       </h3>
       <p className={`mt-4 ${body}`}>{p.body}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={foundationLogo} alt="" className="mt-auto h-14 w-14 self-end rounded-full bg-white object-contain p-1.5 ring-1 ring-[#C8A96A]/60" />
+      <img src={logo} alt="" className="mt-auto h-14 w-14 self-end rounded-full bg-white object-contain p-1.5 ring-1 ring-[#C8A96A]/60" />
     </div>
   );
 }

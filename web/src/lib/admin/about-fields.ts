@@ -113,7 +113,7 @@ export function aboutSections(state: AboutState): Section[] {
     const ids = state.lists[name] ?? builtIn.map((b) => b.id);
     return {
       entities: ids.map((id) => make(id, state)),
-      list: { key: ABOUT_LIST[name], ids, edited: state.lists[name] !== null, addLabel, create: (id: string) => make(id, state) },
+      list: { page: "about" as const, key: ABOUT_LIST[name], ids, edited: state.lists[name] !== null, addLabel, create: (id: string) => make(id, state) },
     };
   };
   const { vision } = visionAndMissionData;
