@@ -14,9 +14,10 @@ import { useLanguage } from "@/components/common/LanguageSwitcher";
 import { useMenuT } from "@/lib/menu-labels";
 import { useGlobalContent } from "@/lib/global-content";
 import { useMenuCategories } from "@/lib/site-content";
+import GroupIcon from "@/components/common/GroupIcon";
 
 /* ==========================================================================
-   Full-screen navigation overlay (navy #111e46, CI 2025).
+   Full-screen navigation overlay (navy #1E3A8A, CI 2025).
    Built from the SAME `navigationMenu` / `businessCategories` data as the
    Navbar, so labels, links and sub-menus stay identical site-wide.
    • Desktop: main list (left) — hovering/focusing an item shows its
@@ -28,7 +29,7 @@ import { useMenuCategories } from "@/lib/site-content";
    ========================================================================== */
 
 type SubLink = { label: string; href: string };
-type SubGroup = { title: string; links: SubLink[] };
+type SubGroup = { title: string; icon?: string; links: SubLink[] };
 type MenuEntry = { id: string; label: string; href: string; groups: SubGroup[] };
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
@@ -38,7 +39,7 @@ const MENU: MenuEntry[] = navigationMenu.map((item) => {
   let groups: SubGroup[] = [];
   if (item.isMega && item.megaType === "business") {
     groups = businessCategories.map((cat) => ({
-      title: `${cat.number} ${cat.titleTh}`,
+      title: cat.titleTh, icon: cat.key,
       links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id, cat.key) })),
     }));
   } else if (item.isMega && item.megaType === "governance" && "governanceCategories" in item) {
@@ -79,7 +80,10 @@ function SubMenu({ entry, onNavigate }: { entry: MenuEntry; onNavigate: () => vo
     <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
       {entry.groups.map((g) => (
         <div key={g.title}>
-          <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[#cfc29f]/80">{tm(g.title)}</p>
+          <p className="flex items-center gap-2 font-inter text-[11px] uppercase tracking-[0.2em] text-[#cfc29f]/80">
+            {g.icon && <GroupIcon groupKey={g.icon} className="h-4 w-4 shrink-0 text-[#E2CB9A]" />}
+            {tm(g.title)}
+          </p>
           <ul className="mt-3 space-y-2">
             {g.links.map((l, i) => (
               <li key={`${l.label}-${i}`}>
@@ -115,7 +119,7 @@ export default function MenuOverlay({
   const categories = useMenuCategories();
   const menu = MENU.map((m) =>
     m.id === BUSINESS_ID
-      ? { ...m, groups: categories.map((cat) => ({ title: `${cat.number} ${cat.titleTh}`, links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id, cat.key) })) })) }
+      ? { ...m, groups: categories.map((cat) => ({ title: cat.titleTh, icon: cat.key, links: cat.companies.map((c) => ({ label: c.nameTh, href: companyHref(c.id, cat.key) })) })) }
       : m,
   );
   const logo = global.logo ?? brandAssets.logos.primary;
@@ -164,7 +168,7 @@ export default function MenuOverlay({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -16 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain bg-[#111e46] text-white"
+          className="fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain bg-[#1E3A8A] text-white"
         >
           {/* Top bar */}
           <div className="flex items-center justify-between px-5 sm:px-8 lg:px-12 py-5 lg:py-6">

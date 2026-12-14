@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import NavMemory from "@/components/common/NavMemory";
+import ZoomControl, { ZOOM_INIT_SCRIPT } from "@/components/common/ZoomControl";
 
 /* Font variables are named --nf-* (next/font); globals.css builds the
    per-language stacks (--stack-head / --stack-body / --stack-display) from
@@ -85,11 +86,14 @@ export default function RootLayout({
   return (
     <html
       lang="th"
+      suppressHydrationWarning
       className={`${kanit.variable} ${sarabun.variable} ${inter.variable} ${garamond.variable} ${notoSC.variable} ${notoTC.variable} ${notoJP.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sarabun text-csg-dark bg-white">
+        <script dangerouslySetInnerHTML={{ __html: ZOOM_INIT_SCRIPT }} />
         <NavMemory />
         {children}
+        <ZoomControl />
       </body>
     </html>
   );

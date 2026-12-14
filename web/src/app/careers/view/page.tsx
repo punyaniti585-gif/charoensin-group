@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** /careers/view/?slug=… — positions added in Supabase after the last build */
 export default function JobViewPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#111e46] selection:bg-[#C8A96A]/25">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#1E3A8A] selection:bg-[#C8A96A]/25">
       <Navbar />
       <main className="flex-1 py-3 sm:py-5">
         <Suspense fallback={null}>

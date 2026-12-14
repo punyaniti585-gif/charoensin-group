@@ -116,7 +116,7 @@ export default function Lightbox({
               type="button"
               onClick={onClose}
               aria-label={t("ปิด")}
-              className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-white/10 hover:bg-[#C8A96A] text-white hover:text-[#111e46] transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+              className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-white/10 hover:bg-[#C8A96A] text-white hover:text-[#1E3A8A] transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -183,7 +183,7 @@ function NavButton({ side, label, onClick }: { side: "left" | "right"; label: st
         e.stopPropagation();
         onClick();
       }}
-      className={`absolute top-1/2 -translate-y-1/2 ${side === "left" ? "left-2 sm:left-5" : "right-2 sm:right-5"} z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border border-[#C8A96A]/70 bg-[#111e46]/70 text-white hover:bg-[#C8A96A] hover:text-[#111e46] transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]`}
+      className={`absolute top-1/2 -translate-y-1/2 ${side === "left" ? "left-2 sm:left-5" : "right-2 sm:right-5"} z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border border-[#C8A96A]/70 bg-[#1E3A8A]/70 text-white hover:bg-[#C8A96A] hover:text-[#1E3A8A] transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]`}
     >
       <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
     </button>
@@ -195,7 +195,7 @@ export function ZoomBadge({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center bg-[#111e46]/80 text-white opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 transition-[opacity,transform] duration-300 ${className}`}
+      className={`pointer-events-none absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center bg-[#1E3A8A]/80 text-white opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 transition-[opacity,transform] duration-300 ${className}`}
     >
       <Maximize2 className="w-3.5 h-3.5" />
     </span>

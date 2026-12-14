@@ -301,7 +301,7 @@ export function CompanyActions({
     <div className={`flex flex-wrap gap-3 ${className}`}>
       <Link
         href={`/businesses/${company.slug}`}
-        className={`group inline-flex items-center gap-2 ${pad} rounded-full bg-[#111e46] hover:bg-[#a28757] text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
+        className={`group inline-flex items-center gap-2 ${pad} rounded-full bg-[#1E3A8A] hover:bg-[#a28757] text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
       >
         {t("ดูรายละเอียด")}
         <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
@@ -311,7 +311,7 @@ export function CompanyActions({
           href={company.website}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-2 ${pad} rounded-full border border-[#a28757] text-[#111e46] bg-white hover:bg-[#111e46] hover:border-[#111e46] hover:text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
+          className={`inline-flex items-center gap-2 ${pad} rounded-full border border-[#a28757] text-[#1E3A8A] bg-white hover:bg-[#1E3A8A] hover:border-[#1E3A8A] hover:text-white font-kanit font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
         >
           {t("เยี่ยมชมเว็บไซต์")}
           <ExternalLink className="w-4 h-4" aria-hidden="true" />

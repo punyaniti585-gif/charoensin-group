@@ -16,6 +16,7 @@ import {
   navigationMenu,
 } from "@/data/asset-map";
 import LanguageSwitcher from "@/components/common/LanguageSwitcher";
+import GroupIcon from "@/components/common/GroupIcon";
 import AffiliatesMenu from "@/components/common/AffiliatesMenu";
 import { useMenuT } from "@/lib/menu-labels";
 import { useGlobalContent } from "@/lib/global-content";
@@ -25,7 +26,7 @@ import { businessesLink } from "@/data/site-links";
 
 const easeCurve = [0.16, 1, 0.3, 1] as const;
 
-/** Menu ids moved out of the main bar into the top utility bar */
+/** Menu ids shown after the main items in the same single-row bar */
 const CAREERS_ID = "06";
 const CONTACT_ID = "07";
 const careersItem = navigationMenu.find((i) => i.id === CAREERS_ID);
@@ -38,26 +39,33 @@ export default function Navbar() {
   const logo = useGlobalContent().logo ?? brandAssets.logos.primary;
   // Group and company names / logos follow the edits made in /admin/site-content
   const menuCategories = useMenuCategories();
-  /** Top utility bar folded away (past the first section) */
+  /** Past the first section: slightly denser background */
   const [collapsed, setCollapsed] = useState(false);
-  const [topBarH, setTopBarH] = useState(0);
   const [activeMega, setActiveMega] = useState<string | null>(null);
   const [careersOpen, setCareersOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
-  const topBarRef = useRef<HTMLDivElement>(null);
   const mainBarRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  /** The one-row desktop menu does not fit (e.g. with the accessibility zoom up): use the drawer */
+  const [tooTight, setTooTight] = useState(false);
 
-  // Top bar height (0 below lg, where it is hidden) — the header slides up by
-  // exactly this much when collapsed, so only the main bar stays pinned.
+  // Tailwind breakpoints ignore the zoom widget (root font-size), so instead of
+  // trusting lg: measure: natural nav width + logo vs. the room in the row.
   useEffect(() => {
-    const el = topBarRef.current;
-    if (!el) return;
-    const measure = () => setTopBarH(el.offsetHeight);
+    const row = rowRef.current;
+    const nav = navRef.current;
+    if (!row || !nav) return;
+    const measure = () => {
+      const logoW = (row.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+      setTooTight(nav.offsetWidth + logoW + 24 > row.clientWidth);
+    };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    ro.observe(row);
+    ro.observe(nav);
     return () => ro.disconnect();
   }, []);
 
@@ -73,11 +81,6 @@ export default function Navbar() {
         ? second.getBoundingClientRect().top <= barBottom
         : window.scrollY > window.innerHeight * 0.85;
       setCollapsed(next);
-      // The top-bar dropdowns fold away with the bar
-      if (next) {
-        setCareersOpen(false);
-        setContactOpen(false);
-      }
     };
     const handleScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -130,9 +133,7 @@ export default function Navbar() {
       // block for the `fixed` mega menus, so they always open right under it.
       // Home page: hidden during the Hero's Act 1, slides in for Act 2.
       style={{
-        transform: homeHidden
-          ? "translate3d(0, -100%, 0)"
-          : `translate3d(0, ${collapsed ? -topBarH : 0}px, 0)`,
+        transform: homeHidden ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
       }}
       inert={homeHidden}
       className={`sticky top-0 z-50 w-full backdrop-blur-md border-b transition-[transform,opacity,background-color,box-shadow,border-color] duration-500 ease-out ${
@@ -143,132 +144,9 @@ export default function Navbar() {
           : "bg-[#FAF8F3]/90 border-[#a28757]/15"
       }`}
     >
-      {/* ================= Top Utility Bar (desktop, right-aligned) ================= */}
-      <div
-        ref={topBarRef}
-        inert={collapsed}
-        className={`hidden lg:block border-b border-black/5 transition-opacity duration-300 ease-out ${
-          collapsed ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-9 flex items-center justify-end gap-6 text-xs md:text-sm">
-          <Link
-            href="/downloads"
-            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
-          >
-            {tm("ดาวน์โหลดเอกสาร")}
-          </Link>
-          {careersItem && (
-            <div
-              className="relative"
-              onMouseEnter={() => setCareersOpen(true)}
-              onMouseLeave={() => setCareersOpen(false)}
-            >
-              <Link
-                href={careersItem.href}
-                className="inline-flex items-center gap-1 py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
-              >
-                {tm(careersItem.label)}
-                {careersItem.children && careersItem.children.length > 0 && (
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${careersOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
-                  />
-                )}
-              </Link>
-              <AnimatePresence>
-                {careersOpen && careersItem.children && careersItem.children.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.2, ease: easeCurve }}
-                    className="absolute right-0 top-full z-[60] pt-1.5 w-56"
-                  >
-                    <div className="rounded-xl bg-white shadow-xl border border-[#B39B6B]/25 py-2 overflow-hidden">
-                      {careersItem.children.map((sub) => (
-                        <Link
-                          key={tm(sub.label)}
-                          href={sub.href}
-                          className="block px-4 py-2.5 text-xs text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
-                        >
-                          {tm(sub.label)}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-          {contactItem && (
-            <div
-              className="relative flex items-center"
-              onMouseEnter={() => setContactOpen(true)}
-              onMouseLeave={() => setContactOpen(false)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setContactOpen(false);
-              }}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setContactOpen(false);
-              }}
-            >
-              <Link
-                href={contactItem.href}
-                className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
-              >
-                {tm(contactItem.label)}
-              </Link>
-              {contactItem.children && contactItem.children.length > 0 && (
-                <button
-                  type="button"
-                  aria-expanded={contactOpen}
-                  aria-controls="topbar-contact-menu"
-                  aria-label={`${tm(contactOpen ? "ซ่อนเมนูย่อย" : "แสดงเมนูย่อย")} ${tm(contactItem.label)}`}
-                  // Mouse / touch: open (hover leave closes it). Keyboard (detail 0): toggle.
-                  onClick={(e) => setContactOpen((v) => (e.detail === 0 ? !v : true))}
-                  className="ml-0.5 grid h-6 w-5 place-items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
-                >
-                  <ChevronDown
-                    aria-hidden
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${contactOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
-                  />
-                </button>
-              )}
-              <AnimatePresence>
-                {contactOpen && contactItem.children && contactItem.children.length > 0 && (
-                  <motion.div
-                    id="topbar-contact-menu"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.2, ease: easeCurve }}
-                    className="absolute right-0 top-full z-[60] pt-1.5 w-60"
-                  >
-                    <div className="rounded-xl bg-[#FAF8F3] shadow-xl border border-[#C8A96A]/70 py-2 overflow-hidden">
-                      {contactItem.children.map((sub) => (
-                        <Link
-                          key={sub.href}
-                          href={sub.href}
-                          onClick={() => setContactOpen(false)}
-                          className="block px-4 py-2.5 text-xs text-[#111e46] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
-                        >
-                          {tm(sub.label)}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-          <span aria-hidden className="h-3.5 w-px bg-black/10" />
-          <LanguageSwitcher />
-        </div>
-      </div>
-
       {/* ================= Main Navigation Bar ================= */}
       <div ref={mainBarRef} className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-2 sm:py-2.5">
-        <div className="flex items-center justify-between">
+        <div ref={rowRef} className={`relative flex items-center justify-between ${tooTight ? "overflow-hidden" : ""}`}>
           {/* Brand Logo - Slim and Elegant (h-8 to h-10 on Desktop) */}
           <Link
             href="/"
@@ -287,7 +165,11 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links - Single-line whitespace-nowrap */}
-          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-3 2xl:gap-5 shrink-0">
+          <nav
+            ref={navRef}
+            inert={tooTight}
+            className={`hidden lg:flex items-center gap-0 xl:gap-0.5 2xl:gap-2 shrink-0 ${tooTight ? "!absolute left-0 top-0 invisible pointer-events-none" : ""}`}
+          >
             {/* 6 main items — ร่วมงานกับเรา / ติดต่อเรา live in the top utility bar */}
             {mainMenu.map((item) => {
               const isHovered = activeMega === item.id;
@@ -302,7 +184,7 @@ export default function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
+                      className={`flex items-center gap-1 xl:gap-1.5 px-2 py-1.5 text-[13px] xl:text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
                         isHovered
                           ? "text-[#6B5A3A] bg-[#B39B6B]/10"
                           : "text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03]"
@@ -333,7 +215,7 @@ export default function Navbar() {
                                 <span className="text-[11px] uppercase tracking-widest text-[#9A7B3E] font-semibold font-inter">
                                   Charoensin Group Businesses
                                 </span>
-                                <h3 className="text-xl font-semibold text-[#111e46] font-kanit">
+                                <h3 className="text-xl font-semibold text-[#1E3A8A] font-kanit">
                                   <Link
                                     href={item.href}
                                     onClick={() => setActiveMega(null)}
@@ -354,10 +236,10 @@ export default function Navbar() {
                                   className="group/cat flex flex-col p-2 xl:p-3 rounded-xl transition-colors duration-200 hover:bg-[#F3EDE0]/60"
                                 >
                                   <div className="flex items-center gap-2 mb-1">
-                                    <span className="w-5 h-5 rounded-full bg-[#C8A96A]/25 text-[#6B5A3A] text-xs font-bold flex items-center justify-center shrink-0">
-                                      {cat.number}
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1E3A8A]/[0.07] text-[#1E3A8A] ring-1 ring-[#C8A96A]/60 transition-colors group-hover/cat:bg-[#1E3A8A] group-hover/cat:text-[#E2CB9A]">
+                                      <GroupIcon groupKey={cat.key} className="h-4 w-4" />
                                     </span>
-                                    <h4 className="text-sm font-semibold text-[#111e46] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
+                                    <h4 className="text-sm font-semibold text-[#1E3A8A] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
                                       <Link
                                         href={businessesLink({ group: cat.key })}
                                         onClick={() => setActiveMega(null)}
@@ -390,7 +272,7 @@ export default function Navbar() {
                                             className="object-contain mix-blend-multiply"
                                           />
                                         </div>
-                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#111e46] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
+                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#1E3A8A] line-clamp-2 group-hover/item:text-[#9A7B3E] transition-colors">
                                           {company.shortName || tm(company.nameTh)}
                                         </span>
                                       </Link>
@@ -417,7 +299,7 @@ export default function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
+                      className={`flex items-center gap-1 xl:gap-1.5 px-2 py-1.5 text-[13px] xl:text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
                         isHovered
                           ? "text-[#6B5A3A] bg-[#B39B6B]/10"
                           : "text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03]"
@@ -496,7 +378,7 @@ export default function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
+                      className={`flex items-center gap-1 xl:gap-1.5 px-2 py-1.5 text-[13px] xl:text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
                         isHovered
                           ? "text-[#6B5A3A] bg-[#B39B6B]/10"
                           : "text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03]"
@@ -540,16 +422,128 @@ export default function Navbar() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="px-2.5 py-1.5 text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03] transition-colors rounded-md whitespace-nowrap"
+                  className="px-2 py-1.5 text-[13px] xl:text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03] transition-colors rounded-md whitespace-nowrap"
                 >
                   <span className="whitespace-nowrap">{tm(item.label)}</span>
                 </Link>
               );
             })}
+          <span aria-hidden className="mx-1 h-4 w-px bg-black/10" />
+          <Link
+            href="/downloads"
+            className="px-2 py-1.5 text-[13px] xl:text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03] rounded-md transition-colors whitespace-nowrap"
+          >
+            {tm("ดาวน์โหลดเอกสาร")}
+          </Link>
+          {careersItem && (
+            <div
+              className="relative"
+              onMouseEnter={() => setCareersOpen(true)}
+              onMouseLeave={() => setCareersOpen(false)}
+            >
+              <Link
+                href={careersItem.href}
+                className="inline-flex items-center gap-1 px-2 py-1.5 text-[13px] xl:text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03] rounded-md transition-colors whitespace-nowrap"
+              >
+                {tm(careersItem.label)}
+                {careersItem.children && careersItem.children.length > 0 && (
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${careersOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
+                  />
+                )}
+              </Link>
+              <AnimatePresence>
+                {careersOpen && careersItem.children && careersItem.children.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.2, ease: easeCurve }}
+                    className="absolute right-0 top-full z-[60] pt-1.5 w-56"
+                  >
+                    <div className="rounded-xl bg-white shadow-xl border border-[#B39B6B]/25 py-2 overflow-hidden">
+                      {careersItem.children.map((sub) => (
+                        <Link
+                          key={tm(sub.label)}
+                          href={sub.href}
+                          className="block px-4 py-2.5 text-xs text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
+                        >
+                          {tm(sub.label)}
+                        </Link>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+          {contactItem && (
+            <div
+              className="relative flex items-center"
+              onMouseEnter={() => setContactOpen(true)}
+              onMouseLeave={() => setContactOpen(false)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setContactOpen(false);
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setContactOpen(false);
+              }}
+            >
+              <Link
+                href={contactItem.href}
+                className="px-2 py-1.5 text-[13px] xl:text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03] rounded-md transition-colors whitespace-nowrap"
+              >
+                {tm(contactItem.label)}
+              </Link>
+              {contactItem.children && contactItem.children.length > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={contactOpen}
+                  aria-controls="topbar-contact-menu"
+                  aria-label={`${tm(contactOpen ? "ซ่อนเมนูย่อย" : "แสดงเมนูย่อย")} ${tm(contactItem.label)}`}
+                  // Mouse / touch: open (hover leave closes it). Keyboard (detail 0): toggle.
+                  onClick={(e) => setContactOpen((v) => (e.detail === 0 ? !v : true))}
+                  className="ml-0.5 grid h-6 w-5 place-items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                >
+                  <ChevronDown
+                    aria-hidden
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${contactOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/50"}`}
+                  />
+                </button>
+              )}
+              <AnimatePresence>
+                {contactOpen && contactItem.children && contactItem.children.length > 0 && (
+                  <motion.div
+                    id="topbar-contact-menu"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.2, ease: easeCurve }}
+                    className="absolute right-0 top-full z-[60] pt-1.5 w-60"
+                  >
+                    <div className="rounded-xl bg-[#FAF8F3] shadow-xl border border-[#C8A96A]/70 py-2 overflow-hidden">
+                      {contactItem.children.map((sub) => (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          onClick={() => setContactOpen(false)}
+                          className="block px-4 py-2.5 text-xs text-[#1E3A8A] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
+                        >
+                          {tm(sub.label)}
+                        </Link>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+          <span aria-hidden className="mx-1 h-4 w-px bg-black/10" />
+          <LanguageSwitcher />
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className={`flex items-center gap-2 ${tooTight ? "" : "lg:hidden"}`}>
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -570,7 +564,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.35, ease: easeCurve }}
-            className="lg:hidden bg-[#F2EFE9] border-b border-[#B39B6B]/30 px-4 pt-3 pb-8 max-h-[80vh] overflow-y-auto"
+            className={`${tooTight ? "" : "lg:hidden"} bg-[#F2EFE9] border-b border-[#B39B6B]/30 px-4 pt-3 pb-8 max-h-[80vh] overflow-y-auto`}
           >
             <div className="flex flex-col space-y-1">
               {navigationMenu.map((item) => {
@@ -597,15 +591,15 @@ export default function Navbar() {
                           <Link
                             href={item.href}
                             onClick={() => setMobileOpen(false)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#111e46] px-4 py-1.5 font-kanit text-sm text-white"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A] px-4 py-1.5 font-kanit text-sm text-white"
                           >
                             {tm("ดูธุรกิจทั้งหมด")} →
                           </Link>
                           {menuCategories.map((cat) => (
                             <div key={cat.key} className="space-y-1.5">
                               <span className="text-xs font-bold text-[#6B5A3A] flex items-center gap-1.5">
-                                <span className="w-4 h-4 rounded-full bg-[#B39B6B]/20 text-[10px] flex items-center justify-center">
-                                  {cat.number}
+                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#1E3A8A]/[0.07] text-[#1E3A8A] ring-1 ring-[#C8A96A]/60">
+                                  <GroupIcon groupKey={cat.key} className="h-3.5 w-3.5" />
                                 </span>
                                 {tm(cat.titleTh)}
                               </span>

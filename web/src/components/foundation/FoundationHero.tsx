@@ -65,7 +65,7 @@ export default function FoundationHero() {
         py.set((e.clientY - r.top) / r.height - 0.5);
       }}
       onPointerLeave={() => (px.set(0), py.set(0))}
-      className="relative isolate flex min-h-[calc(100svh-7rem)] flex-col overflow-hidden rounded-[1.75rem] bg-[#111e46] text-[#FAF8F3]"
+      className="relative isolate flex min-h-[calc(100svh-7rem)] flex-col overflow-hidden rounded-[1.75rem] bg-[#1E3A8A] text-[#FAF8F3]"
     >
       {/* Soft champagne glow behind the book */}
       <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_72%_45%,rgba(200,169,106,0.18),transparent_55%)]" />
@@ -192,7 +192,7 @@ export default function FoundationHero() {
       
                 <motion.a
                   href="#foundation-mission"
-                  className="group mt-8 inline-flex items-center gap-2 rounded-full bg-[#C8A96A] px-6 py-3 font-kanit text-sm text-[#111e46] transition-colors hover:bg-[#d8bd85] sm:text-base"
+                  className="group mt-8 inline-flex items-center gap-2 rounded-full bg-[#C8A96A] px-6 py-3 font-kanit text-sm text-[#1E3A8A] transition-colors hover:bg-[#d8bd85] sm:text-base"
                   initial={reduce ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: T.cta, ease: luxEase }}
@@ -214,7 +214,7 @@ export default function FoundationHero() {
           {f.stats.map((s, i) => (
             <motion.div
               key={i}
-              className="flex flex-col-reverse rounded-2xl bg-[#FAF8F3] px-4 py-4 text-[#111e46] sm:px-6 sm:py-5"
+              className="flex flex-col-reverse rounded-2xl bg-[#FAF8F3] px-4 py-4 text-[#1E3A8A] sm:px-6 sm:py-5"
               initial={reduce ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: T.stats + i * 0.1, ease: luxEase }}

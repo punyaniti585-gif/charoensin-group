@@ -390,9 +390,9 @@ function CapsuleBar({
         <LayoutGrid aria-hidden className="h-4 w-4 shrink-0 text-[#a28757]" />
         <span className="min-w-0">
           <span className="hidden font-inter text-[10px] uppercase tracking-[0.18em] text-[#a28757] sm:block">{t("หมวดหมู่")}</span>
-          <span className="block max-w-[6.5rem] truncate font-kanit text-sm text-[#111e46] sm:max-w-[11rem]">{label}</span>
+          <span className="block max-w-[6.5rem] truncate font-kanit text-sm text-[#1E3A8A] sm:max-w-[11rem]">{label}</span>
         </span>
-        <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-[#111e46]/50 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-[#1E3A8A]/50 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
 
       <span aria-hidden className="h-8 w-px shrink-0 bg-[#D4AF37]/30" />
@@ -421,7 +421,7 @@ function CapsuleBar({
         type="button"
         onClick={onGo}
         aria-label={t("ดูผลการค้นหา")}
-        className="group grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#111e46] text-[#C8A96A] transition-colors duration-300 hover:bg-[#C8A96A] hover:text-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
+        className="group grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1E3A8A] text-[#C8A96A] transition-colors duration-300 hover:bg-[#C8A96A] hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
       >
         <ArrowDown aria-hidden className="h-5 w-5 transition-transform duration-300 group-hover:translate-y-0.5" />
       </button>
@@ -449,7 +449,7 @@ function CapsuleBar({
                       setOpen(false);
                     }}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left font-kanit text-sm transition-colors ${
-                      on ? "bg-[#111e46] text-white" : "text-[#111e46]/80 hover:bg-[#FAF3E3]"
+                      on ? "bg-[#1E3A8A] text-white" : "text-[#1E3A8A]/80 hover:bg-[#FAF3E3]"
                     }`}
                   >
                     <span>{c === "all" ? t("ทั้งหมด") : t(c)}</span>

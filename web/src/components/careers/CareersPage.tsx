@@ -146,7 +146,7 @@ function Hero({
   return (
     <section
       aria-labelledby="careers-hero-title"
-      className="relative isolate overflow-hidden rounded-2xl bg-[#111e46] text-white sm:rounded-3xl"
+      className="relative isolate overflow-hidden rounded-2xl bg-[#1E3A8A] text-white sm:rounded-3xl"
     >
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="relative z-10 flex flex-col justify-center px-5 py-10 sm:px-9 sm:py-14 lg:px-14 lg:py-20">
@@ -172,7 +172,7 @@ function Hero({
               }}
               className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5"
             >
-              <Search aria-hidden className="h-4 w-4 shrink-0 text-[#111e46]/45" />
+              <Search aria-hidden className="h-4 w-4 shrink-0 text-[#1E3A8A]/45" />
               <label htmlFor="careers-hero-search" className="sr-only">
                 {t("ค้นหาตำแหน่งงาน")}
               </label>
@@ -182,11 +182,11 @@ function Hero({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("ค้นหาตำแหน่ง หรือบริษัท")}
-                className="min-w-0 flex-1 bg-transparent py-2 font-sarabun text-[15px] text-[#111e46] placeholder:text-[#111e46]/40 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent py-2 font-sarabun text-[15px] text-[#1E3A8A] placeholder:text-[#1E3A8A]/40 focus:outline-none"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-full bg-[#111e46] px-5 py-2.5 font-kanit text-sm text-white transition-colors hover:bg-[#1b2c63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
+                className="shrink-0 rounded-full bg-[#1E3A8A] px-5 py-2.5 font-kanit text-sm text-white transition-colors hover:bg-[#1b2c63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
               >
                 {t("ค้นหา")}
               </button>
@@ -279,7 +279,7 @@ function SectionNav() {
               href={`#${s.id}`}
               aria-current={active === s.id ? "true" : undefined}
               className={`block rounded-full border px-4 py-2 font-kanit text-sm transition-colors ${
-                active === s.id ? "border-[#111e46] bg-[#111e46] text-white" : "border-[#C8A96A]/50 bg-white text-[#111e46]"
+                active === s.id ? "border-[#1E3A8A] bg-[#1E3A8A] text-white" : "border-[#C8A96A]/50 bg-white text-[#1E3A8A]"
               }`}
             >
               {t(s.label)}
@@ -300,15 +300,15 @@ function SectionNav() {
                   <motion.span
                     layoutId="careers-rail"
                     aria-hidden
-                    className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#111e46]"
+                    className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#1E3A8A]"
                     transition={{ duration: 0.35, ease: EASE }}
                   />
                 )}
                 <a
                   href={`#${s.id}`}
                   aria-current={on ? "true" : undefined}
-                  className={`block py-1.5 pl-4 font-kanit text-base leading-snug transition-colors hover:text-[#111e46] ${
-                    on ? "text-[#111e46]" : "text-[#111e46]/50"
+                  className={`block py-1.5 pl-4 font-kanit text-base leading-snug transition-colors hover:text-[#1E3A8A] ${
+                    on ? "text-[#1E3A8A]" : "text-[#1E3A8A]/50"
                   }`}
                 >
                   {t(s.label)}
@@ -349,7 +349,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
             {t("ตำแหน่งงานที่เปิดรับ")}
           </SectionHeading>
         </div>
-        <p className="font-sarabun text-base text-[#111e46]/65" aria-live="polite">
+        <p className="font-sarabun text-base text-[#1E3A8A]/65" aria-live="polite">
           {tf("แสดง {n} ตำแหน่ง", { n: shown.length })}
         </p>
       </div>
@@ -366,7 +366,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
                 aria-pressed={on}
                 onClick={() => setCompany(f.key)}
                 className={`rounded-full border px-4 py-2 font-kanit text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 ${
-                  on ? "border-[#111e46] bg-[#111e46] text-white" : "border-[#C8A96A]/50 bg-white text-[#111e46] hover:bg-[#FAF3E3]"
+                  on ? "border-[#1E3A8A] bg-[#1E3A8A] text-white" : "border-[#C8A96A]/50 bg-white text-[#1E3A8A] hover:bg-[#FAF3E3]"
                 }`}
               >
                 {t(f.label)}
@@ -393,7 +393,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
         </div>
 
         <div className="relative w-full lg:w-80">
-          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111e46]/40" />
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1E3A8A]/40" />
           <label htmlFor="careers-search" className="sr-only">
             {t("ค้นหาตำแหน่งงาน")}
           </label>
@@ -403,14 +403,14 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("ค้นหาตำแหน่ง หรือบริษัท")}
-            className="w-full rounded-full border border-[#111e46]/15 bg-white py-2.5 pl-11 pr-10 font-sarabun text-base text-[#111e46] placeholder:text-[#111e46]/40 focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/35"
+            className="w-full rounded-full border border-[#1E3A8A]/15 bg-white py-2.5 pl-11 pr-10 font-sarabun text-base text-[#1E3A8A] placeholder:text-[#1E3A8A]/40 focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/35"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label={t("ล้างการค้นหา")}
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#111e46]/55 hover:bg-[#F1E9D6]"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#1E3A8A]/55 hover:bg-[#F1E9D6]"
             >
               <X aria-hidden className="h-4 w-4" />
             </button>
@@ -428,8 +428,8 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
 
       {shown.length === 0 && (
         <div className="mt-2 rounded-2xl border border-dashed border-[#C8A96A]/60 bg-[#FDFBF6] px-6 py-10 text-center">
-          <p className="font-kanit text-lg text-[#111e46]">{t("ยังไม่มีตำแหน่งที่ตรงกับการค้นหา")}</p>
-          <p className="mt-1 font-sarabun text-sm text-[#111e46]/60">{t("ลองเลือกบริษัทอื่น หรือล้างคำค้นหา")}</p>
+          <p className="font-kanit text-lg text-[#1E3A8A]">{t("ยังไม่มีตำแหน่งที่ตรงกับการค้นหา")}</p>
+          <p className="mt-1 font-sarabun text-sm text-[#1E3A8A]/60">{t("ลองเลือกบริษัทอื่น หรือล้างคำค้นหา")}</p>
           <button
             type="button"
             onClick={() => {
@@ -443,13 +443,13 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
         </div>
       )}
 
-      <p className="mt-6 font-sarabun text-sm text-[#111e46]/60">
+      <p className="mt-6 font-sarabun text-sm text-[#1E3A8A]/60">
         {t("รายการตำแหน่งงานอ้างอิงจากระบบ E-Service ของฝ่ายทรัพยากรบุคคล")}{" "}
         <a
           href={ESERVICE_ALL_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#111e46] underline underline-offset-2"
+          className="inline-flex items-center gap-1 font-medium text-[#1E3A8A] underline underline-offset-2"
         >
           {t("เปิดระบบ E-Service")}
           <ExternalLink aria-hidden className="h-3.5 w-3.5" />
@@ -524,7 +524,7 @@ function PolicyAndTraining() {
             <SectionHeading id="careers-policy-title" eyebrow="Why Charoensin">
               {t("นโยบายการบริหารงานบุคคล")}
             </SectionHeading>
-            <p className="mt-4 font-sarabun text-base leading-relaxed text-[#111e46]/75 lg:text-lg">{t(POLICY_INTRO)}</p>
+            <p className="mt-4 font-sarabun text-base leading-relaxed text-[#1E3A8A]/75 lg:text-lg">{t(POLICY_INTRO)}</p>
           </Rise>
 
           <div role="tablist" aria-label={t("นโยบายการบริหารงานบุคคล")} className="mt-7 grid grid-cols-3 gap-2 sm:gap-3">
@@ -545,7 +545,7 @@ function PolicyAndTraining() {
                   onClick={() => setActive(i)}
                   onKeyDown={(e) => onTabKey(e, i)}
                   className={`flex min-w-0 flex-col items-start gap-1 rounded-2xl border px-3 py-3 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:gap-3 sm:px-4 ${
-                    on ? "border-[#111e46] bg-[#111e46] text-white" : "border-[#C8A96A]/45 bg-white text-[#111e46] hover:border-[#C8A96A]"
+                    on ? "border-[#1E3A8A] bg-[#1E3A8A] text-white" : "border-[#C8A96A]/45 bg-white text-[#1E3A8A] hover:border-[#C8A96A]"
                   }`}
                 >
                   <span className={`font-garamond text-xl leading-none transition-colors duration-300 sm:text-2xl ${on ? "text-[#E2CB9A]" : "text-[#A28757]"}`}>
@@ -562,7 +562,7 @@ function PolicyAndTraining() {
             role="tabpanel"
             aria-labelledby={`policy-tab-${active}`}
             aria-live="polite"
-            className="relative mt-3 min-h-[9.5rem] overflow-hidden rounded-2xl bg-[#111e46] px-5 py-5 text-white sm:min-h-[8.5rem] sm:px-6"
+            className="relative mt-3 min-h-[9.5rem] overflow-hidden rounded-2xl bg-[#1E3A8A] px-5 py-5 text-white sm:min-h-[8.5rem] sm:px-6"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -594,7 +594,7 @@ function PolicyAndTraining() {
       <section
         id="training"
         aria-labelledby="careers-training-title"
-        className={`flex scroll-mt-28 flex-col border-[#111e46] bg-[#111e46] px-6 py-9 text-white sm:px-10 sm:py-11 lg:px-12 lg:py-12 ${card}`}
+        className={`flex scroll-mt-28 flex-col border-[#1E3A8A] bg-[#1E3A8A] px-6 py-9 text-white sm:px-10 sm:py-11 lg:px-12 lg:py-12 ${card}`}
       >
         <Rise>
           <SectionHeading id="careers-training-title" eyebrow="Learning & development" light>
@@ -632,7 +632,7 @@ function PolicyAndTraining() {
 
         <Link
           href="/news/?cat=activities"
-          className="group mt-9 inline-flex items-center gap-2 self-start rounded-full border border-[#E2CB9A]/60 px-6 py-3 font-kanit text-base text-[#E2CB9A] transition-colors duration-300 hover:border-[#E2CB9A] hover:bg-[#E2CB9A]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2CB9A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111e46]"
+          className="group mt-9 inline-flex items-center gap-2 self-start rounded-full border border-[#E2CB9A]/60 px-6 py-3 font-kanit text-base text-[#E2CB9A] transition-colors duration-300 hover:border-[#E2CB9A] hover:bg-[#E2CB9A]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2CB9A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E3A8A]"
         >
           {t("ดูประกาศและข่าวการอบรม")}
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
@@ -652,10 +652,10 @@ function BenefitChip({ label, icon, dup = false }: { label: string; icon: string
       aria-hidden={dup || undefined}
       className={`group flex shrink-0 items-center gap-3 rounded-full border border-[#C8A96A]/45 bg-white py-2 pl-2 pr-5 transition-colors duration-300 hover:border-[#C8A96A] hover:bg-[#FDFBF6] ${dup ? "careers-marquee__dup" : ""}`}
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E9D6] text-[#8A6F3A] transition-[transform,background-color,color] duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[#111e46] group-hover:text-[#E2CB9A] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E9D6] text-[#8A6F3A] transition-[transform,background-color,color] duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[#1E3A8A] group-hover:text-[#E2CB9A] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
         <Icon aria-hidden className="h-5 w-5" />
       </span>
-      <span className="whitespace-nowrap font-kanit text-base text-[#111e46]">{t(label)}</span>
+      <span className="whitespace-nowrap font-kanit text-base text-[#1E3A8A]">{t(label)}</span>
     </li>
   );
 }
@@ -674,7 +674,7 @@ function Benefits() {
             {t("สวัสดิการของเรา")}
           </SectionHeading>
         </Rise>
-        <p className="max-w-md font-sarabun text-base leading-relaxed text-[#111e46]/65 lg:text-right">
+        <p className="max-w-md font-sarabun text-base leading-relaxed text-[#1E3A8A]/65 lg:text-right">
           {tf("สวัสดิการ {n} รายการ เพื่อคุณภาพชีวิตและการพัฒนาไปด้วยกัน", { n: BENEFITS.length })}
         </p>
       </div>
@@ -695,7 +695,7 @@ function Benefits() {
         ))}
       </div>
 
-      <p className="mt-6 px-5 font-sarabun text-xs text-[#111e46]/55 sm:px-8 lg:px-10">* {c("benefits.note", t)}</p>
+      <p className="mt-6 px-5 font-sarabun text-xs text-[#1E3A8A]/55 sm:px-8 lg:px-10">* {c("benefits.note", t)}</p>
     </section>
   );
 }
@@ -726,7 +726,7 @@ function Values() {
         <SectionHeading id="careers-values-title" eyebrow="Our shared values">
           {t("ค่านิยมที่เชื่อมเราให้ก้าวไปด้วยกัน")}
         </SectionHeading>
-        <p className="mt-3 max-w-2xl font-sarabun text-base leading-relaxed text-[#111e46]/70 lg:text-lg">
+        <p className="mt-3 max-w-2xl font-sarabun text-base leading-relaxed text-[#1E3A8A]/70 lg:text-lg">
           {t("หลักคิดในการทำงานที่สร้างความไว้วางใจและคุณค่าในระยะยาว")}
         </p>
       </Rise>
@@ -751,7 +751,7 @@ function Values() {
               />
             </motion.div>
           </div>
-          {!reduce && <p className="mt-3 font-sarabun text-xs text-[#111e46]/55">{t("ลากเพื่อหมุนสัญลักษณ์ · 360°")}</p>}
+          {!reduce && <p className="mt-3 font-sarabun text-xs text-[#1E3A8A]/55">{t("ลากเพื่อหมุนสัญลักษณ์ · 360°")}</p>}
         </div>
 
         <div className="min-w-0">
@@ -768,14 +768,14 @@ function Values() {
                   aria-controls="careers-value-panel"
                   onClick={() => pick(i)}
                   className={`relative rounded-full border px-4 py-2 font-garamond text-[17px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 ${
-                    on ? "border-[#111e46] text-white" : "border-[#C8A96A]/50 bg-white text-[#111e46] hover:bg-[#FAF3E3]"
+                    on ? "border-[#1E3A8A] text-white" : "border-[#C8A96A]/50 bg-white text-[#1E3A8A] hover:bg-[#FAF3E3]"
                   }`}
                 >
                   {on && (
                     <motion.span
                       layoutId="careers-value-pill"
                       aria-hidden
-                      className="absolute inset-0 rounded-full bg-[#111e46]"
+                      className="absolute inset-0 rounded-full bg-[#1E3A8A]"
                       transition={{ duration: 0.4, ease: EASE }}
                     />
                   )}
@@ -797,8 +797,8 @@ function Values() {
                 <p className="font-garamond text-lg text-[#A28757]">
                   0{active + 1} / 0{CORE_VALUES.length}
                 </p>
-                <h3 className="mt-1 font-kanit text-2xl font-semibold leading-snug text-[#111e46] lg:text-[1.75rem]">{t(value.title)}</h3>
-                <p className="mt-3 font-sarabun text-base leading-[1.85] text-[#111e46]/80 lg:text-lg">{t(value.body)}</p>
+                <h3 className="mt-1 font-kanit text-2xl font-semibold leading-snug text-[#1E3A8A] lg:text-[1.75rem]">{t(value.title)}</h3>
+                <p className="mt-3 font-sarabun text-base leading-[1.85] text-[#1E3A8A]/80 lg:text-lg">{t(value.body)}</p>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -842,12 +842,12 @@ function Journey() {
             {JOURNEY_STEPS.map((s, i) => (
               <li key={s.title} className="relative">
                 <Rise delay={0.06 * i} className="group">
-                  <span className="absolute -left-12 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A96A] bg-white font-garamond text-base text-[#8A6F3A] transition-[transform,background-color,color] duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:bg-[#111e46] group-hover:text-[#E2CB9A] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
+                  <span className="absolute -left-12 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A96A] bg-white font-garamond text-base text-[#8A6F3A] transition-[transform,background-color,color] duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:bg-[#1E3A8A] group-hover:text-[#E2CB9A] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
                     0{i + 1}
                   </span>
                   <div className="rounded-2xl border border-[#C8A96A]/25 px-4 py-3 transition-colors duration-300 group-hover:border-[#C8A96A] group-hover:bg-[#FDFBF6]">
-                    <h3 className="font-kanit text-xl font-semibold leading-snug text-[#111e46]">{t(s.title)}</h3>
-                    <p className="mt-1 font-sarabun text-base leading-relaxed text-[#111e46]/70">{c(s.bodyKey, t)}</p>
+                    <h3 className="font-kanit text-xl font-semibold leading-snug text-[#1E3A8A]">{t(s.title)}</h3>
+                    <p className="mt-1 font-sarabun text-base leading-relaxed text-[#1E3A8A]/70">{c(s.bodyKey, t)}</p>
                   </div>
                 </Rise>
               </li>
@@ -861,8 +861,8 @@ function Journey() {
         </div>
 
         <div className="min-w-0">
-          <h3 className="font-kanit text-2xl font-semibold text-[#111e46]">{t("คำถามที่พบบ่อย")}</h3>
-          <ul className="mt-4 divide-y divide-[#111e46]/10 border-y border-[#111e46]/10">
+          <h3 className="font-kanit text-2xl font-semibold text-[#1E3A8A]">{t("คำถามที่พบบ่อย")}</h3>
+          <ul className="mt-4 divide-y divide-[#1E3A8A]/10 border-y border-[#1E3A8A]/10">
             {FAQ_ITEMS.map((f, i) => {
               const on = open === i;
               return (
@@ -872,7 +872,7 @@ function Journey() {
                     aria-expanded={on}
                     aria-controls={`careers-faq-${i}`}
                     onClick={() => setOpen(on ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 py-4 text-left font-kanit text-base text-[#111e46] lg:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left font-kanit text-base text-[#1E3A8A] lg:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                   >
                     {t(f.q)}
                     <Plus
@@ -886,7 +886,7 @@ function Journey() {
                       initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, ease: EASE }}
-                      className="pb-4 font-sarabun text-base leading-relaxed text-[#111e46]/75"
+                      className="pb-4 font-sarabun text-base leading-relaxed text-[#1E3A8A]/75"
                     >
                       {c(f.aKey, t)}
                     </motion.p>
@@ -897,16 +897,16 @@ function Journey() {
           </ul>
 
           <div className="mt-6 rounded-2xl border border-[#C8A96A]/40 bg-[#FBF8F1] p-5 sm:p-6">
-            <h3 className="font-kanit text-lg text-[#111e46]">{t("ติดต่อฝ่ายสรรหา")}</h3>
-            <p className="mt-1 font-sarabun text-sm text-[#111e46]/65">
+            <h3 className="font-kanit text-lg text-[#1E3A8A]">{t("ติดต่อฝ่ายสรรหา")}</h3>
+            <p className="mt-1 font-sarabun text-sm text-[#1E3A8A]/65">
               {t("หากมีข้อสงสัยหรือติดขัดในการสมัครงาน")} · {c("hr.hours", t)}
             </p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-sarabun text-[15px]">
-              <a href={telHref(phone)} className="inline-flex items-center gap-2 text-[#111e46] underline-offset-2 hover:underline">
+              <a href={telHref(phone)} className="inline-flex items-center gap-2 text-[#1E3A8A] underline-offset-2 hover:underline">
                 <Phone aria-hidden className="h-4 w-4 text-[#A28757]" />
                 {phone}
               </a>
-              <a href={`mailto:${email}`} className="inline-flex items-center gap-2 text-[#111e46] underline-offset-2 hover:underline">
+              <a href={`mailto:${email}`} className="inline-flex items-center gap-2 text-[#1E3A8A] underline-offset-2 hover:underline">
                 <Mail aria-hidden className="h-4 w-4 text-[#A28757]" />
                 {email}
               </a>

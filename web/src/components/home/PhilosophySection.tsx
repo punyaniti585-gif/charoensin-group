@@ -68,7 +68,7 @@ export default function PhilosophySection() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, amount: 0.2 }}
-            className="lg:col-span-6 relative min-h-[420px] lg:min-h-[480px] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#111e46] shadow-lg"
+            className="lg:col-span-6 relative min-h-[420px] lg:min-h-[480px] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#1E3A8A] shadow-lg"
             aria-live="polite"
           >
             {/* Photo cross-fade + gentle zoom-in */}
@@ -93,7 +93,7 @@ export default function PhilosophySection() {
                 )}
               </motion.div>
             </AnimatePresence>
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#111e46]/90 via-[#111e46]/40 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1E3A8A]/90 via-[#1E3A8A]/40 to-transparent" />
 
             {/* Copy */}
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">

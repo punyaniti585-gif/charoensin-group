@@ -58,7 +58,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   {date(item.date)}
                 </time>
               </FadeItem>
-              <h1 className="mt-5 font-kanit text-3xl font-normal leading-[1.15] text-[#111e46] sm:text-5xl lg:text-[3.6rem]">
+              <h1 className="mt-5 font-kanit text-3xl font-normal leading-[1.15] text-[#1E3A8A] sm:text-5xl lg:text-[3.6rem]">
                 <MaskLine>{t(item.title)}</MaskLine>
               </h1>
               <FadeItem>
@@ -83,7 +83,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   className="group relative block aspect-[16/9] w-full overflow-hidden rounded-3xl border border-[#D4AF37]/25 bg-[#E9DFCC] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
                 >
                   <Image src={photos[0]} alt={t(item.title)} fill preload sizes="(max-width: 1024px) 100vw, 1100px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-                  <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[#111e46] opacity-0 shadow-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[#1E3A8A] opacity-0 shadow-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                     <Expand className="h-4 w-4" />
                   </span>
                 </motion.button>
@@ -110,7 +110,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                             className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#D4AF37]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
                           >
                             <Image src={src} alt="" fill sizes="(max-width: 640px) 30vw, 260px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                            <span className="absolute inset-0 bg-[#111e46]/0 transition-colors duration-300 group-hover:bg-[#111e46]/20" />
+                            <span className="absolute inset-0 bg-[#1E3A8A]/0 transition-colors duration-300 group-hover:bg-[#1E3A8A]/20" />
                           </button>
                         </motion.li>
                       ))}
@@ -136,14 +136,14 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   {item.highlights && item.highlights.length > 0 && (
                     <FadeItem>
                       <section aria-labelledby="hl-title" className="rounded-2xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#FFFDF8] to-[#FAF3E3] p-5">
-                        <h2 id="hl-title" className="flex items-center gap-2 font-kanit text-base text-[#111e46]">
+                        <h2 id="hl-title" className="flex items-center gap-2 font-kanit text-base text-[#1E3A8A]">
                           <Sparkles aria-hidden className="h-4 w-4 text-[#C8A96A]" />
                           {t("ประเด็นสำคัญ")} <span className="font-inter text-[10px] uppercase tracking-[0.22em] text-[#a28757]">Key highlights</span>
                         </h2>
                         <ol className="mt-3 space-y-3">
                           {item.highlights.map((h, i) => (
                             <li key={h} className="flex gap-3 font-sarabun text-[15px] leading-relaxed text-[#14171F]/80">
-                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#111e46] font-inter text-[11px] text-[#F3E7C9]">{i + 1}</span>
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1E3A8A] font-inter text-[11px] text-[#F3E7C9]">{i + 1}</span>
                               {t(h)}
                             </li>
                           ))}
@@ -154,7 +154,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
 
                   <FadeItem>
                     <section aria-labelledby="share-title" className="rounded-2xl border border-[#D4AF37]/25 bg-white p-5">
-                      <h2 id="share-title" className="font-kanit text-base text-[#111e46]">
+                      <h2 id="share-title" className="font-kanit text-base text-[#1E3A8A]">
                         {t("แชร์ข่าวนี้")}
                       </h2>
                       <div className="mt-3">
@@ -164,7 +164,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   </FadeItem>
 
                   <FadeItem>
-                    <dl className="rounded-2xl bg-[#111e46] p-5 font-sarabun text-sm text-white/80">
+                    <dl className="rounded-2xl bg-[#1E3A8A] p-5 font-sarabun text-sm text-white/80">
                       <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
                         <dt className="inline-flex items-center gap-2 text-white/55">
                           <Tag aria-hidden className="h-4 w-4 text-[#C8A96A]" />
@@ -268,7 +268,7 @@ function Lightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0b1430]/92 p-4 sm:p-10"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#13265F]/92 p-4 sm:p-10"
           onClick={() => onIndex(null)}
           role="dialog"
           aria-modal="true"
@@ -293,7 +293,7 @@ function Lightbox({
             onClick={() => onIndex(null)}
             autoFocus
             aria-label={t("ปิด")}
-            className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-[#C8A96A] hover:text-[#111e46]"
+            className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-[#C8A96A] hover:text-[#1E3A8A]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -311,7 +311,7 @@ function Lightbox({
                     step(d);
                   }}
                   aria-label={label}
-                  className={`absolute top-1/2 ${side} grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-[#C8A96A] hover:text-[#111e46]`}
+                  className={`absolute top-1/2 ${side} grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-[#C8A96A] hover:text-[#1E3A8A]`}
                 >
                   <Icon className="h-6 w-6" />
                 </button>

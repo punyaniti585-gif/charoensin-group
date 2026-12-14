@@ -393,7 +393,7 @@ export default function HeroStage() {
 
         {/* ================= Intro stage (navy) — drop → splash → emblem ================= */}
         {showIntro && (
-          <div key={`intro-${animKey}`} aria-hidden className="absolute inset-0 z-[15] overflow-hidden bg-[#111e46] pointer-events-none">
+          <div key={`intro-${animKey}`} aria-hidden className="absolute inset-0 z-[15] overflow-hidden bg-[#1E3A8A] pointer-events-none">
             {/* Reflective floor: soft gold pool + hairline horizon at 64% */}
             <div className="absolute inset-x-0 top-[64%] bottom-0 bg-[radial-gradient(55%_40%_at_50%_0%,rgba(207,194,159,0.22),rgba(207,194,159,0)_70%)]" />
             <div className="absolute inset-x-[12%] top-[64%] h-px bg-[linear-gradient(90deg,transparent,rgba(207,194,159,0.35),transparent)]" />
@@ -411,7 +411,7 @@ export default function HeroStage() {
             ))}
             {/* CSG emblem rising out of the splash + its reflection */}
             <div className="absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2">
-              <div className="intro-emblem grid h-[clamp(104px,14vw,176px)] aspect-square place-items-center rounded-full border-[1.5px] border-[#e5c778]/80 bg-[#111e46] shadow-[0_0_40px_-6px_rgba(229,199,120,0.45)]" style={{ animationDelay: "0.5s" }}>
+              <div className="intro-emblem grid h-[clamp(104px,14vw,176px)] aspect-square place-items-center rounded-full border-[1.5px] border-[#e5c778]/80 bg-[#1E3A8A] shadow-[0_0_40px_-6px_rgba(229,199,120,0.45)]" style={{ animationDelay: "0.5s" }}>
                 <span className="relative block h-[62%] w-[62%]">
                   <Image src={heroCopy.introEmblem} alt="" fill loading="eager" sizes="176px" className="object-contain" />
                 </span>

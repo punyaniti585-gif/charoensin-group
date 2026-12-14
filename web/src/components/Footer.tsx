@@ -66,7 +66,7 @@ export default function Footer() {
       {/* ========================================================
           MAIN FOOTER (navy)
          ======================================================== */}
-      <div className="relative overflow-hidden bg-[#111e46] text-[#E5E7EB]">
+      <div className="relative overflow-hidden bg-[#1E3A8A] text-[#E5E7EB]">
         {/* Faint architectural backdrop (static → filter is free after first paint) */}
         <div
           aria-hidden
@@ -81,7 +81,7 @@ export default function Footer() {
           />
         </div>
         {/* Indigo wash so the photo reads as texture, not image */}
-        <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#111e46]/40 via-[#111e46]/70 to-[#111e46]" />
+        <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#1E3A8A]/40 via-[#1E3A8A]/70 to-[#1E3A8A]" />
         {/* Thin pale-gold top rule */}
         <div aria-hidden className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#CCA369]/70 to-transparent" />
 
@@ -121,7 +121,7 @@ export default function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={s.label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CCA369]/45 text-[#CCA369] transition-colors duration-200 hover:bg-[#CCA369] hover:border-[#CCA369] hover:text-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]/70"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CCA369]/45 text-[#CCA369] transition-colors duration-200 hover:bg-[#CCA369] hover:border-[#CCA369] hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]/70"
                     >
                       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
                         <path d={s.path} />

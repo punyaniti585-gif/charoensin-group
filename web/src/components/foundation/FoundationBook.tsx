@@ -142,14 +142,14 @@ export default function FoundationBook({ open, onOpenChange }: { open: boolean; 
   /* ---------------- Open ---------------- */
   const controls = (
     <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-      <button type="button" onClick={() => go(-1)} disabled={view === 0} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#C8A96A]/60 px-4 font-sarabun text-sm text-[#C8A96A] transition-colors hover:bg-[#C8A96A] hover:text-[#111e46] disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#C8A96A]">
+      <button type="button" onClick={() => go(-1)} disabled={view === 0} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#C8A96A]/60 px-4 font-sarabun text-sm text-[#C8A96A] transition-colors hover:bg-[#C8A96A] hover:text-[#1E3A8A] disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#C8A96A]">
         <ArrowLeft className="h-4 w-4" aria-hidden />
         {b.prev}
       </button>
       <span aria-live="polite" className="min-w-[6.5rem] text-center font-sarabun text-sm tabular-nums text-[#FAF8F3]/70">
         {fill(b.pageOf, { n: view + 1, total: views })}
       </span>
-      <button type="button" onClick={() => go(1)} disabled={view === views - 1} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#C8A96A] px-4 font-sarabun text-sm text-[#111e46] transition-colors hover:bg-[#d8bd85] disabled:opacity-35">
+      <button type="button" onClick={() => go(1)} disabled={view === views - 1} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#C8A96A] px-4 font-sarabun text-sm text-[#1E3A8A] transition-colors hover:bg-[#d8bd85] disabled:opacity-35">
         {b.next}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
@@ -226,7 +226,7 @@ export default function FoundationBook({ open, onOpenChange }: { open: boolean; 
               );
             })}
             {/* spine shadow */}
-            <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 z-[60] h-full w-10 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#111e46]/12 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 z-[60] h-full w-10 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#1E3A8A]/12 to-transparent" />
           </div>
         </motion.div>
       ) : (
@@ -321,7 +321,7 @@ function Cover({ c, reduce, onOpen, width, ref }: CoverProps) {
 function CoverFace({ c, sheen = false }: { c: FoundationDict; sheen?: boolean }) {
   const { logo } = useFoundationContent();
   return (
-    <span className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[6px_14px_14px_6px] bg-[#111e46] px-[12%] text-center text-[#FAF8F3] shadow-[inset_14px_0_0_#0b1430,inset_16px_0_0_#C8A96A55]">
+    <span className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[6px_14px_14px_6px] bg-[#1E3A8A] px-[12%] text-center text-[#FAF8F3] shadow-[inset_14px_0_0_#13265F,inset_16px_0_0_#C8A96A55]">
       {/* gold frame */}
       <span aria-hidden className="absolute inset-[7%] left-[11%] rounded-md border border-[#C8A96A]/80" />
       <span aria-hidden className="absolute inset-[9%] left-[13%] rounded-[4px] border border-[#C8A96A]/30" />
@@ -346,8 +346,8 @@ function CoverFace({ c, sheen = false }: { c: FoundationDict; sheen?: boolean })
 function Paper({ side, className = "", children }: { side: "left" | "right"; className?: string; children: React.ReactNode }) {
   return (
     <div
-      className={`relative overflow-hidden bg-[#FAF8F3] px-6 pb-10 pt-7 text-[#111e46] sm:px-8 sm:pt-9 ${
-        side === "left" ? "rounded-l-xl shadow-[inset_-18px_0_24px_-20px_rgba(17,30,70,0.35)]" : "rounded-r-xl shadow-[inset_18px_0_24px_-20px_rgba(17,30,70,0.35)]"
+      className={`relative overflow-hidden bg-[#FAF8F3] px-6 pb-10 pt-7 text-[#1E3A8A] sm:px-8 sm:pt-9 ${
+        side === "left" ? "rounded-l-xl shadow-[inset_-18px_0_24px_-20px_rgba(30,58,138,0.35)]" : "rounded-r-xl shadow-[inset_18px_0_24px_-20px_rgba(30,58,138,0.35)]"
       } ${className}`}
     >
       {children}
@@ -365,7 +365,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 const body = "font-sarabun text-base font-light leading-relaxed text-[#14171F]/75 lg:text-[clamp(0.85rem,1vw,1rem)]";
-const h3 = "font-kanit font-light leading-tight text-[#111e46] text-[clamp(1.3rem,2vw,1.9rem)]";
+const h3 = "font-kanit font-light leading-tight text-[#1E3A8A] text-[clamp(1.3rem,2vw,1.9rem)]";
 
 function PageStart({ c }: { c: FoundationDict }) {
   const p = c.book.start;
@@ -403,7 +403,7 @@ function PageJourney({ c }: { c: FoundationDict }) {
         {p.milestones.map((m, i) => (
           <li key={i} className="relative py-1.5">
             <span aria-hidden className="absolute -left-[1.3rem] top-[0.85rem] h-2 w-2 rounded-full bg-[#C8A96A]" />
-            <span className="font-kanit text-sm text-[#a28757]">{m.when}</span> <span className="font-sarabun text-sm text-[#111e46]">{m.what}</span>
+            <span className="font-kanit text-sm text-[#a28757]">{m.when}</span> <span className="font-sarabun text-sm text-[#1E3A8A]">{m.what}</span>
           </li>
         ))}
       </ol>
@@ -420,7 +420,7 @@ function PageObjectives({ c }: { c: FoundationDict }) {
         {c.about.objectives.map((o, i) => (
           <li key={i} className="flex items-baseline gap-3 border-b border-[#C8A96A]/25 pb-3">
             <span className="font-kanit text-sm text-[#a28757]">{String(i + 1).padStart(2, "0")}</span>
-            <span className="font-sarabun text-base text-[#111e46] lg:text-[clamp(0.85rem,1vw,1rem)]">{o}</span>
+            <span className="font-sarabun text-base text-[#1E3A8A] lg:text-[clamp(0.85rem,1vw,1rem)]">{o}</span>
           </li>
         ))}
       </ol>
@@ -435,7 +435,7 @@ function PageNetwork({ c }: { c: FoundationDict }) {
       <h3 className={`mt-4 ${h3}`}>{c.about.partnersLabel}</h3>
       <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {c.about.partners.map((p, i) => (
-          <li key={i} className="rounded-lg border border-[#C8A96A]/35 bg-white/60 px-3 py-2 font-sarabun text-sm text-[#111e46]">
+          <li key={i} className="rounded-lg border border-[#C8A96A]/35 bg-white/60 px-3 py-2 font-sarabun text-sm text-[#1E3A8A]">
             {p}
           </li>
         ))}
@@ -451,7 +451,7 @@ function PageIntention({ c }: { c: FoundationDict }) {
       <Eyebrow>{p.eyebrow}</Eyebrow>
       <div className="my-auto">
         <span aria-hidden className="block font-playfair text-6xl leading-none text-[#C8A96A]">“</span>
-        <blockquote className={`mt-2 font-kanit font-light leading-snug text-[clamp(1.1rem,1.7vw,1.6rem)] ${p.pending ? "text-[#111e46]/45 italic" : "text-[#111e46]"}`}>
+        <blockquote className={`mt-2 font-kanit font-light leading-snug text-[clamp(1.1rem,1.7vw,1.6rem)] ${p.pending ? "text-[#1E3A8A]/45 italic" : "text-[#1E3A8A]"}`}>
           {p.quote}
         </blockquote>
         <p className="mt-5 font-sarabun text-sm text-[#a28757]">— {p.by}</p>

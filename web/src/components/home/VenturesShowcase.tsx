@@ -75,7 +75,7 @@ export default function VenturesShowcase() {
   useEffect(() => () => window.clearTimeout(holdTimer.current), []);
 
   return (
-    <section ref={sectionRef} aria-labelledby="ventures-title" className="relative bg-[#111e46] py-16 sm:py-20 lg:py-24 text-white overflow-hidden">
+    <section ref={sectionRef} aria-labelledby="ventures-title" className="relative bg-[#1E3A8A] py-16 sm:py-20 lg:py-24 text-white overflow-hidden">
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_85%_0%,rgba(162,135,87,0.18),transparent_70%)]" />
       <div className="relative home-shell">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -142,7 +142,7 @@ export default function VenturesShowcase() {
                 <Image src={v.heroImage} alt={name(v.nameTh, v.nameEn)} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover transition-transform duration-500 group-hover/hero:scale-[1.03]" />
               </motion.div>
             </AnimatePresence>
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,16,40,0.88),rgba(10,16,40,0.2)_55%,rgba(10,16,40,0))]" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(19,38,95,0.88),rgba(19,38,95,0.2)_55%,rgba(19,38,95,0))]" />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={v.id}

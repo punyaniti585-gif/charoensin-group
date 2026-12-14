@@ -39,11 +39,11 @@ export default function NewsArticleLive({ slug, fallback }: { slug: string; fall
           <p className="font-sarabun text-base text-[#14171F]/55">{t("กำลังโหลด…")}</p>
         ) : (
           <>
-            <p className="font-kanit text-2xl text-[#111e46]">{t("ไม่พบข่าวนี้")}</p>
+            <p className="font-kanit text-2xl text-[#1E3A8A]">{t("ไม่พบข่าวนี้")}</p>
             <p className="mt-2 font-sarabun text-base text-[#14171F]/60">{t("ข่าวอาจถูกย้ายหรือยกเลิกการเผยแพร่แล้ว")}</p>
             <Link
               href={NEWS_INDEX_HREF}
-              className="mt-6 inline-flex rounded-full bg-[#111e46] px-6 py-2.5 font-kanit text-sm text-white transition-colors hover:bg-[#a28757]"
+              className="mt-6 inline-flex rounded-full bg-[#1E3A8A] px-6 py-2.5 font-kanit text-sm text-white transition-colors hover:bg-[#a28757]"
             >
               {t("ข่าวสารและกิจกรรมทั้งหมด")}
             </Link>

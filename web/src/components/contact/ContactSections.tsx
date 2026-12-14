@@ -38,9 +38,9 @@ export function ContactChannels() {
   const c = useContactPage().contact.channels;
   // Phone, fax, e-mail, hours, LINE and head office as edited in /admin/site-content, else the built-in ones
   const contactChannels = useGlobalContent();
-  const label = "mt-4 font-sarabun text-xs text-[#111e46]/60";
-  const main = "mt-1 font-kanit text-lg leading-snug text-[#111e46] break-words";
-  const note = "mt-1 font-sarabun text-sm text-[#111e46]/65";
+  const label = "mt-4 font-sarabun text-xs text-[#1E3A8A]/60";
+  const main = "mt-1 font-kanit text-lg leading-snug text-[#1E3A8A] break-words";
+  const note = "mt-1 font-sarabun text-sm text-[#1E3A8A]/65";
 
   return (
     <section aria-label={c.phone} className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
@@ -85,7 +85,7 @@ export function ContactChannels() {
             <MapPin aria-hidden className="h-5 w-5" />
           </ChannelIcon>
           <p className={label}>{c.office}</p>
-          <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#111e46]">{contactChannels.address}</p>
+          <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#1E3A8A]">{contactChannels.address}</p>
           <p className="mt-auto inline-flex items-center gap-1.5 pt-2 font-kanit text-sm text-[#9A7B3C]">
             {c.viewMap}
             <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

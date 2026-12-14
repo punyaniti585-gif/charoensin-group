@@ -119,7 +119,7 @@ export const PressGrid = React.forwardRef<
                 onClick={() => goPage(page - 1)}
                 disabled={page === 1}
                 aria-label={t("หน้าก่อนหน้า")}
-                className="grid h-9 w-9 place-items-center rounded-full text-[#111e46] transition-colors hover:bg-[#FAF3E3] disabled:opacity-30"
+                className="grid h-9 w-9 place-items-center rounded-full text-[#1E3A8A] transition-colors hover:bg-[#FAF3E3] disabled:opacity-30"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -135,10 +135,10 @@ export const PressGrid = React.forwardRef<
                     onClick={() => goPage(p)}
                     aria-current={p === page ? "page" : undefined}
                     className={`relative h-9 min-w-9 rounded-full px-2 font-inter text-sm tabular-nums transition-colors ${
-                      p === page ? "text-white" : "text-[#111e46]/70 hover:bg-[#FAF3E3]"
+                      p === page ? "text-white" : "text-[#1E3A8A]/70 hover:bg-[#FAF3E3]"
                     }`}
                   >
-                    {p === page && <motion.span layoutId="press-page" className="absolute inset-0 rounded-full bg-[#111e46]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                    {p === page && <motion.span layoutId="press-page" className="absolute inset-0 rounded-full bg-[#1E3A8A]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                     <span className="relative">{p}</span>
                   </button>
                 )
@@ -148,7 +148,7 @@ export const PressGrid = React.forwardRef<
                 onClick={() => goPage(page + 1)}
                 disabled={page === total}
                 aria-label={t("หน้าถัดไป")}
-                className="grid h-9 w-9 place-items-center rounded-full text-[#111e46] transition-colors hover:bg-[#FAF3E3] disabled:opacity-30"
+                className="grid h-9 w-9 place-items-center rounded-full text-[#1E3A8A] transition-colors hover:bg-[#FAF3E3] disabled:opacity-30"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -217,7 +217,7 @@ export function ActivitiesCarousel() {
                   type="button"
                   onClick={() => step(d)}
                   aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-[#D4AF37]/40 bg-white text-[#6B5A3A] transition-colors hover:border-[#111e46] hover:bg-[#111e46] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-[#D4AF37]/40 bg-white text-[#6B5A3A] transition-colors hover:border-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
                 >
                   <Icon className="h-4 w-4" />
                 </button>
@@ -274,16 +274,16 @@ export function ActivitiesCarousel() {
                 >
                   <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#E9DFCC] shadow-[0_30px_60px_-36px_rgba(60,45,20,0.6)]">
                     <Image src={item.image} alt="" fill sizes="(max-width: 1024px) 82vw, 52vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                    <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 font-kanit text-[12px] text-[#111e46] shadow-sm">{t(item.category)}</span>
+                    <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 font-kanit text-[12px] text-[#1E3A8A] shadow-sm">{t(item.category)}</span>
                     {item.gallery && item.gallery.length > 1 && (
-                      <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#111e46]/80 px-2.5 py-1 font-inter text-[11px] text-[#F3E7C9]">
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A]/80 px-2.5 py-1 font-inter text-[11px] text-[#F3E7C9]">
                         <Images aria-hidden className="h-3.5 w-3.5" />
                         {tf("{n} ภาพ", { n: item.gallery.length })}
                       </span>
                     )}
                   </div>
                   <div className={`px-1 pt-4 text-center transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
-                    <h3 className="font-kanit text-lg leading-snug text-[#111e46] line-clamp-1 sm:text-xl">{t(item.title)}</h3>
+                    <h3 className="font-kanit text-lg leading-snug text-[#1E3A8A] line-clamp-1 sm:text-xl">{t(item.title)}</h3>
                     <p className="mt-1 font-sarabun text-sm text-[#14171F]/55">
                       <time dateTime={item.date}>{date(item.date)}</time> · <span className="text-[#a28757] group-hover:underline">{t("ดูภาพบรรยากาศ")}</span>
                     </p>
@@ -349,18 +349,18 @@ export function VideoShowcase() {
                 onClick={() => setVideo(v.video)}
                 className="group block w-full text-left transition-transform duration-500 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-4 rounded-2xl"
               >
-                <div className="relative aspect-video overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#111e46]">
+                <div className="relative aspect-video overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#1E3A8A]">
                   <Image src={v.poster} alt="" fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 540px" className="object-cover opacity-90 transition-transform duration-700 ease-out group-hover:scale-105" />
-                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b1430]/70 via-transparent to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 font-inter text-[11px] font-medium tracking-[0.12em] text-[#111e46] shadow-sm">{v.code}</span>
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#13265F]/70 via-transparent to-transparent" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 font-inter text-[11px] font-medium tracking-[0.12em] text-[#1E3A8A] shadow-sm">{v.code}</span>
                   <span aria-hidden className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center">
                     <span className="absolute inset-0 rounded-full bg-[#C8A96A]/40 transition-transform duration-500 group-hover:scale-125" />
-                    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[#C8A96A] text-[#111e46] shadow-lg transition-transform duration-500 group-hover:scale-110">
+                    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[#C8A96A] text-[#1E3A8A] shadow-lg transition-transform duration-500 group-hover:scale-110">
                       <Play className="ml-0.5 h-6 w-6 fill-current" />
                     </span>
                   </span>
                 </div>
-                <h3 className="mt-4 px-1 font-kanit text-lg leading-snug text-[#111e46] line-clamp-2 transition-colors group-hover:text-[#6B5A3A]">{t(v.video.title)}</h3>
+                <h3 className="mt-4 px-1 font-kanit text-lg leading-snug text-[#1E3A8A] line-clamp-2 transition-colors group-hover:text-[#6B5A3A]">{t(v.video.title)}</h3>
                 <p className="mt-1 px-1 font-sarabun text-sm text-[#14171F]/55">{name(v.th, v.en)}</p>
               </button>
             </motion.li>

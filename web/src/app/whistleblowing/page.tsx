@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** /whistleblowing — hero, 4-step report form (+ owner, Ticket ID), process */
 export default function WhistleblowingPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#111e46] selection:bg-[#C8A96A]/25">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#1E3A8A] selection:bg-[#C8A96A]/25">
       <Navbar />
       <main className="flex-1 py-3 sm:py-5">
         <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-3 px-3 sm:gap-5 sm:px-5 lg:px-6">

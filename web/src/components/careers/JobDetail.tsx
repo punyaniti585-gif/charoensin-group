@@ -38,7 +38,7 @@ function Block({ title, children, delay = 0 }: { title: string; children: React.
       transition={{ duration: reduce ? 0.2 : 0.65, delay: reduce ? 0 : delay, ease: EASE }}
       className={`bg-white px-5 py-6 sm:px-8 sm:py-8 ${card}`}
     >
-      <h2 className="flex items-center gap-3 font-kanit text-2xl font-semibold text-[#111e46] sm:text-3xl">
+      <h2 className="flex items-center gap-3 font-kanit text-2xl font-semibold text-[#1E3A8A] sm:text-3xl">
         <span aria-hidden className="h-px w-8 shrink-0 bg-[#C8A96A]" />
         <MaskLine delay={0.1}>{title}</MaskLine>
       </h2>
@@ -52,7 +52,7 @@ function Bullets({ items }: { items: string[] }) {
   return (
     <ul className="space-y-3">
       {items.map((item) => (
-        <li key={item} className="flex gap-3 font-sarabun text-base leading-relaxed text-[#111e46]/85 lg:text-lg">
+        <li key={item} className="flex gap-3 font-sarabun text-base leading-relaxed text-[#1E3A8A]/85 lg:text-lg">
           <span aria-hidden className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#A28757]" />
           <span className="min-w-0">{t(item)}</span>
         </li>
@@ -89,8 +89,8 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
     return (
       <div className="mx-auto w-full max-w-[1680px] px-3 sm:px-5 lg:px-6">
         <div className={`bg-white px-6 py-16 text-center ${card}`}>
-          <h1 className="font-kanit text-2xl text-[#111e46]">{live ? t("ไม่พบตำแหน่งงานนี้") : t("กำลังโหลดตำแหน่งงาน...")}</h1>
-          {live && <p className="mt-2 font-sarabun text-[15px] text-[#111e46]/65">{t("ตำแหน่งนี้อาจปิดรับสมัครแล้ว")}</p>}
+          <h1 className="font-kanit text-2xl text-[#1E3A8A]">{live ? t("ไม่พบตำแหน่งงานนี้") : t("กำลังโหลดตำแหน่งงาน...")}</h1>
+          {live && <p className="mt-2 font-sarabun text-[15px] text-[#1E3A8A]/65">{t("ตำแหน่งนี้อาจปิดรับสมัครแล้ว")}</p>}
           <Link href="/careers/#positions" className={`${ghostButton} mt-6`}>
             <ArrowLeft aria-hidden className="h-4 w-4" />
             {t("ดูตำแหน่งทั้งหมด")}
@@ -119,7 +119,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
   return (
     <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-3 px-3 pb-24 sm:gap-5 sm:px-5 lg:px-6 lg:pb-0">
       {/* Header */}
-      <section aria-labelledby="job-title" className="relative overflow-hidden rounded-2xl bg-[#111e46] px-5 py-8 text-white sm:rounded-3xl sm:px-9 sm:py-11 lg:px-14 lg:py-14">
+      <section aria-labelledby="job-title" className="relative overflow-hidden rounded-2xl bg-[#1E3A8A] px-5 py-8 text-white sm:rounded-3xl sm:px-9 sm:py-11 lg:px-14 lg:py-14">
         <span aria-hidden className="pointer-events-none absolute -right-6 -top-24 font-garamond text-[24rem] leading-none text-white/[0.05]">
           S
         </span>
@@ -188,24 +188,24 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
           )}
           {job.about && (
             <Block title={t("เกี่ยวกับบริษัท")}>
-              <p className="font-sarabun text-base leading-relaxed text-[#111e46]/85 lg:text-lg">{t(job.about)}</p>
+              <p className="font-sarabun text-base leading-relaxed text-[#1E3A8A]/85 lg:text-lg">{t(job.about)}</p>
             </Block>
           )}
           <Block title={t("สวัสดิการ")}>
             <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
               {BENEFITS.map((b) => (
-                <li key={b.label} className="flex items-start gap-2.5 font-sarabun text-base text-[#111e46]/85">
+                <li key={b.label} className="flex items-start gap-2.5 font-sarabun text-base text-[#1E3A8A]/85">
                   <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-[#A28757]" />
                   {t(b.label)}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 font-sarabun text-xs text-[#111e46]/55">* {c("benefits.note", t)}</p>
+            <p className="mt-4 font-sarabun text-xs text-[#1E3A8A]/55">* {c("benefits.note", t)}</p>
           </Block>
           {job.mapQuery && (
             <Block title={t("ที่ตั้งบริษัท")}>
-              <p className="font-sarabun text-base text-[#111e46]/85">{t(job.location ?? "")}</p>
-              <div className="relative mt-4 h-72 overflow-hidden rounded-2xl border border-[#111e46]/10 bg-[#E9EEF0] sm:h-96">
+              <p className="font-sarabun text-base text-[#1E3A8A]/85">{t(job.location ?? "")}</p>
+              <div className="relative mt-4 h-72 overflow-hidden rounded-2xl border border-[#1E3A8A]/10 bg-[#E9EEF0] sm:h-96">
                 <iframe
                   title={`${t("แผนที่")} — ${t(job.location ?? job.companyName)}`}
                   src={mapEmbedUrl(job.mapQuery)}
@@ -218,7 +218,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
                 href={mapLinkUrl(job.mapQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 font-kanit text-base text-[#111e46] underline underline-offset-4"
+                className="mt-4 inline-flex items-center gap-2 font-kanit text-base text-[#1E3A8A] underline underline-offset-4"
               >
                 {t("เปิดใน Google Maps")}
                 <ExternalLink aria-hidden className="h-4 w-4" />
@@ -230,7 +230,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
         {/* Right column: sticky summary */}
         <aside aria-label={t("สรุปตำแหน่งงาน")} className="flex flex-col gap-3 sm:gap-5 lg:sticky lg:top-28">
           <div className={`bg-white p-5 sm:p-7 ${card}`}>
-            <dl className="divide-y divide-[#111e46]/10">
+            <dl className="divide-y divide-[#1E3A8A]/10">
               {facts
                 .filter((f): f is { icon: LucideIcon; label: string; value: string } => Boolean(f.value))
                 .map(({ icon: Icon, label, value }) => (
@@ -239,8 +239,8 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
                       <Icon aria-hidden className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <dt className="font-sarabun text-sm text-[#111e46]/60">{t(label)}</dt>
-                      <dd className="mt-0.5 font-kanit text-base font-semibold leading-snug text-[#111e46]">{t(value)}</dd>
+                      <dt className="font-sarabun text-sm text-[#1E3A8A]/60">{t(label)}</dt>
+                      <dd className="mt-0.5 font-kanit text-base font-semibold leading-snug text-[#1E3A8A]">{t(value)}</dd>
                     </div>
                   </div>
                 ))}
@@ -253,7 +253,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
                 href={job.eserviceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex items-center justify-center gap-2 font-sarabun text-sm text-[#111e46]/70 underline-offset-4 hover:text-[#111e46] hover:underline"
+                className="mt-4 flex items-center justify-center gap-2 font-sarabun text-sm text-[#1E3A8A]/70 underline-offset-4 hover:text-[#1E3A8A] hover:underline"
               >
                 {t("ดูประกาศต้นฉบับบน E-Service")}
                 <ExternalLink aria-hidden className="h-3.5 w-3.5" />
@@ -263,15 +263,15 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
 
           {others.length > 0 && (
             <div className={`bg-[#FBF8F1] p-5 sm:p-7 ${card}`}>
-              <h2 className="font-kanit text-xl font-semibold text-[#111e46]">{t("ตำแหน่งอื่นที่น่าสนใจ")}</h2>
-              <ul className="mt-3 divide-y divide-[#111e46]/10">
+              <h2 className="font-kanit text-xl font-semibold text-[#1E3A8A]">{t("ตำแหน่งอื่นที่น่าสนใจ")}</h2>
+              <ul className="mt-3 divide-y divide-[#1E3A8A]/10">
                 {others.map((o) => (
                   <li key={o.slug}>
                     <Link href={positionHref(o.slug)} className="group block py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]">
-                      <span className="block font-kanit text-base leading-snug text-[#111e46] group-hover:underline group-hover:underline-offset-4">
+                      <span className="block font-kanit text-base leading-snug text-[#1E3A8A] group-hover:underline group-hover:underline-offset-4">
                         {t(o.title)}
                       </span>
-                      <span className="mt-0.5 block font-sarabun text-sm text-[#111e46]/60">{t(o.companyName)}</span>
+                      <span className="mt-0.5 block font-sarabun text-sm text-[#1E3A8A]/60">{t(o.companyName)}</span>
                       {o.urgent && (
                         <span className="mt-1.5 inline-block">
                           <UrgentBadge />

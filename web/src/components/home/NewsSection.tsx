@@ -148,15 +148,15 @@ export default function NewsSection() {
             <motion.div variants={fadeUp} className="mt-7 max-w-[26rem]">
               <Link
                 href={newsHref(featured)}
-                className="group relative isolate block aspect-video overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#111e46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
+                className="group relative isolate block aspect-video overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] focus-visible:ring-offset-2"
               >
                 <FeaturedMedia item={featured} sizes="(max-width: 1024px) 92vw, 416px" />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b1430]/90 via-[#0b1430]/25 to-transparent" />
-                <span className="absolute left-3 top-3 rounded-full bg-[#C8A96A] px-2.5 py-0.5 font-inter text-[10px] font-medium uppercase tracking-[0.22em] text-[#111e46]">
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#13265F]/90 via-[#13265F]/25 to-transparent" />
+                <span className="absolute left-3 top-3 rounded-full bg-[#C8A96A] px-2.5 py-0.5 font-inter text-[10px] font-medium uppercase tracking-[0.22em] text-[#1E3A8A]">
                   Featured
                 </span>
                 {featured.video && (
-                  <span aria-hidden className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#C8A96A] text-[#111e46]">
+                  <span aria-hidden className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#C8A96A] text-[#1E3A8A]">
                     <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                   </span>
                 )}

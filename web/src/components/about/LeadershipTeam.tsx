@@ -25,7 +25,7 @@ function RowTitle({ title }: { title: string }) {
   return (
     <div className="mb-8 flex items-center justify-center gap-3">
       <span aria-hidden className="h-px w-10 bg-[#C8A96A]/60" />
-      <h4 className="font-kanit text-lg font-semibold text-[#111e46] sm:text-xl">{title}</h4>
+      <h4 className="font-kanit text-lg font-semibold text-[#1E3A8A] sm:text-xl">{title}</h4>
       <span aria-hidden className="h-px w-10 bg-[#C8A96A]/60" />
     </div>
   );
@@ -97,7 +97,7 @@ function Person({
           GROUP CHAIRMAN
         </span>
       )}
-      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#111e46] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}>{p.name}</span>
+      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#1E3A8A] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}>{p.name}</span>
       <span className={`relative mt-0.5 font-kanit font-medium text-[#6B5A3A] ${big ? "text-sm sm:text-base" : "text-xs sm:text-sm"}`}>{p.role}</span>
       {/* "click for profile" cue: always on the chairman card (as V.1), on hover elsewhere */}
       <span
@@ -172,7 +172,7 @@ export default function LeadershipTeam() {
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-10"
         >
           <p className="flex items-center justify-center gap-3 font-kanit text-xs sm:text-sm font-medium tracking-[0.28em] text-[#9A7B3E]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{B.kicker.toUpperCase()}</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#111e46] tracking-tight">
+          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#1E3A8A] tracking-tight">
             {B.title}
           </h2>
           <p className="mt-3 text-sm sm:text-base font-sarabun text-[#5C564E] max-w-2xl mx-auto">
@@ -188,14 +188,14 @@ export default function LeadershipTeam() {
               }}
               aria-pressed={activeTab === "board"}
               className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
-                activeTab === "board" ? "text-white" : "text-[#5C564E] hover:text-[#111e46]"
+                activeTab === "board" ? "text-white" : "text-[#5C564E] hover:text-[#1E3A8A]"
               }`}
             >
               {activeTab === "board" && (
                 <motion.span
                   layoutId="leadership-tab-pill"
                   aria-hidden
-                  className="absolute inset-0 rounded-full bg-[#111e46] shadow-xs"
+                  className="absolute inset-0 rounded-full bg-[#1E3A8A] shadow-xs"
                   transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                 />
               )}
@@ -209,14 +209,14 @@ export default function LeadershipTeam() {
               }}
               aria-pressed={activeTab === "advisors"}
               className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-kanit font-medium transition-colors duration-300 cursor-pointer ${
-                activeTab === "advisors" ? "text-white" : "text-[#5C564E] hover:text-[#111e46]"
+                activeTab === "advisors" ? "text-white" : "text-[#5C564E] hover:text-[#1E3A8A]"
               }`}
             >
               {activeTab === "advisors" && (
                 <motion.span
                   layoutId="leadership-tab-pill"
                   aria-hidden
-                  className="absolute inset-0 rounded-full bg-[#111e46] shadow-xs"
+                  className="absolute inset-0 rounded-full bg-[#1E3A8A] shadow-xs"
                   transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                 />
               )}
@@ -317,7 +317,7 @@ export default function LeadershipTeam() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               onClick={() => setSelectedPerson(null)}
-              className="fixed inset-0 bg-[#111e46]/45 backdrop-blur-sm cursor-pointer"
+              className="fixed inset-0 bg-[#1E3A8A]/45 backdrop-blur-sm cursor-pointer"
             />
 
             {/* Modal Focus Card */}
@@ -338,7 +338,7 @@ export default function LeadershipTeam() {
                 type="button"
                 onClick={() => setSelectedPerson(null)}
                 aria-label={t("ปิด")}
-                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white hover:bg-[#111e46] text-[#111e46] hover:text-white border border-[#C8A96A]/60 flex items-center justify-center transition-colors duration-200 shadow-md cursor-pointer z-20"
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white hover:bg-[#1E3A8A] text-[#1E3A8A] hover:text-white border border-[#C8A96A]/60 flex items-center justify-center transition-colors duration-200 shadow-md cursor-pointer z-20"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -357,7 +357,7 @@ export default function LeadershipTeam() {
                 )}
 
                 {/* Person Name */}
-                <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#111e46]">
+                <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#1E3A8A]">
                   {selectedPerson.name}
                 </h3>
 

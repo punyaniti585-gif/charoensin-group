@@ -70,16 +70,16 @@ export default function FoundationActivityBoard() {
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={caption(i).caption}
-                className="block w-full bg-white p-2 pb-9 text-left shadow-[0_18px_30px_-20px_rgba(17,30,70,0.5)] outline-none focus-visible:ring-2 focus-visible:ring-[#111e46] sm:p-2.5 sm:pb-11"
+                className="block w-full bg-white p-2 pb-9 text-left shadow-[0_18px_30px_-20px_rgba(30,58,138,0.5)] outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] sm:p-2.5 sm:pb-11"
                 whileHover={reduce ? undefined : { rotate: -t, y: -12, scale: 1.05, zIndex: 5 }}
                 whileFocus={reduce ? undefined : { rotate: -t, y: -12, scale: 1.05, zIndex: 5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
                 style={{ position: "relative" }}
               >
-                <span className="block aspect-square overflow-hidden bg-[#111e46]">
+                <span className="block aspect-square overflow-hidden bg-[#1E3A8A]">
                   <ShotImage shot={s} />
                 </span>
-                <span className="absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-xs text-[#111e46]/70 sm:bottom-3.5">{caption(i).caption}</span>
+                <span className="absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-xs text-[#1E3A8A]/70 sm:bottom-3.5">{caption(i).caption}</span>
               </motion.button>
             </motion.li>
           );
@@ -89,7 +89,7 @@ export default function FoundationActivityBoard() {
       <FoundationDialog open={open !== null} onClose={close} label={shot ? caption(open!).caption : ""} closeLabel={c.gallery.close} onKey={onKey}>
         {shot && open !== null && (
           <div className="p-3 sm:p-4">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-[#111e46] sm:aspect-[16/10]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-[#1E3A8A] sm:aspect-[16/10]">
               <AnimatePresence initial={false} custom={dir}>
                 <motion.div
                   key={open}
@@ -110,14 +110,14 @@ export default function FoundationActivityBoard() {
                 <p className="font-sarabun text-sm text-[#14171F]/60">{caption(open).place}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-kanit text-sm tabular-nums text-[#111e46]/60">
+                <span className="font-kanit text-sm tabular-nums text-[#1E3A8A]/60">
                   {open + 1} / {N}
                 </span>
                 <button
                   type="button"
                   aria-label={c.gallery.prev}
                   onClick={() => step(-1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C8A96A] text-[#a28757] transition-colors hover:bg-[#C8A96A] hover:text-[#111e46]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C8A96A] text-[#a28757] transition-colors hover:bg-[#C8A96A] hover:text-[#1E3A8A]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden />
                 </button>
@@ -125,7 +125,7 @@ export default function FoundationActivityBoard() {
                   type="button"
                   aria-label={c.gallery.next}
                   onClick={() => step(1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111e46] text-[#C8A96A] transition-colors hover:bg-[#1c2b5e]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1E3A8A] text-[#C8A96A] transition-colors hover:bg-[#1c2b5e]"
                 >
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>

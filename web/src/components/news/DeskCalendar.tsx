@@ -36,7 +36,7 @@ type Flip = { from: YM; to: YM; dir: 1 | -1 };
 const KIND_DOT: Record<CalendarEvent["kind"], string> = {
   holiday: "bg-[#C0392B]",
   substitute: "bg-[#C0392B]",
-  buddhist: "bg-[#111e46]",
+  buddhist: "bg-[#1E3A8A]",
   important: "bg-[#C8A96A]",
 };
 
@@ -154,7 +154,7 @@ export default function DeskCalendar() {
         <div className="mx-auto mt-8 max-w-[1240px] [perspective:2200px]">
          <motion.div onPointerMove={onTilt} onPointerLeave={offTilt} style={{ rotateX: tx, rotateY: ty }} className="[transform-style:preserve-3d]">
           {/* Binding bar + rings + controls */}
-          <div className="relative z-30 flex h-12 items-center justify-between rounded-t-[1.4rem] bg-[#111e46] px-4 sm:h-14 sm:px-6">
+          <div className="relative z-30 flex h-12 items-center justify-between rounded-t-[1.4rem] bg-[#1E3A8A] px-4 sm:h-14 sm:px-6">
             <span className="font-inter text-[10px] uppercase tracking-[0.3em] text-[#E8D9B5]/80 sm:text-[11px]">{t("กลุ่มบริษัทเจริญสิน")}</span>
             <div aria-hidden className="pointer-events-none absolute inset-x-[18%] -bottom-3 hidden justify-between sm:flex">
               {Array.from({ length: 12 }, (_, i) => (
@@ -172,7 +172,7 @@ export default function DeskCalendar() {
                     exit={{ opacity: 0, scale: 0.85 }}
                     transition={{ duration: 0.25 }}
                     onClick={() => go({ y: clock.y, m: clock.m }, clock.today)}
-                    className="rounded-full bg-[#C8A96A] px-3.5 py-1.5 font-kanit text-xs text-[#111e46] transition-colors hover:bg-[#E8D9B5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm"
+                    className="rounded-full bg-[#C8A96A] px-3.5 py-1.5 font-kanit text-xs text-[#1E3A8A] transition-colors hover:bg-[#E8D9B5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm"
                   >
                     {t("วันนี้")}
                   </motion.button>
@@ -188,7 +188,7 @@ export default function DeskCalendar() {
                   disabled={!ok}
                   onClick={() => go(addMonths(shown.y, shown.m, d))}
                   aria-label={label}
-                  className="grid h-8 w-8 place-items-center rounded-full border border-[#C8A96A]/50 text-[#F3E7C9] transition-colors hover:bg-[#C8A96A] hover:text-[#111e46] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#F3E7C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:h-9 sm:w-9"
+                  className="grid h-8 w-8 place-items-center rounded-full border border-[#C8A96A]/50 text-[#F3E7C9] transition-colors hover:bg-[#C8A96A] hover:text-[#1E3A8A] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#F3E7C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:h-9 sm:w-9"
                 >
                   <Icon className="h-4 w-4" />
                 </button>
@@ -259,7 +259,7 @@ function FlipSheet({ dir, onDone, children }: { dir: 1 | -1; onDone: () => void;
       {/* Shadow the moving sheet casts on the page below */}
       <motion.span
         style={{ opacity: cast }}
-        className="absolute inset-0 rounded-b-[1.4rem] bg-gradient-to-b from-[#111e46]/45 via-[#111e46]/15 to-transparent"
+        className="absolute inset-0 rounded-b-[1.4rem] bg-gradient-to-b from-[#1E3A8A]/45 via-[#1E3A8A]/15 to-transparent"
       />
       <motion.div style={{ transform: upper, transformOrigin: "50% 0%" }} className="absolute inset-x-0 top-0 h-1/2 [transform-style:preserve-3d]">
         <Face part="top" shade={shade}>
@@ -374,9 +374,9 @@ function CalendarPage({
         <div className="flex items-end gap-4 border-b border-[#D4AF37]/25 pb-4">
           <span className="font-inter text-5xl font-light leading-none tabular-nums text-[#C8A96A] sm:text-6xl">{String(m).padStart(2, "0")}</span>
           <div className="min-w-0">
-            <p className="font-kanit text-xl leading-tight text-[#111e46] sm:text-2xl">
+            <p className="font-kanit text-xl leading-tight text-[#1E3A8A] sm:text-2xl">
               {monthLocal}
-              {lang !== "en" && <span className="text-[#111e46]/40"> / </span>}
+              {lang !== "en" && <span className="text-[#1E3A8A]/40"> / </span>}
               {lang !== "en" && <span className="font-inter text-sm tracking-[0.2em] text-[#a28757] sm:text-base">{monthEn}</span>}
             </p>
             <p className="font-inter text-sm tracking-[0.25em] text-[#14171F]/55">{year}</p>
@@ -412,10 +412,10 @@ function CalendarPage({
                 title={label}
                 aria-label={label}
                 className={`relative flex min-h-[2.6rem] flex-col items-center justify-center rounded-xl transition-[background-color,box-shadow,transform] duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] sm:min-h-[3rem] ${
-                  today ? "bg-[#111e46] text-white" : evs.length || hasNote ? "bg-[#FAF3E3] hover:bg-[#F3E7C9]" : "hover:bg-[#FAF3E3]"
+                  today ? "bg-[#1E3A8A] text-white" : evs.length || hasNote ? "bg-[#FAF3E3] hover:bg-[#F3E7C9]" : "hover:bg-[#FAF3E3]"
                 } ${on ? "shadow-[0_0_0_2px_#C8A96A,0_0_14px_rgba(212,175,55,0.5)]" : ""}`}
               >
-                <span className={`font-inter text-sm tabular-nums sm:text-base ${today ? "" : off ? "text-[#C0392B]" : "text-[#111e46]"}`}>{d}</span>
+                <span className={`font-inter text-sm tabular-nums sm:text-base ${today ? "" : off ? "text-[#C0392B]" : "text-[#1E3A8A]"}`}>{d}</span>
                 {kinds.length > 0 && (
                   <span className="mt-1 flex gap-1">
                     {kinds.map((k) => (
@@ -438,7 +438,7 @@ function CalendarPage({
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-sarabun text-xs text-[#14171F]/60">
           {[
             { c: "bg-[#C0392B]", l: "วันหยุดราชการ / ชดเชย" },
-            { c: "bg-[#111e46]", l: "วันพระ" },
+            { c: "bg-[#1E3A8A]", l: "วันพระ" },
             { c: "bg-[#C8A96A]", l: "วันสำคัญ" },
             { c: "bg-[#E24B4A]", l: "ประกาศใหม่", pulse: true },
           ].map(({ c, l, pulse }) => (
@@ -455,7 +455,7 @@ function CalendarPage({
       {/* Right: important days + notes */}
       <div className="grid min-h-0 grid-rows-[auto_auto] gap-4 lg:grid-rows-2">
         <div className="flex min-h-0 flex-col rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
-          <h3 className="font-kanit text-base text-[#111e46]">{t("วันสำคัญ")}</h3>
+          <h3 className="font-kanit text-base text-[#1E3A8A]">{t("วันสำคัญ")}</h3>
           {upcoming && (
             <button
               type="button"
@@ -466,7 +466,7 @@ function CalendarPage({
             >
               <Hourglass aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#a28757]" />
               <span className="min-w-0 truncate">
-                <span className="font-kanit text-[#111e46]">
+                <span className="font-kanit text-[#1E3A8A]">
                   {upcoming.days === 0 ? t("วันนี้") : upcoming.days === 1 ? t("พรุ่งนี้") : tf("อีก {n} วัน", { n: upcoming.days })}
                 </span>
                 {": "}
@@ -487,7 +487,7 @@ function CalendarPage({
           </ul>
           {holyDays.length > 0 && (
             <p className="mt-2 border-t border-[#D4AF37]/20 pt-2 font-sarabun text-xs text-[#14171F]/60">
-              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111e46] align-middle" />
+              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#1E3A8A] align-middle" />
               {t("วันพระ")}:{" "}
               {holyDays.map((d, i) => {
                 const date = iso(y, m, d);
@@ -497,7 +497,7 @@ function CalendarPage({
                     {/* A listed holiday on the same day already owns the scroll target */}
                     <span
                       data-row={listed.some((e) => e.date === date) ? undefined : date}
-                      className={`rounded px-0.5 transition-[background-color,box-shadow] duration-300 ${selected === date ? `${GLOW} text-[#111e46]` : ""}`}
+                      className={`rounded px-0.5 transition-[background-color,box-shadow] duration-300 ${selected === date ? `${GLOW} text-[#1E3A8A]` : ""}`}
                     >
                       {d}
                     </span>
@@ -508,7 +508,7 @@ function CalendarPage({
           )}
         </div>
 
-        <div className="flex min-h-0 flex-col rounded-2xl border border-[#D4AF37]/25 bg-[#111e46] p-4 text-white">
+        <div className="flex min-h-0 flex-col rounded-2xl border border-[#D4AF37]/25 bg-[#1E3A8A] p-4 text-white">
           <h3 className="flex items-center gap-2 font-kanit text-base text-[#F3E7C9]">
             <BellRing aria-hidden className="h-4 w-4" />
             {t("บันทึกของเดือนนี้ / ประกาศอัปเดต")}
@@ -576,7 +576,7 @@ function Ticker({ items, onPick }: { items: Announcement[]; onPick: (a: Announce
     <button
       type="button"
       onClick={() => onPick(a)}
-      className="group flex max-w-[min(30rem,100%)] items-center gap-3 rounded-full border border-[#D4AF37]/30 bg-[#111e46] py-1.5 pl-2 pr-4 text-left text-white transition-colors hover:bg-[#1b2a5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
+      className="group flex max-w-[min(30rem,100%)] items-center gap-3 rounded-full border border-[#D4AF37]/30 bg-[#1E3A8A] py-1.5 pl-2 pr-4 text-left text-white transition-colors hover:bg-[#1b2a5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
     >
       <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#E24B4A] px-2.5 py-1 font-kanit text-xs">
         <span className="relative flex h-1.5 w-1.5">
@@ -631,7 +631,7 @@ function MonthChips({
             aria-pressed={shown.y === y}
             onClick={() => onPick({ y, m: shown.m })}
             className={`rounded-full px-3 py-1 font-inter text-xs tabular-nums transition-colors ${
-              shown.y === y ? "bg-[#111e46] text-white" : "text-[#111e46]/70 hover:bg-[#FAF3E3]"
+              shown.y === y ? "bg-[#1E3A8A] text-white" : "text-[#1E3A8A]/70 hover:bg-[#FAF3E3]"
             }`}
           >
             {lang === "th" ? y + 543 : y}
