@@ -126,7 +126,7 @@ export default function FoundationHero() {
             ) : (
               <motion.div key="copy" exit={reduce ? undefined : { opacity: 0, x: -60, transition: { duration: 0.45, ease: luxEase } }}>
               <Layer x={sx} y={sy} depth={-10} fill={false} className="max-w-2xl">
-                <p className="flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#C8A96A]">
+                <p className="leading-relaxed flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#C8A96A]">
                   <motion.span
                     aria-hidden
                     className="h-px w-8 shrink-0 origin-left bg-[#C8A96A]"
@@ -219,10 +219,10 @@ export default function FoundationHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: T.stats + i * 0.1, ease: luxEase }}
             >
-              <dt className="mt-1 font-sarabun text-xs leading-snug text-[#6b6450] sm:text-sm">{c.impact.stats[i]}</dt>
+              <dt className="mt-1 font-sarabun text-sm leading-snug text-[#6b6450] sm:text-[15px]">{c.impact.stats[i]}</dt>
               <dd className="font-kanit text-[clamp(1.6rem,3.4vw,2.75rem)] font-light leading-none tracking-tight">
                 <Counter to={s.value} delay={T.stats + 0.1 + i * 0.1} reduce={reduce} />
-                <span className="text-[#a28757]">{s.suffix}</span>
+                <span className="text-[#7D6532]">{s.suffix}</span>
               </dd>
             </motion.div>
           ))}

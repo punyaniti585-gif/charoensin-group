@@ -53,8 +53,8 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                 >
                   {t(item.category)}
                 </Link>
-                <time dateTime={item.date} className="inline-flex items-center gap-1.5 font-sarabun text-sm text-[#14171F]/55">
-                  <CalendarDays aria-hidden className="h-4 w-4 text-[#a28757]" />
+                <time dateTime={item.date} className="leading-relaxed inline-flex items-center gap-1.5 font-sarabun text-[15px] text-[#14171F]/70">
+                  <CalendarDays aria-hidden className="h-4 w-4 text-[#7D6532]" />
                   {date(item.date)}
                 </time>
               </FadeItem>
@@ -62,7 +62,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                 <MaskLine>{t(item.title)}</MaskLine>
               </h1>
               <FadeItem>
-                <p className="mt-5 max-w-3xl font-sarabun text-lg leading-relaxed text-[#14171F]/65 sm:text-xl">{t(item.excerpt)}</p>
+                <p className="mt-5 max-w-3xl font-sarabun text-lg leading-relaxed text-[#14171F]/70 sm:text-xl">{t(item.excerpt)}</p>
               </FadeItem>
               <FadeItem>
                 <span aria-hidden className="mt-8 block h-px w-24 bg-gradient-to-r from-[#C8A96A] to-transparent" />
@@ -92,7 +92,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                 {photos.length > 1 && (
                   <div className="mt-4">
                     <p className="mb-2 px-1 font-kanit text-sm text-[#6B5A3A]">
-                      {t("แกลเลอรีภาพ")} <span className="font-inter text-xs text-[#a28757]">({photos.length})</span>
+                      {t("แกลเลอรีภาพ")} <span className="font-inter text-sm text-[#7D6532]">({photos.length})</span>
                     </p>
                     <ul className="grid grid-cols-4 gap-2 sm:gap-3">
                       {photos.map((src, i) => (
@@ -138,12 +138,12 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                       <section aria-labelledby="hl-title" className="rounded-2xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#FFFDF8] to-[#FAF3E3] p-5">
                         <h2 id="hl-title" className="flex items-center gap-2 font-kanit text-base text-[#17295e]">
                           <Sparkles aria-hidden className="h-4 w-4 text-[#C8A96A]" />
-                          {t("ประเด็นสำคัญ")} <span className="font-inter text-[10px] uppercase tracking-[0.22em] text-[#a28757]">Key highlights</span>
+                          {t("ประเด็นสำคัญ")} <span className="font-inter text-sm uppercase tracking-[0.22em] text-[#7D6532]">Key highlights</span>
                         </h2>
                         <ol className="mt-3 space-y-3">
                           {item.highlights.map((h, i) => (
                             <li key={h} className="flex gap-3 font-sarabun text-[15px] leading-relaxed text-[#14171F]/80">
-                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#17295e] font-inter text-[11px] text-[#F3E7C9]">{i + 1}</span>
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#17295e] font-inter text-sm text-[#F3E7C9]">{i + 1}</span>
                               {t(h)}
                             </li>
                           ))}
@@ -164,7 +164,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   </FadeItem>
 
                   <FadeItem>
-                    <dl className="rounded-2xl bg-[#17295e] p-5 font-sarabun text-sm text-white/80">
+                    <dl className="leading-relaxed rounded-2xl bg-[#17295e] p-5 font-sarabun text-[15px] text-white/80">
                       <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
                         <dt className="inline-flex items-center gap-2 text-white/55">
                           <Tag aria-hidden className="h-4 w-4 text-[#C8A96A]" />

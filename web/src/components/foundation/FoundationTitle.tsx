@@ -40,7 +40,7 @@ export default function FoundationTitle({
 
   return (
     <motion.div initial={reduce ? false : "hidden"} whileInView="show" viewport={VIEWPORT}>
-      <p className="overflow-hidden pb-[0.1em] font-inter text-[11px] font-medium uppercase tracking-[0.3em]" style={{ color: gold }}>
+      <p className="leading-relaxed overflow-hidden pb-[0.1em] font-inter text-sm font-medium uppercase tracking-[0.3em]" style={{ color: gold }}>
         <motion.span className="inline-flex items-center gap-3" variants={rise(0)}>
           <span aria-hidden className="h-px w-8" style={{ backgroundColor: gold }} />
           {eyebrow}

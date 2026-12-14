@@ -74,7 +74,7 @@ export default function ContactLocations() {
                 maxLength={80}
                 className={`${inputClass} pr-11`}
               />
-              <Search aria-hidden className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A7B3C]" />
+              <Search aria-hidden className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7D6532]" />
             </div>
             <div>
               <label htmlFor="location-group" className="sr-only">
@@ -105,18 +105,18 @@ export default function ContactLocations() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedId(l.id)}
-                    className={`flex w-full items-center gap-3 px-4 py-3 text-left font-sarabun text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8A96A] ${
+                    className={`flex w-full items-center gap-3 px-4 py-3 text-left font-sarabun text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8A96A] ${
                       active ? "bg-[#FAF3E3] text-[#17295e] shadow-[inset_3px_0_0_#C8A96A]" : "text-[#17295e]/80 hover:bg-[#FAF8F3]"
                     }`}
                   >
-                    <Building2 aria-hidden className="h-4 w-4 shrink-0 text-[#9A7B3C]" />
+                    <Building2 aria-hidden className="h-4 w-4 shrink-0 text-[#7D6532]" />
                     <span className="min-w-0 flex-1">{label(l)}</span>
-                    <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-[#9A7B3C]" />
+                    <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-[#7D6532]" />
                   </button>
                 </li>
               );
             })}
-            {visible.length === 0 && <li className="px-4 py-6 text-center font-sarabun text-sm text-[#17295e]/60">{c.empty}</li>}
+            {visible.length === 0 && <li className="leading-relaxed px-4 py-6 text-center font-sarabun text-[15px] text-[#17295e]/70">{c.empty}</li>}
           </ul>
 
           <p aria-live="polite" className="sr-only">
@@ -128,7 +128,7 @@ export default function ContactLocations() {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="mt-4 inline-flex w-fit items-center gap-2 rounded-full font-kanit text-sm text-[#17295e] transition-colors hover:text-[#9A7B3C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+              className="mt-4 inline-flex w-fit items-center gap-2 rounded-full font-kanit text-sm text-[#17295e] transition-colors hover:text-[#7D6532] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
             >
               {expanded ? c.showLess : fill(c.viewAll, { n: companyLocations.length })}
               <ArrowRight aria-hidden className={`h-4 w-4 transition-transform ${expanded ? "-rotate-90" : ""}`} />
@@ -142,18 +142,18 @@ export default function ContactLocations() {
             aria-live="polite"
             className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 lg:absolute lg:right-4 lg:top-4 lg:z-10 lg:w-[min(22rem,60%)] lg:shadow-[0_12px_32px_rgba(23,41,94,0.14)]"
           >
-            <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[#9A7B3C]">{c.position}</p>
+            <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.2em] text-[#7D6532]">{c.position}</p>
             <h3 className="mt-2 font-kanit text-lg leading-snug text-[#17295e]">{selectedName}</h3>
-            <p className="mt-1 font-sarabun text-xs text-[#9A7B3C]">{groupLabel}</p>
-            <p className="mt-3 flex gap-2 font-sarabun text-sm leading-relaxed text-[#17295e]/75">
-              <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#9A7B3C]" />
+            <p className="leading-relaxed mt-1 font-sarabun text-sm text-[#7D6532]">{groupLabel}</p>
+            <p className="mt-3 flex gap-2 font-sarabun text-[15px] leading-relaxed text-[#17295e]/75">
+              <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#7D6532]" />
               <span>{selected.address}</span>
             </p>
             <a
               href={telHref(selected.phone)}
-              className="mt-2 flex w-fit items-center gap-2 font-inter text-sm font-medium text-[#17295e] hover:text-[#9A7B3C]"
+              className="mt-2 flex w-fit items-center gap-2 font-inter text-sm font-medium text-[#17295e] hover:text-[#7D6532]"
             >
-              <Phone aria-hidden className="h-4 w-4 text-[#9A7B3C]" />
+              <Phone aria-hidden className="h-4 w-4 text-[#7D6532]" />
               {selected.phone}
             </a>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#17295e]/10 pt-3 font-kanit text-sm">
@@ -161,13 +161,13 @@ export default function ContactLocations() {
                 href={selected.mapUrl ?? mapLinkUrl(selected.mapQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#17295e] hover:text-[#9A7B3C]"
+                className="inline-flex items-center gap-1.5 text-[#17295e] hover:text-[#7D6532]"
               >
                 {c.viewMap}
                 <ArrowRight aria-hidden className="h-3.5 w-3.5" />
               </a>
               {selected.companyId && (
-                <Link href={companyHref(selected.companyId)} className="inline-flex items-center gap-1.5 text-[#17295e] hover:text-[#9A7B3C]">
+                <Link href={companyHref(selected.companyId)} className="inline-flex items-center gap-1.5 text-[#17295e] hover:text-[#7D6532]">
                   {c.company}
                   <ArrowRight aria-hidden className="h-3.5 w-3.5" />
                 </Link>

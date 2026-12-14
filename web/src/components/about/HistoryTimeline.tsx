@@ -53,7 +53,7 @@ function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: bool
           <Image src={/^\/img\/about\/l-[^/]+\.webp$/.test(era.src) && !era.src.endsWith("-trim.webp") ? era.src.replace(/\.webp$/, "-trim.webp") : era.src} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
         </div>
       </div>
-      <span className="absolute right-3 top-3 rounded-full bg-[#17295e] px-3 py-1 font-kanit text-xs text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
+      <span className="absolute right-3 top-3 rounded-full bg-[#17295e] px-3 py-1 font-kanit text-sm text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
         {badge}
       </span>
     </div>
@@ -139,7 +139,7 @@ export default function HistoryTimeline() {
           <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col justify-center gap-[2.2vh] px-5 py-5 sm:px-8 lg:gap-[3vh] lg:px-14 lg:py-6">
             {/* Heading */}
             <div>
-              <p className="flex items-center gap-3 font-kanit text-xs sm:text-sm tracking-[0.2em] text-[#9A7B3E]">
+              <p className="leading-relaxed flex items-center gap-3 font-kanit text-sm sm:text-sm tracking-[0.2em] text-[#7D6532]">
                 <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                 {copy.timeline.kicker}
               </p>
@@ -227,8 +227,8 @@ export default function HistoryTimeline() {
                         }`}
                       />
                       <span
-                        className={`whitespace-nowrap font-kanit text-[11px] transition-colors duration-300 sm:text-sm ${
-                          i === active ? "font-semibold text-[#17295e]" : "text-[#17295e]/40 group-hover:text-[#5C564E]"
+                        className={`whitespace-nowrap font-kanit text-sm transition-colors duration-300 sm:text-sm ${
+                          i === active ? "font-semibold text-[#17295e]" : "text-[#17295e]/70 group-hover:text-[#5C564E]"
                         }`}
                       >
                         {yearLabel(e.be)}

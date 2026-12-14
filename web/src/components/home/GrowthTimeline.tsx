@@ -160,7 +160,7 @@ export default function GrowthTimeline({ title, subtitle }: { title: string; sub
       {subtitle && (
         <motion.p
           variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.08, ease: luxEase } } }}
-          className="mt-2 text-center font-sarabun text-sm sm:text-base text-[#14171F]/60"
+          className="leading-relaxed mt-2 text-center font-sarabun text-[15px] sm:text-base text-[#14171F]/70"
         >
           {subtitle}
         </motion.p>
@@ -258,11 +258,11 @@ export default function GrowthTimeline({ title, subtitle }: { title: string; sub
 
                 {/* Milestone card — lifts + brightens on hover */}
                 <div className="mt-3 w-full max-w-xs rounded-2xl border border-transparent px-4 py-4 transition-[translate,background-color,border-color,box-shadow] duration-300 group-hover:-translate-y-1.5 group-hover:border-[#a28757]/40 group-hover:bg-white/95 group-hover:shadow-md">
-                  <p className="text-xs font-medium text-[#8c7344] font-sarabun">{fill(g.yearLabel, { y: g.milestones[i]?.year ?? m.year })}</p>
-                  <p className="mt-2 font-inter text-4xl lg:text-5xl font-light leading-none tracking-tight text-[#1C1F26] transition-colors duration-300 group-hover:text-[#a28757]">
+                  <p className="leading-relaxed text-sm font-medium text-[#8c7344] font-sarabun">{fill(g.yearLabel, { y: g.milestones[i]?.year ?? m.year })}</p>
+                  <p className="mt-2 font-inter text-4xl lg:text-5xl font-light leading-none tracking-tight text-[#1C1F26] transition-colors duration-300 group-hover:text-[#7D6532]">
                     <CountUp value={m.value} suffix="%+" duration={1.4} />
                   </p>
-                  <p className="mt-3 font-sarabun text-sm leading-relaxed text-[#1C1F26]/65">{g.milestones[i]?.desc ?? m.desc}</p>
+                  <p className="mt-3 font-sarabun text-[15px] leading-relaxed text-[#1C1F26]/70">{g.milestones[i]?.desc ?? m.desc}</p>
                 </div>
               </motion.li>
             ))}

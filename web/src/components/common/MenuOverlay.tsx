@@ -80,7 +80,7 @@ function SubMenu({ entry, onNavigate }: { entry: MenuEntry; onNavigate: () => vo
     <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
       {entry.groups.map((g) => (
         <div key={g.title}>
-          <p className="flex items-center gap-2 font-inter text-[11px] uppercase tracking-[0.2em] text-[#cfc29f]/80">
+          <p className="leading-relaxed flex items-center gap-2 font-inter text-sm uppercase tracking-[0.2em] text-[#cfc29f]/80">
             {g.icon && <GroupIcon groupKey={g.icon} className="h-4 w-4 shrink-0 text-[#E2CB9A]" />}
             {tm(g.title)}
           </p>
@@ -268,7 +268,7 @@ export default function MenuOverlay({
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <p className="font-playfair text-sm text-[#C8A96A]">{current.id}</p>
+                  <p className="leading-relaxed font-playfair text-[15px] text-[#C8A96A]">{current.id}</p>
                   <h2 className="mt-1 mb-8 font-kanit font-normal text-3xl text-white">{tm(current.label)}</h2>
                   <SubMenu entry={current} onNavigate={onClose} />
                 </motion.div>
@@ -282,14 +282,14 @@ export default function MenuOverlay({
               <NavLink
                 href={CONTACT.href}
                 onNavigate={onClose}
-                className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#a28757] px-6 py-3 font-kanit text-[15px] text-white transition-colors hover:bg-[#b89a62]"
+                className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#8A6F3A] px-6 py-3 font-kanit text-[15px] text-white transition-colors hover:bg-[#9a7d45]"
               >
                 {tm("ติดต่อเรา")}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </NavLink>
             )}
 
-            <div role="group" aria-label={tm("เลือกภาษา")} className="flex items-center gap-1 font-sarabun text-sm">
+            <div role="group" aria-label={tm("เลือกภาษา")} className="leading-relaxed flex items-center gap-1 font-sarabun text-[15px]">
               {LANGUAGES.map((l, i) => (
                 <React.Fragment key={l.code}>
                   {i > 0 && <span aria-hidden className="text-white/25">/</span>}
@@ -305,7 +305,7 @@ export default function MenuOverlay({
               ))}
             </div>
 
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 font-inter text-xs uppercase tracking-[0.14em]">
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 font-inter text-sm uppercase tracking-[0.14em]">
               {SOCIALS.filter((s) => s.href !== "#").map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-[#cfc29f] transition-colors">

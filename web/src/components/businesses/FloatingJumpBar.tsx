@@ -110,7 +110,7 @@ export default function FloatingJumpBar({ groups, revealAfterId }: Props) {
                 href={`#${g.id}`}
                 onClick={(e) => jumpTo(e, g.id)}
                 aria-current={isActive ? "location" : undefined}
-                className={`relative shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-kanit text-xs sm:text-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C786] ${
+                className={`relative shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-kanit text-sm sm:text-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C786] ${
                   isActive ? "text-[#1F1F1F]" : "text-white/80 hover:text-white"
                 }`}
               >
@@ -121,7 +121,7 @@ export default function FloatingJumpBar({ groups, revealAfterId }: Props) {
                     transition={{ duration: reduce ? 0 : 0.4, ease: luxEase }}
                   />
                 )}
-                <span className={`relative font-playfair font-semibold ${isActive ? "text-[#1F1F1F]" : "text-[#CCA369]"}`}>
+                <span className={`relative font-playfair font-semibold ${isActive ? "text-[#1F1F1F]" : "text-[#7D6532]"}`}>
                   {g.number}
                 </span>
                 <span className="relative whitespace-nowrap font-medium">{g.nameTh.replace(/^ธุรกิจ/, "")}</span>

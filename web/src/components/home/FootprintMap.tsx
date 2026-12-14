@@ -303,7 +303,7 @@ export default function FootprintMap() {
       }`}
       style={{ left: insetLeft, top: insetTop, width: insetW, height: insetH }}
     >
-      <span className="absolute left-2 top-1.5 font-inter text-[8.5px] tracking-[0.16em] text-[#6B5A3A] sm:text-[9.5px]">USA · INSET</span>
+      <span className="absolute left-2 top-1.5 font-inter text-[12px] tracking-[0.16em] text-[#6B5A3A] sm:text-[12px]">USA · INSET</span>
       <svg viewBox={`${ATLAS_INSET.x} ${ATLAS_INSET.y} ${ATLAS_INSET.w} ${ATLAS_INSET.h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
         <path d={US.d} fill="transparent" stroke="#1F1F1F" strokeWidth={1.2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         <AnimatePresence>
@@ -342,7 +342,7 @@ export default function FootprintMap() {
           <button type="button" onClick={() => zoomBy(1.4)} disabled={zoomLabel >= ZMAX - 0.01} aria-label={copy.zoomIn} className="grid h-9 w-9 place-items-center text-[#14171F] hover:bg-[#a28757]/10 disabled:opacity-30 transition-colors">
             <Plus className="h-4 w-4" />
           </button>
-          <span className="w-full border-y border-[#a28757]/15 py-1 text-center font-inter text-[10px] text-[#6B5A3A]" aria-live="polite">
+          <span className="w-full border-y border-[#a28757]/15 py-1 text-center font-inter text-[12px] text-[#6B5A3A]" aria-live="polite">
             {zoomLabel.toFixed(1)}x
           </span>
           <button type="button" onClick={() => zoomBy(1 / 1.4)} disabled={zoomLabel <= ZMIN + 0.01} aria-label={copy.zoomOut} className="grid h-9 w-9 place-items-center text-[#14171F] hover:bg-[#a28757]/10 disabled:opacity-30 transition-colors">
@@ -400,11 +400,11 @@ export default function FootprintMap() {
                 onMouseEnter={() => preview(zz.key)}
                 onFocus={() => preview(zz.key)}
                 onBlur={endPreview}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-kanit text-[13px] leading-none transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-kanit text-sm leading-none transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
                   on ? "bg-[#14171F] text-white" : "text-[#14171F]/75 hover:bg-[#a28757]/10 hover:text-[#14171F]"
                 }`}
               >
-                <span className={`font-inter text-[10px] tracking-[0.14em] ${on ? "text-[#cfc29f]" : "text-[#a28757]"}`}>{INFO[zz.key].code}</span>
+                <span className={`font-inter text-[12px] tracking-[0.14em] ${on ? "text-[#cfc29f]" : "text-[#7D6532]"}`}>{INFO[zz.key].code}</span>
                 {copy.countries[zz.key]?.name ?? INFO[zz.key].en}
               </button>
             );
@@ -448,7 +448,7 @@ export default function FootprintMap() {
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.3, ease: luxEase }}
         >
-          <div className="flex items-center gap-1.5 font-inter text-[9.5px] tracking-[0.14em] text-[#857A66]">
+          <div className="flex items-center gap-1.5 font-inter text-[12px] tracking-[0.14em] text-[#857A66]">
             <span>{pad2(index + 1)}</span>
             <span className="relative block h-px w-[34px] overflow-hidden bg-[#1b1e23]/20">
               <span className="absolute inset-0 origin-left bg-[#6B5A3A]" style={{ transform: `scaleX(${(index + 1) / zones.length})` }} />
@@ -456,10 +456,10 @@ export default function FootprintMap() {
             <span>{pad2(zones.length)}</span>
           </div>
           <p className="mt-0.5 font-kanit text-[21px] leading-tight text-[#1F1F1F]">{name}</p>
-          <p className="font-inter text-[9.5px] uppercase tracking-[0.12em] text-[#6B5A3A]">
+          <p className="font-inter text-sm uppercase tracking-[0.12em] text-[#6B5A3A]">
             {info.en} · {info.city}
           </p>
-          <p className="mt-0.5 font-sarabun text-[12px] leading-snug text-[#4A4438] line-clamp-2">{copy.countries[key]?.desc}</p>
+          <p className="mt-0.5 font-sarabun text-sm leading-snug text-[#4A4438] line-clamp-2">{copy.countries[key]?.desc}</p>
         </motion.div>
       </AnimatePresence>
     </article>

@@ -56,14 +56,14 @@ export default function AboutAffiliates() {
       <div className="home-shell">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="block font-inter text-xs font-semibold uppercase tracking-widest text-[#6B5A3A]">
+            <span className="block font-inter text-sm font-semibold uppercase tracking-widest text-[#6B5A3A]">
               AFFILIATE COMPANIES &amp; BRANDS
             </span>
             <h2 id="about-affiliates-title" className="mt-1 font-kanit font-normal text-2xl md:text-3xl text-[#1F1F1F]">
               {t("บริษัทและแบรนด์ในเครือกลุ่มเจริญสิน")}
             </h2>
           </div>
-          <span className="hidden font-sarabun text-xs text-[#6B5A3A] sm:inline-block">{t("ชี้เมาส์ที่โลโก้เพื่อดูชื่อบริษัท")}</span>
+          <span className="leading-relaxed hidden font-sarabun text-sm text-[#6B5A3A] sm:inline-block">{t("ชี้เมาส์ที่โลโก้เพื่อดูชื่อบริษัท")}</span>
         </div>
 
         <motion.ul
@@ -95,7 +95,7 @@ export default function AboutAffiliates() {
                   {/* Full company name — rises in under the logo */}
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute left-1/2 top-[calc(100%+2px)] w-max max-w-[calc(100%+1.5rem)] -translate-x-1/2 translate-y-1 text-center font-sarabun text-[11px] leading-snug text-[#8a7146] opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:text-xs"
+                    className="pointer-events-none absolute left-1/2 top-[calc(100%+2px)] w-max max-w-[calc(100%+1.5rem)] -translate-x-1/2 translate-y-1 text-center font-sarabun text-sm leading-snug text-[#7D6532] opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:text-sm"
                   >
                     {label}
                   </span>

@@ -75,7 +75,7 @@ export function WhistleHero() {
         <h1 id="whistle-hero-title" className="mt-4 font-kanit text-[clamp(2.2rem,5.4vw,4rem)] font-normal leading-[1.08] tracking-tight">
           {c.title}
         </h1>
-        <p className="mt-4 max-w-2xl font-sarabun text-sm leading-relaxed text-white/80 sm:text-base">{c.lead}</p>
+        <p className="mt-4 max-w-2xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
       </div>
     </PhotoCard>
   );
@@ -92,12 +92,12 @@ function Stepper({ steps, current, done }: { steps: string[]; current: number; d
             {i > 0 && <span aria-hidden className={`absolute right-1/2 top-4 h-px w-full ${reached ? "bg-[#17295e]" : "bg-[#C8A96A]/50"}`} />}
             <span
               className={`relative z-10 mx-auto flex h-8 w-8 items-center justify-center rounded-full border font-inter text-sm ${
-                reached ? "border-[#17295e] bg-[#17295e] text-white" : "border-[#C8A96A] bg-white text-[#9A7B3C]"
+                reached ? "border-[#17295e] bg-[#17295e] text-white" : "border-[#C8A96A] bg-white text-[#7D6532]"
               }`}
             >
               {complete ? <Check aria-hidden className="h-4 w-4" /> : i + 1}
             </span>
-            <span className={`mt-2 block px-1 font-kanit text-[11px] leading-tight sm:text-sm ${reached ? "text-[#17295e]" : "text-[#17295e]/45"}`}>{label}</span>
+            <span className={`mt-2 block px-1 font-kanit text-sm leading-tight sm:text-sm ${reached ? "text-[#17295e]" : "text-[#17295e]/70"}`}>{label}</span>
           </li>
         );
       })}
@@ -120,7 +120,7 @@ function Check2({
 }) {
   return (
     <div>
-      <label className="flex items-start gap-3 font-sarabun text-sm text-[#17295e]/85">
+      <label className="leading-relaxed flex items-start gap-3 font-sarabun text-[15px] text-[#17295e]/85">
         <input
           id={id}
           type="checkbox"
@@ -136,7 +136,7 @@ function Check2({
         </span>
       </label>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 font-sarabun text-xs text-[#B4232A]">
+        <p id={`${id}-error`} role="alert" className="leading-relaxed mt-1.5 font-sarabun text-sm text-[#B4232A]">
           {error}
         </p>
       )}
@@ -286,14 +286,14 @@ export function WhistleForm() {
           >
             {ticket ? c.success.title : c.headings[step]}
           </h2>
-          {!ticket && <p className="mt-1 font-sarabun text-sm text-[#17295e]/55">{fill(c.stepOf, { n: step + 1, total: c.steps.length })}</p>}
+          {!ticket && <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#17295e]/70">{fill(c.stepOf, { n: step + 1, total: c.steps.length })}</p>}
 
           <Stepper steps={c.steps} current={step} done={Boolean(ticket)} />
 
           {ticket ? (
             <div role="status" className="mt-8 rounded-2xl border border-[#C8A96A]/50 bg-[#FDFBF6] p-6 text-center sm:p-8">
               <CheckCircle2 aria-hidden className="mx-auto h-9 w-9 text-[#2E7D4F]" />
-              <p className="mt-3 font-sarabun text-sm leading-relaxed text-[#17295e]/75">{c.success.body}</p>
+              <p className="mt-3 font-sarabun text-[15px] leading-relaxed text-[#17295e]/75">{c.success.body}</p>
               <button type="button" onClick={restart} className={`${ghostButton} mt-6`}>
                 {c.success.again}
               </button>
@@ -303,7 +303,7 @@ export function WhistleForm() {
               <Honeypot value={honeypot} onChange={setHoneypot} />
 
               {!submissionsConfigured && (
-                <p className="mb-5 rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-sm text-[#17295e]/80">
+                <p className="leading-relaxed mb-5 rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-[15px] text-[#17295e]/80">
                   {copy.errors.notConfigured}{" "}
                   <a href={`mailto:${whistleblowingOwner.emails[0]}`} className="font-medium text-[#17295e] underline underline-offset-2">
                     {whistleblowingOwner.emails[0]}
@@ -361,7 +361,7 @@ export function WhistleForm() {
                             />
                             <span>
                               <span className="block font-kanit text-[15px] text-[#17295e]">{anon ? c.anonymous : c.identified}</span>
-                              <span className="mt-1 block font-sarabun text-xs leading-relaxed text-[#17295e]/60">{anon ? c.anonymousNote : c.identifiedNote}</span>
+                              <span className="mt-1 block font-sarabun text-sm leading-relaxed text-[#17295e]/70">{anon ? c.anonymousNote : c.identifiedNote}</span>
                             </span>
                           </label>
                         );
@@ -465,8 +465,8 @@ export function WhistleForm() {
                     <dl className="divide-y divide-[#17295e]/10 rounded-2xl border border-[#17295e]/10 bg-[#FDFBF6] px-5">
                       {review.map(([label, value]) => (
                         <div key={label} className="grid gap-1 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
-                          <dt className="font-kanit text-sm text-[#17295e]/60">{label}</dt>
-                          <dd className="whitespace-pre-wrap break-words font-sarabun text-sm text-[#17295e]">{value}</dd>
+                          <dt className="font-kanit text-sm text-[#17295e]/70">{label}</dt>
+                          <dd className="leading-relaxed whitespace-pre-wrap break-words font-sarabun text-[15px] text-[#17295e]">{value}</dd>
                         </div>
                       ))}
                     </dl>
@@ -477,7 +477,7 @@ export function WhistleForm() {
               </div>
 
               <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
-                <p role="alert" className="min-h-5 flex-1 basis-full font-sarabun text-sm text-[#B4232A] sm:basis-0">
+                <p role="alert" className="leading-relaxed min-h-5 flex-1 basis-full font-sarabun text-[15px] text-[#B4232A] sm:basis-0">
                   {formError ? copy.errors[formError] : ""}
                 </p>
                 {step > 0 && (
@@ -506,20 +506,20 @@ export function WhistleForm() {
         <aside className="grid gap-4 self-start">
           <div className="rounded-2xl border border-[#C8A96A]/35 bg-[#FDFBF6] p-6">
             <div className="flex items-center gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F1E9D6] text-[#9A7B3C]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F1E9D6] text-[#7D6532]">
                 <UserRound aria-hidden className="h-5 w-5" />
               </span>
               <div>
-                <p className="font-sarabun text-xs text-[#17295e]/60">{c.owner.label}</p>
+                <p className="leading-relaxed font-sarabun text-sm text-[#17295e]/70">{c.owner.label}</p>
                 <p className="font-kanit text-lg text-[#17295e]">{c.owner.name}</p>
               </div>
             </div>
-            <p className="mt-3 font-sarabun text-sm text-[#17295e]/70">{c.owner.role}</p>
+            <p className="leading-relaxed mt-3 font-sarabun text-[15px] text-[#17295e]/70">{c.owner.role}</p>
             <ul className="mt-4 grid gap-2 border-t border-[#17295e]/10 pt-4">
               {whistleblowingOwner.emails.map((address) => (
                 <li key={address}>
-                  <a href={`mailto:${address}`} className="inline-flex items-center gap-2 break-all font-inter text-sm text-[#17295e] hover:text-[#9A7B3C]">
-                    <Mail aria-hidden className="h-4 w-4 shrink-0 text-[#9A7B3C]" />
+                  <a href={`mailto:${address}`} className="inline-flex items-center gap-2 break-all font-inter text-sm text-[#17295e] hover:text-[#7D6532]">
+                    <Mail aria-hidden className="h-4 w-4 shrink-0 text-[#7D6532]" />
                     {address}
                   </a>
                 </li>
@@ -530,18 +530,18 @@ export function WhistleForm() {
           <div aria-live="polite" className="rounded-2xl border border-dashed border-[#C8A96A] bg-white p-6 text-center">
             {ticket ? (
               <>
-                <p className="font-sarabun text-xs text-[#17295e]/60">{c.ticket.yours}</p>
+                <p className="leading-relaxed font-sarabun text-sm text-[#17295e]/70">{c.ticket.yours}</p>
                 <p className="mt-2 break-all font-inter text-2xl font-medium tracking-wider text-[#17295e]">{ticket}</p>
                 <button type="button" onClick={copyTicket} className={`${ghostButton} mt-4 px-5 py-2 text-sm`}>
                   {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
                   {copied ? c.ticket.copied : c.ticket.copy}
                 </button>
-                <p className="mt-3 font-sarabun text-xs text-[#17295e]/60">{c.ticket.keep}</p>
+                <p className="leading-relaxed mt-3 font-sarabun text-sm text-[#17295e]/70">{c.ticket.keep}</p>
               </>
             ) : (
               <>
-                <Lock aria-hidden className="mx-auto h-5 w-5 text-[#9A7B3C]" />
-                <p className="mt-2 font-sarabun text-sm text-[#17295e]/60">{c.ticket.waiting}</p>
+                <Lock aria-hidden className="mx-auto h-5 w-5 text-[#7D6532]" />
+                <p className="leading-relaxed mt-2 font-sarabun text-[15px] text-[#17295e]/70">{c.ticket.waiting}</p>
               </>
             )}
           </div>
@@ -566,7 +566,7 @@ export function WhistleProcess() {
               <div className="h-full rounded-2xl border border-[#C8A96A]/35 bg-[#FDFBF6] p-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#17295e] font-inter text-sm text-white">{i + 1}</span>
                 <h3 className="mt-4 font-kanit text-lg text-[#17295e]">{p.title}</h3>
-                <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#17295e]/65">{p.body}</p>
+                <p className="mt-1 font-sarabun text-[15px] leading-relaxed text-[#17295e]/70">{p.body}</p>
               </div>
             </Reveal>
           </li>

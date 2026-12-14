@@ -29,7 +29,7 @@ export default function NotFoundContent() {
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-[#D4AF37]/20" />
         <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-28 h-80 w-80 rounded-full border border-[#D4AF37]/15" />
 
-        <p className="relative font-inter text-[11px] uppercase tracking-[0.28em] text-[#a28757]">{t("ไม่พบหน้า")}</p>
+        <p className="leading-relaxed relative font-inter text-sm uppercase tracking-[0.28em] text-[#7D6532]">{t("ไม่พบหน้า")}</p>
 
         <p
           aria-hidden

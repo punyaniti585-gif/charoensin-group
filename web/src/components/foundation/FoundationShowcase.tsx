@@ -82,7 +82,7 @@ export default function FoundationShowcase() {
         <div>
           <FoundationTitle id="foundation-showcase-title" eyebrow={c.showcase.eyebrow} title={c.showcase.title} accent={c.showcase.accent} tone="dark" />
         </div>
-        <motion.p variants={fadeUp} className="max-w-sm font-sarabun text-sm font-light text-[#FAF8F3]/60">
+        <motion.p variants={fadeUp} className="leading-relaxed max-w-sm font-sarabun text-[15px] font-light text-[#FAF8F3]/60">
           {c.showcase.hint}
         </motion.p>
       </Reveal>
@@ -153,7 +153,7 @@ export default function FoundationShowcase() {
                     <img src={it.src} alt={`${c.gallery.items[i].place} — ${c.gallery.items[i].caption}`} draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                     <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0f1b40]/95 via-[#0f1b40]/50 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-1 p-5 text-left sm:p-6">
-                      <span className="font-sarabun text-xs text-[#C8A96A]">{c.gallery.items[i].place}</span>
+                      <span className="leading-relaxed font-sarabun text-sm text-[#C8A96A]">{c.gallery.items[i].place}</span>
                       <span className="font-kanit text-lg font-light leading-snug sm:text-2xl">{c.gallery.items[i].caption}</span>
                       <span className="font-kanit text-sm text-[#FAF8F3]/70">
                         {it.amount.toLocaleString("en-US")} {c.impact.baht}
@@ -236,17 +236,17 @@ export default function FoundationShowcase() {
               <img src={item.src} alt={c.gallery.items[open].caption} className="h-full w-full object-cover" />
             </div>
             <div className="flex flex-col p-6 sm:p-8 lg:p-10">
-              <p className="font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">{c.hero.pillars[item.pillar].area}</p>
+              <p className="leading-relaxed font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#7D6532]">{c.hero.pillars[item.pillar].area}</p>
               <h3 className="mt-4 pr-10 font-kanit text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-tight">{c.gallery.items[open].caption}</h3>
-              <p className="mt-2 font-sarabun text-sm text-[#14171F]/60">{c.gallery.items[open].place}</p>
+              <p className="leading-relaxed mt-2 font-sarabun text-[15px] text-[#14171F]/70">{c.gallery.items[open].place}</p>
               <div className="mt-6 rounded-2xl bg-[#17295e] px-5 py-4 text-[#FAF8F3]">
-                <p className="font-sarabun text-xs text-[#C8A96A]">{c.showcase.donated}</p>
+                <p className="leading-relaxed font-sarabun text-sm text-[#C8A96A]">{c.showcase.donated}</p>
                 <p className="mt-1 font-kanit text-3xl font-light tabular-nums">
                   {item.amount.toLocaleString("en-US")} <span className="text-base text-[#FAF8F3]/60">{c.impact.baht}</span>
                 </p>
               </div>
-              <p className="mt-6 font-sarabun text-sm font-light leading-relaxed text-[#14171F]/70">{c.impact.pillars[item.pillar].desc}</p>
-              <p className="mt-6 font-sarabun text-xs text-[#a28757]">{c.showcase.more}</p>
+              <p className="mt-6 font-sarabun text-[15px] font-light leading-relaxed text-[#14171F]/70">{c.impact.pillars[item.pillar].desc}</p>
+              <p className="leading-relaxed mt-6 font-sarabun text-sm text-[#7D6532]">{c.showcase.more}</p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {extra.map((s, j) => (
                   <div key={j} className="aspect-square overflow-hidden rounded-xl">

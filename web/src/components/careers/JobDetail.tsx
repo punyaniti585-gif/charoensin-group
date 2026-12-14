@@ -90,7 +90,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
       <div className="mx-auto w-full max-w-[1680px] px-3 sm:px-5 lg:px-6">
         <div className={`bg-white px-6 py-16 text-center ${card}`}>
           <h1 className="font-kanit text-2xl text-[#17295e]">{live ? t("ไม่พบตำแหน่งงานนี้") : t("กำลังโหลดตำแหน่งงาน...")}</h1>
-          {live && <p className="mt-2 font-sarabun text-[15px] text-[#17295e]/65">{t("ตำแหน่งนี้อาจปิดรับสมัครแล้ว")}</p>}
+          {live && <p className="mt-2 font-sarabun text-[15px] text-[#17295e]/70">{t("ตำแหน่งนี้อาจปิดรับสมัครแล้ว")}</p>}
           <Link href="/careers/#positions" className={`${ghostButton} mt-6`}>
             <ArrowLeft aria-hidden className="h-4 w-4" />
             {t("ดูตำแหน่งทั้งหมด")}
@@ -195,12 +195,12 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
             <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
               {BENEFITS.map((b) => (
                 <li key={b.label} className="flex items-start gap-2.5 font-sarabun text-base text-[#17295e]/85">
-                  <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-[#A28757]" />
+                  <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-[#7D6532]" />
                   {t(b.label)}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 font-sarabun text-xs text-[#17295e]/55">* {c("benefits.note", t)}</p>
+            <p className="leading-relaxed mt-4 font-sarabun text-sm text-[#17295e]/70">* {c("benefits.note", t)}</p>
           </Block>
           {job.mapQuery && (
             <Block title={t("ที่ตั้งบริษัท")}>
@@ -239,7 +239,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
                       <Icon aria-hidden className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <dt className="font-sarabun text-sm text-[#17295e]/60">{t(label)}</dt>
+                      <dt className="leading-relaxed font-sarabun text-[15px] text-[#17295e]/70">{t(label)}</dt>
                       <dd className="mt-0.5 font-kanit text-base font-semibold leading-snug text-[#17295e]">{t(value)}</dd>
                     </div>
                   </div>
@@ -253,7 +253,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
                 href={job.eserviceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex items-center justify-center gap-2 font-sarabun text-sm text-[#17295e]/70 underline-offset-4 hover:text-[#17295e] hover:underline"
+                className="leading-relaxed mt-4 flex items-center justify-center gap-2 font-sarabun text-[15px] text-[#17295e]/70 underline-offset-4 hover:text-[#17295e] hover:underline"
               >
                 {t("ดูประกาศต้นฉบับบน E-Service")}
                 <ExternalLink aria-hidden className="h-3.5 w-3.5" />
@@ -271,7 +271,7 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
                       <span className="block font-kanit text-base leading-snug text-[#17295e] group-hover:underline group-hover:underline-offset-4">
                         {t(o.title)}
                       </span>
-                      <span className="mt-0.5 block font-sarabun text-sm text-[#17295e]/60">{t(o.companyName)}</span>
+                      <span className="leading-relaxed mt-0.5 block font-sarabun text-[15px] text-[#17295e]/70">{t(o.companyName)}</span>
                       {o.urgent && (
                         <span className="mt-1.5 inline-block">
                           <UrgentBadge />

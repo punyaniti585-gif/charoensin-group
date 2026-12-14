@@ -149,7 +149,7 @@ export default function VisionAndMission() {
             </motion.div>
             <motion.span
               variants={fadeUp(0.8)}
-              className="absolute right-0 top-[31%] z-10 rounded-full bg-[#17295e]/90 px-3 py-1 font-kanit text-[11px] tracking-wide text-[#E4CC94] sm:text-xs"
+              className="absolute right-0 top-[31%] z-10 rounded-full bg-[#17295e]/90 px-3 py-1 font-kanit text-sm tracking-wide text-[#E4CC94] sm:text-sm"
             >
               {v.aiBadge}
             </motion.span>
@@ -160,7 +160,7 @@ export default function VisionAndMission() {
         <motion.div style={{ x: txtX, y: txtY }} className="max-w-xl will-change-transform lg:max-w-none">
           <motion.div variants={fadeUp(0.55)} className="flex items-center gap-4">
             <motion.span variants={rule(0.6)} className="h-px w-12 origin-left bg-[#C8A96A]" aria-hidden />
-            <span className="font-kanit text-sm font-medium uppercase tracking-[0.32em] text-[#9A7B3E]">{v.kicker}</span>
+            <span className="font-kanit text-sm font-medium uppercase tracking-[0.32em] text-[#7D6532]">{v.kicker}</span>
           </motion.div>
           <motion.h2
             variants={fadeUp(0.68)}

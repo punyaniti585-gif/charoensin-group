@@ -14,7 +14,7 @@ export function Eyebrow({ children, light = false }: { children: React.ReactNode
   return (
     <p
       className={`flex items-center gap-3 font-inter text-sm font-semibold uppercase tracking-[0.2em] ${
-        light ? "text-[#E2CB9A]" : "text-[#9A7B3C]"
+        light ? "text-[#E2CB9A]" : "text-[#7D6532]"
       }`}
     >
       <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
@@ -124,7 +124,7 @@ export function UrgentBadge({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#FBBF24] to-[#F97316] font-kanit font-semibold text-[#3B1D02] ${
-        size === "lg" ? "px-4 py-1.5 text-sm" : "px-3 py-1 text-[13px]"
+        size === "lg" ? "px-4 py-1.5 text-sm" : "px-3 py-1 text-sm"
       }`}
     >
       <PingDot className="text-[#7C2D12]" />

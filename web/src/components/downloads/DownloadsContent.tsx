@@ -61,7 +61,7 @@ function PrimaryAction({ item, className = "" }: { item: DownloadItem; className
   const base = `inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 font-kanit text-sm font-medium transition-colors duration-200 ${className}`;
   if (!item.href) {
     return (
-      <span className={`${base} cursor-not-allowed bg-[#F3EDE0] text-[#8a8178]`} aria-disabled="true">
+      <span className={`${base} cursor-not-allowed bg-[#F3EDE0] text-[#5C564E]`} aria-disabled="true">
         <Clock className="h-4 w-4" aria-hidden />
         {t("เร็วๆ นี้")}
       </span>
@@ -115,11 +115,11 @@ function ItemCard({
         }`}
       >
         <div className="flex items-start justify-between gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#C8A96A]/40 bg-[#FAF8F3] text-[#B5924C] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#C8A96A]/40 bg-[#FAF8F3] text-[#7D6532] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
             <Icon className="h-5 w-5" aria-hidden />
           </span>
           <span
-            className={`rounded-full px-3 py-1 font-kanit text-[11px] font-medium tracking-wide ${
+            className={`rounded-full px-3 py-1 font-kanit text-sm font-medium tracking-wide ${
               ready ? "bg-[#17295e] text-[#C8A96A]" : "bg-[#F3EDE0] text-[#5C564E]"
             }`}
           >
@@ -127,8 +127,8 @@ function ItemCard({
           </span>
         </div>
         <h3 className="mt-5 font-kanit text-lg font-semibold leading-snug text-[#17295e]">{title(item)}</h3>
-        <p className="mt-1 font-kanit text-xs tracking-wide text-[#9A7B3E]">{meta}</p>
-        <p className="mt-2 line-clamp-3 font-sarabun text-sm leading-relaxed text-[#5C564E]">{t(item.desc)}</p>
+        <p className="leading-relaxed mt-1 font-kanit text-sm tracking-wide text-[#7D6532]">{meta}</p>
+        <p className="mt-2 line-clamp-3 font-sarabun text-[15px] leading-relaxed text-[#5C564E]">{t(item.desc)}</p>
         <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
           <button
             type="button"
@@ -213,7 +213,7 @@ function PreviewModal({
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-2 font-playfair text-[11px] tracking-[0.25em] text-[#C8A96A]">
+                <p className="leading-relaxed inline-flex items-center gap-2 font-playfair text-sm tracking-[0.25em] text-[#C8A96A]">
                   <span aria-hidden className="h-px w-6 bg-[#C8A96A]" />
                   {category?.eyebrow}
                 </p>
@@ -232,7 +232,7 @@ function PreviewModal({
               </button>
             </div>
             <div className="px-6 py-6 sm:px-7">
-              <p className="font-kanit text-xs tracking-wide text-[#9A7B3E]">{t("รายละเอียดเอกสาร")}</p>
+              <p className="leading-relaxed font-kanit text-sm tracking-wide text-[#7D6532]">{t("รายละเอียดเอกสาร")}</p>
               <p className="mt-2 font-sarabun text-base leading-relaxed text-[#17295e]">{t(item.desc)}</p>
               <dl className="mt-5 divide-y divide-[#C8A96A]/25 rounded-2xl border border-[#C8A96A]/30 bg-white">
                 {rows.map(([k, v]) => (
@@ -412,7 +412,7 @@ export default function DownloadsContent() {
                       )}
                       <span className="relative whitespace-nowrap">
                         {tabLabel(id)}
-                        <span className={`ml-1.5 text-xs ${on ? "text-[#C8A96A]/70" : "text-[#9A7B3E]"}`}>{count}</span>
+                        <span className={`ml-1.5 text-sm ${on ? "text-[#C8A96A]/70" : "text-[#7D6532]"}`}>{count}</span>
                       </span>
                     </button>
                   );
@@ -420,13 +420,13 @@ export default function DownloadsContent() {
               </nav>
               <label className="relative flex min-w-0 flex-1 items-center lg:ml-auto lg:max-w-xs">
                 <span className="sr-only">{t("ค้นหาชื่อเอกสาร")}</span>
-                <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#9A7B3E]" aria-hidden />
+                <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#7D6532]" aria-hidden />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`${t("ค้นหาชื่อเอกสาร")}…`}
-                  className="w-full rounded-full border border-[#C8A96A]/50 bg-white py-2 pl-10 pr-9 font-kanit text-sm text-[#17295e] placeholder:text-[#8a8178] focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/40 [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full rounded-full border border-[#C8A96A]/50 bg-white py-2 pl-10 pr-9 font-kanit text-sm text-[#17295e] placeholder:text-[#5C564E] focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/40 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {query && (
                   <button
@@ -462,7 +462,7 @@ export default function DownloadsContent() {
             <div key={c.id} id={`group-${c.id}`}>
               <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#C8A96A]/30 pb-4">
                 <div>
-                  <p className="inline-flex items-center gap-3 font-playfair text-xs tracking-[0.25em] text-[#B5924C]">
+                  <p className="leading-relaxed inline-flex items-center gap-3 font-playfair text-sm tracking-[0.25em] text-[#7D6532]">
                     <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                     {c.eyebrow}
                   </p>
@@ -484,7 +484,7 @@ export default function DownloadsContent() {
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#C8A96A]/40 bg-[#F3EDE0] p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <h2 className="font-kanit text-xl sm:text-2xl font-semibold text-[#17295e]">{tx("more.title", "ต้องการเอกสารเพิ่มเติม?")}</h2>
-              <p className="mt-1.5 font-sarabun text-sm sm:text-base text-[#5C564E]">
+              <p className="leading-relaxed mt-1.5 font-sarabun text-[15px] sm:text-base text-[#5C564E]">
                 {tx("more.body", "ติดต่อฝ่ายสื่อสารองค์กรของกลุ่มบริษัทเจริญสิน เพื่อขอรับเอกสารที่ไม่มีในหน้านี้")}
               </p>
             </div>

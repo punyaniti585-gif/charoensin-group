@@ -82,9 +82,9 @@ function HeroTypography({
 
   const subBase = "text-base md:text-xl font-kanit font-normal max-w-2xl leading-relaxed";
   const subClass = !isDesktop
-    ? "text-sm xs:text-base text-[#8a6d35] font-kanit font-medium leading-relaxed max-w-md mx-auto"
+    ? "text-sm xs:text-base text-[#7D6532] font-kanit font-medium leading-relaxed max-w-md mx-auto"
     : dark
-    ? `${subBase} font-medium text-[#8a6d35] drop-shadow-[0_1px_10px_rgba(250,248,243,0.9)]`
+    ? `${subBase} font-medium text-[#7D6532] drop-shadow-[0_1px_10px_rgba(250,248,243,0.9)]`
     : `${subBase} font-medium text-[#E6C786] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] drop-shadow-[0_3px_16px_rgba(0,0,0,0.8)]`;
 
   const Heading = decorative ? motion.div : motion.h1;
@@ -297,10 +297,10 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                         <IconComponent className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-mono text-[#9A7B3E] block leading-none">
+                        <span className="text-sm font-mono text-[#7D6532] block leading-none">
                           {jump.id}
                         </span>
-                        <span className="font-kanit text-xs font-medium text-white truncate block">
+                        <span className="font-kanit text-sm font-medium text-white truncate block">
                           {t(jump.label)}
                         </span>
                       </div>
@@ -425,7 +425,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
             {/* Desktop Scroll Hint moved directly above the Jump Cards */}
             <motion.div
               style={{ opacity: hintOpacity }}
-              className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#C8A96A] font-kanit font-light select-none bg-black/55 px-3.5 py-1 rounded-full border border-[#C8A96A]/30 shadow-xs"
+              className="mb-3 flex items-center gap-2 text-sm uppercase tracking-[0.22em] text-[#C8A96A] font-kanit font-light select-none bg-black/55 px-3.5 py-1 rounded-full border border-[#C8A96A]/30 shadow-xs"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#CCA369] animate-pulse" />
               <span>{t("เลื่อนหน้าจอเพื่อสัมผัสมุมมองจริง")}</span>
@@ -448,10 +448,10 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                         <IconComponent className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 text-left">
-                        <span className="text-[10px] font-mono text-[#CCA369]/80 block leading-none mb-0.5">
+                        <span className="text-sm font-mono text-[#CCA369]/80 block leading-none mb-0.5">
                           {jump.id}
                         </span>
-                        <span className="font-kanit text-[13px] font-medium text-white truncate block">
+                        <span className="font-kanit text-sm font-medium text-white truncate block">
                           {t(jump.label)}
                         </span>
                       </div>
@@ -487,7 +487,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
         }`}
       >
         <div className="flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-full bg-[#1A1816]/95 border border-[#CCA369]/45 shadow-[0_12px_36px_rgba(0,0,0,0.55)] overflow-x-auto no-scrollbar">
-          <span className="hidden lg:inline-flex items-center gap-1.5 pl-3 pr-2 text-[11px] font-kanit font-semibold text-[#CCA369] border-r border-[#CCA369]/30 shrink-0">
+          <span className="hidden lg:inline-flex items-center gap-1.5 pl-3 pr-2 text-sm font-kanit font-semibold text-[#CCA369] border-r border-[#CCA369]/30 shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#CCA369] animate-pulse" />
             หัวข้อในหน้านี้
           </span>
@@ -499,7 +499,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                 key={jump.id}
                 href={jump.href}
                 onClick={(e) => handleScrollTo(e, jump.href)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 text-xs sm:text-[13px] font-kanit font-normal transition-all shrink-0 hover:border hover:border-[#CCA369]/40"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 text-sm sm:text-sm font-kanit font-normal transition-all shrink-0 hover:border hover:border-[#CCA369]/40"
               >
                 <IconComponent className="w-3.5 h-3.5 text-[#CCA369]" />
                 <span>{t(jump.label)}</span>

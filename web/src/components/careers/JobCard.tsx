@@ -50,7 +50,7 @@ export default function JobCard({ job, index }: { job: JobPosition; index: numbe
             <ul className="mt-4 grid gap-x-8 gap-y-2.5 font-sarabun text-base text-[#17295e]/75 sm:grid-cols-2">
               {facts.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-start gap-2.5">
-                  <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#A28757]" />
+                  <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#7D6532]" />
                   <span className="min-w-0">{t(text)}</span>
                 </li>
               ))}

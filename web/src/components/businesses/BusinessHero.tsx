@@ -92,7 +92,7 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
                 transition={{ duration: 0.7, ease: luxEase }}
               />
               <motion.span
-                className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold"
+                className="text-sm sm:text-sm uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold"
                 initial={reduce ? false : { opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.35, ease: luxEase }}

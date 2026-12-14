@@ -27,14 +27,14 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
       <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8 lg:mb-12">
           <div>
-            <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold">
+            <span className="text-sm sm:text-sm uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold">
               {site.text("businesses", "index.eyebrow") ?? "Business Groups"}
             </span>
             <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit tracking-tight text-[#1F1F1F]">
               {site.text("businesses", "index.title") ?? "กลุ่มธุรกิจในเครือ"}
             </h2>
           </div>
-          <p className="font-sarabun text-sm text-[#6B5A3A] max-w-xs sm:text-right">
+          <p className="leading-relaxed font-sarabun text-[17px] sm:text-lg text-[#6B5A3A] max-w-xs sm:text-right">
             <span className="hidden lg:inline">ชี้ที่ชื่อกลุ่มเพื่อดูภาพ </span>
             กดเพื่อไปที่บริษัทในกลุ่มนั้น
           </p>
@@ -60,22 +60,22 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
                         isActive ? "opacity-100 max-lg:opacity-0" : "opacity-0"
                       }`}
                     />
-                    <span className="relative font-playfair text-2xl sm:text-3xl text-[#CCA369] w-10 sm:w-12 shrink-0">
+                    <span className="relative font-playfair text-2xl sm:text-3xl text-[#8A6F3A] w-10 sm:w-12 shrink-0">
                       {g.number}
                     </span>
                     <span className="relative flex-1 min-w-0">
                       <span className="block font-kanit text-xl sm:text-2xl lg:text-3xl font-semibold text-[#1F1F1F] group-hover:text-[#6B5A3A] transition-colors">
                         {g.nameTh}
                       </span>
-                      <span className="block mt-0.5 font-sarabun text-xs sm:text-sm text-[#1F1F1F]/60 truncate">
+                      <span className="leading-relaxed block mt-0.5 font-sarabun text-sm sm:text-[15px] text-[#1F1F1F]/70 truncate">
                         {g.tagline}
                       </span>
                     </span>
-                    <span className="relative hidden sm:inline-flex items-center px-3 py-1 rounded-full border border-[#CCA369]/50 text-[11px] font-kanit text-[#6B5A3A] bg-white/70 shrink-0">
+                    <span className="relative hidden sm:inline-flex items-center px-3 py-1 rounded-full border border-[#CCA369]/50 text-sm font-kanit text-[#6B5A3A] bg-white/70 shrink-0">
                       {g.companies.length} บริษัท
                     </span>
                     <ArrowRight
-                      className={`relative w-5 h-5 shrink-0 text-[#CCA369] transition-transform duration-300 ${
+                      className={`relative w-5 h-5 shrink-0 text-[#8A6F3A] transition-transform duration-300 ${
                         isActive ? "lg:translate-x-1" : ""
                       } group-hover:translate-x-1`}
                     />
@@ -106,11 +106,11 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                    <p className="font-inter text-[11px] uppercase tracking-[0.25em] text-[#E6C786]">
+                    <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.25em] text-[#E6C786]">
                       {current.number} · {current.nameEn}
                     </p>
                     <p className="mt-1 font-kanit text-2xl font-semibold drop-shadow">{current.nameTh}</p>
-                    <p className="mt-1 font-sarabun text-sm text-white/85 line-clamp-2">
+                    <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-white/85 line-clamp-2">
                       {current.description}
                     </p>
                   </div>

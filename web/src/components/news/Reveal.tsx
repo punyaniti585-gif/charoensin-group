@@ -84,7 +84,7 @@ export function SectionHeading({
     <RevealGroup as="header" className="flex flex-wrap items-end justify-between gap-4 px-1">
       <div className="max-w-2xl">
         <FadeItem>
-          <p className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#a28757]">
+          <p className="leading-relaxed inline-flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#7D6532]">
             <span aria-hidden className="h-px w-8 bg-[#a28757]" />
             {eyebrow}
           </p>
@@ -94,7 +94,7 @@ export function SectionHeading({
         </h2>
         {lead && (
           <FadeItem>
-            <p className="mt-2 font-sarabun text-base text-[#14171F]/60">{lead}</p>
+            <p className="mt-2 font-sarabun text-base text-[#14171F]/70">{lead}</p>
           </FadeItem>
         )}
       </div>

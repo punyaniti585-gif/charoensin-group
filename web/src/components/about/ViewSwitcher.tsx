@@ -55,7 +55,7 @@ export default function ViewSwitcher({
             onClick={() => onChange(id)}
             className={`relative flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full font-kanit transition-colors duration-300 ${
               pill
-                ? `px-3 py-2.5 text-[13px] sm:px-4 sm:text-sm ${active ? "text-[#17295e]" : "text-white/80 hover:text-white"}`
+                ? `px-3 py-2.5 text-sm sm:px-4 sm:text-sm ${active ? "text-[#17295e]" : "text-white/80 hover:text-white"}`
                 : `flex-1 px-4 py-3 text-sm lg:text-[15px] ${active ? "text-white" : "text-[#5C564E] hover:text-[#17295e]"}`
             }`}
           >

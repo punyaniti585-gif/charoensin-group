@@ -96,7 +96,7 @@ export default function VenturesShowcase() {
                   aria-controls="ventures-panel"
                   onClick={() => pick(i)}
                   className={`relative shrink-0 inline-flex items-center gap-2 overflow-hidden rounded-full border px-4 py-2 font-kanit text-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfc29f] ${
-                    on ? "border-[#a28757] bg-[#a28757] text-white" : "border-white/10 bg-white/[0.05] text-white/70 hover:border-[#cfc29f]/60 hover:text-white"
+                    on ? "border-[#8A6F3A] bg-[#8A6F3A] text-white" : "border-white/10 bg-white/[0.05] text-white/70 hover:border-[#cfc29f]/60 hover:text-white"
                   }`}
                 >
                   <span className={`font-playfair ${on ? "text-white" : "text-[#cfc29f]"}`}>{pad2(i + 1)}</span>
@@ -154,11 +154,11 @@ export default function VenturesShowcase() {
                 className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7"
               >
                 <div className="min-w-0">
-                  <p className="font-inter text-[10px] uppercase tracking-[0.24em] text-[#cfc29f]">
+                  <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.24em] text-[#cfc29f]">
                     {pad2(idx + 1)} / {pad2(ventures.length)} · {lang.startsWith("zh") && /charoensin/i.test(v.nameEn) ? name(v.nameTh, v.nameEn) : v.nameEn}
                   </p>
                   <h3 className="mt-2 font-kanit font-normal text-3xl sm:text-4xl leading-tight">{name(v.nameTh, v.nameEn)}</h3>
-                  <p className="mt-2 max-w-md font-sarabun text-sm text-white/75 line-clamp-2">{t(v.tagline)}</p>
+                  <p className="leading-relaxed mt-2 max-w-md font-sarabun text-[15px] text-white/75 line-clamp-2">{t(v.tagline)}</p>
                 </div>
                 {v.video && (
                   <button
@@ -206,7 +206,7 @@ export default function VenturesShowcase() {
                 exit="exit"
                 className="flex h-full flex-col justify-between gap-3"
               >
-                <p className="font-inter text-[10px] uppercase tracking-[0.22em] text-white/80">{t(v.fact.label)}</p>
+                <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.22em] text-white/80">{t(v.fact.label)}</p>
                 <p className="font-inter font-extralight text-5xl leading-none">
                   {factValue(v.fact.value)}
                   {v.fact.unit && <small className="ml-1.5 font-kanit font-light text-base text-white/85">{t(v.fact.unit)}</small>}
@@ -229,8 +229,8 @@ export default function VenturesShowcase() {
                 className="flex h-full flex-col justify-between gap-5"
               >
                 <div>
-                  <p className="font-inter text-[10px] uppercase tracking-[0.22em] text-[#cfc29f]">{t(v.list.title)}</p>
-                  <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 font-sarabun text-sm text-white/80">
+                  <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.22em] text-[#cfc29f]">{t(v.list.title)}</p>
+                  <ul className="leading-relaxed mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 font-sarabun text-[15px] text-white/80">
                     {v.list.items.slice(0, 6).map((it) => (
                       <li key={it.name} className="relative pl-3.5 before:absolute before:left-0 before:top-[0.65em] before:h-px before:w-1.5 before:bg-[#cfc29f]">
                         {name(it.name, it.en)}
@@ -240,7 +240,7 @@ export default function VenturesShowcase() {
                   </ul>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                  <p className="font-sarabun text-xs text-white/50 line-clamp-1">{t(v.group.label)} · {t(v.group.name)}</p>
+                  <p className="leading-relaxed font-sarabun text-sm text-white/50 line-clamp-1">{t(v.group.label)} · {t(v.group.name)}</p>
                   <a
                     href={v.href}
                     {...(isExternal(v.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}

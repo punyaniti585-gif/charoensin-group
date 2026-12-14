@@ -39,7 +39,7 @@ export default function NewsCard({
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 font-kanit text-[12px] ${press ? "bg-white text-[#17295e] shadow-sm" : "border border-[#D4AF37]/40 bg-[#FAF3E3]/95 text-[#6B5A3A]"}`}>
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 font-kanit text-sm ${press ? "bg-white text-[#17295e] shadow-sm" : "border border-[#D4AF37]/40 bg-[#FAF3E3]/95 text-[#6B5A3A]"}`}>
           {t(item.category)}
         </span>
         <span
@@ -50,13 +50,13 @@ export default function NewsCard({
         </span>
       </div>
       <div className="px-1 pt-4">
-        <time dateTime={item.date} className="font-sarabun text-xs text-[#a28757]">
+        <time dateTime={item.date} className="leading-relaxed font-sarabun text-sm text-[#7D6532]">
           {date(item.date)}
         </time>
         <h3 className="mt-1.5 font-kanit text-lg font-normal leading-snug text-[#17295e] line-clamp-2 transition-colors group-hover:text-[#6B5A3A]">
           {t(item.title)}
         </h3>
-        {!press && <p className="mt-1.5 font-sarabun text-sm leading-relaxed text-[#14171F]/60 line-clamp-2">{t(item.excerpt)}</p>}
+        {!press && <p className="mt-1.5 font-sarabun text-[15px] leading-relaxed text-[#14171F]/70 line-clamp-2">{t(item.excerpt)}</p>}
       </div>
     </Link>
   );

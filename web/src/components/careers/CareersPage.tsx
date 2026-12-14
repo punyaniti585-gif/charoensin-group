@@ -172,7 +172,7 @@ function Hero({
               }}
               className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5"
             >
-              <Search aria-hidden className="h-4 w-4 shrink-0 text-[#17295e]/45" />
+              <Search aria-hidden className="h-4 w-4 shrink-0 text-[#17295e]/70" />
               <label htmlFor="careers-hero-search" className="sr-only">
                 {t("ค้นหาตำแหน่งงาน")}
               </label>
@@ -182,7 +182,7 @@ function Hero({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("ค้นหาตำแหน่ง หรือบริษัท")}
-                className="min-w-0 flex-1 bg-transparent py-2 font-sarabun text-[15px] text-[#17295e] placeholder:text-[#17295e]/40 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent py-2 font-sarabun text-[15px] text-[#17295e] placeholder:text-[#17295e]/70 focus:outline-none"
               />
               <button
                 type="submit"
@@ -290,7 +290,7 @@ function SectionNav() {
 
       {/* desktop: sticky rail */}
       <div className={`hidden bg-white p-5 lg:block ${card}`}>
-        <p className="font-inter text-xs font-semibold uppercase tracking-[0.2em] text-[#9A7B3C]">{t("หัวข้อในหน้านี้")}</p>
+        <p className="font-inter text-sm font-semibold uppercase tracking-[0.2em] text-[#7D6532]">{t("หัวข้อในหน้านี้")}</p>
         <ul className="mt-4 space-y-1">
           {SECTIONS.map((s) => {
             const on = active === s.id;
@@ -308,7 +308,7 @@ function SectionNav() {
                   href={`#${s.id}`}
                   aria-current={on ? "true" : undefined}
                   className={`block py-1.5 pl-4 font-kanit text-base leading-snug transition-colors hover:text-[#17295e] ${
-                    on ? "text-[#17295e]" : "text-[#17295e]/50"
+                    on ? "text-[#17295e]" : "text-[#17295e]/70"
                   }`}
                 >
                   {t(s.label)}
@@ -349,7 +349,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
             {t("ตำแหน่งงานที่เปิดรับ")}
           </SectionHeading>
         </div>
-        <p className="font-sarabun text-base text-[#17295e]/65" aria-live="polite">
+        <p className="font-sarabun text-base text-[#17295e]/70" aria-live="polite">
           {tf("แสดง {n} ตำแหน่ง", { n: shown.length })}
         </p>
       </div>
@@ -393,7 +393,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
         </div>
 
         <div className="relative w-full lg:w-80">
-          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#17295e]/40" />
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#17295e]/70" />
           <label htmlFor="careers-search" className="sr-only">
             {t("ค้นหาตำแหน่งงาน")}
           </label>
@@ -403,14 +403,14 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("ค้นหาตำแหน่ง หรือบริษัท")}
-            className="w-full rounded-full border border-[#17295e]/15 bg-white py-2.5 pl-11 pr-10 font-sarabun text-base text-[#17295e] placeholder:text-[#17295e]/40 focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/35"
+            className="w-full rounded-full border border-[#17295e]/15 bg-white py-2.5 pl-11 pr-10 font-sarabun text-base text-[#17295e] placeholder:text-[#17295e]/70 focus:border-[#C8A96A] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/35"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label={t("ล้างการค้นหา")}
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#17295e]/55 hover:bg-[#F1E9D6]"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#17295e]/70 hover:bg-[#F1E9D6]"
             >
               <X aria-hidden className="h-4 w-4" />
             </button>
@@ -429,7 +429,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
       {shown.length === 0 && (
         <div className="mt-2 rounded-2xl border border-dashed border-[#C8A96A]/60 bg-[#FDFBF6] px-6 py-10 text-center">
           <p className="font-kanit text-lg text-[#17295e]">{t("ยังไม่มีตำแหน่งที่ตรงกับการค้นหา")}</p>
-          <p className="mt-1 font-sarabun text-sm text-[#17295e]/60">{t("ลองเลือกบริษัทอื่น หรือล้างคำค้นหา")}</p>
+          <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#17295e]/70">{t("ลองเลือกบริษัทอื่น หรือล้างคำค้นหา")}</p>
           <button
             type="button"
             onClick={() => {
@@ -443,7 +443,7 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
         </div>
       )}
 
-      <p className="mt-6 font-sarabun text-sm text-[#17295e]/60">
+      <p className="leading-relaxed mt-6 font-sarabun text-[15px] text-[#17295e]/70">
         {t("รายการตำแหน่งงานอ้างอิงจากระบบ E-Service ของฝ่ายทรัพยากรบุคคล")}{" "}
         <a
           href={ESERVICE_ALL_URL}
@@ -548,7 +548,7 @@ function PolicyAndTraining() {
                     on ? "border-[#17295e] bg-[#17295e] text-white" : "border-[#C8A96A]/45 bg-white text-[#17295e] hover:border-[#C8A96A]"
                   }`}
                 >
-                  <span className={`font-garamond text-xl leading-none transition-colors duration-300 sm:text-2xl ${on ? "text-[#E2CB9A]" : "text-[#A28757]"}`}>
+                  <span className={`font-garamond text-xl leading-none transition-colors duration-300 sm:text-2xl ${on ? "text-[#E2CB9A]" : "text-[#7D6532]"}`}>
                     0{i + 1}
                   </span>
                   <span className="font-garamond text-base font-semibold leading-tight sm:text-lg">{p.en}</span>
@@ -674,7 +674,7 @@ function Benefits() {
             {t("สวัสดิการของเรา")}
           </SectionHeading>
         </Rise>
-        <p className="max-w-md font-sarabun text-base leading-relaxed text-[#17295e]/65 lg:text-right">
+        <p className="max-w-md font-sarabun text-[17px] sm:text-lg leading-relaxed text-[#17295e]/70 lg:text-right">
           {tf("สวัสดิการ {n} รายการ เพื่อคุณภาพชีวิตและการพัฒนาไปด้วยกัน", { n: BENEFITS.length })}
         </p>
       </div>
@@ -695,7 +695,7 @@ function Benefits() {
         ))}
       </div>
 
-      <p className="mt-6 px-5 font-sarabun text-xs text-[#17295e]/55 sm:px-8 lg:px-10">* {c("benefits.note", t)}</p>
+      <p className="leading-relaxed mt-6 px-5 font-sarabun text-sm text-[#17295e]/70 sm:px-8 lg:px-10">* {c("benefits.note", t)}</p>
     </section>
   );
 }
@@ -726,7 +726,7 @@ function Values() {
         <SectionHeading id="careers-values-title" eyebrow="Our shared values">
           {t("ค่านิยมที่เชื่อมเราให้ก้าวไปด้วยกัน")}
         </SectionHeading>
-        <p className="mt-3 max-w-2xl font-sarabun text-base leading-relaxed text-[#17295e]/70 lg:text-lg">
+        <p className="mt-3 max-w-2xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-[#17295e]/70">
           {t("หลักคิดในการทำงานที่สร้างความไว้วางใจและคุณค่าในระยะยาว")}
         </p>
       </Rise>
@@ -751,7 +751,7 @@ function Values() {
               />
             </motion.div>
           </div>
-          {!reduce && <p className="mt-3 font-sarabun text-xs text-[#17295e]/55">{t("ลากเพื่อหมุนสัญลักษณ์ · 360°")}</p>}
+          {!reduce && <p className="leading-relaxed mt-3 font-sarabun text-sm text-[#17295e]/70">{t("ลากเพื่อหมุนสัญลักษณ์ · 360°")}</p>}
         </div>
 
         <div className="min-w-0">
@@ -794,7 +794,7 @@ function Values() {
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease: EASE }}
               >
-                <p className="font-garamond text-lg text-[#A28757]">
+                <p className="font-garamond text-lg text-[#7D6532]">
                   0{active + 1} / 0{CORE_VALUES.length}
                 </p>
                 <h3 className="mt-1 font-kanit text-2xl font-semibold leading-snug text-[#17295e] lg:text-[1.75rem]">{t(value.title)}</h3>
@@ -877,7 +877,7 @@ function Journey() {
                     {t(f.q)}
                     <Plus
                       aria-hidden
-                      className={`h-4 w-4 shrink-0 text-[#A28757] transition-transform duration-300 motion-reduce:transition-none ${on ? "rotate-45" : ""}`}
+                      className={`h-4 w-4 shrink-0 text-[#7D6532] transition-transform duration-300 motion-reduce:transition-none ${on ? "rotate-45" : ""}`}
                     />
                   </button>
                   <div id={`careers-faq-${i}`} hidden={!on}>
@@ -898,16 +898,16 @@ function Journey() {
 
           <div className="mt-6 rounded-2xl border border-[#C8A96A]/40 bg-[#FBF8F1] p-5 sm:p-6">
             <h3 className="font-kanit text-lg text-[#17295e]">{t("ติดต่อฝ่ายสรรหา")}</h3>
-            <p className="mt-1 font-sarabun text-sm text-[#17295e]/65">
+            <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#17295e]/70">
               {t("หากมีข้อสงสัยหรือติดขัดในการสมัครงาน")} · {c("hr.hours", t)}
             </p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-sarabun text-[15px]">
               <a href={telHref(phone)} className="inline-flex items-center gap-2 text-[#17295e] underline-offset-2 hover:underline">
-                <Phone aria-hidden className="h-4 w-4 text-[#A28757]" />
+                <Phone aria-hidden className="h-4 w-4 text-[#7D6532]" />
                 {phone}
               </a>
               <a href={`mailto:${email}`} className="inline-flex items-center gap-2 text-[#17295e] underline-offset-2 hover:underline">
-                <Mail aria-hidden className="h-4 w-4 text-[#A28757]" />
+                <Mail aria-hidden className="h-4 w-4 text-[#7D6532]" />
                 {email}
               </a>
             </div>

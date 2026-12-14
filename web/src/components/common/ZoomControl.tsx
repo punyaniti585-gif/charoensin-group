@@ -72,7 +72,7 @@ export default function ZoomControl() {
       </button>
       <button
         type="button"
-        className={`${btn} px-1 font-inter text-[10px] font-semibold tabular-nums`}
+        className={`${btn} px-1 font-inter text-[12px] font-semibold tabular-nums`}
         onClick={() => change(100)}
         aria-label={t("คืนค่าขนาดปกติ (100%)")}
         title={t("คืนค่าขนาดปกติ (100%)")}

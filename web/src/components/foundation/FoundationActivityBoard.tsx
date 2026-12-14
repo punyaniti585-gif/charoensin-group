@@ -49,7 +49,7 @@ export default function FoundationActivityBoard() {
         <div>
           <FoundationTitle id="foundation-board-title" eyebrow={c.board.eyebrow} title={c.board.title} accent={c.board.accent} />
         </div>
-        <motion.p variants={fadeUp} className="max-w-sm font-sarabun text-sm font-light text-[#14171F]/60">
+        <motion.p variants={fadeUp} className="leading-relaxed max-w-sm font-sarabun text-[15px] font-light text-[#14171F]/70">
           {c.board.lead}
         </motion.p>
       </Reveal>
@@ -79,7 +79,7 @@ export default function FoundationActivityBoard() {
                 <span className="block aspect-square overflow-hidden bg-[#17295e]">
                   <ShotImage shot={s} />
                 </span>
-                <span className="absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-xs text-[#17295e]/70 sm:bottom-3.5">{caption(i).caption}</span>
+                <span className="leading-relaxed absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-sm text-[#17295e]/70 sm:bottom-3.5">{caption(i).caption}</span>
               </motion.button>
             </motion.li>
           );
@@ -107,17 +107,17 @@ export default function FoundationActivityBoard() {
             <div className="flex flex-wrap items-center justify-between gap-4 px-2 pb-2 pt-5 sm:px-3">
               <div>
                 <p className="font-kanit text-lg font-light sm:text-xl">{caption(open).caption}</p>
-                <p className="font-sarabun text-sm text-[#14171F]/60">{caption(open).place}</p>
+                <p className="leading-relaxed font-sarabun text-[15px] text-[#14171F]/70">{caption(open).place}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-kanit text-sm tabular-nums text-[#17295e]/60">
+                <span className="font-kanit text-sm tabular-nums text-[#17295e]/70">
                   {open + 1} / {N}
                 </span>
                 <button
                   type="button"
                   aria-label={c.gallery.prev}
                   onClick={() => step(-1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C8A96A] text-[#a28757] transition-colors hover:bg-[#C8A96A] hover:text-[#17295e]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C8A96A] text-[#7D6532] transition-colors hover:bg-[#C8A96A] hover:text-[#17295e]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden />
                 </button>

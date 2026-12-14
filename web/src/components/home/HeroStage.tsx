@@ -332,12 +332,12 @@ export default function HeroStage() {
         <div className="absolute inset-0 z-10 px-4 sm:px-6 lg:px-10 pt-[calc(var(--hh,6.5rem)_+_0.75rem)] pb-4 lg:pb-6">
           <div className="mx-auto h-full max-w-[90rem] grid grid-cols-[44%_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,44vw)_minmax(0,1fr)] grid-rows-[auto_repeat(5,auto)] lg:grid-rows-[auto_1fr_1fr_auto] content-center gap-x-3 sm:gap-x-5 lg:gap-x-7 gap-y-2.5 lg:gap-y-4">
             <div ref={titleRef} className="col-span-2 lg:col-span-3 text-center mb-1 lg:mb-2 will-change-transform" style={{ opacity: 0 }}>
-              <p className="font-inter text-[10px] sm:text-[11px] uppercase tracking-[0.3em] text-[#8a7146]">{tx.eyebrow}</p>
+              <p className="leading-relaxed font-inter text-sm sm:text-sm uppercase tracking-[0.3em] text-[#7D6532]">{tx.eyebrow}</p>
               <Link href={heroCopy.allHref} className="group mt-1 inline-flex items-center gap-2 font-kanit text-xl sm:text-2xl lg:text-[1.9rem] text-[#1F1F1F] hover:text-[#6B5A3A] transition-colors">
                 {tx.title}
-                <ArrowUpRight className="h-5 w-5 text-[#a28757] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-5 w-5 text-[#7D6532] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-              <p className="mt-0.5 hidden sm:block font-sarabun text-sm text-[#6B5A3A]/80">{tx.tagline}</p>
+              <p className="leading-relaxed mt-0.5 hidden sm:block font-sarabun text-[15px] text-[#6B5A3A]/80">{tx.tagline}</p>
             </div>
 
             {/* Invisible slot: where the frame lands (viewport aspect) */}
@@ -377,12 +377,12 @@ export default function HeroStage() {
                   <Image src={p.image} alt="" fill sizes="320px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                 </div>
                 <div className="flex flex-1 items-center gap-3 p-2.5 sm:p-3 lg:px-4 lg:py-3">
-                  <span className="font-playfair text-lg lg:text-2xl leading-none text-[#aa9767]">{pad2(p.number)}</span>
+                  <span className="font-playfair text-lg lg:text-2xl leading-none text-[#7D6532]">{pad2(p.number)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-kanit text-[12.5px] sm:text-sm lg:text-[15px] leading-snug text-[#1F1F1F] line-clamp-2">{tx.pillars[p.id]?.name ?? p.nameTh}</p>
-                    <p className="hidden sm:block font-sarabun text-[11px] lg:text-xs text-[#8a7146] truncate">{tx.pillars[p.id]?.tagline ?? p.tagline}</p>
+                    <p className="font-kanit text-sm sm:text-sm lg:text-[15px] leading-snug text-[#1F1F1F] line-clamp-2">{tx.pillars[p.id]?.name ?? p.nameTh}</p>
+                    <p className="leading-relaxed hidden sm:block font-sarabun text-sm lg:text-sm text-[#7D6532] truncate">{tx.pillars[p.id]?.tagline ?? p.tagline}</p>
                   </div>
-                  <ArrowUpRight className="hidden sm:block h-4 w-4 shrink-0 text-[#a28757] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="hidden sm:block h-4 w-4 shrink-0 text-[#7D6532] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </motion.button>
               </div>
@@ -555,7 +555,7 @@ export default function HeroStage() {
                 className="hero-drop group pointer-events-auto inline-flex items-center gap-3 rounded-full border border-white/20 bg-[#2A2D34]/75 backdrop-blur-md px-5 py-2.5 sm:py-3 text-white shadow-md transition-[background-color,border-color] duration-300 hover:border-[#cfc29f]/60 hover:bg-[#2A2D34]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfc29f]"
                 style={{ animationDelay: enter(2) }}
               >
-                <span className="font-inter text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.22em] transition-colors duration-300 group-hover:text-[#cfc29f]">{tx.menu}</span>
+                <span className="font-inter text-sm sm:text-sm font-medium uppercase tracking-[0.22em] transition-colors duration-300 group-hover:text-[#cfc29f]">{tx.menu}</span>
                 <span aria-hidden className="flex w-5 flex-col items-end gap-[5px]">
                   <span className="block h-[1.5px] w-5 rounded-full bg-current transition-[width,background-color] duration-300 group-hover:bg-[#cfc29f]" />
                   <span className="block h-[1.5px] w-3.5 rounded-full bg-current transition-[width,background-color] duration-300 group-hover:w-5 group-hover:bg-[#cfc29f]" />

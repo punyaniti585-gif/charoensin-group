@@ -20,7 +20,7 @@ export function ContactHero() {
         <h1 id="contact-hero-title" className="mt-4 font-kanit text-[clamp(2.4rem,6vw,4.5rem)] font-normal leading-[1.08] tracking-tight">
           {c.title}
         </h1>
-        <p className="mt-4 max-w-2xl font-sarabun text-sm leading-relaxed text-white/80 sm:text-base">{c.lead}</p>
+        <p className="mt-4 max-w-2xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
       </div>
     </PhotoCard>
   );
@@ -30,7 +30,7 @@ const cardClass =
   "group flex h-full min-w-0 flex-col rounded-2xl border border-[#C8A96A]/45 bg-white p-5 transition-colors hover:border-[#C8A96A] hover:bg-[#FDFBF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:p-6";
 
 function ChannelIcon({ children }: { children: React.ReactNode }) {
-  return <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E9D6] text-[#9A7B3C]">{children}</span>;
+  return <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E9D6] text-[#7D6532]">{children}</span>;
 }
 
 /** Four contact cards: phone, email, LINE Official, head office */
@@ -38,9 +38,9 @@ export function ContactChannels() {
   const c = useContactPage().contact.channels;
   // Phone, fax, e-mail, hours, LINE and head office as edited in /admin/site-content, else the built-in ones
   const contactChannels = useGlobalContent();
-  const label = "mt-4 font-sarabun text-xs text-[#17295e]/60";
+  const label = "mt-4 font-sarabun text-sm text-[#17295e]/70";
   const main = "mt-1 font-kanit text-lg leading-snug text-[#17295e] break-words";
-  const note = "mt-1 font-sarabun text-sm text-[#17295e]/65";
+  const note = "mt-1 font-sarabun text-[15px] text-[#17295e]/70";
 
   return (
     <section aria-label={c.phone} className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
@@ -85,8 +85,8 @@ export function ContactChannels() {
             <MapPin aria-hidden className="h-5 w-5" />
           </ChannelIcon>
           <p className={label}>{c.office}</p>
-          <p className="mt-1 font-sarabun text-sm leading-relaxed text-[#17295e]">{contactChannels.address}</p>
-          <p className="mt-auto inline-flex items-center gap-1.5 pt-2 font-kanit text-sm text-[#9A7B3C]">
+          <p className="mt-1 font-sarabun text-[15px] leading-relaxed text-[#17295e]">{contactChannels.address}</p>
+          <p className="mt-auto inline-flex items-center gap-1.5 pt-2 font-kanit text-sm text-[#7D6532]">
             {c.viewMap}
             <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </p>
@@ -109,7 +109,7 @@ export function ComplaintBanner() {
         <h2 id="complaint-banner-title" className="mt-5 font-kanit text-[clamp(1.8rem,4vw,3rem)] font-normal leading-tight">
           {c.title}
         </h2>
-        <p className="mt-3 max-w-xl font-sarabun text-sm leading-relaxed text-white/80 sm:text-base">{c.lead}</p>
+        <p className="mt-3 max-w-xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
         <Link href={SITE_LINKS.whistleblowing} className={`${goldButton} group mt-7`}>
           {c.cta}
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />

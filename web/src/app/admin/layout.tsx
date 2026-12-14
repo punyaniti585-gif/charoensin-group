@@ -10,5 +10,9 @@ export const metadata: Metadata = {
 
 /** /admin/* — its own layout (no public Navbar / Footer); AdminShell checks the session and role. */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminShell>{children}</AdminShell>;
+  return (
+    <div data-admin>
+      <AdminShell>{children}</AdminShell>
+    </div>
+  );
 }

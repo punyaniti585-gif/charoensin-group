@@ -25,7 +25,7 @@ export function SectionCard({
 
 export function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={`flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.28em] ${light ? "text-[#E2CB9A]" : "text-[#9A7B3C]"}`}>
+    <p className={`flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.28em] ${light ? "text-[#E2CB9A]" : "text-[#7D6532]"}`}>
       <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
       {children}
     </p>
@@ -42,7 +42,7 @@ export function SectionHeader({ id, eyebrow, title, lead }: { id?: string; eyebr
           {title}
         </h2>
       </div>
-      {lead && <p className="max-w-md font-sarabun text-sm leading-relaxed text-[#17295e]/65 lg:text-right">{lead}</p>}
+      {lead && <p className="max-w-md font-sarabun text-[17px] sm:text-lg leading-relaxed text-[#17295e]/70 lg:text-right">{lead}</p>}
     </div>
   );
 }
@@ -121,12 +121,12 @@ export function Field({
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1.5 font-sarabun text-xs text-[#17295e]/55">
+        <p id={`${id}-hint`} className="leading-relaxed mt-1.5 font-sarabun text-sm text-[#17295e]/70">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 font-sarabun text-xs text-[#B4232A]">
+        <p id={`${id}-error`} role="alert" className="leading-relaxed mt-1.5 font-sarabun text-sm text-[#B4232A]">
           {error}
         </p>
       )}

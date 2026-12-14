@@ -24,7 +24,7 @@ export default function FoundationContact() {
       <RatchaphruekDecor />
 
       <Reveal className="home-shell flex flex-col items-center text-center">
-        <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-[11px] font-medium uppercase tracking-[0.3em] text-[#C8A96A]">
+        <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#C8A96A]">
           <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
           {c.eyebrow}
           <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
@@ -41,7 +41,7 @@ export default function FoundationContact() {
           </Magnetic>
           <Magnetic href={facebook}>{c.facebook}</Magnetic>
         </motion.div>
-        <motion.p variants={fadeUp} className="mt-12 font-sarabun text-sm text-white/45">
+        <motion.p variants={fadeUp} className="leading-relaxed mt-12 font-sarabun text-[15px] text-white/45">
           {c.under}
         </motion.p>
       </Reveal>

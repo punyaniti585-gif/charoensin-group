@@ -29,30 +29,30 @@
 /* ==========================================================================
    Multi-language font stacks — EB Garamond leads every stack, so English and
    numerals are always Garamond; the next face supplies the script it lacks.
-   th keeps Kanit (headings) / Sarabun (body) for Thai glyphs. Sarabun sits
+   Thai uses Sarabun (looped) for headings AND body, so the public site never mixes looped and loopless Thai (/admin keeps Kanit, see admin.css). Sarabun sits
    before the generic family everywhere so untranslated Thai copy still
    renders in the house face on en / zh / ja pages.
    ========================================================================== */
 html {
   --g: var(--nf-garamond), "EB Garamond";
   --stack-display: var(--g), Georgia, var(--nf-sarabun), serif;
-  --stack-head: var(--g), var(--nf-kanit), "Noto Sans Thai", "Prompt", sans-serif;
+  --stack-head: var(--g), var(--nf-sarabun), "Noto Sans Thai", "Prompt", sans-serif;
   --stack-body: var(--g), var(--nf-sarabun), "Noto Sans Thai", "Prompt", sans-serif;
 }
 html[lang="en"] {
-  --stack-head: var(--g), Georgia, var(--nf-kanit), serif;
+  --stack-head: var(--g), Georgia, var(--nf-sarabun), serif;
   --stack-body: var(--g), Georgia, var(--nf-sarabun), serif;
 }
 html[lang="zh-CN"] {
-  --stack-head: var(--g), var(--nf-noto-sc), "Noto Serif SC", "Songti SC", var(--nf-kanit), serif;
+  --stack-head: var(--g), var(--nf-noto-sc), "Noto Serif SC", "Songti SC", var(--nf-sarabun), serif;
   --stack-body: var(--g), var(--nf-noto-sc), "Noto Serif SC", "Songti SC", var(--nf-sarabun), serif;
 }
 html[lang="zh-TW"] {
-  --stack-head: var(--g), var(--nf-noto-tc), "Noto Serif TC", "PMingLiU", var(--nf-kanit), serif;
+  --stack-head: var(--g), var(--nf-noto-tc), "Noto Serif TC", "PMingLiU", var(--nf-sarabun), serif;
   --stack-body: var(--g), var(--nf-noto-tc), "Noto Serif TC", "PMingLiU", var(--nf-sarabun), serif;
 }
 html[lang="ja"] {
-  --stack-head: var(--g), var(--nf-noto-jp), "Noto Serif JP", "Yu Mincho", var(--nf-kanit), serif;
+  --stack-head: var(--g), var(--nf-noto-jp), "Noto Serif JP", "Yu Mincho", var(--nf-sarabun), serif;
   --stack-body: var(--g), var(--nf-noto-jp), "Noto Serif JP", "Yu Mincho", var(--nf-sarabun), serif;
 }
 /* Lining figures read better beside Thai / CJK text than old-style ones */

@@ -120,7 +120,7 @@ export default function ChairmanMessage() {
               </h3>
               <div className="w-16 h-1 bg-gradient-to-r from-[#C8A96A] to-[#E6C786] rounded-full mb-4" />
 
-              <div className="space-y-3.5 text-sm sm:text-base font-sarabun text-[#5C564E] leading-relaxed">
+              <div className="space-y-3.5 text-[15px] sm:text-base font-sarabun text-[#5C564E] leading-relaxed">
                 {chairmanMessage.paragraphs.map((p, idx) => (
                   <p key={`chair-p-${idx}`}>{p}</p>
                 ))}

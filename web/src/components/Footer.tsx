@@ -48,7 +48,7 @@ const socialIcons = [
 ] as const;
 
 const linkClass =
-  "group/link inline-flex items-start gap-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-[#E5E7EB] hover:text-[#9CA3AF] transition-colors duration-200";
+  "group/link inline-flex items-start gap-1.5 text-sm sm:text-sm leading-relaxed text-[#E5E7EB] hover:text-[#9CA3AF] transition-colors duration-200";
 
 export default function Footer() {
   const [lang] = useLanguage();
@@ -109,7 +109,7 @@ export default function Footer() {
               <p className="mt-5 font-kanit text-base sm:text-lg text-[#E5E7EB]/85">
                 {site.footer.tagline ?? t("สร้างคุณค่า เติบโตอย่างมั่นคง")}
               </p>
-              <p className="mt-1 font-sarabun text-xs text-[#9CA3AF]">
+              <p className="leading-relaxed mt-1 font-sarabun text-sm text-[#9CA3AF]">
                 {site.footer.established ?? t("สถาปนา พ.ศ. 2489")} · {site.footer.slogan}
               </p>
 
@@ -165,7 +165,7 @@ export default function Footer() {
           </div>
 
           {/* ---------------- Bottom Bar ---------------- */}
-          <div className="mt-14 lg:mt-16 pt-6 border-t border-[#CCA369]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-[#9CA3AF] font-sarabun text-center md:text-left">
+          <div className="leading-relaxed mt-14 lg:mt-16 pt-6 border-t border-[#CCA369]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-[#9CA3AF] font-sarabun text-center md:text-left">
             <p>&copy; {new Date().getFullYear()} {site.footer.name ?? (zh ? ZH_NAME : "Charoensin Group")} &mdash; All Rights Reserved.</p>
             <p className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1">
               <span className="whitespace-nowrap">{site.footer.note ?? t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>
