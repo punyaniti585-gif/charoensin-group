@@ -199,6 +199,8 @@ export interface JobApplicationRow {
   lang: string | null;
   handled_by: string | null;
   internal_note: string | null;
+  /** Reply shown on /track (011); undefined until that migration has been run */
+  public_note?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -230,6 +232,8 @@ export interface ContactRow {
   lang: string | null;
   handled_by: string | null;
   internal_note: string | null;
+  /** Reply shown on /track (011); undefined until that migration has been run */
+  public_note?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -252,6 +256,8 @@ export interface ComplaintRow {
   lang: string | null;
   handled_by: string | null;
   internal_note: string | null;
+  /** Reply shown on /track (011); undefined until that migration has been run */
+  public_note?: string | null;
   created_at: string;
   updated_at: string;
 }

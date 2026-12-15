@@ -20,6 +20,7 @@ import {
   type ApplyInput,
 } from "@/lib/careers";
 import { Field, Honeypot, fieldAria, ghostButton, inputClass, primaryButton } from "@/components/contact/shared";
+import { TrackNowButton } from "@/components/track/TrackLinks";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const EMPTY = { name: "", email: "", phone: "", message: "", consent: false };
@@ -203,9 +204,12 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                   <h3 className="mt-3 font-kanit text-xl text-[#17295e]">{t("ส่งใบสมัครเรียบร้อยแล้ว")}</h3>
                   <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#17295e]/70">{t("กรุณาเก็บเลขที่ใบสมัครไว้สำหรับติดตามผล")}</p>
                   <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#17295e]">{applicationNo}</p>
-                  <button type="button" onClick={close} className={`${ghostButton} mt-6`}>
-                    {t("ปิดหน้าต่าง")}
-                  </button>
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <TrackNowButton reference={applicationNo} />
+                    <button type="button" onClick={close} className={ghostButton}>
+                      {t("ปิดหน้าต่าง")}
+                    </button>
+                  </div>
                 </motion.div>
               ) : (
                 <form noValidate onSubmit={onSubmit} className="relative grid gap-4">

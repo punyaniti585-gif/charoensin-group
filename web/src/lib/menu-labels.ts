@@ -35,6 +35,7 @@ function collect(): MenuLabel[] {
     });
   }
   add("menu.downloads", "ดาวน์โหลดเอกสาร", "ปุ่มบนแถบด้านบน");
+  add("menu.track", "ติดตามสถานะ", "ปุ่มบนแถบด้านบน");
   return out;
 }
 
@@ -90,6 +91,8 @@ export const FOOTER_SECTIONS = [
       { label: "นโยบายการบริหารงานบุคคล", href: "/careers/#policy", isExternal: false },
       { label: "จรรยาบรรณธุรกิจและคู่ค้า", href: "https://csgok.sfinsulations.com/codeofconduct/", isExternal: true },
       { label: "แจ้งเรื่องร้องเรียน / ธรรมาภิบาล", href: "/whistleblowing/", isExternal: false },
+      // Appended last so the saved footer.col.3.link.N labels keep their numbers
+      { label: "ติดตามสถานะ", href: "/track/", isExternal: false },
     ],
   },
   {

@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Download, FileSpreadsheet, FileText, Loader2, Save, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/admin/csv";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
-import { handlingSchema } from "@/lib/admin/schemas";
+import { PUBLIC_NOTE_MAX, handlingSchema, publicNoteSchema } from "@/lib/admin/schemas";
 import { APPLICATION_STATUSES, RESUME_BUCKET, formatDateTime, statusOf, type JobApplicationRow } from "@/lib/admin/types";
 import { refreshBadges, useAdmin } from "./AdminShell";
 import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
@@ -198,22 +198,27 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
   const toast = useToast();
   const [status, setStatus] = useState(row.status);
   const [note, setNote] = useState(row.internal_note ?? "");
+  const [publicNote, setPublicNote] = useState(row.public_note ?? "");
   const [saving, setSaving] = useState(false);
   const [fileBusy, setFileBusy] = useState<"view" | "download" | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
 
-  const dirty = status !== row.status || note.trim() !== (row.internal_note ?? "");
+  const publicDirty = publicNote.trim() !== (row.public_note ?? "");
+  const dirty = status !== row.status || note.trim() !== (row.internal_note ?? "") || publicDirty;
   const known = APPLICATION_STATUSES.some((s) => s.value === status);
 
   /** Only status, handled_by and internal_note are updatable (column-level grant in 003) */
   const save = async () => {
     const parsed = applicationSchema.safeParse({ status, internal_note: note });
     if (!parsed.success) return toast(false, parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
+    const reply = publicNoteSchema.safeParse(publicNote);
+    if (!reply.success) return toast(false, reply.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
     setSaving(true);
+    // public_note is sent only when it changed, so saving a status still works before migration 011 is run
     const { data, error } = await getSupabase()
       .from("job_applications")
-      .update({ ...parsed.data, handled_by: userId })
+      .update({ ...parsed.data, ...(publicDirty ? { public_note: reply.data } : {}), handled_by: userId })
       .eq("id", row.id)
       .select()
       .single();
@@ -327,6 +332,9 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
         </Field>
         <Field label="บันทึกภายใน" hint="เห็นเฉพาะเจ้าหน้าที่ ไม่แสดงต่อผู้สมัคร (ไม่เกิน 4,000 ตัวอักษร)">
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={4000} rows={4} className={inputCls} />
+        </Field>
+        <Field label="ข้อความถึงผู้สมัคร (สาธารณะ)" hint="แสดงบนหน้า “ติดตามสถานะ” ให้ผู้ที่มีเลขอ้างอิงเห็น — ห้ามใส่ข้อมูลส่วนบุคคลหรือบันทึกภายใน (ไม่เกิน 1,000 ตัวอักษร)">
+          <textarea value={publicNote} onChange={(e) => setPublicNote(e.target.value)} maxLength={PUBLIC_NOTE_MAX} rows={3} className={inputCls} />
         </Field>
         <p className="text-[13px] text-[#0F172A]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>
       </div>

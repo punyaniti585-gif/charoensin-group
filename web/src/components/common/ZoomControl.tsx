@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, X, ZoomIn } from "lucide-react";
 import { useT } from "@/i18n";
 
 /**
@@ -39,27 +39,31 @@ function apply(level: number) {
 }
 
 export default function ZoomControl() {
-  const { t } = useT();
+  const { t, tf } = useT();
   const pathname = usePathname();
   const [level, setLevel] = useState(100);
-  /** Phones: collapsed to a small "Aa" button so it never sits on top of content */
+  /** Collapsed to one round button until asked for, so it never sits on top of content */
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const armIdle = () => {
-    if (idle.current) clearTimeout(idle.current);
-    idle.current = setTimeout(() => setOpen(false), 5000);
-  };
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
+
+  // Open: click outside or Esc folds it back
   useEffect(() => {
     if (!open) return;
-    armIdle();
     const onDown = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
     document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("pointerdown", onDown);
-      if (idle.current) clearTimeout(idle.current);
+      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -75,46 +79,76 @@ export default function ZoomControl() {
     const v = Math.min(MAX, Math.max(MIN, next));
     setLevel(v);
     apply(v);
-    if (open) armIdle();
+  };
+  const expand = () => {
+    setOpen(true);
+    // After the panel stops being inert
+    requestAnimationFrame(() => resetRef.current?.focus({ preventScroll: true }));
+  };
+  const collapse = () => {
+    setOpen(false);
+    toggleRef.current?.focus({ preventScroll: true });
   };
 
   // Fixed px sizes on purpose: the control itself must not grow with the zoom
+  const shell = "border border-[#C8A96A] bg-[#FAF8F5] shadow-[0_6px_18px_-8px_rgba(23,41,94,0.45),0_0_0_4px_rgba(200,169,106,0.12)]";
+  const swap = "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none";
   const btn =
-    "grid h-8 min-w-8 place-items-center rounded-full text-[#17295e] transition-colors hover:bg-[#17295e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#17295e]";
+    "grid h-[36px] min-w-[36px] place-items-center rounded-full text-[#17295e] transition-colors hover:bg-[#F1E9D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent";
+  const zoomed = level !== 100;
 
   return (
-    <div ref={wrapRef} className="fixed bottom-24 right-3 z-[45] sm:right-4 lg:bottom-6">
+    // Sits above the centred jump bars / the mobile apply bar; drops to the corner only once the
+    // screen is wide enough (1340px) for the open panel to clear a jump bar at 150% zoom
+    <div ref={wrapRef} className="fixed bottom-24 right-3 z-[45] h-[46px] w-[46px] sm:right-4 min-[1340px]:bottom-6">
+      {/* Collapsed: one round button; a gold dot says a zoom level is in force */}
       <button
+        ref={toggleRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={expand}
+        inert={open}
         aria-expanded={open}
+        aria-label={zoomed ? `${t("ปรับขนาดการแสดงผล")} — ${tf("กำลังขยายที่ {n}%", { n: level })}` : t("ปรับขนาดการแสดงผล")}
+        title={t("ปรับขนาดการแสดงผล")}
+        className={`absolute inset-0 grid place-items-center rounded-full text-[#17295e] hover:bg-[#F6F0E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17295e] focus-visible:ring-offset-2 ${shell} ${swap} ${
+          open ? "pointer-events-none scale-75 opacity-0" : "scale-100 opacity-100"
+        }`}
+      >
+        <ZoomIn className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
+        {zoomed && <span aria-hidden className="absolute -right-[2px] -top-[2px] h-[12px] w-[12px] rounded-full border-2 border-[#FAF8F5] bg-[#C8A96A]" />}
+      </button>
+
+      {/* Expanded: − / level (click = 100%) / + / close, growing leftwards from the button */}
+      <div
+        role="group"
         aria-label={t("ปรับขนาดการแสดงผล")}
-        className={`${open ? "hidden" : "grid"} h-10 w-10 place-items-center rounded-full border border-[#C8A96A]/70 bg-[#FAF8F3]/95 font-inter text-[13px] font-semibold text-[#17295e] shadow-[0_8px_22px_-10px_rgba(23,41,94,0.5)] backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] sm:hidden`}
+        inert={!open}
+        className={`absolute bottom-0 right-0 flex h-[46px] origin-right items-center gap-[2px] rounded-full px-[4px] ${shell} ${swap} ${
+          open ? "scale-100 opacity-100" : "pointer-events-none scale-x-50 opacity-0"
+        }`}
       >
-        Aa
-      </button>
-    <div
-      role="group"
-      aria-label={t("ปรับขนาดการแสดงผล")}
-      className={`${open ? "flex" : "hidden"} flex-col items-center gap-0.5 rounded-full border border-[#C8A96A]/70 bg-[#FAF8F3]/95 p-1 shadow-[0_8px_22px_-10px_rgba(23,41,94,0.5)] backdrop-blur-sm sm:flex`}
-    >
-      <button type="button" className={btn} onClick={() => change(level + STEP)} disabled={level >= MAX} aria-label={t("ขยายขนาดหน้าจอ")} title={t("ขยายขนาดหน้าจอ")}>
-        <Plus className="h-4 w-4" aria-hidden />
-      </button>
-      <button
-        type="button"
-        className={`${btn} px-1 font-inter text-[12px] font-semibold tabular-nums`}
-        onClick={() => change(100)}
-        aria-label={t("คืนค่าขนาดปกติ (100%)")}
-        title={t("คืนค่าขนาดปกติ (100%)")}
-        aria-live="polite"
-      >
-        {level}%
-      </button>
-      <button type="button" className={btn} onClick={() => change(level - STEP)} disabled={level <= MIN} aria-label={t("ย่อขนาดหน้าจอ")} title={t("ย่อขนาดหน้าจอ")}>
-        <Minus className="h-4 w-4" aria-hidden />
-      </button>
-    </div>
+        <button type="button" className={btn} onClick={() => change(level - STEP)} disabled={level <= MIN} aria-label={t("ย่อขนาดหน้าจอ")} title={t("ย่อขนาดหน้าจอ")}>
+          <Minus className="h-[16px] w-[16px]" aria-hidden />
+        </button>
+        <button
+          ref={resetRef}
+          type="button"
+          className={`${btn} w-[52px] font-inter text-[13px] font-semibold tabular-nums`}
+          onClick={() => change(100)}
+          aria-label={t("คืนค่าขนาดปกติ (100%)")}
+          title={t("คืนค่าขนาดปกติ (100%)")}
+          aria-live="polite"
+        >
+          {level}%
+        </button>
+        <button type="button" className={btn} onClick={() => change(level + STEP)} disabled={level >= MAX} aria-label={t("ขยายขนาดหน้าจอ")} title={t("ขยายขนาดหน้าจอ")}>
+          <Plus className="h-[16px] w-[16px]" aria-hidden />
+        </button>
+        <span aria-hidden className="mx-[2px] h-[20px] w-px bg-[#E5D9BD]" />
+        <button type="button" className={btn} onClick={collapse} aria-label={t("พับเก็บ")} title={t("พับเก็บ")}>
+          <X className="h-[16px] w-[16px]" aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }
