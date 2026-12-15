@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, ExternalLink, FileText, Lock, Paperclip, Send, X } from "lucide-react";
+import { CheckCircle2, FileText, Lock, Paperclip, Send, X } from "lucide-react";
 import { useT } from "@/i18n";
 import type { JobPosition } from "@/data/careers-data";
 import {
@@ -218,20 +218,6 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                   {!careersConfigured && (
                     <p className="leading-relaxed rounded-xl border border-[#C8A96A]/50 bg-[#FDFBF6] px-4 py-3 font-sarabun text-[15px] text-[#17295e]/80">
                       {t(APPLY_ERRORS.notConfigured)}
-                      {job.eserviceUrl && (
-                        <>
-                          {" "}
-                          <a
-                            href={job.eserviceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#17295e] underline underline-offset-2"
-                          >
-                            {t("เปิดระบบ E-Service")}
-                            <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-                          </a>
-                        </>
-                      )}
                     </p>
                   )}
 
@@ -394,21 +380,6 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                       {formError ? msg(formError) : hasErrors ? t("กรุณาแก้ไขข้อมูลที่ไม่ถูกต้องก่อนส่ง") : ""}
                     </p>
                   </div>
-
-                  {job.eserviceUrl && (
-                    <p className="leading-relaxed border-t border-[#17295e]/10 pt-4 font-sarabun text-sm text-[#17295e]/70">
-                      {t("หรือสมัครผ่านระบบ E-Service ของฝ่ายทรัพยากรบุคคล")}{" "}
-                      <a
-                        href={job.eserviceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#17295e] underline underline-offset-2"
-                      >
-                        {t("ดูประกาศต้นฉบับ")}
-                        <ExternalLink aria-hidden className="h-3 w-3" />
-                      </a>
-                    </p>
-                  )}
                 </form>
               )}
             </div>

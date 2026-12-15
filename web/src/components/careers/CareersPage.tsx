@@ -17,7 +17,6 @@ import {
   ArrowRight,
   CalendarDays,
   Car,
-  ExternalLink,
   Flower2,
   Fuel,
   Gift,
@@ -25,6 +24,7 @@ import {
   HandCoins,
   HandHeart,
   HeartPulse,
+  Inbox,
   Mail,
   Phone,
   PiggyBank,
@@ -41,7 +41,6 @@ import {
   BENEFITS,
   COMPANY_FILTERS,
   CORE_VALUES,
-  ESERVICE_ALL_URL,
   FAQ_ITEMS,
   JOURNEY_STEPS,
   POLICY_INTRO,
@@ -194,9 +193,11 @@ function Hero({
             </form>
 
             <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1 font-sarabun text-base text-white/80">
-              <span>
-                <Counted template={t("เปิดรับ {n} ตำแหน่ง")} value={total} className="mx-1 font-garamond text-3xl text-[#E2CB9A]" />
-              </span>
+              {total > 0 && (
+                <span>
+                  <Counted template={t("เปิดรับ {n} ตำแหน่ง")} value={total} className="mx-1 font-garamond text-3xl text-[#E2CB9A]" />
+                </span>
+              )}
               {urgent > 0 && (
                 <span className="inline-flex items-baseline gap-2">
                   <span>
@@ -326,7 +327,9 @@ function SectionNav() {
 
 function Positions({ query, setQuery }: { query: string; setQuery: (v: string) => void }) {
   const { t, tf } = useT();
-  const { positions } = useJobPositions();
+  const { positions, loading } = useJobPositions();
+  const c = useCareersContent();
+  const hasPositions = positions.length > 0;
   const [company, setCompany] = useState<Filter>("all");
   const urgentCount = positions.filter((p) => p.urgent).length;
 
@@ -349,11 +352,49 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
             {t("ตำแหน่งงานที่เปิดรับ")}
           </SectionHeading>
         </div>
-        <p className="font-sarabun text-base text-[#17295e]/70" aria-live="polite">
-          {tf("แสดง {n} ตำแหน่ง", { n: shown.length })}
-        </p>
+        {hasPositions && (
+          <p className="font-sarabun text-base text-[#17295e]/70" aria-live="polite">
+            {tf("แสดง {n} ตำแหน่ง", { n: shown.length })}
+          </p>
+        )}
       </div>
 
+      {/* Nothing is built in: the list is whatever HR has published in /admin */}
+      {!hasPositions &&
+        (loading ? (
+          <div role="status" className="mt-6 flex flex-col gap-4">
+            <span className="sr-only">{t("กำลังโหลดตำแหน่งงาน...")}</span>
+            {[0, 1, 2].map((i) => (
+              <div key={i} aria-hidden className="animate-pulse rounded-2xl border border-[#17295e]/10 bg-[#FDFBF6] p-5 motion-reduce:animate-none sm:p-6">
+                <div className="h-5 w-2/5 rounded-full bg-[#EFE7D6]" />
+                <div className="mt-3 h-4 w-3/5 rounded-full bg-[#EFE7D6]" />
+                <div className="mt-5 h-4 w-1/3 rounded-full bg-[#EFE7D6]" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-6 rounded-3xl border border-dashed border-[#C8A96A]/60 bg-[#FDFBF6] px-6 py-12 text-center sm:py-14">
+            <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#C8A96A]/50 bg-white text-[#7D6532]">
+              <Inbox className="h-6 w-6" />
+            </span>
+            <p className="mt-5 font-kanit text-xl text-[#17295e] sm:text-2xl">{t("ขณะนี้ยังไม่มีตำแหน่งงานที่เปิดรับสมัคร")}</p>
+            <p className="mx-auto mt-2 max-w-xl font-sarabun text-base leading-relaxed text-[#17295e]/75">
+              {t("สามารถฝากประวัติไว้กับฝ่ายทรัพยากรบุคคลได้ เราจะติดต่อกลับเมื่อมีตำแหน่งที่เหมาะสมกับคุณ")}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href={`mailto:${c("hr.email", t)}`} className={primaryButton}>
+                <Mail aria-hidden className="h-4 w-4" />
+                {t("ฝากประวัติทางอีเมล")}
+              </a>
+              <a href="#journey" className={ghostButton}>
+                {t("ดูขั้นตอนการสมัคร")}
+              </a>
+            </div>
+          </div>
+        ))}
+
+      {hasPositions && (
+        <>
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="group" aria-label={t("กรองตามบริษัท")} className="flex flex-wrap gap-2">
           {COMPANY_FILTERS.map((f, i) => {
@@ -442,18 +483,8 @@ function Positions({ query, setQuery }: { query: string; setQuery: (v: string) =
         </div>
       )}
 
-      <p className="leading-relaxed mt-6 font-sarabun text-[15px] text-[#17295e]/70">
-        {t("รายการตำแหน่งงานอ้างอิงจากระบบ E-Service ของฝ่ายทรัพยากรบุคคล")}{" "}
-        <a
-          href={ESERVICE_ALL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#17295e] underline underline-offset-2"
-        >
-          {t("เปิดระบบ E-Service")}
-          <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-        </a>
-      </p>
+        </>
+      )}
     </section>
   );
 }

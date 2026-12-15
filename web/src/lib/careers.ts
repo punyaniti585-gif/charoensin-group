@@ -5,7 +5,6 @@ import { z } from "zod";
 import { useLanguage } from "@/components/common/LanguageSwitcher";
 import {
   CONTENT_DEFAULTS,
-  FALLBACK_POSITIONS,
   type CompanyKey,
   type ContentKey,
   type JobPosition,
@@ -15,9 +14,8 @@ import { MIN_FILL_MS, contentHash, sanitizeText } from "@/lib/submissions";
 /* ==========================================================================
    Careers (browser → Supabase)
    --------------------------------------------------------------------------
-   • Positions: read from `job_positions` with the PUBLIC anon key; the
-     built-in list (FALLBACK_POSITIONS) is shown first and kept if the request
-     fails or Supabase is not configured.
+   • Positions: read from `job_positions` with the PUBLIC anon key. There is
+     no built-in list: the page shows "no open positions" until rows arrive.
    • Editable texts: published `site_contents` rows (page 'careers') replace
      the defaults in CONTENT_DEFAULTS.
    • Applications: the resume is uploaded to the private `job-resumes` bucket,
@@ -64,7 +62,6 @@ function toPosition(r: Row): JobPosition | null {
     responsibilities: list(r.responsibilities),
     qualifications: list(r.qualifications),
     about: str(r.about),
-    eserviceUrl: str(r.eservice_url),
     postedAt: str(r.posted_at),
   };
 }
@@ -76,7 +73,7 @@ const REFRESH_MIN_MS = 15_000;
 /**
  * Positions with published = true (the "เปิดรับสมัคร" switch in the back
  * office). Components on one page share a request; `fresh` asks again.
- * null = keep what is shown (the built-in list, or the last good answer).
+ * null = keep what is shown (the last good answer, or nothing).
  */
 function loadPositions(fresh = false): Promise<JobPosition[] | null> {
   if (!careersConfigured) return Promise.resolve(null);
@@ -100,17 +97,20 @@ function loadPositions(fresh = false): Promise<JobPosition[] | null> {
 }
 
 /**
- * Open positions. Starts with the built-in list (what the static HTML shows),
- * then follows the Supabase table — HR adds or removes a row and the page
- * follows on the next visit, without a rebuild.
+ * Open positions, straight from the Supabase table — HR adds or removes a row
+ * in /admin and the page follows on the next visit, without a rebuild.
+ * `loading` is true until the first answer; `live` says that answer was a
+ * real list (false = Supabase not configured or unreachable, list stays empty).
  */
-export function useJobPositions(): { positions: JobPosition[]; live: boolean } {
-  const [state, setState] = useState<{ positions: JobPosition[]; live: boolean }>({ positions: FALLBACK_POSITIONS, live: false });
+export function useJobPositions(): { positions: JobPosition[]; live: boolean; loading: boolean } {
+  const [state, setState] = useState<{ positions: JobPosition[]; live: boolean; loading: boolean }>({ positions: [], live: false, loading: true });
   useEffect(() => {
     let alive = true;
     let last = Date.now();
     const apply = (rows: JobPosition[] | null) => {
-      if (alive && rows) setState({ positions: rows, live: true });
+      if (!alive) return;
+      // A failed refresh keeps the last good list
+      setState((s) => (rows ? { positions: rows, live: true, loading: false } : { ...s, loading: false }));
     };
     loadPositions().then(apply);
     // Back in view after a while (HR may have opened or closed a position) → ask again
@@ -128,12 +128,8 @@ export function useJobPositions(): { positions: JobPosition[]; live: boolean } {
   return state;
 }
 
-/** Slugs that have a pre-built /careers/<slug>/ page */
-const BUILT_SLUGS = new Set(FALLBACK_POSITIONS.map((p) => p.slug));
-
-/** Positions added after the last build open in the generic viewer page */
-export const positionHref = (slug: string) =>
-  BUILT_SLUGS.has(slug) ? `/careers/${slug}/` : `/careers/view/?slug=${encodeURIComponent(slug)}`;
+/** Every position opens in the viewer page, which reads the live table */
+export const positionHref = (slug: string) => `/careers/view/?slug=${encodeURIComponent(slug)}`;
 
 /* ---------------- Editable texts (site_contents) ---------------- */
 
@@ -216,7 +212,7 @@ export const APPLY_ERRORS: Record<ApplyErrorCode, string> = {
   rateLimited: "ส่งใบสมัครครบจำนวนที่กำหนดต่อวันแล้ว กรุณาลองใหม่ในวันถัดไป",
   tooFast: "ส่งเร็วเกินไป กรุณาตรวจสอบข้อมูลแล้วลองอีกครั้ง",
   closed: "ตำแหน่งนี้ปิดรับสมัครแล้ว",
-  notConfigured: "ระบบรับสมัครออนไลน์ยังไม่เปิดใช้งาน กรุณาสมัครผ่านระบบ E-Service",
+  notConfigured: "ระบบรับสมัครออนไลน์ยังไม่เปิดใช้งาน กรุณาติดต่อฝ่ายทรัพยากรบุคคล",
   failed: "ส่งใบสมัครไม่สำเร็จ กรุณาลองอีกครั้ง",
 };
 

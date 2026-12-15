@@ -64,11 +64,6 @@ export const positionSchema = z.object({
   responsibilities: bulletList,
   qualifications: bulletList,
   about: optionalBlock(4000),
-  eservice_url: z
-    .string()
-    .transform((v) => v.trim())
-    .pipe(z.union([z.literal(""), z.string().max(500, tooLong(500)).regex(/^https:\/\/[^\s<>"']+$/, "ลิงก์ต้องขึ้นต้นด้วย https://")]))
-    .transform((v) => v || null),
   posted_at: z
     .string()
     .pipe(z.union([z.literal(""), z.string().regex(DATE_RE, "วันที่ไม่ถูกต้อง")]))

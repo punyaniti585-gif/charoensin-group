@@ -240,7 +240,6 @@ function PositionForm({
     responsibilities: (from?.responsibilities ?? []).join("\n"),
     qualifications: (from?.qualifications ?? []).join("\n"),
     about: from?.about ?? "",
-    eservice_url: from?.eservice_url ?? "",
     posted_at: row?.posted_at ?? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" }),
     sort_order: String(row?.sort_order ?? nextOrder),
     published: row?.published ?? false,
@@ -249,7 +248,7 @@ function PositionForm({
   const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((s) => ({ ...s, [key]: value }));
-  const text = (key: "title" | "company_name" | "employment_type" | "experience" | "education" | "salary" | "location" | "work_hours" | "map_query" | "eservice_url", max: number, placeholder?: string) => (
+  const text = (key: "title" | "company_name" | "employment_type" | "experience" | "education" | "salary" | "location" | "work_hours" | "map_query", max: number, placeholder?: string) => (
     <input value={f[key]} onChange={(e) => set(key, e.target.value)} maxLength={max} placeholder={placeholder} className={inputCls} />
   );
 
@@ -336,9 +335,6 @@ function PositionForm({
         </Field>
         <Field label="เกี่ยวกับบริษัท / รายละเอียดเพิ่มเติม" error={errors.about}>
           <textarea value={f.about} onChange={(e) => set("about", e.target.value)} rows={4} maxLength={4000} className={inputCls} />
-        </Field>
-        <Field label="ลิงก์ E-Service (ถ้ามี)" error={errors.eservice_url}>
-          {text("eservice_url", 500, "https://")}
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">

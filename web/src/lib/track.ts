@@ -6,6 +6,8 @@
    anon key (supabase/migrations/011_public_status_tracking.sql). That
    function decides what may leave the database — kind, a public status, two
    dates and the staff's public note. No name, e-mail, phone or message.
+   `track_lookup(name, contact)` (migration 012) finds the reference numbers
+   of someone who lost theirs; it too returns no personal data.
    ========================================================================== */
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
@@ -29,7 +31,27 @@ export interface TrackRecord {
   createdAt: string;
   updatedAt: string;
   note: string | null;
+  /** Job application that was not successful — shown as "consideration ended" (migration 012) */
+  ended: boolean;
 }
+
+/** One row of a search by name: enough to pick the right one, nothing personal */
+export interface TrackMatch {
+  kind: TrackKind;
+  ref: string;
+  /** Job position title; null for contact messages */
+  title: string | null;
+  status: string;
+  ended: boolean;
+  createdAt: string;
+}
+
+export type TrackLookupResult =
+  | { state: "matches"; items: TrackMatch[] }
+  | { state: "noMatch" }
+  | { state: "invalidName" }
+  | { state: "throttled" }
+  | { state: "unavailable" };
 
 export type TrackResult =
   | { state: "found"; record: TrackRecord }
@@ -55,6 +77,68 @@ export const trackHref = (ref?: string | null) => (ref ? `/track/?ref=${encodeUR
 
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
+/** The database's public status → a step of TRACK_STEPS. 'ended' sits on the last job step. */
+function resolveStatus(kind: TrackKind, raw: string) {
+  const steps: readonly string[] = TRACK_STEPS[kind];
+  const ended = kind === "job" && raw === "ended";
+  const status = ended ? steps[steps.length - 1] : steps.includes(raw) ? raw : steps[0];
+  return { status, step: steps.indexOf(status), ended };
+}
+
+const headers = () => ({
+  "Content-Type": "application/json",
+  apikey: SUPABASE_ANON_KEY,
+  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+});
+
+const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+const PHONE_RE = /^(\+[1-9]\d{7,14}|0\d{8,9})$/;
+
+export const normalizeName = (value: string) => value.trim().replace(/\s+/g, " ").slice(0, 120);
+/** Phone numbers lose spaces, dashes, dots and brackets; e-mails are only trimmed */
+export const normalizeContact = (value: string) => {
+  const v = value.trim().slice(0, 254);
+  return v.includes("@") ? v : v.replace(/[\s\-.()]/g, "");
+};
+export const isValidContact = (value: string) => EMAIL_RE.test(value) || PHONE_RE.test(value);
+
+/** Search by full name + the phone number or e-mail used when submitting (both must match) */
+export async function trackLookup(nameInput: string, contactInput: string): Promise<TrackLookupResult> {
+  const name = normalizeName(nameInput);
+  const contact = normalizeContact(contactInput);
+  if (name.length < 2 || !isValidContact(contact)) return { state: "invalidName" };
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { state: "unavailable" };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/track_lookup`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ p_name: name, p_contact: contact }),
+    });
+    if (!res.ok) {
+      console.error(`[track_lookup] Supabase responded HTTP ${res.status} (has migration 012 been run?)`);
+      return { state: "unavailable" };
+    }
+    const body = (await res.json()) as { throttled?: unknown; items?: unknown } | null;
+    if (!body || typeof body !== "object") return { state: "unavailable" };
+    if (body.throttled === true) return { state: "throttled" };
+
+    const items: TrackMatch[] = [];
+    for (const raw of Array.isArray(body.items) ? body.items : []) {
+      const row = raw as Record<string, unknown>;
+      const kind = text(row.kind) as TrackKind;
+      const ref = text(row.ref);
+      if (!(kind in TRACK_STEPS) || !isValidRef(ref)) continue;
+      const { status, ended } = resolveStatus(kind, text(row.status));
+      items.push({ kind, ref, title: text(row.title).trim() || null, status, ended, createdAt: text(row.created_at) });
+    }
+    return items.length ? { state: "matches", items } : { state: "noMatch" };
+  } catch (error) {
+    console.error("[track_lookup] network error", error);
+    return { state: "unavailable" };
+  }
+}
+
 export async function trackStatus(input: string): Promise<TrackResult> {
   const ref = normalizeRef(input);
   if (!isValidRef(ref)) return { state: "invalid" };
@@ -63,11 +147,7 @@ export async function trackStatus(input: string): Promise<TrackResult> {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/track_status`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      },
+      headers: headers(),
       body: JSON.stringify({ ref }),
     });
     if (!res.ok) {
@@ -79,18 +159,18 @@ export async function trackStatus(input: string): Promise<TrackResult> {
 
     const kind = text(row.kind) as TrackKind;
     if (!(kind in TRACK_STEPS)) return { state: "unavailable" };
-    const steps: readonly string[] = TRACK_STEPS[kind];
-    const status = steps.includes(text(row.status)) ? text(row.status) : steps[0];
+    const { status, step, ended } = resolveStatus(kind, text(row.status));
     return {
       state: "found",
       record: {
         kind,
         ref: text(row.ref) || ref,
         status,
-        step: steps.indexOf(status),
+        step,
         createdAt: text(row.created_at),
         updatedAt: text(row.updated_at) || text(row.created_at),
         note: text(row.note).trim() || null,
+        ended,
       },
     };
   } catch (error) {
