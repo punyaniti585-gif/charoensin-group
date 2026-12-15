@@ -43,7 +43,6 @@ import {
   CORE_VALUES,
   FAQ_ITEMS,
   JOURNEY_STEPS,
-  POLICY_INTRO,
   POLICY_PILLARS,
   TRAINING_PROGRAMS,
   type CompanyKey,
@@ -141,6 +140,7 @@ function Hero({
   urgent: number;
 }) {
   const { t } = useT();
+  const c = useCareersContent();
   const goPositions = () => document.getElementById("positions")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -153,15 +153,15 @@ function Hero({
           <Eyebrow light>Careers</Eyebrow>
           <h1 id="careers-hero-title" className="mt-4 font-kanit text-4xl font-semibold leading-[1.15] sm:text-5xl lg:text-6xl">
             <MaskLine delay={0.1} onMount>
-              {t("ร่วมสร้างคุณค่า")}
+              {c("hero.title1", t)}
             </MaskLine>
             <MaskLine delay={0.24} onMount>
-              <GoldText>{t("เติบโตไปด้วยกัน")}</GoldText>
+              <GoldText>{c("hero.title2", t)}</GoldText>
             </MaskLine>
           </h1>
           <Rise delay={0.45} onMount>
             <p className="mt-5 max-w-xl font-sarabun text-lg leading-relaxed text-white/80 lg:text-xl">
-              {t("ค้นหาโอกาสร่วมงานกับกลุ่มบริษัทเจริญสิน และเป็นส่วนหนึ่งของการเติบโตที่มีความหมาย")}
+              {c("hero.lead", t)}
             </p>
 
             <form
@@ -570,7 +570,7 @@ function PolicyAndTraining() {
             <SectionHeading id="careers-policy-title" eyebrow="Why Charoensin">
               {t("นโยบายการบริหารงานบุคคล")}
             </SectionHeading>
-            <p className="mt-4 font-sarabun text-base leading-relaxed text-[#17295e]/75 lg:text-lg">{t(POLICY_INTRO)}</p>
+            <p className="mt-4 font-sarabun text-base leading-relaxed text-[#17295e]/75 lg:text-lg">{c("policy.intro", t)}</p>
           </Rise>
 
           <div role="tablist" aria-label={t("นโยบายการบริหารงานบุคคล")} className="mt-7 grid grid-cols-3 gap-2 sm:gap-3">
@@ -619,7 +619,7 @@ function PolicyAndTraining() {
                 transition={{ duration: reduce ? 0.15 : 0.35, ease: EASE }}
               >
                 <p className="font-garamond text-xl font-semibold text-[#E2CB9A] sm:text-2xl">{pillar.en}</p>
-                <p className="mt-1 font-kanit text-base font-semibold leading-snug lg:text-lg">{t(pillar.body)}</p>
+                <p className="mt-1 font-kanit text-base font-semibold leading-snug lg:text-lg">{c(`policy.${active + 1}.body` as ContentKey, t)}</p>
                 <p className="mt-2 font-sarabun text-base leading-relaxed text-white/75">{c(detailKey, t)}</p>
               </motion.div>
             </AnimatePresence>
@@ -671,8 +671,8 @@ function PolicyAndTraining() {
                 0{i + 1}
               </span>
               <div className="min-w-0">
-                <h3 className="font-kanit text-xl font-semibold leading-snug">{t(p.title)}</h3>
-                <p className="mt-1.5 font-sarabun text-base leading-relaxed text-white/70">{t(p.body)}</p>
+                <h3 className="font-kanit text-xl font-semibold leading-snug">{c(`training.${i + 1}.title` as ContentKey, t)}</h3>
+                <p className="mt-1.5 font-sarabun text-base leading-relaxed text-white/70">{c(`training.${i + 1}.body` as ContentKey, t)}</p>
               </div>
             </motion.li>
           ))}
@@ -698,7 +698,6 @@ function PolicyAndTraining() {
 /* ---------------- Benefits (marquee) ---------------- */
 
 function BenefitChip({ label, icon, dup = false }: { label: string; icon: string; dup?: boolean }) {
-  const { t } = useT();
   const Icon = BENEFIT_ICONS[icon] ?? ShieldCheck;
   return (
     <li
@@ -708,7 +707,7 @@ function BenefitChip({ label, icon, dup = false }: { label: string; icon: string
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E9D6] text-[#8A6F3A] transition-[transform,background-color,color] duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[#17295e] group-hover:text-[#E2CB9A] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
         <Icon aria-hidden className="h-5 w-5" />
       </span>
-      <span className="whitespace-nowrap font-kanit text-base text-[#17295e]">{t(label)}</span>
+      <span className="whitespace-nowrap font-kanit text-base text-[#17295e]">{label}</span>
     </li>
   );
 }
@@ -716,8 +715,9 @@ function BenefitChip({ label, icon, dup = false }: { label: string; icon: string
 function Benefits() {
   const { t, tf } = useT();
   const c = useCareersContent();
-  const half = Math.ceil(BENEFITS.length / 2);
-  const rows = [BENEFITS.slice(0, half), BENEFITS.slice(half)];
+  const items = BENEFITS.map((b, i) => ({ icon: b.icon, label: c(`benefit.${i + 1}` as ContentKey, t) }));
+  const half = Math.ceil(items.length / 2);
+  const rows = [items.slice(0, half), items.slice(half)];
 
   return (
     <section id="benefits" aria-labelledby="careers-benefits-title" className={`scroll-mt-28 overflow-hidden bg-white ${card} py-7 sm:py-9 lg:py-10`}>
@@ -757,6 +757,7 @@ function Benefits() {
 
 function Values() {
   const { t } = useT();
+  const c = useCareersContent();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -771,7 +772,6 @@ function Values() {
     if (i !== active && !reduce) drag.set(drag.get() + 180);
     setActive(i);
   };
-  const value = CORE_VALUES[active];
 
   return (
     <section ref={ref} id="values" aria-labelledby="careers-values-title" className={`scroll-mt-28 bg-[#FBF8F1] ${card} ${cardPad}`}>
@@ -850,8 +850,8 @@ function Values() {
                 <p className="font-garamond text-lg text-[#7D6532]">
                   0{active + 1} / 0{CORE_VALUES.length}
                 </p>
-                <h3 className="mt-1 font-kanit text-2xl font-semibold leading-snug text-[#17295e] lg:text-[1.75rem]">{t(value.title)}</h3>
-                <p className="mt-3 font-sarabun text-base leading-[1.85] text-[#17295e]/80 lg:text-lg">{t(value.body)}</p>
+                <h3 className="mt-1 font-kanit text-2xl font-semibold leading-snug text-[#17295e] lg:text-[1.75rem]">{c(`value.${active + 1}.title` as ContentKey, t)}</h3>
+                <p className="mt-3 font-sarabun text-base leading-[1.85] text-[#17295e]/80 lg:text-lg">{c(`value.${active + 1}.body` as ContentKey, t)}</p>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -899,7 +899,7 @@ function Journey() {
                     0{i + 1}
                   </span>
                   <div className="rounded-2xl border border-[#C8A96A]/25 px-4 py-3 transition-colors duration-300 group-hover:border-[#C8A96A] group-hover:bg-[#FDFBF6]">
-                    <h3 className="font-kanit text-xl font-semibold leading-snug text-[#17295e]">{t(s.title)}</h3>
+                    <h3 className="font-kanit text-xl font-semibold leading-snug text-[#17295e]">{c(`journey.${i + 1}.title` as ContentKey, t)}</h3>
                     <p className="mt-1 font-sarabun text-base leading-relaxed text-[#17295e]/70">{c(s.bodyKey, t)}</p>
                   </div>
                 </Rise>
@@ -929,7 +929,7 @@ function Journey() {
                     onClick={() => setOpen(on ? null : i)}
                     className="flex w-full items-center justify-between gap-4 py-4 text-left font-kanit text-base text-[#17295e] lg:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                   >
-                    {t(f.q)}
+                    {c(`faq.${i + 1}.q` as ContentKey, t)}
                     <Plus
                       aria-hidden
                       className={`h-4 w-4 shrink-0 text-[#7D6532] transition-transform duration-300 motion-reduce:transition-none ${on ? "rotate-45" : ""}`}

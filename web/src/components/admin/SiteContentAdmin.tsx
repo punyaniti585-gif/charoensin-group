@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ArrowDown, ArrowUp, ExternalLink, FileText, Film, Loader2, Pencil, Plus, RotateCcw, Save, Search, Trash2, Type, X } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { idListSchema, siteTextSchema } from "@/lib/admin/schemas";
+import { careersSections } from "@/lib/admin/careers-fields";
 import { aboutSections } from "@/lib/admin/about-fields";
 import { downloadsSections } from "@/lib/admin/downloads-fields";
 import { foundationSections } from "@/lib/admin/foundation-fields";
@@ -33,11 +34,11 @@ import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, Table
    membership are one JSON row each, saved the moment an item is added, moved
    or removed. */
 
-type Tab = "home" | "businesses" | "about" | "foundation" | "downloads" | "global";
+type Tab = "home" | "businesses" | "about" | "foundation" | "downloads" | "global" | "careers";
 
-const PAGES = ["home", "businesses", "about", "foundation", "downloads", "global"];
+const PAGES = ["home", "businesses", "about", "foundation", "downloads", "global", "careers"];
 /** The public page each tab edits — opened by "ดูหน้าเว็บ" when a section has no place of its own */
-const TAB_HREF: Record<Tab, string> = { home: "/", businesses: "/businesses/", about: "/about/", foundation: "/foundation/", downloads: "/downloads/", global: "/contact/" };
+const TAB_HREF: Record<Tab, string> = { home: "/", businesses: "/businesses/", about: "/about/", foundation: "/foundation/", downloads: "/downloads/", global: "/contact/", careers: "/careers/" };
 /** Zod check for fields with a fixed shape (link, e-mail, phone); the public pages re-check before use */
 const FORMAT: Record<NonNullable<TextDef["format"]>, z.ZodString> = {
   url: z.string().regex(HTTPS_RE, "กรอกลิงก์ที่ขึ้นต้นด้วย https://"),
@@ -102,6 +103,7 @@ export default function SiteContentAdmin() {
         saved: (key, lang) => texts.get(`downloads:${key}:${lang}`)?.value ?? "",
       }),
       global: globalSections(),
+      careers: careersSections(),
     };
   }, [texts]);
 
@@ -197,6 +199,7 @@ export default function SiteContentAdmin() {
           { value: "foundation", label: "มูลนิธิ (/foundation/)" },
           { value: "downloads", label: "ดาวน์โหลดเอกสาร (/downloads/)" },
           { value: "global", label: "ข้อมูลติดต่อและส่วนกลาง" },
+          { value: "careers", label: "ร่วมงานกับเรา (/careers/)" },
         ]}
         value={tab}
         onChange={setTab}

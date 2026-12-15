@@ -24,7 +24,7 @@ import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib
    the same pattern as the storage policy before a URL is built from them.
    ========================================================================== */
 
-export type SitePage = "home" | "businesses" | "about" | "foundation" | "downloads" | "global";
+export type SitePage = "home" | "businesses" | "about" | "foundation" | "downloads" | "global" | "careers";
 
 interface Snapshot {
   /** `${page}:${key}:${lang}` → value */

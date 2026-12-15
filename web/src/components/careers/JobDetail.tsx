@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/i18n";
-import { BENEFITS } from "@/data/careers-data";
+import { BENEFITS, type ContentKey } from "@/data/careers-data";
 import { mapEmbedUrl, mapLinkUrl } from "@/data/locations-data";
 import { positionHref, useCareersContent, useJobPositions } from "@/lib/careers";
 import { ghostButton, goldButton, primaryButton } from "@/components/contact/shared";
@@ -192,10 +192,10 @@ export default function JobDetail({ slug }: { slug: string }) {
           )}
           <Block title={t("สวัสดิการ")}>
             <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
-              {BENEFITS.map((b) => (
+              {BENEFITS.map((b, i) => (
                 <li key={b.label} className="flex items-start gap-2.5 font-sarabun text-base text-[#17295e]/85">
                   <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-[#7D6532]" />
-                  {t(b.label)}
+                  {c(`benefit.${i + 1}` as ContentKey, t)}
                 </li>
               ))}
             </ul>

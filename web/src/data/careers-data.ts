@@ -125,7 +125,7 @@ export const FAQ_ITEMS = [
  * `site_contents` (page 'careers', same key) replaces the default — no code
  * change or rebuild needed. Keep the keys in sync with 003_careers.sql.
  */
-export const CONTENT_DEFAULTS = {
+const BASE_DEFAULTS = {
   "hr.phone": "0-2259-2683",
   "hr.email": "contact@charoensingroup.com",
   "hr.hours": "จันทร์ – ศุกร์ 8:30 – 17:00 น.",
@@ -143,4 +143,44 @@ export const CONTENT_DEFAULTS = {
   "faq.4.a": "ติดต่อฝ่ายทรัพยากรบุคคลพร้อมแจ้งเลขที่ใบสมัคร",
 } as const;
 
-export type ContentKey = keyof typeof CONTENT_DEFAULTS;
+/**
+ * Every editable text of /careers/. Besides the base keys above, each list
+ * item has a key by position (policy.2.body, benefit.5, value.1.title,
+ * journey.3.title, faq.4.q …) so /admin can edit it without a rebuild. The
+ * default of each is the built-in text of the arrays in this file.
+ */
+export type ContentKey =
+  | keyof typeof BASE_DEFAULTS
+  | "hero.title1"
+  | "hero.title2"
+  | "hero.lead"
+  | "policy.intro"
+  | `policy.${1 | 2 | 3}.body`
+  | `training.${1 | 2 | 3}.${"title" | "body"}`
+  | `benefit.${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13}`
+  | `value.${1 | 2 | 3 | 4}.${"title" | "body"}`
+  | `journey.${1 | 2 | 3 | 4}.title`
+  | `faq.${1 | 2 | 3 | 4}.q`;
+
+export const CONTENT_DEFAULTS: Record<ContentKey, string> = (() => {
+  const d: Record<string, string> = {
+    ...BASE_DEFAULTS,
+    "hero.title1": "ร่วมสร้างคุณค่า",
+    "hero.title2": "เติบโตไปด้วยกัน",
+    "hero.lead": "ค้นหาโอกาสร่วมงานกับกลุ่มบริษัทเจริญสิน และเป็นส่วนหนึ่งของการเติบโตที่มีความหมาย",
+    "policy.intro": POLICY_INTRO,
+  };
+  POLICY_PILLARS.forEach((p, i) => (d[`policy.${i + 1}.body`] = p.body));
+  TRAINING_PROGRAMS.forEach((p, i) => {
+    d[`training.${i + 1}.title`] = p.title;
+    d[`training.${i + 1}.body`] = p.body;
+  });
+  BENEFITS.forEach((b, i) => (d[`benefit.${i + 1}`] = b.label));
+  CORE_VALUES.forEach((v, i) => {
+    d[`value.${i + 1}.title`] = v.title;
+    d[`value.${i + 1}.body`] = v.body;
+  });
+  JOURNEY_STEPS.forEach((s, i) => (d[`journey.${i + 1}.title`] = s.title));
+  FAQ_ITEMS.forEach((f, i) => (d[`faq.${i + 1}.q`] = f.q));
+  return d as Record<ContentKey, string>;
+})();

@@ -134,50 +134,57 @@ export const positionHref = (slug: string) => `/careers/view/?slug=${encodeURICo
 
 /* ---------------- Editable texts (site_contents) ---------------- */
 
-const contentRequests = new Map<string, Promise<Record<string, string>>>();
+type Rows = { th: Record<string, string>; en: Record<string, string> };
+let contentRequest: Promise<Rows> | null = null;
 
-function loadContent(lang: string): Promise<Record<string, string>> {
-  if (!careersConfigured) return Promise.resolve({});
-  let hit = contentRequests.get(lang);
-  if (!hit) {
-    const langs = lang === "th" ? "th" : `th,${lang}`;
-    hit = fetch(`${SUPABASE_URL}/rest/v1/site_contents?select=key,lang,value&page=eq.careers&published=eq.true&lang=in.(${langs})`, {
-      headers: headers(),
+/** Published careers texts, Thai and English (one request for the page) */
+function loadContent(): Promise<Rows> {
+  if (!careersConfigured) return Promise.resolve({ th: {}, en: {} });
+  contentRequest ??= fetch(`${SUPABASE_URL}/rest/v1/site_contents?select=key,lang,value&page=eq.careers&published=eq.true&lang=in.(th,en)&limit=1000`, {
+    headers: headers(),
+  })
+    .then(async (res) => {
+      const out: Rows = { th: {}, en: {} };
+      if (!res.ok) return out;
+      const rows = (await res.json()) as { key: string; lang: string; value: string }[];
+      for (const r of rows) {
+        if (typeof r.value !== "string" || !r.value.trim()) continue;
+        if (r.lang === "th" || r.lang === "en") out[r.lang][r.key] = r.value;
+      }
+      return out;
     })
-      .then(async (res) => {
-        if (!res.ok) return {};
-        const rows = (await res.json()) as { key: string; lang: string; value: string }[];
-        const out: Record<string, string> = {};
-        // Thai first, then the visitor's language on top
-        for (const r of rows) if (r.lang === "th") out[r.key] = r.value;
-        for (const r of rows) if (r.lang === lang) out[r.key] = r.value;
-        return out;
-      })
-      .catch(() => ({}));
-    contentRequests.set(lang, hit);
-  }
-  return hit;
+    .catch(() => ({ th: {}, en: {} }) as Rows);
+  return contentRequest;
 }
 
+/** One value for every language (stored under 'th') */
+const SHARED_KEYS = new Set<string>(["hr.phone", "hr.email", "hr.hours"]);
+
 /**
- * c(key, t) → the published `site_contents` value, else the translated default.
- * `overridden(key)` tells the caller not to run the value through t() again.
+ * c(key, t) → the published `site_contents` value for the visitor's language,
+ * else the translated built-in text. Thai and English can be edited in /admin;
+ * Chinese and Japanese keep the translations built into the website. Contact
+ * details (phone, e-mail, hours) are one value for everyone.
  */
 export function useCareersContent() {
   const [lang] = useLanguage();
-  const [rows, setRows] = useState<Record<string, string>>({});
+  const [rows, setRows] = useState<Rows>({ th: {}, en: {} });
   useEffect(() => {
     let alive = true;
-    loadContent(lang).then((r) => {
+    loadContent().then((r) => {
       if (alive) setRows(r);
     });
     return () => {
       alive = false;
     };
-  }, [lang]);
+  }, []);
   return useMemo(
-    () => (key: ContentKey, t: (s: string) => string) => rows[key] ?? t(CONTENT_DEFAULTS[key]),
-    [rows],
+    () => (key: ContentKey, t: (s: string) => string) => {
+      const own = (m: Record<string, string>) => (Object.prototype.hasOwnProperty.call(m, key) ? m[key] : undefined);
+      const hit = SHARED_KEYS.has(key) ? own(rows.th) : lang === "th" ? own(rows.th) : lang === "en" ? own(rows.en) : undefined;
+      return hit ?? t(CONTENT_DEFAULTS[key]);
+    },
+    [rows, lang],
   );
 }
 
