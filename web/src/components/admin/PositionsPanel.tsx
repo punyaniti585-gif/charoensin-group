@@ -195,6 +195,29 @@ export default function PositionsPanel() {
 }
 
 /** "sales-officer" → "sales-officer-copy", then "-copy-2", … (within the 80 characters a slug may have) */
+/** Field names for the error toast */
+const FIELD_LABELS: Record<string, string> = {
+  title: "ชื่อตำแหน่ง",
+  slug: "Slug",
+  company_key: "กลุ่มบริษัท",
+  company_name: "ชื่อบริษัทที่แสดง",
+  employment_type: "ประเภทการจ้าง",
+  experience: "ประสบการณ์",
+  education: "วุฒิการศึกษา",
+  salary: "เงินเดือน",
+  location: "สถานที่ปฏิบัติงาน",
+  work_hours: "เวลาทำงาน",
+  headcount: "จำนวนที่รับ",
+  map_query: "คำค้นแผนที่",
+  responsibilities: "หน้าที่ความรับผิดชอบ",
+  qualifications: "คุณสมบัติผู้สมัคร",
+  about: "เกี่ยวกับบริษัท",
+  posted_at: "วันที่ประกาศ",
+  sort_order: "ลำดับการแสดง",
+  urgent: "ป้ายด่วน",
+  published: "เปิดรับสมัคร",
+};
+
 function copySlug(slug: string, taken: string[]): string {
   const base = `${slug.replace(/-copy(-\d+)?$/, "").slice(0, 70)}-copy`;
   for (let n = 1; n < 100; n++) {
@@ -250,16 +273,39 @@ function PositionForm({
 
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((s) => ({ ...s, [key]: value }));
   const text = (key: "title" | "company_name" | "employment_type" | "experience" | "education" | "salary" | "location" | "work_hours" | "map_query", max: number, placeholder?: string) => (
-    <input value={f[key]} onChange={(e) => set(key, e.target.value)} maxLength={max} placeholder={placeholder} className={inputCls} />
+    <input
+      value={f[key]}
+      onChange={(e) => set(key, e.target.value)}
+      maxLength={max}
+      placeholder={placeholder}
+      aria-invalid={errors[key] ? true : undefined}
+      className={inputCls}
+    />
   );
+  /** A group the row carries that this form does not list (e.g. added in the database first) stays visible */
+  const companyOptions = COMPANY_KEYS.some((c) => c.value === f.company_key)
+    ? COMPANY_KEYS
+    : [...COMPANY_KEYS, { value: f.company_key, label: `${f.company_key} (ไม่รู้จัก — เลือกใหม่)` }];
 
-  /** positionSchema sanitises and applies the same rules as the CHECK constraints in 003 */
+  /** Scroll to the first field that shows an error and put the cursor in it */
+  const revealFirstError = () =>
+    requestAnimationFrame(() => {
+      const label = document.querySelector("#position-form [data-field-error]")?.closest("label");
+      if (!label) return;
+      label.scrollIntoView({ block: "center", behavior: "smooth" });
+      label.querySelector<HTMLElement>("input:not([disabled]), select, textarea")?.focus({ preventScroll: true });
+    });
+
+  /** positionSchema sanitises and applies the same rules as the CHECK constraints in 003 / 014 */
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     const parsed = positionSchema.safeParse(row ? { ...f, slug: row.slug } : f);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
-      toast(false, "กรุณาตรวจสอบข้อมูลในช่องที่มีข้อความสีแดง");
+      const errs = fieldErrors(parsed.error);
+      setErrors(errs);
+      const names = Object.keys(errs).map((k) => FIELD_LABELS[k] ?? k);
+      toast(false, `กรุณาแก้ไขช่อง: ${names.join(", ")}`);
+      revealFirstError();
       return;
     }
     setErrors({});
@@ -307,9 +353,9 @@ function PositionForm({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="กลุ่มบริษัท *" hint="ใช้กับตัวกรองบนหน้าเว็บ">
+          <Field label="กลุ่มบริษัท *" error={errors.company_key} hint="ใช้กับตัวกรองบนหน้าเว็บ">
             <select value={f.company_key} onChange={(e) => set("company_key", e.target.value as CompanyKey)} className={inputCls}>
-              {COMPANY_KEYS.map((c) => (
+              {companyOptions.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>
@@ -319,24 +365,24 @@ function PositionForm({
           <Field label="ชื่อบริษัทที่แสดง *" error={errors.company_name}>
             {text("company_name", 200, "บริษัท … จำกัด")}
           </Field>
-          <Field label="ประเภทการจ้าง">{text("employment_type", 80, "งานประจำ")}</Field>
-          <Field label="ประสบการณ์">{text("experience", 80, "1 - 5 ปี")}</Field>
-          <Field label="วุฒิการศึกษา">{text("education", 120, "ปริญญาตรีขึ้นไป")}</Field>
-          <Field label="เงินเดือน">{text("salary", 160)}</Field>
-          <Field label="สถานที่ปฏิบัติงาน">{text("location", 240)}</Field>
-          <Field label="เวลาทำงาน">{text("work_hours", 160)}</Field>
+          <Field label="ประเภทการจ้าง" error={errors.employment_type}>{text("employment_type", 80, "งานประจำ")}</Field>
+          <Field label="ประสบการณ์" error={errors.experience}>{text("experience", 80, "1 - 5 ปี")}</Field>
+          <Field label="วุฒิการศึกษา" error={errors.education}>{text("education", 120, "ปริญญาตรีขึ้นไป")}</Field>
+          <Field label="เงินเดือน" error={errors.salary}>{text("salary", 160)}</Field>
+          <Field label="สถานที่ปฏิบัติงาน" error={errors.location}>{text("location", 240)}</Field>
+          <Field label="เวลาทำงาน" error={errors.work_hours}>{text("work_hours", 160)}</Field>
           <Field label="จำนวนที่รับ (อัตรา)" error={errors.headcount} hint="เว้นว่างได้ถ้าไม่ระบุ">
             <input value={f.headcount} onChange={(e) => set("headcount", e.target.value.replace(/\D/g, ""))} inputMode="numeric" maxLength={3} placeholder="1" className={inputCls} />
           </Field>
         </div>
 
-        <Field label="คำค้นแผนที่ (Google Maps)" hint="ชื่อหรือที่อยู่สำหรับปักหมุดแผนที่ในหน้าตำแหน่งงาน">
+        <Field label="คำค้นแผนที่ (Google Maps)" error={errors.map_query} hint="ชื่อหรือที่อยู่สำหรับปักหมุดแผนที่ในหน้าตำแหน่งงาน">
           {text("map_query", 300)}
         </Field>
-        <Field label="หน้าที่ความรับผิดชอบ" hint="หนึ่งบรรทัดต่อหนึ่งข้อ">
+        <Field label="หน้าที่ความรับผิดชอบ" error={errors.responsibilities} hint="หนึ่งบรรทัดต่อหนึ่งข้อ">
           <textarea value={f.responsibilities} onChange={(e) => set("responsibilities", e.target.value)} rows={5} className={inputCls} />
         </Field>
-        <Field label="คุณสมบัติผู้สมัคร" hint="หนึ่งบรรทัดต่อหนึ่งข้อ">
+        <Field label="คุณสมบัติผู้สมัคร" error={errors.qualifications} hint="หนึ่งบรรทัดต่อหนึ่งข้อ">
           <textarea value={f.qualifications} onChange={(e) => set("qualifications", e.target.value)} rows={5} className={inputCls} />
         </Field>
         <Field label="เกี่ยวกับบริษัท / รายละเอียดเพิ่มเติม" error={errors.about}>

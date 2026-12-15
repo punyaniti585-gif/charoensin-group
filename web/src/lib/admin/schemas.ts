@@ -47,38 +47,42 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
-/** job_positions (003) */
+/** Form values may arrive as null (empty DB column) or a number: treat both as text */
+const asText = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === null || v === undefined ? "" : Array.isArray(v) ? v.join("\n") : typeof v === "number" ? String(v) : v), schema);
+
+/** job_positions (003; sms / tws and headcount from 014). Every key here has a field in PositionsPanel. */
 export const positionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/, "ใช้ a–z, 0–9 และขีดกลาง (-) ยาว 2–80 ตัวอักษร ขึ้นต้นด้วยตัวอักษรหรือตัวเลข"),
-  title: line(200).pipe(z.string().min(2, "กรอกชื่อตำแหน่ง 2–200 ตัวอักษร")),
-  company_key: z.enum(["csh", "cpl", "ttn", "sms", "tws", "other"], "เลือกกลุ่มบริษัท"),
-  company_name: line(200).pipe(z.string().min(2, "กรอกชื่อบริษัท 2–200 ตัวอักษร")),
-  urgent: z.boolean(),
-  employment_type: optionalLine(80),
-  experience: optionalLine(80),
-  education: optionalLine(120),
-  salary: optionalLine(160),
-  location: optionalLine(240),
-  work_hours: optionalLine(160),
-  map_query: optionalLine(300),
-  responsibilities: bulletList,
-  qualifications: bulletList,
-  about: optionalBlock(4000),
-  headcount: z
-    .string()
+  title: asText(line(200).pipe(z.string().min(2, "กรอกชื่อตำแหน่ง 2–200 ตัวอักษร"))),
+  company_key: z.enum(["csh", "cpl", "ttn", "sms", "tws", "other"], "เลือกกลุ่มบริษัทจากรายการ"),
+  company_name: asText(line(200).pipe(z.string().min(2, "กรอกชื่อบริษัท 2–200 ตัวอักษร"))),
+  urgent: z.coerce.boolean(),
+  employment_type: asText(optionalLine(80)),
+  experience: asText(optionalLine(80)),
+  education: asText(optionalLine(120)),
+  salary: asText(optionalLine(160)),
+  location: asText(optionalLine(240)),
+  work_hours: asText(optionalLine(160)),
+  map_query: asText(optionalLine(300)),
+  responsibilities: asText(bulletList),
+  qualifications: asText(bulletList),
+  about: asText(optionalBlock(4000)),
+  headcount: asText(z.string())
+    .pipe(z.string())
     .transform((v) => v.trim())
     .pipe(z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,2}$/, "กรอกจำนวน 1–999 หรือเว้นว่าง")]))
     .transform((v) => (v ? Number(v) : null)),
-  posted_at: z
-    .string()
+  posted_at: asText(z.string())
+    .pipe(z.string())
     .pipe(z.union([z.literal(""), z.string().regex(DATE_RE, "วันที่ไม่ถูกต้อง")]))
     .transform((v) => v || null),
-  sort_order: z
-    .string()
+  sort_order: asText(z.string())
+    .pipe(z.string())
     .transform((v) => v.trim())
     .pipe(z.string().regex(/^-?\d{1,6}$/, "กรอกเป็นตัวเลขจำนวนเต็ม"))
     .transform(Number),
-  published: z.boolean(),
+  published: z.coerce.boolean(),
 });
 
 /** calendar_announcements (002) */
