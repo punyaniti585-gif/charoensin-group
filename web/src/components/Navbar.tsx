@@ -180,6 +180,12 @@ export default function Navbar() {
           >
             {tm("ดาวน์โหลดเอกสาร")}
           </Link>
+          <Link
+            href="/track/"
+            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+          >
+            {tm("ติดตามสถานะ")}
+          </Link>
           {careersItem && (
             <div
               className="relative"
@@ -752,6 +758,13 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              <Link
+                href="/track/"
+                onClick={() => setMobileOpen(false)}
+                className="block py-2.5 text-base font-semibold text-[#1F1F1F] font-kanit border-b border-[#B39B6B]/15 hover:text-[#6B5A3A]"
+              >
+                {tm("ติดตามสถานะ")}
+              </Link>
             </div>
 
             {/* Language (mobile) */}

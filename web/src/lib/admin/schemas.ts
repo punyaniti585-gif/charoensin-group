@@ -156,6 +156,10 @@ export const handlingSchema = <T extends string>(statuses: readonly T[], noteMax
     internal_note: optionalBlock(noteMax),
   });
 
+/** The reply shown to the visitor on /track (011) — plain text, "" → null */
+export const PUBLIC_NOTE_MAX = 1000;
+export const publicNoteSchema = optionalBlock(PUBLIC_NOTE_MAX);
+
 /** First message per field, for showing under the inputs */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

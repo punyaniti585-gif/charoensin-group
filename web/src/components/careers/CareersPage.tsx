@@ -55,6 +55,7 @@ import { useCareersContent, useJobPositions } from "@/lib/careers";
 import { ghostButton, goldButton, primaryButton } from "@/components/contact/shared";
 import { CountUp, Eyebrow, GoldText, MaskLine, SectionHeading } from "./type";
 import JobCard from "./JobCard";
+import { TrackLinkBox } from "@/components/track/TrackLinks";
 import "./careers.css";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -879,6 +880,8 @@ function Journey() {
             {t("เลือกตำแหน่งและเริ่มสมัคร")}
             <ArrowRight aria-hidden className="h-4 w-4" />
           </a>
+
+          <TrackLinkBox className="mt-5 max-w-md" />
         </div>
 
         <div className="min-w-0">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, Copy, Lock, Mail, Send, UserRound } from "lucide-react";
 import { useContactCopy, useT, fill } from "@/i18n";
 import { SITE_LINKS } from "@/data/site-links";
+import { TrackLinkBox, TrackNowButton } from "@/components/track/TrackLinks";
 import { getAllCompanies } from "@/data/businesses-data";
 import { whistleblowingOwner } from "@/data/locations-data";
 import {
@@ -294,9 +295,12 @@ export function WhistleForm() {
             <div role="status" className="mt-8 rounded-2xl border border-[#C8A96A]/50 bg-[#FDFBF6] p-6 text-center sm:p-8">
               <CheckCircle2 aria-hidden className="mx-auto h-9 w-9 text-[#2E7D4F]" />
               <p className="mt-3 font-sarabun text-[15px] leading-relaxed text-[#17295e]/75">{c.success.body}</p>
-              <button type="button" onClick={restart} className={`${ghostButton} mt-6`}>
-                {c.success.again}
-              </button>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <TrackNowButton reference={ticket} />
+                <button type="button" onClick={restart} className={ghostButton}>
+                  {c.success.again}
+                </button>
+              </div>
             </div>
           ) : (
             <form noValidate onSubmit={onSubmit} className="relative mt-8">
@@ -545,6 +549,8 @@ export function WhistleForm() {
               </>
             )}
           </div>
+
+          <TrackLinkBox />
         </aside>
       </div>
     </SectionCard>

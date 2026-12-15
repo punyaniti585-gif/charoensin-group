@@ -16,6 +16,7 @@ import {
   type FormErrorCode,
 } from "@/lib/submissions";
 import { Eyebrow, Field, Honeypot, SectionCard, fieldAria, ghostButton, inputClass, primaryButton } from "./shared";
+import { TrackLinkBox, TrackNowButton } from "@/components/track/TrackLinks";
 
 type Fields = keyof ContactInput;
 
@@ -99,9 +100,12 @@ export default function ContactForm() {
               <h3 className="mt-3 font-kanit text-xl text-[#17295e]">{c.successTitle}</h3>
               <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#17295e]/70">{c.successBody}</p>
               <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#17295e]">{ticket}</p>
-              <button type="button" onClick={() => setTicket(null)} className={`${ghostButton} mt-6`}>
-                {c.again}
-              </button>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <TrackNowButton reference={ticket} />
+                <button type="button" onClick={() => setTicket(null)} className={ghostButton}>
+                  {c.again}
+                </button>
+              </div>
             </div>
           ) : (
             <form noValidate onSubmit={onSubmit} className="relative mt-7 grid gap-4 sm:grid-cols-2">
@@ -259,6 +263,7 @@ export default function ContactForm() {
               );
             })}
           </ul>
+          <TrackLinkBox className="mt-6 !bg-white" />
         </aside>
       </div>
     </SectionCard>
