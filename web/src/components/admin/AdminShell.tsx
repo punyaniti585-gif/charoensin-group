@@ -83,6 +83,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const onLogin = pathname.startsWith("/admin/login");
   const [auth, setAuth] = useState<AuthState>(adminConfigured ? { status: "loading" } : { status: "unconfigured" });
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Position of the hover pill inside the nav (null = hidden) */
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+  const movePill = (el: HTMLElement) => setPill({ top: el.offsetTop, height: el.offsetHeight });
 
   useEffect(() => {
     if (!adminConfigured) return;
@@ -310,7 +313,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               </button>
             </div>
 
-            <nav aria-label="เมนูระบบหลังบ้าน" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+            <nav aria-label="เมนูระบบหลังบ้าน" className="relative flex-1 space-y-1 overflow-y-auto px-3 py-4" onPointerLeave={() => setPill(null)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPill(null)}>
+              {/* One soft gold pill slides to the item under the pointer (transform / opacity only) */}
+              <span
+                aria-hidden
+                className="admin-nav-pill pointer-events-none absolute left-3 right-3 top-0 rounded-xl bg-[rgba(200,169,106,0.12)]"
+                style={{ height: pill?.height ?? 0, opacity: pill ? 1 : 0, transform: `translateY(${pill?.top ?? 0}px)` }}
+              />
               {nav.map(({ href, label, icon: Icon }) => {
                 const active = href === activeHref;
                 const pending = badges[href] ?? 0;
@@ -319,13 +328,20 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                     key={href}
                     href={href}
                     onClick={() => setMenuOpen(false)}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && movePill(e.currentTarget)}
+                    onFocus={(e) => e.currentTarget.matches(":focus-visible") && movePill(e.currentTarget)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-kanit text-[16px] transition focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
-                      active ? "bg-white/10 text-white shadow-[inset_3px_0_0_#D4AF37]" : "text-white/65 hover:bg-white/5 hover:text-white"
+                    className={`group relative z-[1] flex items-center gap-3 rounded-xl border px-3 py-2.5 font-kanit text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
+                      active
+                        ? "border-[rgba(200,169,106,0.45)] bg-gradient-to-r from-[rgba(200,169,106,0.18)] to-[rgba(200,169,106,0.05)] text-white"
+                        : "border-transparent text-white/65 hover:text-white"
                     }`}
                   >
-                    <Icon className={`h-5 w-5 ${active ? "text-[#D4AF37]" : "text-white/45"}`} aria-hidden />
-                    <span className="min-w-0 flex-1">{label}</span>
+                    <Icon
+                      className={`h-5 w-5 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${active ? "text-[#E5C785]" : "text-white/45"}`}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">{label}</span>
                     {pending > 0 && (
                       <span
                         aria-label={`รายการใหม่ ${pending} รายการ`}

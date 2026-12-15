@@ -4,10 +4,10 @@ import { useCallback, useMemo, useState } from "react";
 import { Download, FileSpreadsheet, FileText, Loader2, Save, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/admin/csv";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
-import { PUBLIC_NOTE_MAX, handlingSchema, publicNoteSchema } from "@/lib/admin/schemas";
+import { PUBLIC_NOTE_MAX, fieldErrors, handlingSchema, publicNoteSchema } from "@/lib/admin/schemas";
 import { APPLICATION_STATUSES, RESUME_BUCKET, formatDateTime, statusOf, type JobApplicationRow } from "@/lib/admin/types";
 import { refreshBadges, useAdmin } from "./AdminShell";
-import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, tableCls, errorSummary, revealFirstError, useLoad, useToast } from "./ui";
 
 const applicationSchema = handlingSchema(
   APPLICATION_STATUSES.map((s) => s.value),
@@ -199,6 +199,7 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
   const [status, setStatus] = useState(row.status);
   const [note, setNote] = useState(row.internal_note ?? "");
   const [publicNote, setPublicNote] = useState(row.public_note ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [fileBusy, setFileBusy] = useState<"view" | "download" | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -211,9 +212,15 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
   /** Only status, handled_by and internal_note are updatable (column-level grant in 003) */
   const save = async () => {
     const parsed = applicationSchema.safeParse({ status, internal_note: note });
-    if (!parsed.success) return toast(false, parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
     const reply = publicNoteSchema.safeParse(publicNote);
-    if (!reply.success) return toast(false, reply.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
+    if (!parsed.success || !reply.success) {
+      const errs = { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(reply.success ? {} : { public_note: reply.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง" }) };
+      setErrors(errs);
+      toast(false, errorSummary(errs, { status: "สถานะผู้สมัคร", internal_note: "บันทึกภายใน", public_note: "ข้อความถึงผู้สมัคร" }));
+      revealFirstError("application-handling");
+      return;
+    }
+    setErrors({});
     setSaving(true);
     // public_note is sent only when it changed, so saving a status still works before migration 011 is run
     const { data, error } = await getSupabase()
@@ -319,8 +326,8 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
         </Detail>
       </dl>
 
-      <div className="mt-6 space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
-        <Field label="สถานะผู้สมัคร">
+      <div id="application-handling" className="mt-6 space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
+        <Field label="สถานะผู้สมัคร" error={errors.status}>
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputCls}>
             {!known && <option value={status}>{status} (ค่าเดิมในฐานข้อมูล)</option>}
             {APPLICATION_STATUSES.map((s) => (
@@ -330,10 +337,10 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
             ))}
           </select>
         </Field>
-        <Field label="บันทึกภายใน" hint="เห็นเฉพาะเจ้าหน้าที่ ไม่แสดงต่อผู้สมัคร (ไม่เกิน 4,000 ตัวอักษร)">
+        <Field label="บันทึกภายใน" error={errors.internal_note} hint="เห็นเฉพาะเจ้าหน้าที่ ไม่แสดงต่อผู้สมัคร (ไม่เกิน 4,000 ตัวอักษร)">
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={4000} rows={4} className={inputCls} />
         </Field>
-        <Field label="ข้อความถึงผู้สมัคร (สาธารณะ)" hint="แสดงบนหน้า “ติดตามสถานะ” ให้ผู้ที่มีเลขอ้างอิงเห็น — ห้ามใส่ข้อมูลส่วนบุคคลหรือบันทึกภายใน (ไม่เกิน 1,000 ตัวอักษร)">
+        <Field label="ข้อความถึงผู้สมัคร (สาธารณะ)" error={errors.public_note} hint="แสดงบนหน้า “ติดตามสถานะ” ให้ผู้ที่มีเลขอ้างอิงเห็น — ห้ามใส่ข้อมูลส่วนบุคคลหรือบันทึกภายใน (ไม่เกิน 1,000 ตัวอักษร)">
           <textarea value={publicNote} onChange={(e) => setPublicNote(e.target.value)} maxLength={PUBLIC_NOTE_MAX} rows={3} className={inputCls} />
         </Field>
         <p className="text-[13px] text-[#0F172A]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>

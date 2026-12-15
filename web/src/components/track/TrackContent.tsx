@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { AlertCircle, ArrowRight, Check, ChevronRight, Loader2, MessageSquareText, Minus, Search, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { AlertCircle, ArrowRight, Check, ChevronRight, ClipboardPaste, Loader2, MessageSquareText, Minus, Search, ShieldCheck } from "lucide-react";
 import { useT } from "@/i18n";
 import type { LanguageCode } from "@/data/languages";
 import { SITE_LINKS } from "@/data/site-links";
 import { Eyebrow, SectionCard, primaryButton } from "@/components/contact/shared";
 import {
   TRACK_STEPS,
+  isValidContact,
   isValidRef,
+  normalizeContact,
   normalizeRef,
   trackLookup,
   trackStatus,
@@ -116,6 +118,19 @@ const PROBLEM_COPY: Record<string, [string, string]> = {
   throttled: ["ค้นหาหลายครั้งเกินไป", "กรุณารอประมาณ 15 นาทีแล้วลองใหม่ หรือค้นหาด้วยเลขที่อ้างอิงแทน"],
 };
 
+/** The three reference prefixes, shown as chips under the reference box */
+const PREFIXES: { code: string; kind: TrackKind }[] = [
+  { code: "JOB", kind: "job" },
+  { code: "CT", kind: "contact" },
+  { code: "WB", kind: "complaint" },
+];
+
+/** The skeleton stays at least this long, so a fast answer still reads as a search */
+const MIN_SCAN_MS = 500;
+const noSubscribe = () => () => {};
+const clipboardReadable = () => typeof navigator.clipboard?.readText === "function";
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 const fieldClass =
   "peer relative z-[1] w-full min-w-0 rounded-2xl border border-[#C8A96A]/70 bg-white px-5 text-[#17295e] transition-colors placeholder:font-normal placeholder:text-[#17295e]/30 focus:border-[#C8A96A] focus:outline-none aria-[invalid=true]:border-[#B4232A]";
 
@@ -152,7 +167,12 @@ export default function TrackContent() {
   const uid = useId();
   const resultRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<Mode, HTMLButtonElement | null>>>({});
+  const refInput = useRef<HTMLInputElement>(null);
   const requestRef = useRef(0);
+  // "Paste" only where the browser lets a page read the clipboard (never during prerender)
+  const canPaste = useSyncExternalStore(noSubscribe, clipboardReadable, () => false);
+
+  const scanDelay = () => wait(reduce ? 0 : MIN_SCAN_MS);
 
   const reveal = () => {
     resultRef.current?.focus({ preventScroll: true });
@@ -160,9 +180,9 @@ export default function TrackContent() {
   };
 
   /** Latest request wins — a slow first answer never overwrites a newer one */
-  const lookup = async (ref: string) => {
+  const lookup = async (ref: string, minScan = true) => {
     const id = ++requestRef.current;
-    const result = await trackStatus(ref);
+    const [result] = await Promise.all([trackStatus(ref), minScan ? scanDelay() : null]);
     if (id !== requestRef.current) return;
     setView(result);
     reveal();
@@ -207,7 +227,7 @@ export default function TrackContent() {
     setMatches(null);
     setActiveRef(null);
     setView({ state: "loading" });
-    const result = await trackLookup(name, contact);
+    const [result] = await Promise.all([trackLookup(name, contact), scanDelay()]);
     if (id !== requestRef.current) return;
     if (result.state !== "matches") {
       setView(result);
@@ -217,7 +237,7 @@ export default function TrackContent() {
     if (result.items.length === 1) {
       // Only one — open it straight away
       setActiveRef(result.items[0].ref);
-      return void lookup(result.items[0].ref);
+      return void lookup(result.items[0].ref, false);
     }
     setView({ state: "idle" });
     reveal();
@@ -229,6 +249,30 @@ export default function TrackContent() {
     void lookup(ref);
   };
 
+  const pasteRef = async () => {
+    try {
+      const text = normalizeRef(await navigator.clipboard.readText());
+      if (text) setValue(text);
+    } catch {
+      // Permission refused or nothing readable: leave the box as it is
+    }
+    refInput.current?.focus();
+  };
+
+  /** A chip puts its prefix in the box (keeping the rest if it already has one) */
+  const applyPrefix = (code: string) => {
+    setValue((v) => {
+      const rest = v.replace(/^(JOB|CT|WB)-?/, "");
+      return normalizeRef(`${code}-${rest}`);
+    });
+    requestAnimationFrame(() => {
+      const el = refInput.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === "ref") submitRef();
@@ -238,22 +282,28 @@ export default function TrackContent() {
   const loading = view.state === "loading";
   const problem = PROBLEM_COPY[view.state];
   const canSubmit = mode === "ref" ? !!value : !!name.trim() && !!contact.trim();
+  /** Everything filled in and well-formed: the button gets its shimmer */
+  const ready = mode === "ref" ? isValidRef(value) : name.trim().length >= 2 && isValidContact(normalizeContact(contact));
   const panelId = `${uid}-panel`;
 
   return (
     <>
-      <SectionCard aria-labelledby="track-title" className="!bg-[#FDFBF6]">
-        <div className="mx-auto max-w-3xl">
-          <Eyebrow>Track status</Eyebrow>
-          <h1 id="track-title" className="mt-3 font-kanit text-[clamp(2rem,4.6vw,3.25rem)] font-normal leading-tight text-[#17295e]">
+      <SectionCard aria-labelledby="track-title" className="relative isolate overflow-hidden !bg-[#FDFBF6]">
+        <Ambient />
+        <motion.div variants={stagger} initial={reduce ? false : "hidden"} animate="show" className="relative mx-auto max-w-3xl">
+          <motion.div variants={rise}>
+            <Eyebrow>Track status</Eyebrow>
+          </motion.div>
+          <motion.h1 variants={rise} id="track-title" className="mt-3 font-kanit text-[clamp(2rem,4.6vw,3.25rem)] font-normal leading-tight text-[#17295e]">
             {t("ติดตามสถานะ")}
-          </h1>
-          <p className="mt-3 font-sarabun text-[17px] leading-relaxed text-[#17295e]/75 sm:text-lg">
+          </motion.h1>
+          <motion.p variants={rise} className="mt-3 font-sarabun text-[17px] leading-relaxed text-[#17295e]/75 sm:text-lg">
             {t("กรอกเลขอ้างอิงที่ได้รับหลังส่งใบสมัครงาน ข้อความติดต่อ หรือเรื่องร้องเรียน เพื่อดูความคืบหน้าล่าสุด")}
-          </p>
+          </motion.p>
 
           {/* Search mode — the dark thumb slides between the two tabs */}
-          <div
+          <motion.div
+            variants={rise}
             role="tablist"
             aria-label={t("วิธีค้นหา")}
             onKeyDown={onTabKey}
@@ -290,17 +340,26 @@ export default function TrackContent() {
                 </button>
               );
             })}
-          </div>
+          </motion.div>
 
-          <form noValidate onSubmit={onSubmit} id={panelId} role="tabpanel" aria-labelledby={`${uid}-tab-${mode}`} className="mt-5">
+          <motion.form variants={rise} noValidate onSubmit={onSubmit} id={panelId} role="tabpanel" aria-labelledby={`${uid}-tab-${mode}`} className="mt-5">
+            <AutoHeight>
+            <AnimatePresence mode="wait" initial={false}>
             {mode === "ref" ? (
-              <div key="ref">
+              <motion.div
+                key="ref"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.14 } }}
+                transition={{ duration: 0.22, ease: EASE }}
+              >
                 <label htmlFor={`${uid}-ref`} className="font-kanit text-[15px] text-[#17295e]">
                   {t("เลขอ้างอิง")}
                 </label>
                 <div className="mt-2 flex flex-col gap-3 sm:flex-row">
                   <GlowField className="min-w-0 flex-1">
                     <input
+                      ref={refInput}
                       id={`${uid}-ref`}
                       name="ref"
                       value={value}
@@ -313,18 +372,45 @@ export default function TrackContent() {
                       maxLength={24}
                       aria-describedby={`${uid}-hint`}
                       aria-invalid={view.state === "invalid" || undefined}
-                      className={`${fieldClass} py-4 font-inter text-xl font-medium tracking-[0.08em] sm:text-2xl`}
+                      className={`${fieldClass} py-4 font-inter text-xl font-medium tracking-[0.08em] sm:text-2xl ${canPaste ? "pr-[7.5rem]" : ""}`}
                     />
+                    {canPaste && (
+                      <button
+                        type="button"
+                        onClick={pasteRef}
+                        className="absolute right-2.5 top-1/2 z-[2] inline-flex -translate-y-1/2 items-center gap-1.5 rounded-xl border border-[#C8A96A]/60 bg-[#FDFBF6] px-3 py-2 font-kanit text-sm text-[#7D6532] transition-colors hover:border-[#C8A96A] hover:bg-[#FFF6E4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                      >
+                        <ClipboardPaste aria-hidden className="h-4 w-4" />
+                        {t("วางรหัส")}
+                      </button>
+                    )}
                   </GlowField>
-                  <SubmitButton loading={loading} disabled={!canSubmit} />
+                  <SubmitButton loading={loading} disabled={!canSubmit} ready={ready} />
                 </div>
-                <p id={`${uid}-hint`} className="mt-2.5 font-sarabun text-sm leading-relaxed text-[#5C564E]">
-                  {t("เช่น")} <span className="font-inter">JOB-261211-SVWK85</span>, <span className="font-inter">CT-261203-YCLNU8</span>{" "}
-                  {t("หรือรหัส Ticket ID")} <span className="font-inter">WB-261205-K7M2QX</span>
-                </p>
-              </div>
+                <div id={`${uid}-hint`} className="mt-3 flex flex-wrap items-center gap-2 pb-1">
+                  <span className="mr-1 font-sarabun text-sm text-[#5C564E]">{t("รูปแบบ")} <span className="font-inter">XXX-000000-XXXXXX</span></span>
+                  {PREFIXES.map((p) => (
+                    <button
+                      key={p.code}
+                      type="button"
+                      onClick={() => applyPrefix(p.code)}
+                      aria-label={`${t("ใส่คำนำหน้า")} ${p.code}- (${t(KIND_LABEL[p.kind])})`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DCC5] bg-white px-3 py-1 font-sarabun text-sm text-[#5C564E] transition-colors hover:border-[#C8A96A] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                    >
+                      <span className="font-inter font-semibold text-[#17295e]">{p.code}</span>
+                      {t(KIND_LABEL[p.kind])}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
             ) : (
-              <div key="name">
+              <motion.div
+                key="name"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.14 } }}
+                transition={{ duration: 0.22, ease: EASE }}
+              >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor={`${uid}-name`} className="font-kanit text-[15px] text-[#17295e]">
@@ -368,12 +454,14 @@ export default function TrackContent() {
                 <p id={`${uid}-name-hint`} className="mt-2.5 font-sarabun text-sm leading-relaxed text-[#5C564E]">
                   {t("สำหรับผู้ที่ลืมเลขที่อ้างอิง ต้องกรอกให้ตรงกับที่ใช้ตอนส่งเรื่องทั้งสองช่อง ใช้ได้กับใบสมัครงานและข้อความติดต่อ ส่วนเรื่องร้องเรียนต้องใช้รหัส Ticket ID เท่านั้น")}
                 </p>
-                <div className="mt-4">
-                  <SubmitButton loading={loading} disabled={!canSubmit} />
+                <div className="mt-4 pb-1">
+                  <SubmitButton loading={loading} disabled={!canSubmit} ready={ready} />
                 </div>
-              </div>
+              </motion.div>
             )}
-          </form>
+            </AnimatePresence>
+            </AutoHeight>
+          </motion.form>
 
           <div ref={resultRef} tabIndex={-1} aria-live="polite" className="mt-6 scroll-mt-32 space-y-5 focus:outline-none">
             {problem && (
@@ -395,7 +483,7 @@ export default function TrackContent() {
 
             {view.state === "found" && <ResultCard key={view.record.ref} record={view.record} />}
           </div>
-        </div>
+        </motion.div>
       </SectionCard>
 
       <SectionCard aria-label={t("ความเป็นส่วนตัว")} className="!py-6 lg:!py-7">
@@ -410,13 +498,70 @@ export default function TrackContent() {
   );
 }
 
-function SubmitButton({ loading, disabled }: { loading: boolean; disabled: boolean }) {
+function SubmitButton({ loading, disabled, ready }: { loading: boolean; disabled: boolean; ready: boolean }) {
   const { t } = useT();
   return (
-    <button type="submit" disabled={loading || disabled} aria-busy={loading || undefined} className={`${primaryButton} shrink-0 px-8 py-4 text-base`}>
+    <button
+      type="submit"
+      disabled={loading || disabled}
+      aria-busy={loading || undefined}
+      className={`${primaryButton} relative isolate shrink-0 overflow-hidden px-8 py-4 text-base`}
+    >
+      {/* A soft gold sheen runs across once everything is filled in */}
+      {ready && !loading && (
+        <span
+          aria-hidden
+          className="track-shimmer pointer-events-none absolute inset-y-0 left-0 -z-[1] w-2/5 bg-[linear-gradient(100deg,transparent,rgba(226,203,154,0.55),transparent)]"
+        />
+      )}
       {loading ? <Loader2 aria-hidden className="h-5 w-5 animate-spin motion-reduce:animate-none" /> : <Search aria-hidden className="h-5 w-5" />}
       {t("ตรวจสอบสถานะ")}
     </button>
+  );
+}
+
+/** Animates its own height to whatever its content measures (old form → new form, no collapse in between) */
+function AutoHeight({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  const inner = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | "auto">("auto");
+  /** Clip only while the height moves, so the gold focus halo is not cut off at rest */
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setHeight(entry.contentRect.height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <motion.div
+      className={moving ? "overflow-hidden" : "overflow-visible"}
+      initial={false}
+      animate={{ height }}
+      onAnimationStart={() => setMoving(true)}
+      onAnimationComplete={() => setMoving(false)}
+      transition={reduce ? { duration: 0 } : { duration: 0.32, ease: EASE }}
+    >
+      <div ref={inner}>{children}</div>
+    </motion.div>
+  );
+}
+
+/** Two slow gold / navy glows and a few thin gold lines behind the search box */
+function Ambient() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden">
+      <span className="track-float-a absolute -right-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(200,169,106,0.26),transparent_65%)]" />
+      <span className="track-float-b absolute -bottom-48 -left-40 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(23,41,94,0.12),transparent_65%)]" />
+      <svg className="absolute -right-10 top-6 hidden h-64 w-64 text-[#C8A96A] sm:block" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.35">
+        <circle cx="140" cy="60" r="58" />
+        <circle cx="140" cy="60" r="38" />
+        <path d="M20 180 L180 20" />
+        <path d="M60 196 L196 60" />
+        <path d="M82 60 H198" strokeDasharray="2 5" />
+      </svg>
+    </div>
   );
 }
 
@@ -425,8 +570,12 @@ function SkeletonCard() {
   const { t } = useT();
   const bar = "rounded-full bg-[#EFE7D6]";
   return (
-    <div role="status" className="rounded-3xl border border-[#EBD9A8]/70 bg-white p-5 sm:p-7">
+    <div role="status" className="relative overflow-hidden rounded-3xl border border-[#EBD9A8]/70 bg-white p-5 sm:p-7">
       <span className="sr-only">{t("กำลังตรวจสอบ…")}</span>
+      <span
+        aria-hidden
+        className="track-scan pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-[linear-gradient(100deg,transparent,rgba(200,169,106,0.28),transparent)]"
+      />
       <div aria-hidden className="animate-pulse motion-reduce:animate-none">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2.5">
@@ -455,6 +604,11 @@ function SkeletonCard() {
 const EASE = [0.22, 1, 0.36, 1] as const;
 const stagger: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } } };
 const rise: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } } };
+/** The result card springs up, then its parts follow */
+const pop: Variants = {
+  hidden: { opacity: 0, y: 28, scale: 0.97 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 260, damping: 24, staggerChildren: 0.09, delayChildren: 0.12 } },
+};
 
 /** Several submissions matched the name + contact: pick one to open */
 function MatchList({ items, activeRef, onOpen }: { items: TrackMatch[]; activeRef: string | null; onOpen: (ref: string) => void }) {
@@ -519,8 +673,10 @@ function ResultCard({ record }: { record: TrackRecord }) {
   const finished = record.step >= last;
 
   return (
+    // Outer layer: hover lift + gold border glow (CSS); inner layer: the entrance (Framer)
+    <div className="rounded-3xl transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-[3px] hover:shadow-[0_0_0_1px_rgba(200,169,106,0.6),0_18px_40px_rgba(107,90,58,0.14)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
     <motion.article
-      variants={stagger}
+      variants={pop}
       initial={reduce ? false : "hidden"}
       animate="show"
       className="rounded-3xl border border-[#EBD9A8] bg-white p-5 shadow-[0_14px_36px_rgba(107,90,58,0.08)] sm:p-7"
@@ -574,7 +730,7 @@ function ResultCard({ record }: { record: TrackRecord }) {
                       style={{ transformOrigin: "0% 0%" }}
                       initial={reduce ? false : { scale: 0 }}
                       animate={{ scale: 1 }}
-                      transition={{ duration: 0.55, delay: 0.45 + i * 0.4, ease: EASE }}
+                      transition={{ duration: 0.55, delay: 0.6 + i * 0.45, ease: EASE }}
                     />
                   )}
                 </span>
@@ -608,6 +764,7 @@ function ResultCard({ record }: { record: TrackRecord }) {
 
       {record.note && !record.ended && <NoteBox note={record.note} tone="gold" />}
     </motion.article>
+    </div>
   );
 }
 

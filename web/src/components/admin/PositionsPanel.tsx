@@ -3,10 +3,10 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { Copy, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
-import { fieldErrors, positionSchema } from "@/lib/admin/schemas";
+import { fieldErrors, positionEditSchema, positionSchema } from "@/lib/admin/schemas";
 import { COMPANY_KEYS, formatDate, type CompanyKey, type JobPositionRow } from "@/lib/admin/types";
 import { useAdmin } from "./AdminShell";
-import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, errorSummary, revealFirstError, useLoad, useToast } from "./ui";
 
 /* job_positions (003). The public site lists rows where published = true,
    ordered by sort_order. The table has one text per field (no separate
@@ -287,29 +287,21 @@ function PositionForm({
     ? COMPANY_KEYS
     : [...COMPANY_KEYS, { value: f.company_key, label: `${f.company_key} (ไม่รู้จัก — เลือกใหม่)` }];
 
-  /** Scroll to the first field that shows an error and put the cursor in it */
-  const revealFirstError = () =>
-    requestAnimationFrame(() => {
-      const label = document.querySelector("#position-form [data-field-error]")?.closest("label");
-      if (!label) return;
-      label.scrollIntoView({ block: "center", behavior: "smooth" });
-      label.querySelector<HTMLElement>("input:not([disabled]), select, textarea")?.focus({ preventScroll: true });
-    });
-
   /** positionSchema sanitises and applies the same rules as the CHECK constraints in 003 / 014 */
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
-    const parsed = positionSchema.safeParse(row ? { ...f, slug: row.slug } : f);
+    // The slug of an existing row is never sent again, so it is not checked again either
+    const parsed = row ? positionEditSchema.safeParse(f) : positionSchema.safeParse(f);
     if (!parsed.success) {
       const errs = fieldErrors(parsed.error);
       setErrors(errs);
-      const names = Object.keys(errs).map((k) => FIELD_LABELS[k] ?? k);
-      toast(false, `กรุณาแก้ไขช่อง: ${names.join(", ")}`);
-      revealFirstError();
+      toast(false, errorSummary(errs, FIELD_LABELS));
+      revealFirstError("position-form");
       return;
     }
     setErrors({});
-    const { slug, headcount, ...fields } = parsed.data;
+    const { headcount, ...rest } = parsed.data;
+    const { slug, ...fields } = { slug: f.slug, ...rest };
     // headcount is sent only when set or changed, so saving still works before migration 014 is run
     const sendHeadcount = headcount !== null || (row?.headcount ?? null) !== null;
     const payload = { ...fields, ...(sendHeadcount ? { headcount } : {}), updated_by: userId };

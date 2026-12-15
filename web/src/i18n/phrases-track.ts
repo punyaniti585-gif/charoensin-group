@@ -48,6 +48,11 @@ const table: Record<string, [string, string, string, string]> = {
     "このページには状況・日付・担当者からのメッセージのみが表示され、お名前・電話番号・メールアドレス・送信内容は表示されません。受付番号は他の人に知らせないでください。",
   ],
 
+  // Reference box helpers
+  "วางรหัส": ["Paste", "粘贴", "貼上", "貼り付け"],
+  "รูปแบบ": ["Format", "格式", "格式", "形式"],
+  "ใส่คำนำหน้า": ["Insert prefix", "填入前缀", "填入前綴", "接頭辞を入力"],
+
   // Search by name (for visitors who lost their reference number)
   "วิธีค้นหา": ["Search by", "查询方式", "查詢方式", "検索方法"],
   "เลขที่อ้างอิง": ["Reference number", "编号", "編號", "受付番号"],

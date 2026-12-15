@@ -156,10 +156,17 @@ export function useFoundationContent() {
       book: {
         ...base.book,
         hint: tx("book.hint", base.book.hint),
+        openLabel: tx("book.openLabel", base.book.openLabel),
+        close: tx("book.close", base.book.close),
+        prev: tx("book.prev", base.book.prev),
+        next: tx("book.next", base.book.next),
+        swipe: tx("book.swipe", base.book.swipe),
+        network: { ...base.book.network, eyebrow: tx("book.network.eyebrow", base.book.network.eyebrow) },
         cover: { ...base.book.cover, tag: tx("book.cover.tag", base.book.cover.tag), name: tx("book.cover.name", base.book.cover.name), year: tx("book.cover.year", base.book.cover.year) },
-        start: { ...base.book.start, year: shared("book.start.year") ?? base.book.start.year, title: tx("book.start.title", base.book.start.title), body: tx("book.start.body", base.book.start.body) },
+        start: { ...base.book.start, eyebrow: tx("book.start.eyebrow", base.book.start.eyebrow), yearLabel: tx("book.start.yearLabel", base.book.start.yearLabel), year: shared("book.start.year") ?? base.book.start.year, title: tx("book.start.title", base.book.start.title), body: tx("book.start.body", base.book.start.body) },
         journey: {
           ...base.book.journey,
+          eyebrow: tx("book.journey.eyebrow", base.book.journey.eyebrow),
           title: tx("book.journey.title", base.book.journey.title),
           accent: tx("book.journey.accent", base.book.journey.accent),
           lead: tx("book.journey.lead", base.book.journey.lead),
@@ -168,6 +175,7 @@ export function useFoundationContent() {
         },
         intention: {
           ...base.book.intention,
+          eyebrow: tx("book.intention.eyebrow", base.book.intention.eyebrow),
           quote: intention ?? base.book.intention.quote,
           by: tx("book.intention.by", base.book.intention.by),
           // The built-in text is a "waiting for the statement" note, shown greyed out
@@ -175,6 +183,7 @@ export function useFoundationContent() {
         },
         transparency: {
           ...base.book.transparency,
+          eyebrow: tx("book.transparency.eyebrow", base.book.transparency.eyebrow),
           title: tx("book.transparency.title", base.book.transparency.title),
           accent: tx("book.transparency.accent", base.book.transparency.accent),
           body: tx("book.transparency.body", base.book.transparency.body),

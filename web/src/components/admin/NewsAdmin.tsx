@@ -5,12 +5,12 @@ import { ExternalLink, Loader2, Pencil, Plus, Save, Star, Trash2 } from "lucide-
 import { newsHref } from "@/data/news-data";
 import { assetUrl } from "@/lib/live";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
-import { fieldErrors, newsSchema } from "@/lib/admin/schemas";
+import { fieldErrors, newsEditSchema, newsSchema } from "@/lib/admin/schemas";
 import { NEWS_CATEGORY_OPTIONS, formatDate, formatDateTime, type NewsCategoryKey, type NewsRow } from "@/lib/admin/types";
 import { uploadAsset } from "@/lib/admin/upload";
 import { useAdmin } from "./AdminShell";
 import MediaPicker, { type MediaValue } from "./MediaPicker";
-import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/news — press releases shown on /news and the home page.
    Table: news_articles (migration 006). Cover photos go to the public
@@ -171,6 +171,24 @@ export default function NewsAdmin() {
   );
 }
 
+const NEWS_LABELS: Record<string, string> = {
+  slug: "ที่อยู่ของข่าว (slug)",
+  category: "หมวดหมู่",
+  title_th: "หัวข้อ (ไทย)",
+  title_en: "หัวข้อ (English)",
+  excerpt_th: "คำโปรย (ไทย)",
+  excerpt_en: "คำโปรย (English)",
+  content_th: "เนื้อหา (ไทย)",
+  content_en: "เนื้อหา (English)",
+  highlights: "ประเด็นสำคัญ (ไทย)",
+  highlights_en: "ประเด็นสำคัญ (English)",
+  cover_image_url: "รูปปก",
+  external_url: "ลิงก์ต้นฉบับ",
+  published_at: "วันที่เผยแพร่",
+  published: "เผยแพร่",
+  featured: "ข่าวเด่น",
+};
+
 function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; onClose: () => void; onSaved: (row: NewsRow) => void; onDeleted: (id: string) => void }) {
   const { userId, isAdmin } = useAdmin();
   const toast = useToast();
@@ -201,10 +219,14 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
     ev.preventDefault();
     // newsSchema strips tags / control characters and applies the same limits as the CHECK constraints in 006
     // a picture picked from the media library is addressed by its storage path, like a fresh upload
-    const parsed = newsSchema.safeParse({ ...f, cover_image_url: cover.picked ? "" : (cover.url ?? "") });
+    // The address (slug) of an existing story is never sent again, so it is not checked again either
+    const input = { ...f, cover_image_url: cover.picked || cover.file ? "" : (cover.url ?? "") };
+    const parsed = row ? newsEditSchema.safeParse(input) : newsSchema.safeParse(input);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
-      toast(false, "กรุณาตรวจสอบข้อมูลในช่องที่มีข้อความสีแดง");
+      const errs = fieldErrors(parsed.error);
+      setErrors(errs);
+      toast(false, errorSummary(errs, NEWS_LABELS));
+      revealFirstError("news-form");
       return;
     }
     setErrors({});
@@ -213,7 +235,7 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
       let coverUrl = parsed.data.cover_image_url;
       if (cover.file) coverUrl = (await uploadAsset(cover.file, "news", ["image"])).url;
       else if (cover.picked) coverUrl = assetUrl(cover.picked.path);
-      const { slug, ...rest } = parsed.data;
+      const { slug, ...rest } = { slug: f.slug, ...parsed.data };
       const payload = { ...rest, cover_image_url: coverUrl, updated_by: userId };
       const table = getSupabase().from("news_articles");
       // The address (slug) is fixed once the story exists, so shared links keep working
@@ -290,14 +312,21 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
           </Field>
         )}
 
+        <div>
         <MediaPicker
           label="รูปปก"
           kinds={["image"]}
           value={cover}
           onChange={setCover}
           wide
-          note={errors.cover_image_url ?? (cover.url || cover.file ? undefined : "ยังไม่มีรูปปก — หน้าเว็บไซต์จะใช้รูปอาคารสำนักงานแทน")}
+          note={cover.url || cover.file ? undefined : "ยังไม่มีรูปปก — หน้าเว็บไซต์จะใช้รูปอาคารสำนักงานแทน"}
         />
+          {errors.cover_image_url && (
+            <p data-field-error className="mt-1 text-[13px] text-[#A3271B]">
+              {errors.cover_image_url} — เลือกรูปใหม่จากเครื่องหรือจากคลังสื่อ แล้วบันทึกอีกครั้ง
+            </p>
+          )}
+        </div>
 
         <Field label="คำโปรย (ไทย)" error={errors.excerpt_th} hint="ข้อความสั้นใต้หัวข้อ ไม่เกิน 400 ตัวอักษร">
           <textarea value={f.excerpt_th} onChange={(e) => set("excerpt_th", e.target.value)} rows={2} maxLength={400} className={inputCls} />

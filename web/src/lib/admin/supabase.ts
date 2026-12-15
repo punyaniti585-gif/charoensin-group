@@ -34,25 +34,37 @@ export function getSupabase(): SupabaseClient {
   return client;
 }
 
-/** Thai message for a failed query; the raw error goes to the console for the developer. */
+/**
+ * Thai message for a failed query, followed by what the database actually
+ * said (message, details, hint) so the cause can be read off the toast —
+ * which table refused, which constraint or column. The raw error also goes
+ * to the console for the developer.
+ */
 export function errorText(error: unknown): string {
   console.error("[admin]", error);
-  const e = (error ?? {}) as { code?: string; message?: string; status?: number };
+  const e = (error ?? {}) as { code?: string; message?: string; details?: string; hint?: string; status?: number; statusCode?: string | number };
   const msg = e.message ?? "";
-  // Messages raised on purpose by the functions and guards in migration 009
+  const raw = [e.code ? `[${e.code}]` : "", msg, e.details ?? "", e.hint ?? ""].filter(Boolean).join(" ").slice(0, 400);
+  const withRaw = (thai: string) => (raw ? `${thai} — ฐานข้อมูลแจ้งว่า: ${raw}` : thai);
+  const status = Number(e.status ?? e.statusCode ?? 0);
+  // Messages raised on purpose by the functions and guards in migration 009 / 010
   if (msg.includes("CSG_NO_ACCOUNT")) return "ไม่พบบัญชีที่ใช้อีเมลนี้ใน Supabase Auth — สร้างบัญชีก่อนที่ Supabase Dashboard › Authentication › Users › Add user แล้วกลับมาเพิ่มสิทธิ์";
   if (msg.includes("CSG_HAS_ROLE")) return "บัญชีนี้มีสิทธิ์อยู่แล้ว — แก้ไขบทบาทได้จากรายการในตาราง";
   if (msg.includes("CSG_SELF")) return "ไม่สามารถเปลี่ยนบทบาท ระงับ หรือลบบัญชีของตัวเองได้ — ให้ผู้ดูแลระบบสูงสุดอีกท่านดำเนินการ";
   if (msg.includes("CSG_LAST_ADMIN")) return "ต้องมีผู้ดูแลระบบสูงสุดที่ใช้งานอยู่อย่างน้อย 1 บัญชี";
   if (msg.includes("CSG_IN_USE")) return "ลบไม่ได้ — ไฟล์นี้ยังถูกใช้อยู่บนหน้าเว็บไซต์หรือในข่าว กรุณาเปลี่ยนรูป/ไฟล์ในหน้านั้นก่อน";
   if (msg.includes("CSG_BAD_ROLE")) return "ไม่รู้จักบทบาทนี้";
-  if (e.code === "PGRST202" || e.code === "42883") return "ไม่พบฟังก์ชันนี้ในฐานข้อมูล — ยังไม่ได้รัน migration 009_rbac_and_audit_log.sql หรือไม่";
-  if (e.code === "42P01" || e.code === "PGRST205") return "ไม่พบตารางนี้ในฐานข้อมูล — ยังไม่ได้รัน migration ที่เกี่ยวข้องหรือไม่";
-  if (e.code === "42501" || e.status === 401 || e.status === 403) return "บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้";
-  if (e.code === "22P02") return "ฐานข้อมูลไม่รู้จักค่าสถานะนี้ — ตรวจสอบว่ารัน migration 004_admin_backoffice.sql แล้ว";
-  if (e.code === "23505") return "ข้อมูลซ้ำกับรายการที่มีอยู่ (เช่น slug ซ้ำ)";
-  if (e.code === "23514") return "ข้อมูลไม่ผ่านเงื่อนไขของฐานข้อมูล กรุณาตรวจสอบความยาวและรูปแบบ";
-  if (e.code === "PGRST116") return "ไม่พบรายการ หรือบัญชีนี้ไม่มีสิทธิ์แก้ไขรายการนี้";
   if (/failed to fetch|networkerror|load failed/i.test(msg)) return "เชื่อมต่อฐานข้อมูลไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่";
-  return msg ? `เกิดข้อผิดพลาด: ${msg}` : "เกิดข้อผิดพลาด กรุณาลองใหม่";
+  if (/jwt expired|invalid jwt|refresh token/i.test(msg) || e.code === "PGRST301") return withRaw("เซสชันหมดอายุ — กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่");
+  if (e.code === "PGRST202" || e.code === "42883") return withRaw("ไม่พบฟังก์ชันนี้ในฐานข้อมูล — ยังไม่ได้รัน migration ที่เกี่ยวข้องหรือไม่");
+  if (e.code === "42P01" || e.code === "PGRST205") return withRaw("ไม่พบตารางนี้ในฐานข้อมูล — ยังไม่ได้รัน migration ที่เกี่ยวข้องหรือไม่");
+  if (e.code === "PGRST204" || e.code === "42703") return withRaw("ฐานข้อมูลยังไม่มีคอลัมน์ที่ฟอร์มนี้ส่งไป — ยังไม่ได้รัน migration ล่าสุดหรือไม่");
+  if (e.code === "42501" || status === 401 || status === 403) return withRaw("บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้");
+  if (e.code === "22P02") return withRaw("ฐานข้อมูลไม่รู้จักค่าที่ส่งไป (เช่น ค่าสถานะ) — ตรวจสอบว่ารัน migration ครบแล้ว");
+  if (e.code === "23505") return withRaw("ข้อมูลซ้ำกับรายการที่มีอยู่ (เช่น slug ซ้ำ)");
+  if (e.code === "23514") return withRaw("ข้อมูลไม่ผ่านเงื่อนไขของฐานข้อมูล กรุณาตรวจสอบความยาวและรูปแบบ");
+  if (e.code === "23502") return withRaw("มีช่องที่จำเป็นต้องกรอกแต่ยังว่างอยู่");
+  if (e.code === "23503") return withRaw("ข้อมูลนี้อ้างถึงรายการที่ไม่มีอยู่ หรือยังถูกรายการอื่นอ้างถึง");
+  if (e.code === "PGRST116") return withRaw("ไม่พบรายการ หรือบัญชีนี้ไม่มีสิทธิ์แก้ไขรายการนี้");
+  return raw ? `เกิดข้อผิดพลาด: ${raw}` : "เกิดข้อผิดพลาด กรุณาลองใหม่";
 }

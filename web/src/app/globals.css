@@ -522,3 +522,17 @@ html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP",
 .training-scroll::-webkit-scrollbar-track { background: transparent; margin-block: 18px; }
 .training-scroll::-webkit-scrollbar-thumb { background: rgba(200, 169, 106, 0.4); border-radius: 999px; }
 .training-scroll::-webkit-scrollbar-thumb:hover { background: rgba(200, 169, 106, 0.65); }
+
+/* /track — ambient glow, button shimmer and skeleton scan (transform / opacity only) */
+@keyframes track-float-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-48px, 36px, 0) scale(1.12); } }
+@keyframes track-float-b { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(56px, -28px, 0) scale(1.1); } }
+@keyframes track-shimmer { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(320%); } }
+@keyframes track-scan { from { transform: translateX(-100%); } to { transform: translateX(380%); } }
+.track-float-a { animation: track-float-a 14s ease-in-out infinite alternate; }
+.track-float-b { animation: track-float-b 18s ease-in-out infinite alternate; }
+.track-shimmer { animation: track-shimmer 2.4s ease-in-out infinite; }
+.track-scan { animation: track-scan 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .track-float-a, .track-float-b, .track-shimmer, .track-scan { animation: none; }
+  .track-shimmer, .track-scan { opacity: 0; }
+}
