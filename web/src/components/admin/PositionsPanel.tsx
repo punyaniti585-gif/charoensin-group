@@ -240,6 +240,7 @@ function PositionForm({
     responsibilities: (from?.responsibilities ?? []).join("\n"),
     qualifications: (from?.qualifications ?? []).join("\n"),
     about: from?.about ?? "",
+    headcount: from?.headcount ? String(from.headcount) : "",
     posted_at: row?.posted_at ?? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" }),
     sort_order: String(row?.sort_order ?? nextOrder),
     published: row?.published ?? false,
@@ -262,8 +263,10 @@ function PositionForm({
       return;
     }
     setErrors({});
-    const { slug, ...fields } = parsed.data;
-    const payload = { ...fields, updated_by: userId };
+    const { slug, headcount, ...fields } = parsed.data;
+    // headcount is sent only when set or changed, so saving still works before migration 014 is run
+    const sendHeadcount = headcount !== null || (row?.headcount ?? null) !== null;
+    const payload = { ...fields, ...(sendHeadcount ? { headcount } : {}), updated_by: userId };
 
     setSaving(true);
     const table = getSupabase().from("job_positions");
@@ -322,6 +325,9 @@ function PositionForm({
           <Field label="เงินเดือน">{text("salary", 160)}</Field>
           <Field label="สถานที่ปฏิบัติงาน">{text("location", 240)}</Field>
           <Field label="เวลาทำงาน">{text("work_hours", 160)}</Field>
+          <Field label="จำนวนที่รับ (อัตรา)" error={errors.headcount} hint="เว้นว่างได้ถ้าไม่ระบุ">
+            <input value={f.headcount} onChange={(e) => set("headcount", e.target.value.replace(/\D/g, ""))} inputMode="numeric" maxLength={3} placeholder="1" className={inputCls} />
+          </Field>
         </div>
 
         <Field label="คำค้นแผนที่ (Google Maps)" hint="ชื่อหรือที่อยู่สำหรับปักหมุดแผนที่ในหน้าตำแหน่งงาน">

@@ -51,7 +51,7 @@ export const loginSchema = z.object({
 export const positionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/, "ใช้ a–z, 0–9 และขีดกลาง (-) ยาว 2–80 ตัวอักษร ขึ้นต้นด้วยตัวอักษรหรือตัวเลข"),
   title: line(200).pipe(z.string().min(2, "กรอกชื่อตำแหน่ง 2–200 ตัวอักษร")),
-  company_key: z.enum(["csh", "cpl", "ttn", "other"], "เลือกกลุ่มบริษัท"),
+  company_key: z.enum(["csh", "cpl", "ttn", "sms", "tws", "other"], "เลือกกลุ่มบริษัท"),
   company_name: line(200).pipe(z.string().min(2, "กรอกชื่อบริษัท 2–200 ตัวอักษร")),
   urgent: z.boolean(),
   employment_type: optionalLine(80),
@@ -64,6 +64,11 @@ export const positionSchema = z.object({
   responsibilities: bulletList,
   qualifications: bulletList,
   about: optionalBlock(4000),
+  headcount: z
+    .string()
+    .transform((v) => v.trim())
+    .pipe(z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,2}$/, "กรอกจำนวน 1–999 หรือเว้นว่าง")]))
+    .transform((v) => (v ? Number(v) : null)),
   posted_at: z
     .string()
     .pipe(z.union([z.literal(""), z.string().regex(DATE_RE, "วันที่ไม่ถูกต้อง")]))
