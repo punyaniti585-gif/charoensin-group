@@ -23,7 +23,7 @@ import { ASSET_BUCKET, assetUrl } from "@/lib/live";
 import { useAdmin } from "./AdminShell";
 import MediaPicker, { type MediaValue } from "./MediaPicker";
 import SectionJumpBar from "./SectionJumpBar";
-import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, useLoad, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/site-content — texts, pictures, logos and clips of the home page,
    /businesses and /about. Texts are site_contents rows, files go to the public
@@ -502,7 +502,12 @@ function EntityForm({
     }
     if (Object.keys(found).length > 0) {
       setErrors(found);
-      toast(false, "กรุณาตรวจสอบข้อมูลในช่องที่มีข้อความสีแดง");
+      // Name each field the way the form shows it: "หัวข้อ (ไทย)"
+      const labels: Record<string, string> = {};
+      for (const d of entity.texts) for (const lang of langsOf(d)) labels[textId(d, lang)] = langsOf(d).length > 1 ? `${d.label} (${lang === "th" ? "ไทย" : "English"})` : d.label;
+      for (const m of entity.media) labels[mediaErrorId(m.slot)] = m.label;
+      toast(false, errorSummary(found, labels));
+      revealFirstError("site-content-form");
       return;
     }
     setErrors({});
@@ -581,7 +586,7 @@ function EntityForm({
                 resetLabel={m.builtIn === null ? "นำไฟล์ออก" : undefined}
                 onReset={(m.builtIn !== null || !m.required) && (saved || state.file || state.picked) ? () => setFiles((s) => ({ ...s, [m.slot]: { ...builtIn(m), reset: saved } })) : undefined}
               />
-              {failed && <p className="mt-1 text-[13px] text-[#A3271B]">{failed}</p>}
+              {failed && <p data-field-error className="mt-1 text-[13px] text-[#A3271B]">{failed}</p>}
             </div>
           );
         })}

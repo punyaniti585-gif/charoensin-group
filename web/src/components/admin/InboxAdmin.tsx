@@ -16,9 +16,9 @@ import {
   type ContactRow,
   type StatusOption,
 } from "@/lib/admin/types";
-import { PUBLIC_NOTE_MAX, handlingSchema, publicNoteSchema } from "@/lib/admin/schemas";
+import { PUBLIC_NOTE_MAX, fieldErrors, handlingSchema, publicNoteSchema } from "@/lib/admin/schemas";
 import { refreshBadges, useAdmin } from "./AdminShell";
-import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, Detail, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, tableCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/inbox — contact_submissions (admin + assistant) and
    complaint_submissions (admin ONLY — see the RLS policies in 001). The
@@ -146,6 +146,9 @@ function HandlingForm<T extends string, R extends Handled>({
   const [status, setStatus] = useState(row.status);
   const [note, setNote] = useState(row.internal_note ?? "");
   const [publicNote, setPublicNote] = useState(row.public_note ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  /** A status this form does not list (older data) stays visible instead of silently showing the first choice */
+  const known = options.some((o) => o.value === status);
   const [saving, setSaving] = useState(false);
   const publicDirty = publicNote.trim() !== (row.public_note ?? "");
   const dirty = status !== row.status || note.trim() !== (row.internal_note ?? "") || publicDirty;
@@ -155,9 +158,15 @@ function HandlingForm<T extends string, R extends Handled>({
       options.map((o) => o.value),
       noteMax,
     ).safeParse({ status, internal_note: note });
-    if (!parsed.success) return toast(false, parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
     const reply = publicNoteSchema.safeParse(publicNote);
-    if (!reply.success) return toast(false, reply.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
+    if (!parsed.success || !reply.success) {
+      const errs = { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(reply.success ? {} : { public_note: reply.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง" }) };
+      setErrors(errs);
+      toast(false, errorSummary(errs, { status: "สถานะ", internal_note: "บันทึกภายใน", public_note: "ข้อความตอบกลับ" }));
+      revealFirstError("inbox-handling");
+      return;
+    }
+    setErrors({});
     setSaving(true);
     // public_note is sent only when it changed, so saving a status still works before migration 011 is run
     const { data, error } = await getSupabase()
@@ -191,9 +200,10 @@ function HandlingForm<T extends string, R extends Handled>({
       }
     >
       <dl className="divide-y divide-[#F1E9D6]">{children}</dl>
-      <div className="mt-6 space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
-        <Field label="สถานะ">
+      <div id="inbox-handling" className="mt-6 space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-white p-4">
+        <Field label="สถานะ" error={errors.status}>
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputCls}>
+            {!known && <option value={status}>{status} (ค่าเดิมในฐานข้อมูล — เลือกใหม่)</option>}
             {options.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
@@ -201,10 +211,10 @@ function HandlingForm<T extends string, R extends Handled>({
             ))}
           </select>
         </Field>
-        <Field label="บันทึกภายใน" hint={`เห็นเฉพาะเจ้าหน้าที่ (ไม่เกิน ${noteMax.toLocaleString()} ตัวอักษร)`}>
+        <Field label="บันทึกภายใน" error={errors.internal_note} hint={`เห็นเฉพาะเจ้าหน้าที่ (ไม่เกิน ${noteMax.toLocaleString()} ตัวอักษร)`}>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={noteMax} rows={4} className={inputCls} />
         </Field>
-        <Field label="ข้อความตอบกลับ (สาธารณะ)" hint="แสดงบนหน้า “ติดตามสถานะ” ให้ผู้ที่มีเลขอ้างอิงเห็น — ห้ามใส่ข้อมูลส่วนบุคคลหรือบันทึกภายใน (ไม่เกิน 1,000 ตัวอักษร)">
+        <Field label="ข้อความตอบกลับ (สาธารณะ)" error={errors.public_note} hint="แสดงบนหน้า “ติดตามสถานะ” ให้ผู้ที่มีเลขอ้างอิงเห็น — ห้ามใส่ข้อมูลส่วนบุคคลหรือบันทึกภายใน (ไม่เกิน 1,000 ตัวอักษร)">
           <textarea value={publicNote} onChange={(e) => setPublicNote(e.target.value)} maxLength={PUBLIC_NOTE_MAX} rows={3} className={inputCls} />
         </Field>
         <p className="text-[13px] text-[#0F172A]/50">แก้ไขล่าสุด {formatDateTime(row.updated_at)}</p>

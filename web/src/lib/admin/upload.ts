@@ -1,6 +1,6 @@
 import { ASSET_BUCKET } from "@/lib/live";
 import { sanitizeText } from "@/lib/submissions";
-import { getSupabase } from "./supabase";
+import { errorText, getSupabase } from "./supabase";
 import type { MediaFileRow } from "./types";
 
 /* ==========================================================================
@@ -101,20 +101,22 @@ export interface UploadedAsset {
   mime: string;
   /** The file's row in the media library; null when it could not be listed (e.g. migration 010 not run yet) */
   listed: MediaFileRow | null;
+  /** Why it could not be listed (the database's own words), else null */
+  listError: string | null;
 }
 
 /** The name shown in the media library: the user's own file name as plain text (Thai is fine) */
 export const displayName = (name: string) => sanitizeText(name.normalize("NFC")).slice(0, 200) || "file";
 
 /** Lists an uploaded file in the media library. Never throws: the upload itself has already succeeded. */
-async function listInLibrary(path: string, file: File, mime: string): Promise<MediaFileRow | null> {
+async function listInLibrary(path: string, file: File, mime: string): Promise<{ row: MediaFileRow | null; error: string | null }> {
   const { data, error } = await getSupabase()
     .from("media_files")
     .insert({ path, original_name: displayName(file.name), mime_type: mime, size_bytes: file.size })
     .select()
     .single();
-  if (error) console.warn("[admin] media library", error);
-  return error ? null : (data as MediaFileRow);
+  // errorText logs the raw error and keeps what the database said, for the caller's toast
+  return error ? { row: null, error: errorText(error) } : { row: data as MediaFileRow, error: null };
 }
 
 /** Checks the file again, then uploads it under a random name. Throws an Error with a Thai message. */
@@ -126,5 +128,6 @@ export async function uploadAsset(file: File, folder: AssetFolder, kinds: AssetK
   const path = `${folder}/${crypto.randomUUID()}.${check.ext}`;
   const { error } = await bucket.upload(path, file, { contentType: check.mime, cacheControl: "31536000", upsert: false });
   if (error) throw new Error(`อัปโหลดไฟล์ไม่สำเร็จ: ${error.message}`);
-  return { path, url: bucket.getPublicUrl(path).data.publicUrl, mime: check.mime, listed: await listInLibrary(path, file, check.mime) };
+  const listed = await listInLibrary(path, file, check.mime);
+  return { path, url: bucket.getPublicUrl(path).data.publicUrl, mime: check.mime, listed: listed.row, listError: listed.error };
 }

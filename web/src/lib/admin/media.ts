@@ -64,7 +64,7 @@ export async function uploadToLibrary(original: File, compress: boolean): Promis
   if (!up.listed) {
     // Uploaded but not listed: take the file back out so nothing is left behind unseen (best effort)
     await getSupabase().storage.from(ASSET_BUCKET).remove([up.path]);
-    throw new Error("บันทึกลงคลังสื่อไม่สำเร็จ — บัญชีนี้อาจไม่มีสิทธิ์ หรือยังไม่ได้รัน migration 010_media_library.sql");
+    throw new Error(`บันทึกลงคลังสื่อไม่สำเร็จ — ${up.listError ?? "บัญชีนี้อาจไม่มีสิทธิ์ หรือยังไม่ได้รัน migration 010_media_library.sql"}`);
   }
   return { row: up.listed, before: original.size, after: file.size };
 }

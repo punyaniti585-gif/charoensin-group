@@ -15,6 +15,11 @@ const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const tooLong = (max: number) => `ไม่เกิน ${max.toLocaleString()} ตัวอักษร`;
 
+/** Form values may arrive as null / undefined (empty DB column), a list or a number: treat them all as text,
+ * so an optional field never fails just because it is empty */
+const asText = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === null || v === undefined ? "" : Array.isArray(v) ? v.join("\n") : typeof v === "number" ? String(v) : v), schema);
+
 /** One line of plain text */
 const line = (max: number) =>
   z
@@ -22,21 +27,36 @@ const line = (max: number) =>
     .transform((v) => sanitizeText(v))
     .pipe(z.string().max(max, tooLong(max)));
 /** Optional line: "" becomes null */
-const optionalLine = (max: number) => line(max).transform((v) => v || null);
+const optionalLine = (max: number) => asText(line(max).transform((v) => v || null));
 /** Multi-line plain text; "" becomes null */
 const optionalBlock = (max: number) =>
-  z
-    .string()
-    .transform((v) => sanitizeText(v, true))
-    .pipe(z.string().max(max, tooLong(max)))
-    .transform((v) => v || null);
+  asText(
+    z
+      .string()
+      .transform((v) => sanitizeText(v, true))
+      .pipe(z.string().max(max, tooLong(max)))
+      .transform((v) => v || null),
+  );
 /** One item per line → text[] */
-const bulletList = z.string().transform((v) =>
-  v
-    .split("\n")
-    .map((s) => sanitizeText(s))
-    .filter(Boolean),
+const bulletList = asText(
+  z.string().transform((v) =>
+    v
+      .split("\n")
+      .map((s) => sanitizeText(s))
+      .filter(Boolean),
+  ),
 );
+/** A checkbox: null / undefined (older rows) count as "off" */
+const flag = z.preprocess((v) => v === true, z.boolean());
+/** "" or a value of this shape; "" becomes null */
+const optionalShape = (max: number, re: RegExp, message: string) =>
+  asText(
+    z
+      .string()
+      .transform((v) => v.trim())
+      .pipe(z.union([z.literal(""), z.string().max(max, tooLong(max)).regex(re, message)]))
+      .transform((v) => v || null),
+  );
 
 /** /admin/login */
 export const loginSchema = z.object({
@@ -47,27 +67,23 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
-/** Form values may arrive as null (empty DB column) or a number: treat both as text */
-const asText = <T extends z.ZodTypeAny>(schema: T) =>
-  z.preprocess((v) => (v === null || v === undefined ? "" : Array.isArray(v) ? v.join("\n") : typeof v === "number" ? String(v) : v), schema);
-
 /** job_positions (003; sms / tws and headcount from 014). Every key here has a field in PositionsPanel. */
 export const positionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/, "ใช้ a–z, 0–9 และขีดกลาง (-) ยาว 2–80 ตัวอักษร ขึ้นต้นด้วยตัวอักษรหรือตัวเลข"),
   title: asText(line(200).pipe(z.string().min(2, "กรอกชื่อตำแหน่ง 2–200 ตัวอักษร"))),
   company_key: z.enum(["csh", "cpl", "ttn", "sms", "tws", "other"], "เลือกกลุ่มบริษัทจากรายการ"),
-  company_name: asText(line(200).pipe(z.string().min(2, "กรอกชื่อบริษัท 2–200 ตัวอักษร"))),
-  urgent: z.coerce.boolean(),
-  employment_type: asText(optionalLine(80)),
-  experience: asText(optionalLine(80)),
-  education: asText(optionalLine(120)),
-  salary: asText(optionalLine(160)),
-  location: asText(optionalLine(240)),
-  work_hours: asText(optionalLine(160)),
-  map_query: asText(optionalLine(300)),
-  responsibilities: asText(bulletList),
-  qualifications: asText(bulletList),
-  about: asText(optionalBlock(4000)),
+  company_name: asText(line(200).pipe(z.string().min(1, "กรอกชื่อบริษัท ไม่เกิน 200 ตัวอักษร"))),
+  urgent: flag,
+  employment_type: optionalLine(80),
+  experience: optionalLine(80),
+  education: optionalLine(120),
+  salary: optionalLine(160),
+  location: optionalLine(240),
+  work_hours: optionalLine(160),
+  map_query: optionalLine(300),
+  responsibilities: bulletList,
+  qualifications: bulletList,
+  about: optionalBlock(4000),
   headcount: asText(z.string())
     .pipe(z.string())
     .transform((v) => v.trim())
@@ -82,26 +98,19 @@ export const positionSchema = z.object({
     .transform((v) => v.trim())
     .pipe(z.string().regex(/^-?\d{1,6}$/, "กรอกเป็นตัวเลขจำนวนเต็ม"))
     .transform(Number),
-  published: z.coerce.boolean(),
+  published: flag,
 });
+/** Editing: the slug was fixed when the row was created and is not sent again */
+export const positionEditSchema = positionSchema.omit({ slug: true });
 
 /** calendar_announcements (002) */
 export const announcementSchema = z.object({
-  date: z.string().regex(DATE_RE, "กรุณาเลือกวันที่"),
-  title: line(200).pipe(z.string().min(1, "กรอกหัวข้อ 1–200 ตัวอักษร")),
+  date: asText(z.string().regex(DATE_RE, "กรุณาเลือกวันที่")),
+  title: asText(line(200).pipe(z.string().min(1, "กรอกหัวข้อ 1–200 ตัวอักษร"))),
   body: optionalBlock(2000),
-  link: z
-    .string()
-    .transform((v) => v.trim())
-    .pipe(
-      z.union([
-        z.literal(""),
-        // a page of this site, or an https address — never javascript: / data:
-        z.string().max(500, tooLong(500)).regex(/^(\/(?!\/)|https:\/\/)[^\s<>"']*$/, "ลิงก์ต้องขึ้นต้นด้วย / (หน้าในเว็บไซต์) หรือ https://"),
-      ]),
-    )
-    .transform((v) => v || null),
-  published: z.boolean(),
+  // a page of this site, or an https address — never javascript: / data:
+  link: optionalShape(500, /^(\/(?!\/)|https:\/\/)[^\s<>"']*$/, "ลิงก์ต้องขึ้นต้นด้วย / (หน้าในเว็บไซต์) หรือ https://"),
+  published: flag,
 });
 
 /** One item per line → text[], with a limit on items and on each item's length */
@@ -112,32 +121,28 @@ const bulletListMax = (items: number, each: number) =>
 export const newsSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/, "ใช้ a–z, 0–9 และขีดกลาง (-) ยาว 2–80 ตัวอักษร ขึ้นต้นด้วยตัวอักษรหรือตัวเลข"),
   category: z.enum(["executive", "announcements", "activities", "sustainability"], "เลือกหมวดหมู่"),
-  title_th: line(200).pipe(z.string().min(2, "กรอกหัวข้อภาษาไทย 2–200 ตัวอักษร")),
+  title_th: asText(line(200).pipe(z.string().min(2, "กรอกหัวข้อภาษาไทย 2–200 ตัวอักษร"))),
   title_en: optionalLine(200),
   excerpt_th: optionalLine(400),
   excerpt_en: optionalLine(400),
-  content_th: z
-    .string()
-    .transform((v) => sanitizeText(v, true))
-    .pipe(z.string().max(20000, tooLong(20000))),
+  content_th: asText(
+    z
+      .string()
+      .transform((v) => sanitizeText(v, true))
+      .pipe(z.string().max(20000, tooLong(20000))),
+  ),
   content_en: optionalBlock(20000),
   highlights: bulletListMax(8, 300),
   highlights_en: bulletListMax(8, 300),
   // a picture of this site (/img/…) or an https address — never javascript: / data:
-  cover_image_url: z
-    .string()
-    .transform((v) => v.trim())
-    .pipe(z.union([z.literal(""), z.string().max(500, tooLong(500)).regex(/^(\/img\/|https:\/\/)[^\s<>"']+$/, "ที่อยู่รูปไม่ถูกต้อง")]))
-    .transform((v) => v || null),
-  external_url: z
-    .string()
-    .transform((v) => v.trim())
-    .pipe(z.union([z.literal(""), z.string().max(500, tooLong(500)).regex(/^https:\/\/[^\s<>"']+$/, "ลิงก์ต้องขึ้นต้นด้วย https://")]))
-    .transform((v) => v || null),
-  published_at: z.string().regex(DATE_RE, "กรุณาเลือกวันที่"),
-  published: z.boolean(),
-  featured: z.boolean(),
+  cover_image_url: optionalShape(500, /^(\/img\/|https:\/\/)[^\s<>"']+$/, "ที่อยู่รูปไม่ถูกต้อง (ต้องเป็นรูปของเว็บไซต์ /img/… หรือ https://)"),
+  external_url: optionalShape(500, /^https:\/\/[^\s<>"']+$/, "ลิงก์ต้องขึ้นต้นด้วย https://"),
+  published_at: asText(z.string().regex(DATE_RE, "กรุณาเลือกวันที่")),
+  published: flag,
+  featured: flag,
 });
+/** Editing: the address (slug) was fixed when the story was created and is not sent again */
+export const newsEditSchema = newsSchema.omit({ slug: true });
 
 /** One editable text of /admin/site-content: plain text, "" = use the website's built-in text */
 export const siteTextSchema = (max: number, multiline: boolean, numeric: boolean) =>
@@ -191,5 +196,5 @@ export const staffAddSchema = z.object({
 export const staffEditSchema = z.object({
   ...staffProfile,
   role: z.enum(["super_admin", "hr", "content", "admin", "assistant"], "เลือกบทบาท"),
-  active: z.boolean(),
+  active: z.preprocess((v) => v !== false, z.boolean()),
 });

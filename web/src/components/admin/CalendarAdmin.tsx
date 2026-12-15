@@ -5,7 +5,7 @@ import { Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { announcementSchema, fieldErrors } from "@/lib/admin/schemas";
 import { formatDate, formatDateTime, type CalendarRow } from "@/lib/admin/types";
-import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/calendar — announcements on the 3D desk calendar of /news.
    Table: calendar_announcements (002). Staff access comes from migration 004;
@@ -159,8 +159,10 @@ function AnnouncementForm({ row, onClose, onSaved, onDeleted }: { row: CalendarR
     // announcementSchema sanitises and applies the same limits as the CHECK constraints in 002
     const parsed = announcementSchema.safeParse(f);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
-      toast(false, "กรุณาตรวจสอบข้อมูลในช่องที่มีข้อความสีแดง");
+      const errs = fieldErrors(parsed.error);
+      setErrors(errs);
+      toast(false, errorSummary(errs, { date: "วันที่ของประกาศ", title: "หัวข้อ", body: "รายละเอียด", link: "ลิงก์อ่านต่อ", published: "เผยแพร่" }));
+      revealFirstError("announcement-form");
       return;
     }
     setErrors({});

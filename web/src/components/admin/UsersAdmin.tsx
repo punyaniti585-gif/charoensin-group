@@ -6,7 +6,7 @@ import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { fieldErrors, staffAddSchema, staffEditSchema } from "@/lib/admin/schemas";
 import { ASSIGNABLE_ROLES, ROLE_LABEL, formatDate, formatDateTime, isAppRole, type StaffRow } from "@/lib/admin/types";
 import { useAdmin } from "./AdminShell";
-import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/users — who may use the back office, and as what (super admin only).
    --------------------------------------------------------------------------
@@ -184,12 +184,18 @@ function StaffForm({ row, self, onClose, onSaved }: { row: StaffRow | null; self
   /** A role from before migration 009 stays selectable for the row that already has it */
   const legacy = row && !ASSIGNABLE_ROLES.some((r) => r.value === row.role) ? row.role : null;
 
+  const fail = (errs: Record<string, string>) => {
+    setErrors(errs);
+    toast(false, errorSummary(errs, { email: "อีเมล", full_name: "ชื่อ – นามสกุล", position_title: "ตำแหน่ง", role: "บทบาท", active: "เปิดใช้งานบัญชี" }));
+    revealFirstError("staff-form");
+  };
+
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     const supabase = getSupabase();
     if (!row) {
       const parsed = staffAddSchema.safeParse(f);
-      if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+      if (!parsed.success) return fail(fieldErrors(parsed.error));
       setErrors({});
       setSaving(true);
       const { error } = await supabase.rpc("admin_add_user", {
@@ -204,7 +210,7 @@ function StaffForm({ row, self, onClose, onSaved }: { row: StaffRow | null; self
     }
 
     const parsed = staffEditSchema.safeParse(f);
-    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    if (!parsed.success) return fail(fieldErrors(parsed.error));
     setErrors({});
     setSaving(true);
     const { data, error } = await supabase.from("user_roles").update(parsed.data).eq("user_id", row.user_id).select("user_id");
@@ -263,7 +269,7 @@ function StaffForm({ row, self, onClose, onSaved }: { row: StaffRow | null; self
               </span>
             </label>
           ))}
-          {errors.role && <p className="text-[13px] text-[#A3271B]">{errors.role}</p>}
+          {errors.role && <p data-field-error className="text-[13px] text-[#A3271B]">{errors.role}</p>}
           {row && (
             <label className="flex items-center gap-3 border-t border-[#F1E9D6] pt-3 text-[15px]">
               <input type="checkbox" checked={f.active} onChange={(e) => set("active", e.target.checked)} className="h-4 w-4 accent-[#D4AF37]" />

@@ -340,3 +340,29 @@ export function useLoad<T>(loader: () => Promise<T>) {
 
   return { ...state, reload, setData };
 }
+
+/* ---------------- Form errors ---------------- */
+
+/**
+ * Toast text for a form that failed its checks: names every field and repeats
+ * the first message, so the cause is readable even when the field is far down
+ * the form (or not on screen at all).
+ */
+export function errorSummary(errors: Record<string, string>, labels: Record<string, string> = {}): string {
+  const keys = Object.keys(errors);
+  if (keys.length === 0) return "ข้อมูลไม่ถูกต้อง";
+  const name = (k: string) => labels[k] ?? k;
+  return `กรุณาแก้ไขช่อง: ${keys.map(name).join(", ")} — ${name(keys[0])}: ${errors[keys[0]]}`;
+}
+
+/** Scroll to the first red message inside the form and put the cursor in its field */
+export function revealFirstError(formId: string) {
+  requestAnimationFrame(() => {
+    const mark = document.querySelector(`#${formId} [data-field-error]`);
+    if (!mark) return;
+    const box = mark.closest("label") ?? mark.parentElement ?? mark;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    box.querySelector<HTMLElement>("input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])")?.focus({ preventScroll: true });
+  });
+}
