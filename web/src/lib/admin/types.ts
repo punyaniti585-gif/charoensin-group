@@ -173,7 +173,6 @@ export interface JobPositionRow {
   responsibilities: string[];
   qualifications: string[];
   about: string | null;
-  eservice_url: string | null;
   posted_at: string | null;
   published: boolean;
   updated_by: string | null;

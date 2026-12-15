@@ -1,7 +1,7 @@
 import type { LanguageCode } from "@/data/languages";
 
 /* ==========================================================================
-   /careers, /careers/[slug] and the application form — phrases
+   /careers, /careers/view and the application form — phrases
    Thai key → [en, zh-CN, zh-TW, ja], or a single string = English only (the
    lookup then falls back to English for zh / ja).
    Brand rule: zh uses 陳振誠集團, never "Charoensin"; ja uses
@@ -69,13 +69,21 @@ const table: Record<string, Entry> = {
     "別の会社を選ぶか、検索語をクリアしてください。",
   ],
   "ดูตำแหน่งทั้งหมด": ["View all positions", "查看全部职位", "查看全部職缺", "すべての職種を見る"],
-  "รายการตำแหน่งงานอ้างอิงจากระบบ E-Service ของฝ่ายทรัพยากรบุคคล": [
-    "Positions follow the HR department's E-Service system.",
-    "职位信息以人力资源部 E-Service 系统为准。",
-    "職缺資訊以人力資源部 E-Service 系統為準。",
-    "募集職種は人事部の E-Service システムに基づいています。",
+
+  "ขณะนี้ยังไม่มีตำแหน่งงานที่เปิดรับสมัคร": [
+    "There are no open positions right now",
+    "目前暂无招聘职位",
+    "目前暫無招募職缺",
+    "現在、募集中の職種はありません",
   ],
-  "เปิดระบบ E-Service": ["Open E-Service", "打开 E-Service", "開啟 E-Service", "E-Service を開く"],
+  "สามารถฝากประวัติไว้กับฝ่ายทรัพยากรบุคคลได้ เราจะติดต่อกลับเมื่อมีตำแหน่งที่เหมาะสมกับคุณ": [
+    "You can leave your résumé with our HR department. We'll get in touch when a suitable position opens.",
+    "您可以将简历留给人力资源部,有合适职位时我们会与您联系。",
+    "您可以將履歷留給人力資源部,有合適職缺時我們會與您聯絡。",
+    "人事部に履歴書をお預けいただけます。適した職種が出ましたらご連絡します。",
+  ],
+  "ฝากประวัติทางอีเมล": ["Send your résumé by e-mail", "通过电子邮件投递简历", "透過電子郵件投遞履歷", "メールで履歴書を送る"],
+  "ดูขั้นตอนการสมัคร": ["See how to apply", "查看申请流程", "查看應徵流程", "応募の流れを見る"],
 
   // ---- job facts (values written by HR) ----
   "งานประจำ": ["Full-time", "全职", "全職", "正社員"],
@@ -134,61 +142,6 @@ const table: Record<string, Entry> = {
     "CPL Group Public Company Limited – 素坤逸 22",
     "CPL Group Public Company Limited – スクンビット 22",
   ],
-
-  // ---- job titles ----
-  "เจ้าหน้าที่ทรัพยากรบุคคล/ธุรการ": ["HR / Administration Officer", "人力资源／行政专员", "人力資源／行政專員", "人事・総務担当"],
-  "เจ้าหน้าที่ จป.วิชาชีพ": ["Safety Officer (Professional Level)", "专业级安全主任", "專業級安全主任", "安全衛生管理者（専門職レベル）"],
-  "เจ้าหน้าที่สื่อสารองค์กรและสื่อมัลติมีเดีย": [
-    "Corporate Communications & Multimedia Officer",
-    "企业传播与多媒体专员",
-    "企業傳播與多媒體專員",
-    "広報・マルチメディア担当",
-  ],
-
-  // ---- job duties / qualifications (English; zh / ja fall back to English) ----
-  "รับผิดชอบในการบริหารงานด้านการสรรหาว่าจ้าง ประสานงานกับหน่วยงานต่าง ๆ ในการดำเนินการคัดเลือก":
-    "Manage recruitment and hiring, coordinating with departments throughout the selection process",
-  "จัดเตรียมเอกสารการจ้างงานการรับ - จ่าย เงินสดย่อย จัดทำรายงานที่เกี่ยวข้องกับการรับ - จ่าย เงินสดย่อย และรับวางบิล ตลอดจนงานด้านธุรการ เพื่อสนับสนุนการทำงานของหน่วยงานต่าง ๆ":
-    "Prepare employment documents, handle petty cash receipts and payments with the related reports, receive billing, and provide administrative support to other departments",
-  "ไม่จำกัดเพศ อายุ 25 ปีขึ้นไป": "Any gender, aged 25 or over",
-  "จบปริญญาตรี สาขาการบริหารทรัพยากรมนุษย์/บริหารธุรกิจ/หรือสาขาอื่นที่เกี่ยวข้อง":
-    "Bachelor's degree in human resource management, business administration or a related field",
-  "มีประสบการณ์การทำงานด้านการสรรหาว่าจ้าง-งานทรัพยากรบุคคลไม่น้อยกว่า 1 ปี":
-    "At least 1 year of experience in recruitment or human resources",
-  "มีความรู้เรื่องระเบียบการบริหารค่าจ้าง และสวัสดิการของบริษัท": "Knowledge of payroll administration rules and company benefits",
-  "มีความรู้เรื่องการหักภาษี ณ ที่จ่าย และเงื่อนไขการรับวางบิลและการเบิก - จ่ายเงินสดย่อย":
-    "Knowledge of withholding tax, billing terms and petty cash disbursement",
-  "มีทักษะคอมพิวเตอร์พื้นฐาน": "Basic computer skills",
-  "ตรวจสอบ วิเคราะห์ เสนอแนวทางแก้ไข ติดตาม รวมทั้งกำหนดมาตรการป้องกันหรือขั้นตอนการทำงานอย่างปลอดภัยเสนอต่อนายจ้าง":
-    "Inspect, analyse, propose and follow up corrective actions, and set preventive measures or safe work procedures for the employer",
-  "กำกับดูแลงานด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน เสนอแนะต่อนายจ้างให้ปฏิบัติตามที่กฎหมายกำหนด":
-    "Oversee occupational safety, health and the working environment, and advise the employer on legal compliance",
-  "ดำเนินการตรวจสอบ ประเมินความเสี่ยง และกำหนดขั้นตอนด้านความปลอดภัยในการปฏิบัติงาน":
-    "Carry out inspections and risk assessments, and define operational safety procedures",
-  "สรุปรายงานความปลอดภัยให้แก่หน่วยงานในสังกัดทราบทุกเดือน": "Report safety performance to the departments concerned every month",
-  "งานอื่น ๆ ที่เกี่ยวข้องตามที่ได้รับมอบหมาย": "Other related duties as assigned",
-  "ไม่จำกัดเพศ อายุ 25 - 40 ปี": "Any gender, aged 25 – 40",
-  "วุฒิปริญญาตรี สาขาที่เกี่ยวข้องกับงานด้านความปลอดภัย (มีเอกสารรับรองจากมหาวิทยาลัย/หน่วยงาน) สาธารณสุขศาสตร์ (อาชีวอนามัยและความปลอดภัย) / สาขาวิศวกรรมศาสตร์ (มีหลักสูตรและเอกสารอบรมด้านความปลอดภัย)":
-    "Bachelor's degree in a safety-related field (with certification from the university or agency): public health (occupational health and safety) or engineering (with safety coursework and training certificates)",
-  "มีความรู้ความชำนาญในการจัดทำแผนงาน มีความขยันอดทนในหน้าที่ที่ได้รับมอบหมาย":
-    "Skilled in planning; diligent and persistent in assigned duties",
-  "สามารถใช้โปรแกรมคอมพิวเตอร์ MS Office ได้คล่องแคล่ว": "Proficient in MS Office",
-  "สามารถแก้ไขปัญหาเฉพาะหน้าได้ดี มีมนุษย์สัมพันธ์ที่ดีต่อเพื่อนร่วมงานและผู้บังคับบัญชา":
-    "Good at solving problems on the spot; works well with colleagues and supervisors",
-  "ประสบการณ์ 1-2 ปีขึ้นไปด้าน จป.วิชาชีพ (มีใบรับรอง จป.วิชาชีพ)":
-    "1–2 years or more as a professional-level safety officer (with certificate)",
-  "มีความรู้เรื่องมาตรฐาน ISO9001, ISO14001, ISO45001, TIS18001 อย่างใดอย่างหนึ่งหรือทั้งหมด":
-    "Knowledge of one or more of ISO 9001, ISO 14001, ISO 45001 and TIS 18001",
-  "ออกแบบกราฟิก / ตัดต่อวิดีโอ / ผลิตสื่อเพื่อใช้ภายในและภายนอกองค์กร":
-    "Graphic design, video editing and media production for internal and external use",
-  "ทำงานร่วมกับ HR เพื่อสื่อสาร วางแผน Employer Branding และกิจกรรมต่าง ๆ":
-    "Work with HR on communication, employer branding plans and activities",
-  "ดูแลสื่อประชาสัมพันธ์ ข่าวสาร กิจกรรม และแคมเปญของกลุ่มบริษัท": "Look after the group's PR media, news, activities and campaigns",
-  "ปริญญาตรี สาขานิเทศศาสตร์ ศิลปะการออกแบบ การตลาด หรือที่เกี่ยวข้อง":
-    "Bachelor's degree in communication arts, design, marketing or a related field",
-  "มีทักษะด้านกราฟิกดีไซน์และตัดต่อวิดีโอ": "Graphic design and video editing skills",
-  "คิดสร้างสรรค์ ทำงานเป็นทีม และสื่อสารได้ดี": "Creative, a team player and a good communicator",
-  "บุคลิกภาพดีจะพิจารณาเป็นพิเศษ": "A good personality is an advantage",
 
   // ---- policy + training ----
   "กลุ่มบริษัทเจริญสินเป็นผู้นำธุรกิจหลากหลายแขนง อาทิ เครื่องหนัง เคมีภัณฑ์ พลาสติก รองเท้านิรภัย อสังหาริมทรัพย์ และผ้านันวูเว่น ที่มุ่งมั่นสร้างสรรค์คุณค่าให้กับประเทศไทยมายาวนานกว่า 7 ทศวรรษ ผู้บริหารและพนักงานของเรายึดหลักปรัชญาการทำงาน คือ ซื่อสัตย์ อดทน อ่อนน้อมถ่อมตน และสามัคคี พร้อมนำธรรมาภิบาลมาปฏิบัติใช้ในองค์กร":
@@ -426,8 +379,6 @@ const table: Record<string, Entry> = {
   "วุฒิการศึกษา": ["Education", "学历", "學歷", "学歴"],
   "สมัครตำแหน่งนี้": ["Apply for this position", "申请此职位", "應徵此職缺", "この職種に応募する"],
   "ปิดรับสมัครแล้ว": ["Applications closed", "已停止招聘", "已停止招募", "募集終了"],
-  "ดูประกาศต้นฉบับบน E-Service": ["View the original posting on E-Service", "在 E-Service 查看原始招聘信息", "在 E-Service 查看原始職缺資訊", "E-Service で元の求人を見る"],
-  "ดูประกาศต้นฉบับ": ["View the original posting", "查看原始招聘信息", "查看原始職缺資訊", "元の求人を見る"],
   "ตำแหน่งอื่นที่น่าสนใจ": ["Other positions", "其他职位", "其他職缺", "その他の募集職種"],
   "ไม่พบตำแหน่งงานนี้": ["Position not found", "未找到该职位", "找不到該職缺", "この職種は見つかりません"],
   "กำลังโหลดตำแหน่งงาน...": ["Loading position…", "正在加载职位…", "正在載入職缺…", "職種を読み込み中…"],
@@ -477,12 +428,6 @@ const table: Record<string, Entry> = {
     "請先更正有誤的內容再送出。",
     "送信前にエラーのある項目を修正してください。",
   ],
-  "หรือสมัครผ่านระบบ E-Service ของฝ่ายทรัพยากรบุคคล": [
-    "Or apply through the HR department's E-Service system.",
-    "或通过人力资源部的 E-Service 系统申请。",
-    "或透過人力資源部的 E-Service 系統應徵。",
-    "または人事部の E-Service システムからご応募ください。",
-  ],
   "ส่งใบสมัครเรียบร้อยแล้ว": ["Application sent", "申请已提交", "應徵已送出", "応募を受け付けました"],
   "กรุณาเก็บเลขที่ใบสมัครไว้สำหรับติดตามผล": [
     "Keep your application number to follow up.",
@@ -493,6 +438,12 @@ const table: Record<string, Entry> = {
   "จำเป็น": ["required", "必填", "必填", "必須"],
 
   // ---- form errors ----
+  "ระบบรับสมัครออนไลน์ยังไม่เปิดใช้งาน กรุณาติดต่อฝ่ายทรัพยากรบุคคล": [
+    "Online applications are not active yet. Contact the HR department.",
+    "在线申请尚未启用,请联系人力资源部。",
+    "線上應徵尚未啟用,請聯絡人力資源部。",
+    "オンライン応募はまだ利用できません。人事部までお問い合わせください。",
+  ],
   "กรุณากรอกข้อมูลช่องนี้": ["This field is required", "请填写此项", "請填寫此欄位", "この項目を入力してください"],
   "รูปแบบอีเมลไม่ถูกต้อง ต้องมีเครื่องหมาย @": [
     "Enter a valid email address (it must contain @)",
@@ -535,12 +486,6 @@ const table: Record<string, Entry> = {
     "送信が早すぎます。内容を確認してもう一度お試しください。",
   ],
   "ตำแหน่งนี้ปิดรับสมัครแล้ว": ["This position is no longer open.", "该职位已停止招聘。", "該職缺已停止招募。", "この職種は募集を終了しました。"],
-  "ระบบรับสมัครออนไลน์ยังไม่เปิดใช้งาน กรุณาสมัครผ่านระบบ E-Service": [
-    "Online applications are not active yet. Apply through E-Service.",
-    "在线申请尚未启用，请通过 E-Service 系统申请。",
-    "線上應徵尚未啟用，請透過 E-Service 系統應徵。",
-    "オンライン応募はまだ利用できません。E-Service からご応募ください。",
-  ],
   "ส่งใบสมัครไม่สำเร็จ กรุณาลองอีกครั้ง": ["Could not send the application. Try again.", "申请提交失败，请重试。", "應徵送出失敗，請重試。", "応募を送信できませんでした。もう一度お試しください。"],
 };
 

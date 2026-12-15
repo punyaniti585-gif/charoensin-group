@@ -419,7 +419,7 @@ export const navigationMenu = [
 
 
 /**
- * 24 Affiliate Company & Brand Logos for Footer Grid (matching homepage-data.json footer.images)
+ * 24 Affiliate Company & Brand Logos for Footer Grid
  */
 export const footerAffiliateLogos = [
   { id: "csa", name: "เจริญสิน แอสเสท", logo: "/img/affiliate-csa.png" },

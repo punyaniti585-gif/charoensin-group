@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/i18n";
-import { BENEFITS, type JobPosition } from "@/data/careers-data";
+import { BENEFITS } from "@/data/careers-data";
 import { mapEmbedUrl, mapLinkUrl } from "@/data/locations-data";
 import { positionHref, useCareersContent, useJobPositions } from "@/lib/careers";
 import { ghostButton, goldButton, primaryButton } from "@/components/contact/shared";
@@ -62,16 +62,15 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 /**
- * /careers/[slug] — hero, then two columns: responsibilities, qualifications,
+ * /careers/view/?slug=… — hero, then two columns: responsibilities, qualifications,
  * benefits and the workplace map on the left; a sticky summary card with the
- * apply button on the right. `initial` is the build-time copy of the position;
- * the live row from Supabase replaces it when it loads.
+ * apply button on the right. The position comes from the live Supabase list.
  */
-export default function JobDetail({ slug, initial }: { slug: string; initial?: JobPosition }) {
+export default function JobDetail({ slug }: { slug: string }) {
   const { t, date } = useT();
   const c = useCareersContent();
   const reduce = useReducedMotion();
-  const { positions, live } = useJobPositions();
+  const { positions, loading } = useJobPositions();
   const [applying, setApplying] = useState(false);
   /** The drawer (a portal to <body>) is mounted on the first click, never during prerender */
   const [drawerMounted, setDrawerMounted] = useState(false);
@@ -80,17 +79,15 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
     setApplying(true);
   };
 
-  const job = positions.find((p) => p.slug === slug) ?? initial;
-  /** The live list loaded and this position is no longer in it */
-  const closed = live && !positions.some((p) => p.slug === slug);
+  const job = positions.find((p) => p.slug === slug);
   const others = positions.filter((p) => p.slug !== slug).slice(0, 3);
 
   if (!job) {
     return (
       <div className="mx-auto w-full max-w-[1680px] px-3 sm:px-5 lg:px-6">
         <div className={`bg-white px-6 py-16 text-center ${card}`}>
-          <h1 className="font-kanit text-2xl text-[#17295e]">{live ? t("ไม่พบตำแหน่งงานนี้") : t("กำลังโหลดตำแหน่งงาน...")}</h1>
-          {live && <p className="mt-2 font-sarabun text-[15px] text-[#17295e]/70">{t("ตำแหน่งนี้อาจปิดรับสมัครแล้ว")}</p>}
+          <h1 className="font-kanit text-2xl text-[#17295e]">{loading ? t("กำลังโหลดตำแหน่งงาน...") : t("ไม่พบตำแหน่งงานนี้")}</h1>
+          {!loading && <p className="mt-2 font-sarabun text-[15px] text-[#17295e]/70">{t("ตำแหน่งนี้อาจปิดรับสมัครแล้ว")}</p>}
           <Link href="/careers/#positions" className={`${ghostButton} mt-6`}>
             <ArrowLeft aria-hidden className="h-4 w-4" />
             {t("ดูตำแหน่งทั้งหมด")}
@@ -110,9 +107,9 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
   ];
 
   const applyButton = (className: string) => (
-    <button type="button" disabled={closed} onClick={openApply} className={className}>
+    <button type="button" onClick={openApply} className={className}>
       <Send aria-hidden className="h-4 w-4" />
-      {closed ? t("ปิดรับสมัครแล้ว") : t("สมัครตำแหน่งนี้")}
+      {t("สมัครตำแหน่งนี้")}
     </button>
   );
 
@@ -247,18 +244,6 @@ export default function JobDetail({ slug, initial }: { slug: string; initial?: J
             </dl>
 
             {applyButton(`${primaryButton} mt-5 w-full`)}
-
-            {job.eserviceUrl && (
-              <a
-                href={job.eserviceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="leading-relaxed mt-4 flex items-center justify-center gap-2 font-sarabun text-[15px] text-[#17295e]/70 underline-offset-4 hover:text-[#17295e] hover:underline"
-              >
-                {t("ดูประกาศต้นฉบับบน E-Service")}
-                <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-              </a>
-            )}
           </div>
 
           {others.length > 0 && (
