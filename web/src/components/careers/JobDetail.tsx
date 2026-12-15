@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Users,
   ExternalLink,
   GraduationCap,
   MapPin,
@@ -67,7 +68,7 @@ function Bullets({ items }: { items: string[] }) {
  * apply button on the right. The position comes from the live Supabase list.
  */
 export default function JobDetail({ slug }: { slug: string }) {
-  const { t, date } = useT();
+  const { t, tf, date } = useT();
   const c = useCareersContent();
   const reduce = useReducedMotion();
   const { positions, loading } = useJobPositions();
@@ -104,6 +105,7 @@ export default function JobDetail({ slug }: { slug: string }) {
     { icon: Briefcase, label: "ประเภทงาน", value: job.employmentType },
     { icon: Star, label: "ประสบการณ์", value: job.experience },
     { icon: GraduationCap, label: "วุฒิการศึกษา", value: job.education },
+    { icon: Users, label: "จำนวนที่รับ", value: job.headcount ? tf("{n} อัตรา", { n: job.headcount }) : null },
   ];
 
   const applyButton = (className: string) => (

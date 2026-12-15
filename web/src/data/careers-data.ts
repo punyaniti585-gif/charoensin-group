@@ -13,7 +13,7 @@
  * All strings are Thai source text; components translate with t().
  */
 
-export type CompanyKey = "csh" | "cpl" | "ttn" | "other";
+export type CompanyKey = "csh" | "cpl" | "ttn" | "sms" | "tws" | "other";
 
 export interface JobPosition {
   slug: string;
@@ -31,6 +31,8 @@ export interface JobPosition {
   responsibilities: string[];
   qualifications: string[];
   about: string | null;
+  /** Number of openings; null = not stated */
+  headcount: number | null;
   /** ISO date */
   postedAt: string | null;
 }
@@ -40,6 +42,8 @@ export const COMPANY_FILTERS: { key: "all" | CompanyKey; label: string }[] = [
   { key: "csh", label: "เจริญสิน โฮลดิ้ง" },
   { key: "cpl", label: "ซีพีแอล กรุ๊ป" },
   { key: "ttn", label: "ทีทีเอ็น นันวูเว่น" },
+  { key: "sms", label: "SMS" },
+  { key: "tws", label: "ไทย ไวร์ริ่ง ซิสเต็ม" },
 ];
 
 /* ---------------- Page copy ---------------- */

@@ -145,12 +145,14 @@ export const COMPLAINT_TYPE_LABEL: Record<string, string> = {
   other: "อื่นๆ",
 };
 
-/** job_positions.company_key CHECK (003) */
-export type CompanyKey = "csh" | "cpl" | "ttn" | "other";
+/** job_positions.company_key CHECK (003, sms / tws added in 014) */
+export type CompanyKey = "csh" | "cpl" | "ttn" | "sms" | "tws" | "other";
 export const COMPANY_KEYS: { value: CompanyKey; label: string }[] = [
   { value: "csh", label: "เจริญสิน โฮลดิ้ง" },
   { value: "cpl", label: "ซีพีแอล กรุ๊ป" },
   { value: "ttn", label: "ทีทีเอ็น นันวูเว่น" },
+  { value: "sms", label: "SMS" },
+  { value: "tws", label: "ไทย ไวร์ริ่ง ซิสเต็ม" },
   { value: "other", label: "อื่นๆ" },
 ];
 
@@ -173,6 +175,8 @@ export interface JobPositionRow {
   responsibilities: string[];
   qualifications: string[];
   about: string | null;
+  /** 014 — absent until that migration is run */
+  headcount?: number | null;
   posted_at: string | null;
   published: boolean;
   updated_by: string | null;

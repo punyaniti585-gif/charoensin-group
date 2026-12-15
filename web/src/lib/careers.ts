@@ -39,7 +39,7 @@ const headers = () => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUP
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : []);
-const COMPANY_KEYS: CompanyKey[] = ["csh", "cpl", "ttn", "other"];
+const COMPANY_KEYS: CompanyKey[] = ["csh", "cpl", "ttn", "sms", "tws", "other"];
 
 function toPosition(r: Row): JobPosition | null {
   const slug = str(r.slug);
@@ -62,6 +62,7 @@ function toPosition(r: Row): JobPosition | null {
     responsibilities: list(r.responsibilities),
     qualifications: list(r.qualifications),
     about: str(r.about),
+    headcount: typeof r.headcount === "number" && r.headcount > 0 ? r.headcount : null,
     postedAt: str(r.posted_at),
   };
 }

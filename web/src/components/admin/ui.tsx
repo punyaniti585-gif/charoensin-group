@@ -120,7 +120,11 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
       <span className="mb-1 block text-sm font-semibold text-[#0F172A]/80">{label}</span>
       {children}
       {hint && !error && <span className="mt-1 block text-[13px] text-[#0F172A]/50">{hint}</span>}
-      {error && <span className="mt-1 block text-[13px] text-[#A3271B]">{error}</span>}
+      {error && (
+        <span data-field-error className="mt-1 block text-[13px] text-[#A3271B]">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
