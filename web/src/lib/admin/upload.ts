@@ -34,12 +34,15 @@ const TYPES: Record<string, { ext: string; kind: AssetKind }> = {
 
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
-export const PDF_MAX_BYTES = 20 * 1024 * 1024;
+/** 45 MB — under the "site-assets" bucket's own 50 MB limit (migration 006).
+    The browser uploads straight to Supabase Storage (static export: no API
+    route in between), so no hosting request-size limit applies. */
+export const PDF_MAX_BYTES = 45 * 1024 * 1024;
 
 const LIMIT: Record<AssetKind, { bytes: number; message: string }> = {
   image: { bytes: IMAGE_MAX_BYTES, message: "รูปใหญ่เกิน 5 MB" },
   video: { bytes: VIDEO_MAX_BYTES, message: "วิดีโอใหญ่เกิน 50 MB" },
-  pdf: { bytes: PDF_MAX_BYTES, message: "ไฟล์ PDF ใหญ่เกิน 20 MB" },
+  pdf: { bytes: PDF_MAX_BYTES, message: "ไฟล์ PDF ใหญ่เกิน 45 MB" },
 };
 
 export const acceptFor = (kinds: AssetKind[]) =>
@@ -49,7 +52,7 @@ export const acceptFor = (kinds: AssetKind[]) =>
     .join(",");
 
 export const hintFor = (kinds: AssetKind[]) =>
-  [kinds.includes("image") ? "รูป JPG, PNG, WebP, AVIF ไม่เกิน 5 MB" : "", kinds.includes("video") ? "วิดีโอ MP4, WebM ไม่เกิน 50 MB" : "", kinds.includes("pdf") ? "ไฟล์ PDF ไม่เกิน 20 MB" : ""].filter(Boolean).join(" · ");
+  [kinds.includes("image") ? "รูป JPG, PNG, WebP, AVIF ไม่เกิน 5 MB" : "", kinds.includes("video") ? "วิดีโอ MP4, WebM ไม่เกิน 50 MB" : "", kinds.includes("pdf") ? "ไฟล์ PDF ไม่เกิน 45 MB" : ""].filter(Boolean).join(" · ");
 
 export const isVideoType = (mime: string | null | undefined) => TYPES[mime ?? ""]?.kind === "video";
 export const isPdfType = (mime: string | null | undefined) => mime === "application/pdf";

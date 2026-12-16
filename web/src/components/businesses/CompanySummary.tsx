@@ -52,8 +52,8 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
           {/* ================= Identity panel ================= */}
           <motion.aside {...rise()} className="lg:col-span-4 lg:sticky lg:top-24">
             <div className="rounded-3xl bg-white border border-[#CCA369]/30 shadow-[0_14px_40px_rgba(107,90,58,0.10)] p-5 sm:p-7">
-              <span className="relative block w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-white border border-[#CCA369]/30">
-                <Image src={company.logo} alt={`${t("โลโก้")} ${companyName}`} fill sizes="96px" className="object-contain p-1.5" loading="eager" />
+              <span className="relative block h-20 w-36 sm:h-24 sm:w-44">
+                <Image src={company.logo} alt={`${t("โลโก้")} ${companyName}`} fill sizes="176px" className="object-contain mix-blend-multiply object-left" loading="eager" />
               </span>
 
               <Link
@@ -199,8 +199,8 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                         href={`/businesses/${c.slug}`}
                         className="group flex items-center gap-3 p-3 rounded-2xl bg-white border border-[#CCA369]/25 hover:border-[#a28757] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                       >
-                        <span className="relative w-11 h-11 rounded-xl overflow-hidden bg-white border border-[#CCA369]/25 shrink-0">
-                          <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="44px" className="object-contain p-1" />
+                        <span className="relative h-11 w-16 shrink-0">
+                          <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="64px" className="object-contain mix-blend-multiply" />
                         </span>
                         <span className="flex-1 min-w-0 font-kanit text-sm text-[#1F1F1F] leading-snug">{name(c.nameTh, c.nameEn)}</span>
                         <ArrowRight className="w-4 h-4 text-[#7D6532] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />

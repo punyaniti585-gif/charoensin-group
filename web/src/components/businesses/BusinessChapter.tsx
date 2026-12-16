@@ -201,8 +201,8 @@ export default function BusinessChapter({ group, index }: Props) {
                         : "border-transparent text-[#1F1F1F]/70 hover:text-[#1F1F1F] hover:bg-white/70"
                     }`}
                   >
-                    <span className="relative w-8 h-8 rounded-full overflow-hidden bg-white border border-[#CCA369]/30 shrink-0">
-                      <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="32px" className="object-contain p-0.5" />
+                    <span className="relative h-8 w-12 shrink-0">
+                      <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="48px" className="object-contain mix-blend-multiply" />
                     </span>
                     <span className="font-kanit text-sm font-medium whitespace-nowrap">{t(c.shortName)}</span>
                     {selected && (
@@ -261,8 +261,8 @@ export default function BusinessChapter({ group, index }: Props) {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#CCA369]/25 shrink-0">
-                      <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="48px" className="object-contain p-1" />
+                    <span className="relative h-12 w-16 shrink-0">
+                      <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="64px" className="object-contain mix-blend-multiply" />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-kanit text-sm font-medium text-[#1F1F1F] leading-snug">
@@ -384,8 +384,8 @@ function CompanyPanel({ company, group }: { company: Company; group: BusinessGro
       {/* Content */}
       <div className="lg:col-span-7 flex flex-col">
         <div className="flex items-center gap-4">
-          <span className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-white border border-[#CCA369]/30 shrink-0">
-            <Image src={company.logo} alt={`${t("โลโก้")} ${companyName}`} fill sizes="64px" className="object-contain p-1" />
+          <span className="relative h-14 w-20 sm:h-16 sm:w-24 shrink-0">
+            <Image src={company.logo} alt={`${t("โลโก้")} ${companyName}`} fill sizes="96px" className="object-contain mix-blend-multiply" />
           </span>
           <div className="min-w-0">
             <h3 className="font-kanit text-lg sm:text-xl lg:text-2xl font-semibold text-[#1F1F1F] leading-snug">

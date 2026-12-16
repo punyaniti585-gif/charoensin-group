@@ -9,7 +9,7 @@ import type { Entity, Section, TextDef } from "./site-fields";
    One section per category; each is a list the back office can add to,
    remove from and reorder (read back by src/lib/downloads-content.ts). The
    category of a document is the section it was added in. A PDF goes to
-   site-assets/docs/ (PDF only, 20 MB, real content checked); its size is
+   site-assets/docs/ (PDF only, 45 MB, real content checked); its size is
    saved next to it for the "4.2 MB" label on the page.
    ========================================================================== */
 
@@ -50,7 +50,7 @@ function docEntity(id: string, state: DownloadsState): Entity {
         kinds: ["pdf"],
         folder: "docs",
         builtIn: null,
-        note: "เฉพาะไฟล์ .pdf ไม่เกิน 20 MB — ไฟล์เปิดดูได้แบบสาธารณะ ห้ามอัปโหลดเอกสารภายใน",
+        note: "เฉพาะไฟล์ .pdf ไม่เกิน 45 MB — ไฟล์เปิดดูได้แบบสาธารณะ ห้ามอัปโหลดเอกสารภายใน",
         sizeKey: { page: "downloads", key: docKey(id, "size") },
       },
     ],

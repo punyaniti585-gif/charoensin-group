@@ -304,12 +304,12 @@ export default function Navbar() {
                                         title={tm(company.nameTh)}
                                         className="flex items-center gap-2.5 px-1.5 py-1 rounded-lg hover:bg-white/70 transition-colors group/item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
                                       >
-                                        <div className="relative h-10 w-14 xl:w-16 shrink-0">
+                                        <div className="relative h-12 w-16 xl:w-[4.5rem] shrink-0">
                                           <Image
                                             src={company.logo}
                                             alt={company.nameTh}
                                             fill
-                                            sizes="64px"
+                                            sizes="72px"
                                             className="object-contain mix-blend-multiply"
                                           />
                                         </div>
@@ -542,12 +542,12 @@ export default function Navbar() {
                                     onClick={() => setMobileOpen(false)}
                                     className="flex items-center gap-2 text-sm text-[#1F1F1F]/80 hover:text-[#6B5A3A] py-0.5"
                                   >
-                                    <div className="relative w-8 h-6 shrink-0">
+                                    <div className="relative h-8 w-12 shrink-0">
                                       <Image
                                         src={c.logo}
                                         alt={c.nameTh}
                                         fill
-                                        sizes="32px"
+                                        sizes="48px"
                                         className="object-contain mix-blend-multiply"
                                       />
                                     </div>
