@@ -10,6 +10,8 @@ import { SLOT, useMenuCategories, useSiteContent } from "@/lib/site-content";
 import { useT } from "@/i18n";
 
 const AFFILIATES = getAffiliates();
+/** Short Thai legal name of an affiliate ("บจก. …", also its i18n key), as in the navbar dropdown */
+const AFFILIATE_LABEL = new Map(AFFILIATES.map((a) => [a.id, a.label]));
 
 /** Every company in the 5 groups (same list as the mega menu) */
 const listCompanies = (categories: ReturnType<typeof useMenuCategories>) =>
@@ -111,23 +113,27 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
       <p className="leading-relaxed px-2 pb-2 mb-1 border-b border-[#CCA369]/30 font-inter text-sm uppercase tracking-[0.2em] text-[#7D6532]">
         {t("บริษัทในเครือ")} · {COMPANIES.length}
       </p>
-      <ul className="grid grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-x-1 sm:gap-x-2 gap-y-0.5">
-        {COMPANIES.map((c) => (
+      <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-0.5">
+        {COMPANIES.map((c) => {
+          // Thai legal name (as in the navbar dropdown); other languages via the i18n phrase table
+          const label = name(AFFILIATE_LABEL.get(c.id) ?? c.nameTh, c.nameEn);
+          return (
           <li key={c.id}>
             <a
               href={c.href}
               onClick={(e) => pick(e, c)}
               title={name(c.nameTh, c.nameEn)}
-              className="group flex items-center gap-2 sm:gap-2.5 py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+              className="group flex items-center gap-3 py-2 px-2 sm:px-3 rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
             >
-              <span className="relative hidden sm:block h-9 w-16 shrink-0">
+              <span className="relative block h-9 w-16 shrink-0">
                 <Image src={c.logo} alt="" fill sizes="64px" className="object-contain mix-blend-multiply" />
               </span>
-              <span className="min-w-0 flex-1 break-words leading-tight sm:truncate sm:leading-normal font-kanit text-sm sm:text-sm font-medium text-[#17295e]">{c.shortName}</span>
-              <span className="hidden sm:inline shrink-0 font-playfair text-sm text-[#7D6532]">{c.number}</span>
+              <span className="min-w-0 flex-1 leading-snug font-kanit text-sm font-medium text-[#17295e]">{label}</span>
+              <span className="shrink-0 font-playfair text-sm text-[#7D6532]">{c.number}</span>
             </a>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );
