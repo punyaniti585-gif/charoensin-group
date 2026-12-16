@@ -12,7 +12,8 @@ import { useSyncExternalStore } from "react";
      • then the last good answer kept in localStorage, if any — applied
        before the browser paints, so a returning visitor sees no swap
      • then the fresh answer from Supabase; asked again when the tab comes
-       back into view
+       back into view, when another page of the site is opened, once a
+       minute, and at once when /admin saves in another tab (onLiveWake)
 
    null always means "use the built-in content": Supabase not configured,
    the request failed, or the database refused it. Row level security decides
@@ -50,8 +51,68 @@ export async function restGet<T>(query: string, tag: string): Promise<T[] | null
   }
 }
 
-/** Do not re-ask more often than this when the tab regains focus */
-const REFRESH_MIN_MS = 30_000;
+/** Supabase answers with at most this many rows per request, whatever `limit` asks for */
+const PAGE_ROWS = 1000;
+
+/**
+ * Every row of a query, fetched page by page. `query` must carry an `order`
+ * over a unique set of columns (so pages do not overlap) and no limit / offset.
+ * null = a page failed; nothing partial is ever returned.
+ */
+export async function restGetAll<T>(query: string, tag: string, maxPages = 20): Promise<T[] | null> {
+  const out: T[] = [];
+  for (let page = 0; page < maxPages; page += 1) {
+    const rows = await restGet<T>(`${query}&limit=${PAGE_ROWS}&offset=${page * PAGE_ROWS}`, tag);
+    if (!rows) return null;
+    out.push(...rows);
+    if (rows.length < PAGE_ROWS) break;
+  }
+  return out;
+}
+
+/* ---------------- When to ask again ---------------- */
+
+/** Do not re-ask more often than this (tab back in view, another page opened, the timer) */
+const REFRESH_MIN_MS = 10_000;
+/** While the tab stays open and visible, ask again this often */
+const POLL_MS = 60_000;
+/** localStorage key the back office touches after a save; other tabs of this browser hear it at once */
+const BUMP_KEY = "csg-live-bump";
+
+/** Called by /admin after a successful save: public pages open in other tabs reload their content now */
+export function bumpLive(): void {
+  try {
+    localStorage.setItem(BUMP_KEY, String(Date.now()));
+  } catch {}
+}
+
+/**
+ * Calls `wake` when the content may have changed: the tab comes back into
+ * view or gets focus, a page is restored from the back/forward cache, once a
+ * minute while visible, and — with `force` — right after the back office
+ * saved something in another tab. Returns the function that stops it.
+ */
+export function onLiveWake(wake: (force: boolean) => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const soft = () => {
+    if (document.visibilityState === "visible") wake(false);
+  };
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === BUMP_KEY) wake(true);
+  };
+  document.addEventListener("visibilitychange", soft);
+  window.addEventListener("focus", soft);
+  window.addEventListener("pageshow", soft);
+  window.addEventListener("storage", onStorage);
+  const timer = window.setInterval(soft, POLL_MS);
+  return () => {
+    document.removeEventListener("visibilitychange", soft);
+    window.removeEventListener("focus", soft);
+    window.removeEventListener("pageshow", soft);
+    window.removeEventListener("storage", onStorage);
+    window.clearInterval(timer);
+  };
+}
 
 export interface LiveStore<T> {
   subscribe: (onChange: () => void) => () => void;
@@ -67,6 +128,7 @@ export function createLiveStore<T>(cacheKey: string, load: () => Promise<T | nul
   let value: T | null = null;
   let started = false;
   let last = 0;
+  let asked = 0;
   const listeners = new Set<() => void>();
 
   const readCache = () => {
@@ -78,8 +140,10 @@ export function createLiveStore<T>(cacheKey: string, load: () => Promise<T | nul
 
   const refresh = () => {
     last = Date.now();
+    const mine = (asked += 1);
     load().then((next) => {
-      if (next === null) return;
+      // A slower, older answer must not overwrite a newer one
+      if (next === null || mine !== asked) return;
       const text = JSON.stringify(next);
       if (text === JSON.stringify(value)) return;
       value = next;
@@ -90,18 +154,22 @@ export function createLiveStore<T>(cacheKey: string, load: () => Promise<T | nul
     });
   };
 
+  const stale = () => Date.now() - last >= REFRESH_MIN_MS;
+
   const start = () => {
     if (started || typeof window === "undefined" || !liveConfigured) return;
     started = true;
     readCache();
     refresh();
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && Date.now() - last >= REFRESH_MIN_MS) refresh();
+    onLiveWake((force) => {
+      if (force || stale()) refresh();
     });
   };
 
   return {
     subscribe(onChange) {
+      // A page opened by a link inside the site mounts new readers: ask again if the answer is old
+      if (started && liveConfigured && stale()) refresh();
       start();
       listeners.add(onChange);
       return () => listeners.delete(onChange);

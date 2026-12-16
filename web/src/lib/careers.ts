@@ -9,6 +9,7 @@ import {
   type ContentKey,
   type JobPosition,
 } from "@/data/careers-data";
+import { createLiveStore, onLiveWake, restGet, useLive } from "@/lib/live";
 import { MIN_FILL_MS, contentHash, sanitizeText } from "@/lib/submissions";
 
 /* ==========================================================================
@@ -114,16 +115,15 @@ export function useJobPositions(): { positions: JobPosition[]; live: boolean; lo
       setState((s) => (rows ? { positions: rows, live: true, loading: false } : { ...s, loading: false }));
     };
     loadPositions().then(apply);
-    // Back in view after a while (HR may have opened or closed a position) → ask again
-    const onVisible = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last < REFRESH_MIN_MS) return;
+    // Back in view, once a minute, or right after HR saved in another tab (force) → ask again
+    const stop = onLiveWake((force) => {
+      if (!force && Date.now() - last < REFRESH_MIN_MS) return;
       last = Date.now();
       loadPositions(true).then(apply);
-    };
-    document.addEventListener("visibilitychange", onVisible);
+    });
     return () => {
       alive = false;
-      document.removeEventListener("visibilitychange", onVisible);
+      stop();
     };
   }, []);
   return state;
@@ -135,27 +135,26 @@ export const positionHref = (slug: string) => `/careers/view/?slug=${encodeURICo
 /* ---------------- Editable texts (site_contents) ---------------- */
 
 type Rows = { th: Record<string, string>; en: Record<string, string> };
-let contentRequest: Promise<Rows> | null = null;
+const NO_ROWS: Rows = { th: {}, en: {} };
 
-/** Published careers texts, Thai and English (one request for the page) */
-function loadContent(): Promise<Rows> {
-  if (!careersConfigured) return Promise.resolve({ th: {}, en: {} });
-  contentRequest ??= fetch(`${SUPABASE_URL}/rest/v1/site_contents?select=key,lang,value&page=eq.careers&published=eq.true&lang=in.(th,en)&limit=1000`, {
-    headers: headers(),
-  })
-    .then(async (res) => {
-      const out: Rows = { th: {}, en: {} };
-      if (!res.ok) return out;
-      const rows = (await res.json()) as { key: string; lang: string; value: string }[];
-      for (const r of rows) {
-        if (typeof r.value !== "string" || !r.value.trim()) continue;
-        if (r.lang === "th" || r.lang === "en") out[r.lang][r.key] = r.value;
-      }
-      return out;
-    })
-    .catch(() => ({ th: {}, en: {} }) as Rows);
-  return contentRequest;
-}
+const isRows = (v: unknown): v is Rows =>
+  typeof v === "object" && v !== null && typeof (v as Rows).th === "object" && (v as Rows).th !== null && typeof (v as Rows).en === "object" && (v as Rows).en !== null;
+
+/** Published careers texts, Thai and English — kept fresh like the other pages (see lib/live.ts) */
+const contentStore = createLiveStore<Rows>(
+  "csg-live-careers-v1",
+  async () => {
+    const rows = await restGet<{ key: string; lang: string; value: string }>("site_contents?select=key,lang,value&page=eq.careers&published=eq.true&lang=in.(th,en)&order=key.asc,lang.asc&limit=1000", "careers content");
+    if (!rows) return null;
+    const out: Rows = { th: {}, en: {} };
+    for (const r of rows) {
+      if (typeof r.value !== "string" || !r.value.trim()) continue;
+      if (r.lang === "th" || r.lang === "en") out[r.lang][r.key] = r.value;
+    }
+    return out;
+  },
+  isRows,
+);
 
 /** One value for every language (stored under 'th') */
 const SHARED_KEYS = new Set<string>(["hr.phone", "hr.email", "hr.hours"]);
@@ -168,16 +167,7 @@ const SHARED_KEYS = new Set<string>(["hr.phone", "hr.email", "hr.hours"]);
  */
 export function useCareersContent() {
   const [lang] = useLanguage();
-  const [rows, setRows] = useState<Rows>({ th: {}, en: {} });
-  useEffect(() => {
-    let alive = true;
-    loadContent().then((r) => {
-      if (alive) setRows(r);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const rows = useLive(contentStore) ?? NO_ROWS;
   return useMemo(
     () => (key: ContentKey, t: (s: string) => string) => {
       const own = (m: Record<string, string>) => (Object.prototype.hasOwnProperty.call(m, key) ? m[key] : undefined);

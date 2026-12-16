@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { onLiveWake } from "@/lib/live";
 import { CALENDAR_SIMULATE_LIVE, SAMPLE_ANNOUNCEMENTS, type Announcement } from "@/data/calendarData";
 
 /* ==========================================================================
@@ -23,7 +24,6 @@ import { CALENDAR_SIMULATE_LIVE, SAMPLE_ANNOUNCEMENTS, type Announcement } from 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const USE_SUPABASE = process.env.NEXT_PUBLIC_CALENDAR_SOURCE !== "sample" && Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-const POLL_MS = 60_000;
 const SIMULATE_AFTER_MS = 6_000;
 
 interface Row {
@@ -72,15 +72,12 @@ export function useCalendarFeed() {
       ctrl = new AbortController();
       load();
     };
-    // Back in view (e.g. after editing in the back office in another tab) → refresh now
-    const onVisible = () => document.visibilityState === "visible" && refresh();
     load();
-    const id = window.setInterval(refresh, POLL_MS);
-    document.addEventListener("visibilitychange", onVisible);
+    // Back in view, once a minute, or right after the back office saved in another tab → refresh now
+    const stop = onLiveWake(refresh);
     return () => {
       ctrl.abort();
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVisible);
+      stop();
     };
   }, []);
 
