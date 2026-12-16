@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/common/LanguageSwitcher";
 import type { BusinessGroup, BusinessPageData, Company } from "@/data/businesses-data";
 import { businessCategories } from "@/data/asset-map";
 import { ventures, type Venture } from "@/data/ventures-data";
-import { ASSET_BUCKET, assetUrl, createLiveStore, restGet, useLive } from "@/lib/live";
+import { ASSET_BUCKET, assetUrl, createLiveStore, restGetAll, useLive } from "@/lib/live";
 
 /* ==========================================================================
    Editable site content (browser → Supabase site_contents + site_media)
@@ -40,11 +40,12 @@ const isSnapshot = (v: unknown): v is Snapshot =>
 
 async function loadSnapshot(): Promise<Snapshot | null> {
   const [texts, media] = await Promise.all([
-    restGet<{ page: string; key: string; lang: string; value: string }>(
-      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global)&lang=in.(th,en)&limit=5000",
+    // Both tables can hold more rows than one request returns (about 1,700 texts can be edited), so they are read page by page
+    restGetAll<{ page: string; key: string; lang: string; value: string }>(
+      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global)&lang=in.(th,en)&order=page.asc,key.asc,lang.asc",
       "site_contents",
     ),
-    restGet<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&limit=1000`, "site_media"),
+    restGetAll<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&order=slot.asc`, "site_media"),
   ]);
   if (!texts || !media) return null;
   const out: Snapshot = { texts: {}, media: {} };
@@ -261,6 +262,8 @@ export function useMenuCategories() {
             // English visitors read nameEn through the menu translator, so an English-only edit must win there
             nameTh: site.lang === "th" ? (site.raw("businesses", `company.${c.id}.name`, "th") ?? c.nameTh) : site.lang === "en" && nameEn ? nameEn : c.nameTh,
             nameEn: nameEn ?? c.nameEn,
+            // The short name typed in the businesses tab also replaces the code shown in the menus
+            shortName: site.text("businesses", `company.${c.id}.shortName`) ?? c.shortName,
             logo: site.media(SLOT.companyLogo(c.id))?.url ?? c.logo,
           };
         }),

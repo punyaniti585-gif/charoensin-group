@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { bumpLive } from "@/lib/live";
 
 /* ==========================================================================
    Back office (/admin) — Supabase client
@@ -19,6 +20,19 @@ const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 /** false = the site was built without the two public Supabase variables */
 export const adminConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
+/**
+ * Every successful write to a table tells the public pages open in other tabs
+ * of this browser to read their content again (lib/live.ts), so an editor sees
+ * the change on the website right after saving, without reloading it.
+ */
+const fetchAndSignal: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (res.ok && method !== "GET" && method !== "HEAD" && url.includes("/rest/v1/")) bumpLive();
+  return res;
+};
+
 let client: SupabaseClient | null = null;
 
 /** Browser-only singleton. Call it from effects / event handlers, and only when `adminConfigured`. */
@@ -30,6 +44,7 @@ export function getSupabase(): SupabaseClient {
       detectSessionInUrl: false,
       storageKey: "csg-admin-auth",
     },
+    global: { fetch: fetchAndSignal },
   });
   return client;
 }

@@ -53,6 +53,8 @@ interface Data {
 }
 
 const CONTENT_COLUMNS = "id, page, key, lang, value, published, updated_at";
+/** Supabase returns at most this many rows per request */
+const PAGE_ROWS = 1000;
 const textId = (d: Pick<TextDef, "page" | "key">, lang: Lang) => `${d.page}:${d.key}:${lang}`;
 const langsOf = (d: TextDef): Lang[] => (d.shared || d.year || d.choices || d.format ? ["th"] : ["th", "en"]);
 const mediaErrorId = (slot: string) => `media:${slot}`;
@@ -62,13 +64,22 @@ const newItemId = () => `n${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`
 export default function SiteContentAdmin() {
   const load = useCallback(async (): Promise<Data> => {
     const supabase = getSupabase();
+    // One request returns at most 1,000 rows and there are more fields than that, so both tables are read page by page
+    const all = async <T,>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> => {
+      const out: T[] = [];
+      for (let from = 0; from < 20 * PAGE_ROWS; from += PAGE_ROWS) {
+        const { data, error } = await page(from, from + PAGE_ROWS - 1);
+        if (error) throw error;
+        out.push(...((data ?? []) as T[]));
+        if ((data ?? []).length < PAGE_ROWS) break;
+      }
+      return out;
+    };
     const [contents, media] = await Promise.all([
-      supabase.from("site_contents").select(CONTENT_COLUMNS).in("page", PAGES).in("lang", ["th", "en"]),
-      supabase.from("site_media").select("id, slot, bucket, path, mime_type, published, updated_at").eq("bucket", ASSET_BUCKET),
+      all<SiteContentRow>((from, to) => supabase.from("site_contents").select(CONTENT_COLUMNS).in("page", PAGES).in("lang", ["th", "en"]).order("id").range(from, to)),
+      all<SiteMediaRow>((from, to) => supabase.from("site_media").select("id, slot, bucket, path, mime_type, published, updated_at").eq("bucket", ASSET_BUCKET).order("id").range(from, to)),
     ]);
-    if (contents.error) throw contents.error;
-    if (media.error) throw media.error;
-    return { contents: (contents.data ?? []) as SiteContentRow[], media: (media.data ?? []) as SiteMediaRow[] };
+    return { contents, media };
   }, []);
 
   const { data, error, loading, reload, setData } = useLoad(load);

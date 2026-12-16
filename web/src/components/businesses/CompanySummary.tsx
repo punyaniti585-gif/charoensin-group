@@ -128,7 +128,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                   <Clock3 className="w-5 h-5 text-[#7D6532] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-kanit text-[15px] font-medium text-[#17295e]">{t("ข้อมูลบริษัทกำลังจัดเตรียม")}</p>
-                    <p className="mt-1 font-sarabun text-[15px] text-[#1F1F1F]/75 leading-relaxed">{t(group.description)}</p>
+                    <p className="mt-1 font-sarabun text-[15px] text-[#1F1F1F]/75 leading-relaxed">{t(company.description ?? group.description)}</p>
                   </div>
                 </div>
               ) : (
