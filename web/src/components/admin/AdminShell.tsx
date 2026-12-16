@@ -302,7 +302,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               menuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible"
             }`}
           >
-            <div className="flex items-center gap-3 border-b border-[#D4AF37]/25 px-5 py-5">
+            <div className="flex shrink-0 items-center gap-3 border-b border-[#D4AF37]/25 px-5 py-4">
               <Image src="/img/csg-emblem.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
               <div className="min-w-0 flex-1">
                 <p className="font-kanit text-[17px] font-semibold leading-tight">Charoensin Group</p>
@@ -313,7 +313,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               </button>
             </div>
 
-            <nav aria-label="เมนูระบบหลังบ้าน" className="relative flex-1 space-y-1 overflow-y-auto px-3 py-4" onPointerLeave={() => setPill(null)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPill(null)}>
+            <nav aria-label="เมนูระบบหลังบ้าน" className="admin-nav-scroll relative min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 py-3" onPointerLeave={() => setPill(null)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPill(null)}>
               {/* One soft gold pill slides to the item under the pointer (transform / opacity only) */}
               <span
                 aria-hidden
@@ -331,7 +331,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                     onPointerEnter={(e) => e.pointerType === "mouse" && movePill(e.currentTarget)}
                     onFocus={(e) => e.currentTarget.matches(":focus-visible") && movePill(e.currentTarget)}
                     aria-current={active ? "page" : undefined}
-                    className={`group relative z-[1] flex items-center gap-3 rounded-xl border px-3 py-2.5 font-kanit text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
+                    className={`group relative z-[1] flex items-center gap-3 rounded-xl border px-3 py-2 font-kanit text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
                       active
                         ? "border-[rgba(200,169,106,0.45)] bg-gradient-to-r from-[rgba(200,169,106,0.18)] to-[rgba(200,169,106,0.05)] text-white"
                         : "border-transparent text-white/65 hover:text-white"
@@ -355,18 +355,18 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <div className="space-y-1 border-t border-[#D4AF37]/25 px-3 py-4">
-              <div className="px-3 pb-2">
+            <div className="shrink-0 space-y-0.5 border-t border-[#D4AF37]/25 px-3 py-3">
+              <div className="px-3 pb-1.5">
                 <p className="truncate text-sm text-white" title={session.email}>
                   {session.email}
                 </p>
                 <p className="text-[13px] text-[#D4AF37]">{ROLE_LABEL[session.role]}</p>
               </div>
-              <a href="/" target="_blank" rel="noopener" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] text-white/70 hover:bg-white/5 hover:text-white">
+              <a href="/" target="_blank" rel="noopener" className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] text-white/70 hover:bg-white/5 hover:text-white">
                 <ExternalLink className="h-[18px] w-[18px] text-white/45" aria-hidden />
                 เปิดหน้าเว็บไซต์
               </a>
-              <button type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[15px] text-[#F3B4AC] hover:bg-white/5 hover:text-[#FFD5CF]">
+              <button type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left text-[15px] text-[#F3B4AC] hover:bg-white/5 hover:text-[#FFD5CF]">
                 <LogOut className="h-[18px] w-[18px]" aria-hidden />
                 ออกจากระบบ
               </button>

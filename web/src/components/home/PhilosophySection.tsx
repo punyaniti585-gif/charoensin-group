@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { useT } from "@/i18n";
 import { useHomeContent } from "@/lib/home-content";
 import { Reveal, SectionHeading, fadeUp, luxEase } from "./motion";
@@ -15,9 +14,11 @@ const SHOWCASE_S = 5;
  * Left: a large visual showcase card — the selected principle's photo
  * cross-fades in with a gentle zoom (1.05 → 1) under a navy gradient, with
  * the gold number, English tag, title and description rising in.
- * Right: four large selectable cards; the active one is white with a gold
- * border, a nudged arrow and a gold progress bar that runs for 5s — its
- * `animationend` advances to the next principle (CSS-driven timer).
+ * Right: four large selectable cards (not links — no arrow). The active one
+ * is white with a thin shadow, a gold bar on its left, a dark-gold number, a
+ * small gold ring at the end and a gold progress bar that runs for 5s — its
+ * `animationend` advances to the next principle (CSS-driven timer). The
+ * others show a faint grey dot.
  * Auto-showcase pauses on hover, for a while after a manual pick, and while
  * the section is off screen. Transform + opacity only.
  */
@@ -96,14 +97,16 @@ export default function PhilosophySection() {
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#17295e]/90 via-[#17295e]/40 to-transparent" />
 
             {/* Copy */}
-            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
-              <AnimatePresence mode="wait" initial={false}>
+            <div className="absolute inset-x-0 bottom-0 grid items-end p-6 sm:p-8 lg:p-10">
+              {/* Old and new copy cross-fade in the same place, the new one settling from a slight zoom */}
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={p.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.45, ease: luxEase }}
+                  className="[grid-area:1/1] origin-bottom-left"
+                  initial={{ opacity: 0, scale: reduce ? 1 : 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.35, ease: "easeOut" } }}
+                  transition={{ opacity: { duration: 0.6, ease: "easeOut" }, scale: { duration: 1.1, ease: luxEase } }}
                 >
                   <span className="block font-playfair text-6xl lg:text-7xl leading-none text-[#cfc29f]">{p.number}</span>
                   <p className="leading-relaxed mt-4 font-inter text-sm uppercase tracking-[0.3em] text-[#cfc29f]">{p.enTitle}</p>
@@ -127,10 +130,15 @@ export default function PhilosophySection() {
                     onFocus={() => setActive(i)}
                     className={`group relative flex h-full w-full items-center gap-5 overflow-hidden rounded-2xl border p-5 lg:p-6 text-left transition-[background-color,border-color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
                       on
-                        ? "border-[#a28757] bg-white shadow-md"
+                        ? "border-[#C8A96A]/55 bg-white shadow-[0_8px_24px_rgba(23,41,94,0.08)]"
                         : "border-[#a28757]/15 bg-white/50 hover:bg-white/80"
                     }`}
                   >
+                    {/* Gold bar on the left: drawn inside the card, so the rounded corners and the content stay put */}
+                    <span
+                      aria-hidden
+                      className={`absolute inset-y-0 left-0 w-1 origin-top bg-[#C8A96A] transition-transform duration-300 motion-reduce:transition-none ${on ? "scale-y-100" : "scale-y-0"}`}
+                    />
                     <span className={`font-playfair text-3xl lg:text-4xl leading-none transition-colors duration-300 ${on ? "text-[#7D6532]" : "text-[#14171F]/25 group-hover:text-[#a28757]/60"}`}>
                       {ph.number}
                     </span>
@@ -140,18 +148,22 @@ export default function PhilosophySection() {
                       </span>
                       <span className="mt-0.5 block font-inter text-sm uppercase tracking-[0.2em] text-[#14171F]/70">{ph.enTitle}</span>
                     </span>
-                    <ArrowRight
-                      className={`h-5 w-5 shrink-0 transition-[transform,color] duration-300 ${
-                        on ? "translate-x-1 text-[#7D6532]" : "text-[#14171F]/25 group-hover:translate-x-0.5 group-hover:text-[#a28757]/70"
-                      }`}
-                    />
+                    {/* State mark: a small gold ring for the active principle, a faint grey dot for the others */}
+                    <span aria-hidden className="relative flex h-4 w-4 shrink-0 items-center justify-center">
+                      <span
+                        className={`absolute inset-0 rounded-full border-2 border-[#C8A96A] transition-[transform,opacity] duration-300 motion-reduce:transition-none ${on ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
+                      />
+                      <span
+                        className={`h-[7px] w-[7px] rounded-full transition-[transform,background-color] duration-300 motion-reduce:transition-none ${on ? "scale-90 bg-[#C8A96A]" : "bg-[#14171F]/15 group-hover:bg-[#a28757]/45"}`}
+                      />
+                    </span>
 
                     {/* Gold progress bar (5s) — its end advances the showcase */}
                     {on && (
                       <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-[#a28757]/12">
                         <span
                           key={`${ph.id}-${current}`}
-                          className={`block h-full w-full origin-left bg-gradient-to-r from-[#cfc29f] to-[#a28757] ${reduce ? "" : "hero-dock-progress"}`}
+                          className={`block h-full w-full origin-left bg-[#C8A96A] ${reduce ? "" : "hero-dock-progress"}`}
                           style={{ animationDuration: `${SHOWCASE_S}s`, animationPlayState: paused ? "paused" : "running" }}
                           onAnimationEnd={next}
                         />

@@ -19,7 +19,7 @@ export default function PopPortrait({
   className = "w-32",
   sizes = "160px",
   eager = false,
-  lift = false,
+  zoom = false,
 }: {
   src: string;
   alt: string;
@@ -27,11 +27,19 @@ export default function PopPortrait({
   className?: string;
   sizes?: string;
   eager?: boolean;
-  /** hover / active: the figure rises 6px (transform only), as on V.3 */
-  lift?: boolean;
+  /** inside a `group` card: on hover / keyboard focus the whole portrait
+      (disc + figure together) zooms 5% in place — no translate, no clip, no
+      ring, so nothing moves relative to anything else */
+  zoom?: boolean;
 }) {
   return (
-    <div className={`relative shrink-0 aspect-[1/1.38] ${className}`}>
+    <div
+      className={`relative shrink-0 aspect-[1/1.38] ${
+        zoom
+          ? "origin-bottom transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
+          : ""
+      } ${className}`}
+    >
       <div aria-hidden className="absolute inset-x-0 bottom-0 aspect-square rounded-full bg-[#DDD4C4]" />
       <Image
         src={popSrc(src)}
@@ -39,9 +47,7 @@ export default function PopPortrait({
         fill
         sizes={sizes}
         loading={eager ? "eager" : "lazy"}
-        className={`object-contain object-bottom transition-transform duration-[600ms] ease-[cubic-bezier(.33,0,0,1)] motion-reduce:transition-none ${
-          lift ? "-translate-y-1.5" : "translate-y-0"
-        }`}
+        className="h-full w-full object-contain object-bottom"
       />
     </div>
   );

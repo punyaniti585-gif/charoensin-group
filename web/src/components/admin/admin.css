@@ -24,3 +24,16 @@ html[lang="en"] [data-admin] { --stack-head: var(--g), Georgia, var(--nf-kanit),
 /* Sidebar hover pill: slides with a soft spring; off under reduced motion */
 .admin-nav-pill { transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1), height 0.25s ease, opacity 0.2s ease; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .admin-nav-pill { transition: none; } }
+
+/* Sidebar menu: no white native scrollbar. A thin gold one appears only while the pointer is over the menu
+   (it only shows at all when the screen is too short for every item) */
+/* Chrome / Edge / Safari: the 4px bar below. Firefox has no width control, so it gets its own thin bar
+   (the standard properties would override the 4px bar in Chrome 121+, hence the Firefox-only block) */
+@supports (-moz-appearance: none) {
+  .admin-nav-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .admin-nav-scroll:hover, .admin-nav-scroll:focus-within { scrollbar-color: rgba(200, 169, 106, 0.35) transparent; }
+}
+.admin-nav-scroll::-webkit-scrollbar { width: 4px; }
+.admin-nav-scroll::-webkit-scrollbar-track { background: transparent; }
+.admin-nav-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.admin-nav-scroll:hover::-webkit-scrollbar-thumb, .admin-nav-scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(200, 169, 106, 0.35); }

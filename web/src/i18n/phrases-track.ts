@@ -23,6 +23,15 @@ const table: Record<string, [string, string, string, string]> = {
   "ตรวจสอบสถานะ": ["Check status", "查询进度", "查詢進度", "状況を確認"],
   "เช่น": ["e.g.", "例如", "例如", "例:"],
   "หรือรหัส Ticket ID": ["or a Ticket ID", "或 Ticket ID", "或 Ticket ID", "またはチケットID"],
+  // 3D status pass
+  "บัตรตรวจสอบสถานะ": ["Status pass", "进度查询卡", "進度查詢卡", "ステータスカード"],
+  "กรอกเลขที่อ้างอิงหรือชื่อ-นามสกุล แล้วกดตรวจสอบสถานะ ผลจะแสดงบนบัตรนี้": [
+    "Enter your reference number or full name, then press Check status. The result appears on this pass.",
+    "请输入编号或姓名,然后点击「查询进度」,结果将显示在此卡片上。",
+    "請輸入編號或姓名,然後點擊「查詢進度」,結果將顯示在此卡片上。",
+    "受付番号またはお名前を入力し「状況を確認」を押すと、結果がこのカードに表示されます。",
+  ],
+  "เลือกรายการที่ตรงกันเพื่อดูสถานะ": ["Choose one of the matching items to see its status", "请选择匹配的记录查看进度", "請選擇相符的紀錄查看進度", "該当する項目を選ぶと状況が表示されます"],
   "กำลังตรวจสอบ…": ["Checking…", "正在查询…", "正在查詢…", "確認しています…"],
   "รูปแบบเลขอ้างอิงไม่ถูกต้อง": ["That reference number isn't in the right format", "编号格式不正确", "編號格式不正確", "受付番号の形式が正しくありません"],
   "ไม่พบข้อมูลของเลขอ้างอิงนี้": ["We couldn't find that reference number", "未找到该编号的记录", "找不到該編號的紀錄", "この受付番号の情報が見つかりません"],
