@@ -11,7 +11,7 @@ import { useT } from "@/i18n";
 
 const AFFILIATES = getAffiliates();
 
-/** Hero list: every company in the 5 groups (same list as the mega menu) */
+/** Every company in the 5 groups (same list as the mega menu) */
 const listCompanies = (categories: ReturnType<typeof useMenuCategories>) =>
   categories.flatMap((cat) =>
   cat.companies.map((c) => ({
@@ -26,6 +26,11 @@ const listCompanies = (categories: ReturnType<typeof useMenuCategories>) =>
   })),
   );
 type ListedCompany = ReturnType<typeof listCompanies>[number];
+
+/** Hero "บริษัทในเครือ" panel: the 13 affiliates, by business group */
+const HERO_AFFILIATES = ["csa", "cpl", "manwood", "ttn", "smn", "adb", "eagle", "csr", "unitel", "mitsufuku", "csj", "ccap", "tws"];
+const heroCompanies = (all: ListedCompany[]) =>
+  HERO_AFFILIATES.map((id) => all.find((c) => c.id === id)).filter((c): c is ListedCompany => !!c);
 
 /** Event the /businesses chapters listen to: open a company tab in place */
 export const OPEN_COMPANY_EVENT = "csg:open-company";
@@ -70,7 +75,7 @@ export default function AffiliatesMenu(
 }
 
 /**
- * Hero panel: every company of the 5 groups in a wide logo grid, in the
+ * Hero panel: the 13 affiliate companies in a wide logo grid, in the
  * hero's normal flow (pushes the content down). Picking a company opens its
  * tab on this page (no reload) and keeps ?company= in the URL.
  */
@@ -78,7 +83,7 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
   const { t, name } = useT();
   const ref = useRef<HTMLDivElement>(null);
   // Names and logos follow the edits made in /admin/site-content
-  const ALL_COMPANIES = listCompanies(useMenuCategories());
+  const COMPANIES = heroCompanies(listCompanies(useMenuCategories()));
 
   // Esc closes; bring the whole panel into view once it has expanded
   useEffect(() => {
@@ -104,10 +109,10 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
   return (
     <div ref={ref} id={id} className="scroll-mb-4 rounded-2xl border border-[#C8A96A]/60 bg-[#FAF6EE] p-3 sm:p-4 shadow-[0_18px_44px_rgba(23,41,94,0.10)]">
       <p className="leading-relaxed px-2 pb-2 mb-1 border-b border-[#CCA369]/30 font-inter text-sm uppercase tracking-[0.2em] text-[#7D6532]">
-        {t("บริษัทในเครือ")} · {ALL_COMPANIES.length}
+        {t("บริษัทในเครือ")} · {COMPANIES.length}
       </p>
       <ul className="grid grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-x-1 sm:gap-x-2 gap-y-0.5">
-        {ALL_COMPANIES.map((c) => (
+        {COMPANIES.map((c) => (
           <li key={c.id}>
             <a
               href={c.href}
@@ -115,8 +120,8 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
               title={name(c.nameTh, c.nameEn)}
               className="group flex items-center gap-2 sm:gap-2.5 py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
             >
-              <span className="relative hidden sm:block w-7 h-7 rounded-md overflow-hidden bg-white border border-[#CCA369]/40 shrink-0">
-                <Image src={c.logo} alt="" fill sizes="28px" className="object-contain p-0.5" />
+              <span className="relative hidden sm:block h-9 w-16 shrink-0">
+                <Image src={c.logo} alt="" fill sizes="64px" className="object-contain mix-blend-multiply" />
               </span>
               <span className="min-w-0 flex-1 break-words leading-tight sm:truncate sm:leading-normal font-kanit text-sm sm:text-sm font-medium text-[#17295e]">{c.shortName}</span>
               <span className="hidden sm:inline shrink-0 font-playfair text-sm text-[#7D6532]">{c.number}</span>
