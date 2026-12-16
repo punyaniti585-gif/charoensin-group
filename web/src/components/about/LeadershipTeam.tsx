@@ -90,7 +90,7 @@ function Person({
         aria-hidden
         className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-center bg-gradient-to-r from-[#C8A96A] via-[#E6C786] to-[#9A7B3E] transition-transform duration-500 ease-out ${on ? "scale-x-100" : "scale-x-0"}`}
       />
-      <PopPortrait src={p.image} alt={p.name} className={`${size} relative`} sizes={sizes} active={on} eager={big} />
+      <PopPortrait src={p.image} alt={p.name} className={`${size} relative`} sizes={sizes} zoom eager={big} />
       {big && (
         <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/40 bg-[#FAF7F2] px-3 py-1 font-kanit text-sm font-semibold tracking-wider text-[#6B5A3A]">
           <Crown className="h-3 w-3 text-[#C8A96A]" />
