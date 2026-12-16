@@ -208,7 +208,7 @@ export default function MediaAdmin() {
       >
         <UploadCloud className={`mx-auto h-10 w-10 ${over ? "text-[#B08D1E]" : "text-[#D4AF37]"}`} aria-hidden />
         <p className="mt-2 font-kanit text-lg text-[#0F172A]">ลากไฟล์มาวางที่นี่</p>
-        <p className="mt-0.5 text-sm text-[#0F172A]/55">รูป JPG, PNG, WebP (หลังบีบอัดไม่เกิน 5 MB) และเอกสาร PDF ไม่เกิน 20 MB — ครั้งละไม่เกิน 20 ไฟล์ ชื่อไฟล์ภาษาไทยใช้ได้</p>
+        <p className="mt-0.5 text-sm text-[#0F172A]/55">รูป JPG, PNG, WebP (หลังบีบอัดไม่เกิน 5 MB) และเอกสาร PDF ไม่เกิน 45 MB — ครั้งละไม่เกิน 20 ไฟล์ ชื่อไฟล์ภาษาไทยใช้ได้</p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           <button type="button" className={btnGhost} onClick={() => input.current?.click()} disabled={uploading}>
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <UploadCloud className="h-4 w-4" aria-hidden />}
