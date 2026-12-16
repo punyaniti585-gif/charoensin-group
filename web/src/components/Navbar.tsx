@@ -26,12 +26,15 @@ import { businessesLink } from "@/data/site-links";
 
 const easeCurve = [0.16, 1, 0.3, 1] as const;
 
-/** Menu ids moved out of the main bar into the top utility bar */
-const CAREERS_ID = "06";
-const CONTACT_ID = "07";
-const careersItem = navigationMenu.find((i) => i.id === CAREERS_ID);
-const contactItem = navigationMenu.find((i) => i.id === CONTACT_ID);
-const mainMenu = navigationMenu.filter((i) => i.id !== CAREERS_ID && i.id !== CONTACT_ID);
+/** Main bar (and mobile drawer) order: ติดต่อเรา (07) comes before
+    ร่วมงานกับเรา (06); the top utility bar keeps only ดาวน์โหลดเอกสาร and
+    ติดตามสถานะ. */
+const MENU_ORDER = ["01", "02", "03", "04", "05", "07", "06", "08"];
+const mainMenu = [...navigationMenu].sort((a, b) => {
+  const ia = MENU_ORDER.indexOf(a.id);
+  const ib = MENU_ORDER.indexOf(b.id);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+});
 
 export default function Navbar() {
   const tm = useMenuT();
@@ -43,8 +46,6 @@ export default function Navbar() {
   const [collapsed, setCollapsed] = useState(false);
   const [topBarH, setTopBarH] = useState(0);
   const [activeMega, setActiveMega] = useState<string | null>(null);
-  const [careersOpen, setCareersOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const topBarRef = useRef<HTMLDivElement>(null);
@@ -95,11 +96,6 @@ export default function Navbar() {
         ? second.getBoundingClientRect().top <= barBottom
         : window.scrollY > window.innerHeight * 0.85;
       setCollapsed(next);
-      // The top-bar dropdowns fold away with the bar
-      if (next) {
-        setCareersOpen(false);
-        setContactOpen(false);
-      }
     };
     const handleScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -186,111 +182,6 @@ export default function Navbar() {
           >
             {tm("ติดตามสถานะ")}
           </Link>
-          {careersItem && (
-            <div
-              className="relative"
-              onMouseEnter={() => setCareersOpen(true)}
-              onMouseLeave={() => setCareersOpen(false)}
-            >
-              <Link
-                href={careersItem.href}
-                className="inline-flex items-center gap-1 py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
-              >
-                {tm(careersItem.label)}
-                {careersItem.children && careersItem.children.length > 0 && (
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${careersOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"}`}
-                  />
-                )}
-              </Link>
-              <AnimatePresence>
-                {careersOpen && careersItem.children && careersItem.children.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.2, ease: easeCurve }}
-                    className="absolute right-0 top-full z-[60] pt-1.5 w-56"
-                  >
-                    <div className="rounded-xl bg-white shadow-xl border border-[#B39B6B]/25 py-2 overflow-hidden">
-                      {careersItem.children.map((sub) => (
-                        <Link
-                          key={tm(sub.label)}
-                          href={sub.href}
-                          className="block px-4 py-2.5 text-sm text-[#1F1F1F]/85 hover:bg-[#F2EFE9] hover:text-[#6B5A3A] transition-colors"
-                        >
-                          {tm(sub.label)}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-          {contactItem && (
-            <div
-              className="relative flex items-center"
-              onMouseEnter={() => setContactOpen(true)}
-              onMouseLeave={() => setContactOpen(false)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setContactOpen(false);
-              }}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setContactOpen(false);
-              }}
-            >
-              <Link
-                href={contactItem.href}
-                className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
-              >
-                {tm(contactItem.label)}
-              </Link>
-              {contactItem.children && contactItem.children.length > 0 && (
-                <button
-                  type="button"
-                  aria-expanded={contactOpen}
-                  aria-controls="topbar-contact-menu"
-                  aria-label={`${tm(contactOpen ? "ซ่อนเมนูย่อย" : "แสดงเมนูย่อย")} ${tm(contactItem.label)}`}
-                  // Mouse / touch: open (hover leave closes it). Keyboard (detail 0): toggle.
-                  onClick={(e) => setContactOpen((v) => (e.detail === 0 ? !v : true))}
-                  className="ml-0.5 grid h-6 w-5 place-items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
-                >
-                  <ChevronDown
-                    aria-hidden
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${contactOpen ? "rotate-180 text-[#B39B6B]" : "text-[#1F1F1F]/70"}`}
-                  />
-                </button>
-              )}
-              <AnimatePresence>
-                {contactOpen && contactItem.children && contactItem.children.length > 0 && (
-                  <motion.div
-                    id="topbar-contact-menu"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.2, ease: easeCurve }}
-                    className="absolute right-0 top-full z-[60] pt-1.5 w-60"
-                  >
-                    <div className="rounded-xl bg-[#FAF8F3] shadow-xl border border-[#C8A96A]/70 py-2 overflow-hidden">
-                      {contactItem.children.map((sub) => (
-                        <Link
-                          key={sub.href}
-                          href={sub.href}
-                          onClick={() => setContactOpen(false)}
-                          className="block px-4 py-2.5 text-sm text-[#17295e] hover:bg-[#F1E9D6] focus-visible:bg-[#F1E9D6] focus-visible:outline-none transition-colors"
-                        >
-                          {tm(sub.label)}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-          <span aria-hidden className="h-3.5 w-px bg-black/10" />
-          <LanguageSwitcher />
         </div>
       </div>
 
@@ -318,9 +209,9 @@ export default function Navbar() {
           <nav
             ref={navRef}
             inert={tooTight}
-            className={`hidden lg:flex items-center gap-1.5 xl:gap-3 2xl:gap-5 shrink-0 ${tooTight ? "!absolute left-0 top-0 invisible pointer-events-none" : ""}`}
+            className={`hidden lg:flex items-center gap-0.5 xl:gap-1 2xl:gap-3 shrink-0 ${tooTight ? "!absolute left-0 top-0 invisible pointer-events-none" : ""}`}
           >
-            {/* 6 main items — ร่วมงานกับเรา / ติดต่อเรา live in the top utility bar */}
+            {/* 8 main items, then the language switcher */}
             {mainMenu.map((item) => {
               const isHovered = activeMega === item.id;
 
@@ -578,6 +469,8 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <span aria-hidden className="mx-1 h-3.5 w-px shrink-0 bg-black/10 xl:mx-1.5" />
+            <LanguageSwitcher />
           </nav>
 
           {/* Mobile Menu Button */}
@@ -605,7 +498,7 @@ export default function Navbar() {
             className={`${tooTight ? "" : "lg:hidden"} bg-[#F2EFE9] border-b border-[#B39B6B]/30 px-4 pt-3 pb-8 max-h-[80vh] overflow-y-auto`}
           >
             <div className="flex flex-col space-y-1">
-              {navigationMenu.map((item) => {
+              {mainMenu.map((item) => {
                 const isExpanded = !!mobileExpanded[item.id];
 
                 if (item.isMega && item.megaType === "business") {
@@ -758,6 +651,13 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              <Link
+                href="/downloads"
+                onClick={() => setMobileOpen(false)}
+                className="block py-2.5 text-base font-semibold text-[#1F1F1F] font-kanit border-b border-[#B39B6B]/15 hover:text-[#6B5A3A]"
+              >
+                {tm("ดาวน์โหลดเอกสาร")}
+              </Link>
               <Link
                 href="/track/"
                 onClick={() => setMobileOpen(false)}
