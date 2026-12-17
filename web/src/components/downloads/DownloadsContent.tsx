@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Clock, Download, Eye, FileArchive, FileText, Globe, Search, X } from "lucide-react";
+import { ArrowUpRight, Check, Clock, Copy, Download, ExternalLink, Eye, FileArchive, FileText, Globe, Loader2, Search, X } from "lucide-react";
 import { csgEase } from "@/components/ui/MotionWrapper";
 import {
   downloadCategories as BUILT_IN_CATEGORIES,
@@ -23,8 +23,10 @@ import { WRAP } from "@/components/about/layout";
    --------------------------------------------------------------------------
    Charcoal header card → sticky cream toolbar (4 filter tabs + real-time
    search) → category groups of document cards → contact card.
-   Cards: icon, type badge, size / year when known, Preview (modal) +
-   Download / Open. Hover lifts the card (transform) and turns the edge gold.
+   Cards: icon, type badge, size / year when known, Preview + Download / Open.
+   Preview = a wide document viewer: the PDF itself on the left (desktop
+   only — phones get a "view document" button, their browsers do not show
+   PDFs inside a page), details and actions on the right. Hover lifts the card (transform) and turns the edge gold.
    Hash deep links: #corporate / #governance / #reports select that tab;
    #governance also scrolls to and highlights the code of conduct.
    Palette: #FAF8F3 · #F3EDE0 · #17295e · #C8A96A (same as /about).
@@ -36,6 +38,30 @@ const isTab = (s: string): s is Tab => (TABS as string[]).includes(s);
 const noopSubscribe = () => () => {};
 
 const KIND_ICON = { pdf: FileText, zip: FileArchive, web: Globe } as const;
+
+/** Files uploaded in the back office live on Supabase Storage (another origin) */
+const STORAGE_RE = /\/storage\/v1\/object\/public\//;
+/**
+ * Address that downloads the file. The `download` attribute is ignored for
+ * another origin, so storage files ask for it with ?download=<file name>.
+ */
+function downloadHref(href: string, name: string) {
+  if (!STORAGE_RE.test(href)) return href;
+  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "document";
+  return `${href}?download=${encodeURIComponent(`${safe}.pdf`)}`;
+}
+
+/** Absolute address of a document, for the clipboard */
+const absoluteHref = (href: string) => new URL(href, window.location.href).href;
+
+/** md and up: the viewer sits beside the details and embeds the PDF */
+const WIDE_QUERY = "(min-width: 768px)";
+const subscribeWide = (onChange: () => void) => {
+  const mq = window.matchMedia(WIDE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
 
 function useItemText() {
   const { t, tf, lang } = useT();
@@ -57,7 +83,7 @@ function useItemText() {
 
 /* ---------------- Primary action (download / open / coming soon) ---------------- */
 function PrimaryAction({ item, className = "" }: { item: DownloadItem; className?: string }) {
-  const { t } = useT();
+  const { t, title } = useItemText();
   const base = `inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 font-kanit text-sm font-medium transition-colors duration-200 ${className}`;
   if (!item.href) {
     return (
@@ -70,9 +96,9 @@ function PrimaryAction({ item, className = "" }: { item: DownloadItem; className
   const web = item.kind === "web";
   return (
     <a
-      href={item.href}
+      href={web ? item.href : downloadHref(item.href, title(item))}
       {...(web ? { target: "_blank", rel: "noopener noreferrer" } : { download: "" })}
-      className={`${base} bg-[#17295e] text-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
+      className={`${base} bg-[#17295e] text-white hover:bg-[#C8A96A] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2`}
     >
       {web ? <ArrowUpRight className="h-4 w-4" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
       {web ? t("เปิดเอกสาร") : t("ดาวน์โหลดไฟล์")}
@@ -120,14 +146,14 @@ function ItemCard({
           </span>
           <span
             className={`rounded-full px-3 py-1 font-kanit text-sm font-medium tracking-wide ${
-              ready ? "bg-[#17295e] text-[#C8A96A]" : "bg-[#F3EDE0] text-[#5C564E]"
+              ready ? "bg-[#17295e] text-white" : "bg-[#F3EDE0] text-[#5C564E]"
             }`}
           >
             {ready ? kindLabel(item) : t("เร็วๆ นี้")}
           </span>
         </div>
         <h3 className="mt-5 font-kanit text-lg font-semibold leading-snug text-[#17295e]">{title(item)}</h3>
-        <p className="leading-relaxed mt-1 font-kanit text-sm tracking-wide text-[#7D6532]">{meta}</p>
+        <p className="leading-relaxed mt-1 font-kanit text-[15px] font-medium tracking-wide text-[#6B5A36]">{meta}</p>
         <p className="mt-2 line-clamp-3 font-sarabun text-[15px] leading-relaxed text-[#5C564E]">{t(item.desc)}</p>
         <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
           <button
@@ -145,7 +171,49 @@ function ItemCard({
   );
 }
 
-/* ---------------- Preview modal ---------------- */
+/* ---------------- Preview: document viewer ---------------- */
+const sideBtn =
+  "inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C8A96A] px-4 py-3 font-kanit text-sm font-medium text-[#17295e] transition-colors duration-200 hover:bg-[#F3EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 md:py-2.5";
+
+/** Left side on desktop: the PDF itself, or a note when there is nothing to embed */
+function ViewerPane({ item }: { item: DownloadItem }) {
+  const { t, title } = useItemText();
+  const [loaded, setLoaded] = useState(false);
+  const Icon = KIND_ICON[item.kind];
+
+  if (item.href && item.kind === "pdf") {
+    return (
+      <div className="relative h-full bg-[#525659]">
+        {!loaded && (
+          <p className="absolute inset-0 flex items-center justify-center gap-2 font-kanit text-sm text-white" role="status">
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+            {t("กำลังโหลดเอกสาร…")}
+          </p>
+        )}
+        <iframe
+          src={`${item.href}#view=FitH`}
+          title={`${t("ตัวอย่างเอกสาร")}: ${title(item)}`}
+          onLoad={() => setLoaded(true)}
+          className="relative h-full w-full border-0"
+        />
+      </div>
+    );
+  }
+  const note = !item.href
+    ? t("ไฟล์จะเผยแพร่เร็วๆ นี้")
+    : item.kind === "web"
+      ? t("เอกสารนี้เป็นหน้าเว็บภายนอก เปิดอ่านได้ในแท็บใหม่")
+      : t("ไฟล์นี้ดูตัวอย่างในหน้านี้ไม่ได้ กรุณาดาวน์โหลดเพื่อเปิดอ่าน");
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-[#F3EDE0] px-8 text-center">
+      <span className="grid h-16 w-16 place-items-center rounded-2xl border border-[#C8A96A]/50 bg-white text-[#7D6532]">
+        <Icon className="h-7 w-7" aria-hidden />
+      </span>
+      <p className="max-w-sm font-sarabun text-base leading-relaxed text-[#17295e]">{note}</p>
+    </div>
+  );
+}
+
 function PreviewModal({
   item,
   category,
@@ -157,8 +225,12 @@ function PreviewModal({
 }) {
   const reduce = useReducedMotion();
   const { t, title, year, kindLabel } = useItemText();
+  const { lang } = useT();
   const closeRef = useRef<HTMLButtonElement>(null);
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const wide = useWide();
+  const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
+  const toastTimer = useRef(0);
 
   useEffect(() => {
     if (!item) return;
@@ -170,27 +242,63 @@ function PreviewModal({
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      window.clearTimeout(toastTimer.current);
+      setToast(null);
     };
   }, [item, onClose]);
 
   if (!mounted) return null;
   const Icon = item ? KIND_ICON[item.kind] : FileText;
+  const pdf = Boolean(item?.href && item.kind === "pdf");
+  const updated = (() => {
+    const d = item?.updatedAt ? new Date(item.updatedAt) : null;
+    if (!d || Number.isNaN(d.getTime())) return null;
+    const locale = lang === "th" ? "th-TH" : lang === "ja" ? "ja-JP" : lang === "en" ? "en-GB" : lang;
+    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(d);
+  })();
   const rows: [string, string][] = item
     ? ([
         [t("ประเภท"), item.kind === "web" ? t("เอกสารออนไลน์") : kindLabel(item)],
         [t("หมวด"), category ? t(category.title) : ""],
         ...(year(item) ? [[t("ปีที่เผยแพร่"), year(item)!] as [string, string]] : []),
         ...(item.size ? [[t("ขนาดไฟล์"), item.size] as [string, string]] : []),
+        ...(updated ? [[t("อัปเดตล่าสุด"), updated] as [string, string]] : []),
         [t("สถานะ"), item.href ? t("พร้อมใช้งาน") : t("ไฟล์จะเผยแพร่เร็วๆ นี้")],
       ] as [string, string][])
     : [];
+
+  const copyLink = async () => {
+    if (!item?.href) return;
+    const link = absoluteHref(item.href);
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // Older browsers, or a page without clipboard permission: copy through a hidden field
+      const field = document.createElement("textarea");
+      field.value = link;
+      field.setAttribute("readonly", "");
+      field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(field);
+      field.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      field.remove();
+    }
+    setToast({ ok, text: ok ? t("คัดลอกลิงก์แล้ว") : t("คัดลอกลิงก์ไม่สำเร็จ") });
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2400);
+  };
 
   return createPortal(
     <AnimatePresence>
       {item && (
         <motion.div
           key="dl-modal"
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -205,19 +313,19 @@ function PreviewModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.35, ease: csgEase }}
-            className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-[1.75rem] border border-[#C8A96A]/50 bg-[#FAF8F3] shadow-2xl"
+            className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-[1.75rem] border border-[#C8A96A]/50 bg-[#FAF8F3] shadow-2xl md:h-[85vh] md:max-w-5xl"
           >
-            {/* Cover */}
-            <div className="relative flex items-center gap-4 rounded-t-[1.75rem] bg-[#17295e] px-6 py-6 sm:px-7">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#C8A96A]/40 bg-white/5 text-[#C8A96A]">
-                <Icon className="h-6 w-6" aria-hidden />
+            {/* Header bar */}
+            <div className="relative flex shrink-0 items-center gap-4 bg-[#17295e] py-4 pl-5 pr-16 sm:pl-6">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#C8A96A]/40 bg-white/5 text-[#C8A96A]">
+                <Icon className="h-5 w-5" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="leading-relaxed inline-flex items-center gap-2 font-playfair text-sm tracking-[0.25em] text-[#C8A96A]">
-                  <span aria-hidden className="h-px w-6 bg-[#C8A96A]" />
+                <p className="leading-relaxed inline-flex items-center gap-2 font-playfair text-xs tracking-[0.15em] text-[#C8A96A] sm:text-sm sm:tracking-[0.25em]">
+                  <span aria-hidden className="h-px w-6 shrink-0 bg-[#C8A96A]" />
                   {category?.eyebrow}
                 </p>
-                <h2 id="dl-modal-title" className="mt-1 font-kanit text-xl font-semibold leading-snug text-white">
+                <h2 id="dl-modal-title" className="mt-0.5 font-kanit text-lg font-semibold leading-snug text-white sm:text-xl md:truncate">
                   {title(item)}
                 </h2>
               </div>
@@ -226,32 +334,86 @@ function PreviewModal({
                 type="button"
                 onClick={onClose}
                 aria-label={t("ปิด")}
-                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+                className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="px-6 py-6 sm:px-7">
-              <p className="leading-relaxed font-kanit text-sm tracking-wide text-[#7D6532]">{t("รายละเอียดเอกสาร")}</p>
-              <p className="mt-2 font-sarabun text-base leading-relaxed text-[#17295e]">{t(item.desc)}</p>
-              <dl className="mt-5 divide-y divide-[#C8A96A]/25 rounded-2xl border border-[#C8A96A]/30 bg-white">
-                {rows.map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-4 px-4 py-2.5 font-kanit text-sm">
-                    <dt className="text-[#5C564E]">{k}</dt>
-                    <dd className="text-right font-medium text-[#17295e]">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-6 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="inline-flex items-center justify-center rounded-full border border-[#C8A96A] px-4 py-2.5 font-kanit text-sm font-medium text-[#17295e] transition-colors hover:bg-[#F3EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
-                >
-                  {t("ปิด")}
-                </button>
-                <PrimaryAction item={item} />
-              </div>
+
+            <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:overflow-hidden">
+              {/* Document — desktop only; phones open the file from the buttons below */}
+              {wide && (
+                <div className="min-h-0 md:border-r md:border-[#C8A96A]/40">
+                  <ViewerPane key={item.id} item={item} />
+                </div>
+              )}
+
+              {/* Details and actions */}
+              <aside className="flex min-h-0 flex-col gap-5 px-5 py-5 md:overflow-y-auto">
+                <div className="order-2 md:order-1">
+                  <p className="leading-relaxed font-kanit text-sm tracking-wide text-[#6B5A36]">{t("รายละเอียดเอกสาร")}</p>
+                  {item.desc && <p className="mt-1.5 font-sarabun text-[15px] leading-relaxed text-[#17295e]">{t(item.desc)}</p>}
+                  <dl className="mt-4 divide-y divide-[#C8A96A]/25 rounded-2xl border border-[#C8A96A]/30 bg-white">
+                    {rows.map(([k, v]) => (
+                      <div key={k} className="flex items-baseline justify-between gap-3 px-4 py-2.5 font-kanit text-sm">
+                        <dt className="shrink-0 text-[#5C564E]">{k}</dt>
+                        <dd className="text-right font-medium text-[#17295e]">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+
+                <div className="order-1 flex flex-col gap-2 md:order-2 md:mt-auto">
+                  {/* Phones: opening the file is the main action */}
+                  {!wide && pdf && (
+                    <a
+                      href={item.href!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#17295e] px-4 py-3 font-kanit text-sm font-medium text-white transition-colors duration-200 hover:bg-[#C8A96A] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
+                    >
+                      <Eye className="h-4 w-4" aria-hidden />
+                      {t("เปิดดูเอกสาร")}
+                      <span className="sr-only">({t("เปิดในแท็บใหม่")})</span>
+                    </a>
+                  )}
+                  <PrimaryAction item={item} className="w-full py-3 md:py-2.5" />
+                  {wide && pdf && (
+                    <a href={item.href!} target="_blank" rel="noopener noreferrer" className={sideBtn}>
+                      <ExternalLink className="h-4 w-4" aria-hidden />
+                      {t("เปิดในแท็บใหม่")}
+                    </a>
+                  )}
+                  {item.href && (
+                    <button type="button" onClick={copyLink} className={sideBtn}>
+                      <Copy className="h-4 w-4" aria-hidden />
+                      {t("คัดลอกลิงก์")}
+                    </button>
+                  )}
+                  {wide && pdf && (
+                    <p className="px-1 pt-1 font-sarabun text-sm leading-relaxed text-[#5C564E]">{t("หากเอกสารไม่แสดง ให้เปิดในแท็บใหม่")}</p>
+                  )}
+                </div>
+              </aside>
+            </div>
+
+            {/* Toast */}
+            <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4">
+              <AnimatePresence>
+                {toast && (
+                  <motion.p
+                    key={toast.text}
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#17295e] px-4 py-2.5 font-kanit text-sm text-white shadow-lg"
+                  >
+                    {toast.ok ? <Check className="h-4 w-4 text-[#C8A96A]" aria-hidden /> : <X className="h-4 w-4 text-[#C8A96A]" aria-hidden />}
+                    {toast.text}
+                  </motion.p>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
         </motion.div>
@@ -400,7 +562,7 @@ export default function DownloadsContent() {
                       aria-pressed={on}
                       onClick={() => pickTab(id)}
                       className={`relative shrink-0 rounded-full px-4 py-2 font-kanit text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
-                        on ? "text-[#C8A96A]" : "text-[#5C564E] hover:text-[#17295e]"
+                        on ? "text-white" : "text-[#5C564E] hover:text-[#17295e]"
                       }`}
                     >
                       {on && (
@@ -412,7 +574,7 @@ export default function DownloadsContent() {
                       )}
                       <span className="relative whitespace-nowrap">
                         {tabLabel(id)}
-                        <span className={`ml-1.5 text-sm ${on ? "text-[#C8A96A]/70" : "text-[#7D6532]"}`}>{count}</span>
+                        <span className={`ml-1.5 text-sm ${on ? "text-white" : "text-[#7D6532]"}`}>{count}</span>
                       </span>
                     </button>
                   );

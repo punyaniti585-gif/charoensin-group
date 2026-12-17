@@ -24,6 +24,8 @@ export interface DownloadItem {
   kind: DownloadKind;
   /** Real file size, only once the file exists */
   size?: string;
+  /** When the file was last uploaded in the back office (ISO date); absent for built-in files */
+  updatedAt?: string;
 }
 
 export interface DownloadCategory {
