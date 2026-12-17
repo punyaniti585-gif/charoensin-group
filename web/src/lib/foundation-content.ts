@@ -28,6 +28,8 @@ export const FOUNDATION_SLOT = {
   logo: "foundation/logo",
   pillar: (n: number) => `foundation/pillar/${n}`,
   item: (id: number | string) => `foundation/item/${id}`,
+  /** Photo on the first page of the "our journey" book; falls back to the 4th showcase project */
+  bookStart: "foundation/book/start",
 };
 
 export const FOUNDATION_ITEM_LIST = "item.list";
@@ -203,6 +205,6 @@ export function useFoundationContent() {
     // The photo board shows each project photo in three crops
     const shots = ACTIVITY_CROPS.flatMap((crop) => items.map((it, i) => ({ src: it.src, item: i, ...crop })));
 
-    return { copy, stats, pillars, items, shots, logo: image(FOUNDATION_SLOT.logo) ?? foundationLogo };
+    return { copy, stats, pillars, items, shots, logo: image(FOUNDATION_SLOT.logo) ?? foundationLogo, bookPhoto: image(FOUNDATION_SLOT.bookStart) ?? items[3]?.src };
   }, [base, site]);
 }

@@ -346,11 +346,12 @@ function CoverFace({ c, sheen = false }: { c: FoundationDict; sheen?: boolean })
 function Paper({ side, className = "", children }: { side: "left" | "right"; className?: string; children: React.ReactNode }) {
   return (
     <div
-      className={`relative overflow-hidden bg-[#FAF8F3] px-6 pb-10 pt-7 text-[#17295e] sm:px-8 sm:pt-9 ${
+      className={`relative overflow-hidden bg-[#FAF8F3] px-6 pb-11 pt-6 text-[#17295e] sm:px-7 sm:pt-7 ${
         side === "left" ? "rounded-l-xl shadow-[inset_-18px_0_24px_-20px_rgba(23,41,94,0.35)]" : "rounded-r-xl shadow-[inset_18px_0_24px_-20px_rgba(23,41,94,0.35)]"
       } ${className}`}
     >
-      {children}
+      {/* Long edited text scrolls inside the page instead of running past its bottom edge */}
+      <div className="book-scroll h-full overflow-y-auto overscroll-contain">{children}</div>
     </div>
   );
 }
@@ -364,25 +365,26 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-const body = "font-sarabun text-base font-light leading-relaxed text-[#14171F]/75 lg:text-[clamp(0.85rem,1vw,1rem)]";
-const h3 = "font-kanit font-light leading-tight text-[#17295e] text-[clamp(1.3rem,2vw,1.9rem)]";
+const body = "font-sarabun text-base font-light leading-relaxed text-[#14171F]/75 lg:text-[clamp(0.8rem,0.92vw,0.95rem)]";
+const h3 = "font-kanit font-light leading-tight text-[#17295e] text-[clamp(1.2rem,1.75vw,1.7rem)]";
 
 function PageStart({ c }: { c: FoundationDict }) {
   const p = c.book.start;
-  // The school project photo (the 4th project of the showcase)
-  const photo = useFoundationContent().items[3]?.src;
+  // Own photo from the back office, else the school project photo (the 4th project of the showcase)
+  const photo = useFoundationContent().bookPhoto;
   return (
     <div className="flex h-full flex-col">
       <Eyebrow>{p.eyebrow}</Eyebrow>
-      <div className="mt-4 flex items-end gap-2">
+      <div className="mt-3 flex items-end gap-2">
         <span className="leading-relaxed font-sarabun text-[15px] text-[#7D6532]">{p.yearLabel}</span>
-        <span className="font-kanit text-[clamp(2.6rem,4.6vw,4.2rem)] font-extralight leading-none text-[#7D6532]">{p.year}</span>
+        <span className="font-kanit text-[clamp(2.2rem,3.8vw,3.4rem)] font-extralight leading-none text-[#7D6532]">{p.year}</span>
       </div>
       <h3 className={`mt-3 ${h3}`}>{p.title}</h3>
-      <p className={`mt-2 ${body}`}>{p.body}</p>
-      <div className="mt-auto overflow-hidden rounded-lg pt-4">
+      <p className={`mb-4 mt-2 ${body}`}>{p.body}</p>
+      {/* Keeps 16:10 when there is room and gives up height (down to 6rem) when the text is long */}
+      <div className="mt-auto aspect-[16/10] min-h-[6rem] w-full shrink overflow-hidden rounded-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} alt="" className="aspect-[16/10] w-full rounded-lg object-cover" />
+        <img src={photo} alt="" className="h-full w-full object-cover" />
       </div>
     </div>
   );
@@ -399,7 +401,7 @@ function PageJourney({ c }: { c: FoundationDict }) {
       <p className="mt-3 font-kanit text-base font-light text-[#7D6532] lg:text-[clamp(0.9rem,1.05vw,1.05rem)]">{p.lead}</p>
       <p className={`mt-3 ${body}`}>{c.about.story}</p>
       <p className={`mt-2 ${body}`}>{p.body}</p>
-      <ol className="mt-auto border-l border-[#C8A96A] pl-4 pt-2">
+      <ol className="mt-auto shrink-0 border-l border-[#C8A96A] pl-4 pt-2">
         {p.milestones.map((m, i) => (
           <li key={i} className="relative py-1.5">
             <span aria-hidden className="absolute -left-[1.3rem] top-[0.85rem] h-2 w-2 rounded-full bg-[#C8A96A]" />

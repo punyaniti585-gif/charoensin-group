@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type Variants } from "framer-motion";
 import { AlertCircle, ArrowRight, Check, ChevronRight, ClipboardPaste, Loader2, MessageSquareText, Minus, Search, ShieldCheck } from "lucide-react";
 import { useT } from "@/i18n";
+import { useTrackContent } from "@/lib/track-content";
 import type { LanguageCode } from "@/data/languages";
 import { SITE_LINKS } from "@/data/site-links";
 import { Eyebrow, SectionCard, primaryButton } from "@/components/contact/shared";
@@ -159,6 +160,7 @@ function GlowField({ children, className = "" }: { children: React.ReactNode; cl
 
 export default function TrackContent() {
   const { t } = useT();
+  const c = useTrackContent();
   const reduce = useReducedMotion();
   const params = useSearchParams();
   const initial = normalizeRef(params.get("ref"));
@@ -309,10 +311,10 @@ export default function TrackContent() {
               <Eyebrow light>Track status</Eyebrow>
             </motion.div>
             <motion.h1 variants={rise} id="track-title" className="mt-3 font-kanit text-[clamp(2rem,4.6vw,3.25rem)] font-normal leading-tight">
-              {t("ติดตามสถานะ")}
+              {c("hero.title")}
             </motion.h1>
             <motion.p variants={rise} className="mt-3 max-w-2xl font-sarabun text-[17px] leading-relaxed text-white/80 sm:text-lg">
-              {t("กรอกเลขอ้างอิงที่ได้รับหลังส่งใบสมัครงาน ข้อความติดต่อ หรือเรื่องร้องเรียน เพื่อดูความคืบหน้าล่าสุด")}
+              {c("hero.subtitle")}
             </motion.p>
           </div>
         </motion.header>
@@ -383,7 +385,7 @@ export default function TrackContent() {
                               name="ref"
                               value={value}
                               onChange={(e) => setValue(normalizeRef(e.target.value))}
-                              placeholder="JOB-261211-SVWK85"
+                              placeholder={c("form.placeholder")}
                               autoComplete="off"
                               autoCapitalize="characters"
                               spellCheck={false}
@@ -407,7 +409,7 @@ export default function TrackContent() {
                         </div>
                         <div id={`${uid}-hint`} className="mt-3 flex flex-wrap items-center gap-2">
                           <span className="mr-1 font-sarabun text-sm text-[#5C564E]">
-                            {t("รูปแบบ")} <span className="font-inter">XXX-000000-XXXXXX</span>
+                            {c("form.formatLabel")} <span className="font-inter">{c("form.formatPattern")}</span>
                           </span>
                           {PREFIXES.map((p) => (
                             <button
@@ -843,6 +845,7 @@ function StatusPass({ flipped, front, back }: { flipped: boolean; front: React.R
 /** Front of the pass: navy, gold edge, the group's emblem and a short how-to */
 function PassFront({ loading, choosing }: { loading: boolean; choosing: boolean }) {
   const { t } = useT();
+  const c = useTrackContent();
   return (
     <div className="relative flex h-full min-h-[22rem] flex-col overflow-hidden rounded-[1.75rem] border-[1.5px] border-[#C8A96A] bg-[#17295e] p-6 text-white shadow-[0_24px_60px_rgba(23,41,94,0.28)] sm:p-8">
       {/* engraved rings and an inner gold rule, like a printed invitation */}
@@ -857,13 +860,13 @@ function PassFront({ loading, choosing }: { loading: boolean; choosing: boolean 
         <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C8A96A]/70 bg-white/95 p-2">
           <Image src="/img/csg-emblem.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
         </span>
-        <span className="font-inter text-xs font-medium uppercase tracking-[0.3em] text-[#E2CB9A]">Status pass</span>
+        <span className="font-inter text-xs font-medium uppercase tracking-[0.3em] text-[#E2CB9A]">{c("pass.badge")}</span>
       </div>
 
       <div className="relative mt-auto pt-10">
-        <p className="font-kanit text-2xl font-normal leading-snug sm:text-[1.75rem]">{t("บัตรตรวจสอบสถานะ")}</p>
+        <p className="font-kanit text-2xl font-normal leading-snug sm:text-[1.75rem]">{c("pass.title")}</p>
         <p className="mt-2 max-w-md font-sarabun text-base leading-relaxed text-white/75">
-          {t(loading ? "กำลังตรวจสอบ…" : choosing ? "เลือกรายการที่ตรงกันเพื่อดูสถานะ" : "กรอกเลขที่อ้างอิงหรือชื่อ-นามสกุล แล้วกดตรวจสอบสถานะ ผลจะแสดงบนบัตรนี้")}
+          {loading ? t("กำลังตรวจสอบ…") : choosing ? t("เลือกรายการที่ตรงกันเพื่อดูสถานะ") : c("pass.intro")}
         </p>
         {/* three gold steps — decoration, the real timeline is on the back */}
         <div aria-hidden className="mt-6 flex items-center gap-2">
@@ -875,8 +878,8 @@ function PassFront({ loading, choosing }: { loading: boolean; choosing: boolean 
           ))}
         </div>
         <div className="mt-6 flex items-center justify-between border-t border-dashed border-[#C8A96A]/50 pt-3 font-inter text-xs tracking-[0.2em] text-[#E2CB9A]">
-          <span>CHAROENSIN GROUP</span>
-          <span aria-hidden className="hidden sm:inline">XXX-000000-XXXXXX</span>
+          <span>{c("pass.org")}</span>
+          <span aria-hidden className="hidden sm:inline">{c("form.formatPattern")}</span>
         </div>
       </div>
 

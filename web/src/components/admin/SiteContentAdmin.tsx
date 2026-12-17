@@ -2,10 +2,11 @@
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowDown, ArrowUp, Briefcase, Building2, ExternalLink, FileDown, FileText, Film, HeartHandshake, Home, Loader2, Pencil, Phone, Plus, RotateCcw, Save, Search, Trash2, Type, Users, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Briefcase, Building2, ExternalLink, FileDown, FileText, Film, HeartHandshake, Home, Loader2, Pencil, Phone, Plus, RotateCcw, Save, Search, SearchCheck, Trash2, Type, Users, X, type LucideIcon } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { idListSchema, siteTextSchema } from "@/lib/admin/schemas";
 import { careersSections } from "@/lib/admin/careers-fields";
+import { trackSections } from "@/lib/admin/track-fields";
 import { aboutSections } from "@/lib/admin/about-fields";
 import { downloadsSections } from "@/lib/admin/downloads-fields";
 import { foundationSections } from "@/lib/admin/foundation-fields";
@@ -34,11 +35,11 @@ import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, Table
    membership are one JSON row each, saved the moment an item is added, moved
    or removed. */
 
-type Tab = "home" | "businesses" | "about" | "foundation" | "downloads" | "global" | "careers";
+type Tab = "home" | "businesses" | "about" | "foundation" | "downloads" | "global" | "careers" | "track";
 
-const PAGES = ["home", "businesses", "about", "foundation", "downloads", "global", "careers"];
+const PAGES = ["home", "businesses", "about", "foundation", "downloads", "global", "careers", "track"];
 /** The public page each tab edits — opened by "ดูหน้าเว็บ" when a section has no place of its own */
-const TAB_HREF: Record<Tab, string> = { home: "/", businesses: "/businesses/", about: "/about/", foundation: "/foundation/", downloads: "/downloads/", global: "/contact/", careers: "/careers/" };
+const TAB_HREF: Record<Tab, string> = { home: "/", businesses: "/businesses/", about: "/about/", foundation: "/foundation/", downloads: "/downloads/", global: "/contact/", careers: "/careers/", track: "/track/" };
 /** Zod check for fields with a fixed shape (link, e-mail, phone); the public pages re-check before use */
 const FORMAT: Record<NonNullable<TextDef["format"]>, z.ZodString> = {
   url: z.string().regex(HTTPS_RE, "กรอกลิงก์ที่ขึ้นต้นด้วย https://"),
@@ -69,12 +70,13 @@ const PAGE_TABS: { value: Tab; label: string; path: string; Icon: LucideIcon }[]
   { value: "downloads", label: "ดาวน์โหลดเอกสาร", path: "/downloads/", Icon: FileDown },
   { value: "global", label: "ข้อมูลติดต่อและส่วนกลาง", path: "/contact/ และส่วนกลาง", Icon: Phone },
   { value: "careers", label: "ร่วมงานกับเรา", path: "/careers/", Icon: Briefcase },
+  { value: "track", label: "ติดตามสถานะ", path: "/track/", Icon: SearchCheck },
 ];
 
 /** Which website page is being edited: one boxed row, the open page filled navy */
 function PageSwitcher({ value, onChange }: { value: Tab; onChange: (v: Tab) => void }) {
   return (
-    <div role="tablist" aria-label="หน้าเว็บที่แก้ไข" className="admin-no-scrollbar mb-5 flex flex-nowrap gap-1.5 overflow-x-auto rounded-xl border border-[#E6DFCE] bg-white p-1.5 shadow-sm">
+    <div role="tablist" aria-label="หน้าเว็บที่แก้ไข" className="admin-no-scrollbar mb-5 flex flex-nowrap gap-1 overflow-x-auto rounded-xl border border-[#E6DFCE] bg-white p-1.5 shadow-sm">
       {PAGE_TABS.map(({ value: v, label, path, Icon }) => {
         const on = v === value;
         return (
@@ -85,7 +87,7 @@ function PageSwitcher({ value, onChange }: { value: Tab; onChange: (v: Tab) => v
             aria-selected={on}
             title={path}
             onClick={() => onChange(v)}
-            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 font-kanit text-[15px] transition-colors ${
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 font-kanit text-sm transition-colors ${
               on ? "bg-[#1b3170] font-medium text-white" : "text-[#4A5568] hover:bg-[#FAF8F5] hover:text-[#1b3170]"
             }`}
           >
@@ -152,6 +154,7 @@ export default function SiteContentAdmin() {
       }),
       global: globalSections(),
       careers: careersSections(),
+      track: trackSections(),
     };
   }, [texts]);
 
