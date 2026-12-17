@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { ExternalLink, Loader2, Pencil, Plus, Save, Star, Trash2 } from "lucide-react";
+import { ExternalLink, Eye, Loader2, Pencil, Plus, Save, Star, Trash2 } from "lucide-react";
 import { newsHref } from "@/data/news-data";
 import { assetUrl } from "@/lib/live";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
@@ -32,7 +32,7 @@ export default function NewsAdmin() {
 
   const { data, error, loading, reload, setData } = useLoad(load);
   const toast = useToast();
-  const { isAdmin } = useAdmin();
+  const { isAdmin, readOnly } = useAdmin();
   const [editing, setEditing] = useState<NewsRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<NewsRow | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -57,9 +57,11 @@ export default function NewsAdmin() {
         title="ข่าวประชาสัมพันธ์"
         description="ข่าวที่แสดงในหน้าข่าวสารและกิจกรรม และส่วนข่าวล่าสุดบนหน้าแรก — ผู้เข้าชมเห็นเฉพาะข่าวที่ “เผยแพร่”"
         actions={
-          <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
-            <Plus className="h-4 w-4" aria-hidden /> เพิ่มข่าว
-          </button>
+          !readOnly && (
+            <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
+              <Plus className="h-4 w-4" aria-hidden /> เพิ่มข่าว
+            </button>
+          )
         }
       />
 
@@ -121,7 +123,7 @@ export default function NewsAdmin() {
                     <td className={`${tableCls.td} text-right`}>
                       <div className="flex flex-wrap justify-end gap-2">
                         <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(r)}>
-                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                          {readOnly ? <Eye className="h-4 w-4" aria-hidden /> : <Pencil className="h-4 w-4" aria-hidden />} {readOnly ? "ดู" : "แก้ไข"}
                         </button>
                         {/* Deleting news is admin-only in the database (policy in 006) */}
                         {isAdmin && (
@@ -190,7 +192,7 @@ const NEWS_LABELS: Record<string, string> = {
 };
 
 function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; onClose: () => void; onSaved: (row: NewsRow) => void; onDeleted: (id: string) => void }) {
-  const { userId, isAdmin } = useAdmin();
+  const { userId, isAdmin, readOnly } = useAdmin();
   const toast = useToast();
   const [f, setF] = useState(() => ({
     slug: row?.slug ?? suggestSlug(),
@@ -217,6 +219,7 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
+    if (readOnly) return;
     // newsSchema strips tags / control characters and applies the same limits as the CHECK constraints in 006
     // a picture picked from the media library is addressed by its storage path, like a fresh upload
     // The address (slug) of an existing story is never sent again, so it is not checked again either
@@ -263,7 +266,7 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
 
   return (
     <Drawer
-      title={row ? "แก้ไขข่าว" : "เพิ่มข่าว"}
+      title={readOnly ? "รายละเอียดข่าว" : row ? "แก้ไขข่าว" : "เพิ่มข่าว"}
       subtitle={row ? `/${row.slug}` : undefined}
       onClose={onClose}
       footer={
@@ -274,16 +277,19 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
             </button>
           )}
           <button type="button" className={btnGhost} onClick={onClose}>
-            ยกเลิก
+            {readOnly ? "ปิด" : "ยกเลิก"}
           </button>
-          <button type="submit" form="news-form" className={btnPrimary} disabled={busy !== null}>
-            {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-            บันทึก
-          </button>
+          {!readOnly && (
+            <button type="submit" form="news-form" className={btnPrimary} disabled={busy !== null}>
+              {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
+              บันทึก
+            </button>
+          )}
         </>
       }
     >
-      <form id="news-form" onSubmit={submit} className="space-y-4" noValidate>
+      <form id="news-form" onSubmit={submit} noValidate>
+        <fieldset disabled={readOnly} className="min-w-0 space-y-4">
         <Field label="หัวข้อ (ไทย) *" error={errors.title_th}>
           <input value={f.title_th} onChange={(e) => set("title_th", e.target.value)} maxLength={200} className={inputCls} />
         </Field>
@@ -369,6 +375,7 @@ function NewsForm({ row, onClose, onSaved, onDeleted }: { row: NewsRow | null; o
             <ExternalLink className="h-4 w-4" aria-hidden /> เปิดดูข่าวนี้บนเว็บไซต์
           </a>
         )}
+        </fieldset>
       </form>
       {row && confirmDelete && (
         <ConfirmDialog title="ลบข่าวนี้ถาวร?" busy={busy === "delete"} onConfirm={remove} onCancel={() => setConfirmDelete(false)}>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Briefcase, CalendarDays, ExternalLink, History, Images, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
-import { ROLE_LABEL, canAccess, isAppRole, isTopRole, type AdminArea, type AppRole } from "@/lib/admin/types";
+import { ROLE_LABEL, canAccess, isAppRole, isReadOnlyRole, isTopRole, type AdminArea, type AppRole } from "@/lib/admin/types";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "./ui";
 
 /* ==========================================================================
@@ -38,6 +38,8 @@ export interface AdminSession {
   role: AppRole;
   /** Super admin: complaint_submissions, deletes, staff and the audit log are admin-only in the database */
   isAdmin: boolean;
+  /** The "viewer" role (015): pages hide their add / save / delete controls. The database refuses the writes either way. */
+  readOnly: boolean;
   /** May this role open that part of the back office? */
   can: (area: AdminArea) => boolean;
 }
@@ -270,6 +272,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     email: auth.email,
     role: auth.role,
     isAdmin: isTopRole(auth.role),
+    readOnly: isReadOnlyRole(auth.role),
     can: (area) => canAccess(auth.role, area),
   };
   const allowed = (area?: AdminArea) => !area || canAccess(auth.role, area);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { Copy, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Copy, Eye, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { fieldErrors, positionEditSchema, positionSchema } from "@/lib/admin/schemas";
 import { COMPANY_KEYS, formatDate, type CompanyKey, type JobPositionRow } from "@/lib/admin/types";
@@ -14,7 +14,7 @@ import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageH
 
 /** /admin/careers/positions */
 export default function PositionsPanel() {
-  const { userId, isAdmin } = useAdmin();
+  const { userId, isAdmin, readOnly } = useAdmin();
   const toast = useToast();
   const load = useCallback(async () => {
     const { data, error } = await getSupabase().from("job_positions").select("*").order("sort_order", { ascending: true }).order("posted_at", { ascending: false });
@@ -68,9 +68,11 @@ export default function PositionsPanel() {
         title="ตำแหน่งงาน"
         description="ตำแหน่งที่ “เปิดรับ” จะแสดงบนหน้าร่วมงานกับเราทันที โดยไม่ต้อง build เว็บใหม่"
         actions={
-          <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
-            <Plus className="h-4 w-4" aria-hidden /> เพิ่มตำแหน่งงาน
-          </button>
+          !readOnly && (
+            <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
+              <Plus className="h-4 w-4" aria-hidden /> เพิ่มตำแหน่งงาน
+            </button>
+          )
         }
       />
 
@@ -122,7 +124,7 @@ export default function PositionsPanel() {
                         role="switch"
                         aria-checked={p.published}
                         aria-label={`${p.published ? "ปิด" : "เปิด"}รับสมัครตำแหน่ง ${p.title}`}
-                        disabled={toggling === p.id}
+                        disabled={readOnly || toggling === p.id}
                         onClick={() => toggle(p)}
                         className={`relative h-7 w-12 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] disabled:opacity-60 ${
                           p.published ? "bg-[#D4AF37]" : "bg-[#D9D3C3]"
@@ -133,11 +135,13 @@ export default function PositionsPanel() {
                     </td>
                     <td className={`${tableCls.td} text-right`}>
                       <div className="flex flex-wrap justify-end gap-2">
-                        <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setCopyOf(p)} title="สร้างตำแหน่งใหม่จากข้อมูลของตำแหน่งนี้">
-                          <Copy className="h-4 w-4" aria-hidden /> คัดลอก
-                        </button>
+                        {!readOnly && (
+                          <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setCopyOf(p)} title="สร้างตำแหน่งใหม่จากข้อมูลของตำแหน่งนี้">
+                            <Copy className="h-4 w-4" aria-hidden /> คัดลอก
+                          </button>
+                        )}
                         <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(p)}>
-                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                          {readOnly ? <Eye className="h-4 w-4" aria-hidden /> : <Pencil className="h-4 w-4" aria-hidden />} {readOnly ? "ดู" : "แก้ไข"}
                         </button>
                         {/* Deleting a position is admin-only in the database (policy "positions: admin delete") */}
                         {isAdmin && (
@@ -245,7 +249,7 @@ function PositionForm({
   onSaved: (row: JobPositionRow) => void;
 }) {
   const from = row ?? seed;
-  const { userId } = useAdmin();
+  const { userId, readOnly } = useAdmin();
   const toast = useToast();
   const [f, setF] = useState({
     slug: row?.slug ?? (seed ? copySlug(seed.slug, takenSlugs) : ""),
@@ -290,6 +294,7 @@ function PositionForm({
   /** positionSchema sanitises and applies the same rules as the CHECK constraints in 003 / 014 */
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
+    if (readOnly) return;
     // The slug of an existing row is never sent again, so it is not checked again either
     const parsed = row ? positionEditSchema.safeParse(f) : positionSchema.safeParse(f);
     if (!parsed.success) {
@@ -317,22 +322,25 @@ function PositionForm({
 
   return (
     <Drawer
-      title={row ? "แก้ไขตำแหน่งงาน" : seed ? "คัดลอกตำแหน่งงาน" : "เพิ่มตำแหน่งงาน"}
+      title={readOnly ? "รายละเอียดตำแหน่งงาน" : row ? "แก้ไขตำแหน่งงาน" : seed ? "คัดลอกตำแหน่งงาน" : "เพิ่มตำแหน่งงาน"}
       subtitle={row?.title ?? (seed ? `สำเนาจาก ${seed.title} — ตรวจชื่อและ Slug แล้วกดบันทึก` : undefined)}
       onClose={onClose}
       footer={
         <>
           <button type="button" className={btnGhost} onClick={onClose}>
-            ยกเลิก
+            {readOnly ? "ปิด" : "ยกเลิก"}
           </button>
-          <button type="submit" form="position-form" className={btnPrimary} disabled={saving}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-            บันทึก
-          </button>
+          {!readOnly && (
+            <button type="submit" form="position-form" className={btnPrimary} disabled={saving}>
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
+              บันทึก
+            </button>
+          )}
         </>
       }
     >
-      <form id="position-form" onSubmit={submit} className="space-y-4" noValidate>
+      <form id="position-form" onSubmit={submit} noValidate>
+        <fieldset disabled={readOnly} className="min-w-0 space-y-4">
         <Field label="ชื่อตำแหน่ง *" error={errors.title} hint="ตารางมีช่องชื่อตำแหน่งช่องเดียว — พิมพ์ภาษาไทยหรืออังกฤษตามประกาศ">
           {text("title", 200)}
         </Field>
@@ -400,6 +408,7 @@ function PositionForm({
             เปิดรับสมัคร (แสดงบนหน้าเว็บไซต์)
           </label>
         </div>
+        </fieldset>
       </form>
     </Drawer>
   );

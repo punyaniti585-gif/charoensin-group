@@ -8,6 +8,7 @@ import { LIBRARY_KINDS, removeFromLibrary, uploadToLibrary } from "@/lib/admin/m
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { formatDateTime, type MediaFileRow } from "@/lib/admin/types";
 import { acceptFor, formatBytes, isPdfType, isVideoType, type AssetKind } from "@/lib/admin/upload";
+import { useAdmin } from "./AdminShell";
 import { Card, ConfirmDialog, EmptyState, ErrorNote, PageHeader, Skeleton, btnDanger, btnGhost, inputCls, useLoad, useToast } from "./ui";
 
 /* /admin/media — the media library: every picture and document uploaded to
@@ -128,6 +129,7 @@ interface QueueItem {
 
 export default function MediaAdmin() {
   const toast = useToast();
+  const { readOnly } = useAdmin();
   const { data, error, loading, reload, setData } = useMediaFiles();
   const { rows, query, setQuery, kind, setKind } = useFiltered(data, ["image", "pdf", "video"]);
   const [compress, setCompress] = useState(true);
@@ -197,6 +199,8 @@ export default function MediaAdmin() {
     <>
       <PageHeader title="คลังสื่อและเอกสาร" description="รูปภาพและเอกสาร PDF ทั้งหมดที่อัปโหลดขึ้นเว็บไซต์ — อัปโหลดที่นี่ครั้งเดียว แล้วเลือกใช้ได้จากหน้าจัดการหน้าเว็บไซต์และข่าวประชาสัมพันธ์" />
 
+      {/* The viewer role (015) only looks: no upload area, no delete button */}
+      {!readOnly && (
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -233,6 +237,7 @@ export default function MediaAdmin() {
           }}
         />
       </div>
+      )}
 
       {queue.length > 0 && (
         <Card className="mb-4">
@@ -295,9 +300,11 @@ export default function MediaAdmin() {
                   <a href={assetUrl(r.path)} target="_blank" rel="noopener noreferrer" className={`${btnGhost} px-2.5 py-1.5 text-[13px]`} aria-label={`ดูไฟล์เต็ม ${r.original_name}`} title="ดูไฟล์เต็ม">
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden /> ดูไฟล์เต็ม
                   </a>
-                  <button type="button" className={`${btnDanger} px-2.5 py-1.5 text-[13px]`} onClick={() => setRemoving(r)} aria-label={`ลบไฟล์ ${r.original_name}`} title="ลบไฟล์">
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden /> ลบไฟล์
-                  </button>
+                  {!readOnly && (
+                    <button type="button" className={`${btnDanger} px-2.5 py-1.5 text-[13px]`} onClick={() => setRemoving(r)} aria-label={`ลบไฟล์ ${r.original_name}`} title="ลบไฟล์">
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden /> ลบไฟล์
+                    </button>
+                  )}
                 </div>
               </div>
             </li>
