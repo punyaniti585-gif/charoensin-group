@@ -5,12 +5,13 @@
    ========================================================================== */
 
 /** public.app_role (001) */
-/** public.app_role — 001 ("admin", "assistant") + 009 ("super_admin", "hr", "content") */
-export type AppRole = "super_admin" | "hr" | "content" | "admin" | "assistant";
+/** public.app_role — 001 ("admin", "assistant") + 009 ("super_admin", "hr", "content") + 015 ("viewer") */
+export type AppRole = "super_admin" | "hr" | "content" | "viewer" | "admin" | "assistant";
 export const ROLE_LABEL: Record<AppRole, string> = {
   super_admin: "ผู้ดูแลระบบสูงสุด",
   hr: "ฝ่ายบุคคล",
   content: "ฝ่ายสื่อสารองค์กร",
+  viewer: "ผู้ชม (อ่านอย่างเดียว)",
   // The two roles from before 009 keep working: admin = super_admin, assistant = everything but the admin-only parts
   admin: "ผู้ดูแลระบบสูงสุด",
   assistant: "ผู้ช่วย (สิทธิ์แบบเดิม)",
@@ -22,6 +23,7 @@ export const ASSIGNABLE_ROLES: { value: AppRole; label: string; hint: string }[]
   { value: "super_admin", label: ROLE_LABEL.super_admin, hint: "ทุกเมนู รวมเรื่องร้องเรียน ผู้ดูแลระบบ และประวัติการใช้งาน" },
   { value: "hr", label: ROLE_LABEL.hr, hint: "ภาพรวม ใบสมัครงาน และตำแหน่งงาน" },
   { value: "content", label: ROLE_LABEL.content, hint: "ภาพรวม ข่าวประชาสัมพันธ์ ปฏิทินประกาศ และจัดการหน้าเว็บไซต์" },
+  { value: "viewer", label: ROLE_LABEL.viewer, hint: "ดูข่าว ปฏิทิน หน้าเว็บไซต์ คลังสื่อ และตำแหน่งงานได้ แต่แก้ไขอะไรไม่ได้ — ไม่เห็นใบสมัครและกล่องข้อความ" },
 ];
 
 /** Parts of the back office. The same split is enforced in the database (can_hr / can_content / can_inbox / is_admin in 009). */
@@ -32,10 +34,14 @@ export const ROLE_AREAS: Record<AppRole, AdminArea[]> = {
   admin: EVERYTHING,
   hr: ["applications", "positions"],
   content: ["news", "calendar", "site", "media"],
+  // Read-only (015): the database refuses every write and shows no personal data
+  viewer: ["positions", "calendar", "news", "site", "media"],
   assistant: ["applications", "positions", "calendar", "news", "site", "media", "inbox"],
 };
 export const canAccess = (role: AppRole, area: AdminArea) => ROLE_AREAS[role].includes(area);
 export const isTopRole = (role: AppRole) => role === "super_admin" || role === "admin";
+/** Looks but never changes anything — enforced by the restrictive "viewer: no …" policies of migration 015 */
+export const isReadOnlyRole = (role: AppRole) => role === "viewer";
 
 /** One row of public.admin_list_users() (009) */
 export interface StaffRow {

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Eye, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { announcementSchema, fieldErrors } from "@/lib/admin/schemas";
 import { formatDate, formatDateTime, type CalendarRow } from "@/lib/admin/types";
+import { useAdmin } from "./AdminShell";
 import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageHeader, TableSkeleton, btnDanger, btnGhost, btnPrimary, inputCls, tableCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/calendar — announcements on the 3D desk calendar of /news.
@@ -12,6 +13,7 @@ import { Badge, Card, ConfirmDialog, Drawer, EmptyState, ErrorNote, Field, PageH
    until it is applied the list fails with a permission error. */
 
 export default function CalendarAdmin() {
+  const { readOnly } = useAdmin();
   const load = useCallback(async () => {
     const { data, error } = await getSupabase().from("calendar_announcements").select("*").order("date", { ascending: false }).order("created_at", { ascending: false });
     if (error) throw error;
@@ -46,9 +48,11 @@ export default function CalendarAdmin() {
         title="ปฏิทินประกาศ"
         description="ประกาศที่แสดงบนปฏิทินตั้งโต๊ะ 3 มิติ ในหน้าข่าวสาร — เฉพาะรายการที่ “เผยแพร่” เท่านั้นที่ผู้เข้าชมเห็น"
         actions={
-          <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
-            <Plus className="h-4 w-4" aria-hidden /> เพิ่มประกาศ
-          </button>
+          !readOnly && (
+            <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>
+              <Plus className="h-4 w-4" aria-hidden /> เพิ่มประกาศ
+            </button>
+          )
         }
       />
 
@@ -93,11 +97,13 @@ export default function CalendarAdmin() {
                     <td className={`${tableCls.td} text-right`}>
                       <div className="flex flex-wrap justify-end gap-2">
                         <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(r)}>
-                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                          {readOnly ? <Eye className="h-4 w-4" aria-hidden /> : <Pencil className="h-4 w-4" aria-hidden />} {readOnly ? "ดู" : "แก้ไข"}
                         </button>
-                        <button type="button" className={`${btnDanger} px-3 py-1.5 text-sm`} onClick={() => setDeleting(r)} aria-label={`ลบประกาศ ${r.title}`}>
-                          <Trash2 className="h-4 w-4" aria-hidden /> ลบ
-                        </button>
+                        {!readOnly && (
+                          <button type="button" className={`${btnDanger} px-3 py-1.5 text-sm`} onClick={() => setDeleting(r)} aria-label={`ลบประกาศ ${r.title}`}>
+                            <Trash2 className="h-4 w-4" aria-hidden /> ลบ
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -150,12 +156,14 @@ function AnnouncementForm({ row, onClose, onSaved, onDeleted }: { row: CalendarR
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<"save" | "delete" | null>(null);
   const toast = useToast();
+  const { readOnly } = useAdmin();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((s) => ({ ...s, [key]: value }));
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
+    if (readOnly) return;
     // announcementSchema sanitises and applies the same limits as the CHECK constraints in 002
     const parsed = announcementSchema.safeParse(f);
     if (!parsed.success) {
@@ -189,27 +197,30 @@ function AnnouncementForm({ row, onClose, onSaved, onDeleted }: { row: CalendarR
 
   return (
     <Drawer
-      title={row ? "แก้ไขประกาศ" : "เพิ่มประกาศ"}
+      title={readOnly ? "รายละเอียดประกาศ" : row ? "แก้ไขประกาศ" : "เพิ่มประกาศ"}
       subtitle={row ? formatDate(row.date) : undefined}
       onClose={onClose}
       footer={
         <>
-          {row && (
+          {row && !readOnly && (
             <button type="button" className={`${btnDanger} mr-auto`} onClick={() => setConfirmDelete(true)} disabled={busy !== null}>
               <Trash2 className="h-4 w-4" aria-hidden /> ลบ
             </button>
           )}
           <button type="button" className={btnGhost} onClick={onClose}>
-            ยกเลิก
+            {readOnly ? "ปิด" : "ยกเลิก"}
           </button>
-          <button type="submit" form="announcement-form" className={btnPrimary} disabled={busy !== null}>
-            {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-            บันทึก
-          </button>
+          {!readOnly && (
+            <button type="submit" form="announcement-form" className={btnPrimary} disabled={busy !== null}>
+              {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
+              บันทึก
+            </button>
+          )}
         </>
       }
     >
-      <form id="announcement-form" onSubmit={submit} className="space-y-4" noValidate>
+      <form id="announcement-form" onSubmit={submit} noValidate>
+        <fieldset disabled={readOnly} className="min-w-0 space-y-4">
         <Field label="วันที่ของประกาศ *" error={errors.date} hint="วันที่ที่ประกาศนี้จะปรากฏบนปฏิทิน">
           <input type="date" value={f.date} onChange={(e) => set("date", e.target.value)} className={inputCls} />
         </Field>
@@ -226,6 +237,7 @@ function AnnouncementForm({ row, onClose, onSaved, onDeleted }: { row: CalendarR
           <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} className="h-4 w-4 accent-[#D4AF37]" />
           เผยแพร่ (แสดงบนหน้าเว็บไซต์)
         </label>
+        </fieldset>
       </form>
       {row && confirmDelete && (
         <ConfirmDialog title="ลบประกาศนี้ถาวร?" busy={busy === "delete"} onConfirm={remove} onCancel={() => setConfirmDelete(false)}>

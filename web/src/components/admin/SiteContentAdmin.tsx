@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowDown, ArrowUp, Briefcase, Building2, ExternalLink, FileDown, FileText, Film, HeartHandshake, Home, Loader2, Pencil, Phone, Plus, RotateCcw, Save, Search, SearchCheck, Trash2, Type, Users, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Briefcase, Building2, ExternalLink, Eye, FileDown, FileText, Film, HeartHandshake, Home, Loader2, Pencil, Phone, Plus, RotateCcw, Save, Search, SearchCheck, Trash2, Type, Users, X, type LucideIcon } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { idListSchema, siteTextSchema } from "@/lib/admin/schemas";
 import { careersSections } from "@/lib/admin/careers-fields";
@@ -122,7 +122,7 @@ export default function SiteContentAdmin() {
   }, []);
 
   const { data, error, loading, reload, setData } = useLoad(load);
-  const { userId } = useAdmin();
+  const { userId, readOnly } = useAdmin();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("home");
   const [editing, setEditing] = useState<Entity | null>(null);
@@ -312,7 +312,7 @@ export default function SiteContentAdmin() {
                   <a href={section.href ?? TAB_HREF[tab]} target="_blank" rel="noopener noreferrer" className={`${btnGhost} px-3 py-1.5 text-sm`} aria-label={`ดูหน้าเว็บส่วน “${section.title}” (เปิดแท็บใหม่)`}>
                     <ExternalLink className="h-4 w-4" aria-hidden /> ดูหน้าเว็บส่วนนี้
                   </a>
-                  {list && (
+                  {list && !readOnly && (
                     <div className="flex flex-wrap items-center gap-2">
                       {list.edited && (
                         <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} disabled={listBusy} onClick={() => setResetting(list)}>
@@ -357,7 +357,7 @@ export default function SiteContentAdmin() {
                           {e.subtitle && <p className="truncate text-sm text-[#0F172A]/55">{e.subtitle}</p>}
                         </div>
                         <Badge tone={n > 0 ? "gold" : "gray"}>{n > 0 ? `แก้ไขแล้ว ${n} รายการ` : "ค่าเดิมของเว็บไซต์"}</Badge>
-                        {list && (
+                        {list && !readOnly && (
                           <span className="flex items-center gap-1">
                             <button type="button" className={`${btnGhost} px-2 py-1.5`} aria-label={`เลื่อน “${e.title}” ขึ้น`} title="เลื่อนขึ้น" disabled={listBusy || index === 0} onClick={() => move(list, index, -1)}>
                               <ArrowUp className="h-4 w-4" aria-hidden />
@@ -385,7 +385,7 @@ export default function SiteContentAdmin() {
                           </span>
                         )}
                         <button type="button" className={`${btnGhost} px-3 py-1.5 text-sm`} onClick={() => setEditing(e)}>
-                          <Pencil className="h-4 w-4" aria-hidden /> แก้ไข
+                          {readOnly ? <Eye className="h-4 w-4" aria-hidden /> : <Pencil className="h-4 w-4" aria-hidden />} {readOnly ? "ดู" : "แก้ไข"}
                         </button>
                       </li>
                     );
@@ -479,7 +479,7 @@ function EntityForm({
   onClose: () => void;
   onSaved: (contents: SiteContentRow[], media: SiteMediaRow[]) => void | Promise<void>;
 }) {
-  const { userId } = useAdmin();
+  const { userId, readOnly } = useAdmin();
   const toast = useToast();
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(entity.texts.flatMap((d) => langsOf(d).map((l) => [textId(d, l), texts.get(textId(d, l))?.value ?? ""]))),
@@ -498,6 +498,7 @@ function EntityForm({
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
+    if (readOnly) return;
     // Plain text only: siteTextSchema drops tags, angle brackets and control characters
     const found: Record<string, string> = {};
     const contentRows: { page: string; key: string; lang: Lang; value: string; published: boolean; updated_by: string }[] = [];
@@ -599,16 +600,19 @@ function EntityForm({
       footer={
         <>
           <button type="button" className={btnGhost} onClick={onClose}>
-            ยกเลิก
+            {readOnly ? "ปิด" : "ยกเลิก"}
           </button>
-          <button type="submit" form="site-content-form" className={btnPrimary} disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-            บันทึกและเผยแพร่
-          </button>
+          {!readOnly && (
+            <button type="submit" form="site-content-form" className={btnPrimary} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
+              บันทึกและเผยแพร่
+            </button>
+          )}
         </>
       }
     >
-      <form id="site-content-form" onSubmit={submit} className="space-y-5" noValidate>
+      <form id="site-content-form" onSubmit={submit} noValidate>
+        <fieldset disabled={readOnly} className="min-w-0 space-y-5">
         {entity.media.map((m) => {
           const state = files[m.slot];
           const saved = media.has(m.slot);
@@ -671,6 +675,7 @@ function EntityForm({
         <p className="text-[13px] text-[#0F172A]/50">
           {isNew ? "ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก ช่อง English เว้นว่างได้" : "ข้อความสีจางในช่องคือค่าที่เว็บไซต์ใช้อยู่ตอนนี้ — พิมพ์ทับเพื่อเปลี่ยน หรือเว้นว่างเพื่อใช้ค่านั้นต่อไป"}
         </p>
+        </fieldset>
       </form>
     </Drawer>
   );

@@ -61,7 +61,7 @@ export default function UsersAdmin() {
         }
       />
 
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
+      <div className="mb-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {ASSIGNABLE_ROLES.map((r) => (
           <Card key={r.value} className="p-4">
             <Badge tone={roleTone(r.value)}>{r.label}</Badge>

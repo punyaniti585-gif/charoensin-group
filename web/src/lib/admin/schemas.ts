@@ -181,7 +181,7 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 
 /** /admin/users — a staff member's profile and role (009). The database checks the role and the lengths again. */
 const staffProfile = {
-  role: z.enum(["super_admin", "hr", "content"], "เลือกบทบาท"),
+  role: z.enum(["super_admin", "hr", "content", "viewer"], "เลือกบทบาท"),
   full_name: optionalLine(120),
   position_title: optionalLine(120),
 };
@@ -195,6 +195,6 @@ export const staffAddSchema = z.object({
 /** Editing keeps a legacy role ("admin" / "assistant") if it is left unchanged */
 export const staffEditSchema = z.object({
   ...staffProfile,
-  role: z.enum(["super_admin", "hr", "content", "admin", "assistant"], "เลือกบทบาท"),
+  role: z.enum(["super_admin", "hr", "content", "viewer", "admin", "assistant"], "เลือกบทบาท"),
   active: z.preprocess((v) => v !== false, z.boolean()),
 });
