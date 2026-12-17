@@ -112,7 +112,7 @@ export default function SectionJumpBar({ targets }: { targets: JumpTarget[] }) {
                 go(t.id);
               }}
               className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                on ? "border-[#0F172A] bg-[#0F172A] font-medium text-white" : "border-[#0F172A]/12 bg-white text-[#0F172A]/70 hover:border-[#D4AF37] hover:text-[#0F172A]"
+                on ? "border-[#C8A96A] bg-[#F6EFE0] font-semibold text-[#1b3170]" : "border-[#0F172A]/12 bg-white text-[#0F172A]/70 hover:border-[#D4AF37] hover:text-[#0F172A]"
               }`}
             >
               {t.label}

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowDown, ArrowUp, ExternalLink, FileText, Film, Loader2, Pencil, Plus, RotateCcw, Save, Search, Trash2, Type, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Briefcase, Building2, ExternalLink, FileDown, FileText, Film, HeartHandshake, Home, Loader2, Pencil, Phone, Plus, RotateCcw, Save, Search, Trash2, Type, Users, X, type LucideIcon } from "lucide-react";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { idListSchema, siteTextSchema } from "@/lib/admin/schemas";
 import { careersSections } from "@/lib/admin/careers-fields";
@@ -23,7 +23,7 @@ import { ASSET_BUCKET, assetUrl } from "@/lib/live";
 import { useAdmin } from "./AdminShell";
 import MediaPicker, { type MediaValue } from "./MediaPicker";
 import SectionJumpBar from "./SectionJumpBar";
-import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, TableSkeleton, Tabs, btnGhost, btnPrimary, inputCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
+import { Badge, Card, ConfirmDialog, Drawer, ErrorNote, Field, PageHeader, TableSkeleton, btnGhost, btnPrimary, inputCls, useLoad, errorSummary, revealFirstError, useToast } from "./ui";
 
 /* /admin/site-content — texts, pictures, logos and clips of the home page,
    /businesses and /about. Texts are site_contents rows, files go to the public
@@ -60,6 +60,43 @@ const langsOf = (d: TextDef): Lang[] => (d.shared || d.year || d.choices || d.fo
 const mediaErrorId = (slot: string) => `media:${slot}`;
 /** New list item: a short random id (letter first, so it can never look like a built-in one) */
 const newItemId = () => `n${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
+
+const PAGE_TABS: { value: Tab; label: string; path: string; Icon: LucideIcon }[] = [
+  { value: "home", label: "หน้าแรก", path: "/", Icon: Home },
+  { value: "businesses", label: "กลุ่มธุรกิจและโลโก้", path: "/businesses/", Icon: Building2 },
+  { value: "about", label: "เกี่ยวกับเรา", path: "/about/", Icon: Users },
+  { value: "foundation", label: "มูลนิธิ", path: "/foundation/", Icon: HeartHandshake },
+  { value: "downloads", label: "ดาวน์โหลดเอกสาร", path: "/downloads/", Icon: FileDown },
+  { value: "global", label: "ข้อมูลติดต่อและส่วนกลาง", path: "/contact/ และส่วนกลาง", Icon: Phone },
+  { value: "careers", label: "ร่วมงานกับเรา", path: "/careers/", Icon: Briefcase },
+];
+
+/** Which website page is being edited: one boxed row, the open page filled navy */
+function PageSwitcher({ value, onChange }: { value: Tab; onChange: (v: Tab) => void }) {
+  return (
+    <div role="tablist" aria-label="หน้าเว็บที่แก้ไข" className="admin-no-scrollbar mb-5 flex flex-nowrap gap-1.5 overflow-x-auto rounded-xl border border-[#E6DFCE] bg-white p-1.5 shadow-sm">
+      {PAGE_TABS.map(({ value: v, label, path, Icon }) => {
+        const on = v === value;
+        return (
+          <button
+            key={v}
+            role="tab"
+            type="button"
+            aria-selected={on}
+            title={path}
+            onClick={() => onChange(v)}
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 font-kanit text-[15px] transition-colors ${
+              on ? "bg-[#1b3170] font-medium text-white" : "text-[#4A5568] hover:bg-[#FAF8F5] hover:text-[#1b3170]"
+            }`}
+          >
+            <Icon className="h-4 w-4 shrink-0" aria-hidden />
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function SiteContentAdmin() {
   const load = useCallback(async (): Promise<Data> => {
@@ -202,19 +239,7 @@ export default function SiteContentAdmin() {
         </div>
       )}
 
-      <Tabs<Tab>
-        tabs={[
-          { value: "home", label: "หน้าแรก (/)" },
-          { value: "businesses", label: "กลุ่มธุรกิจและโลโก้ (/businesses/)" },
-          { value: "about", label: "เกี่ยวกับเรา (/about/)" },
-          { value: "foundation", label: "มูลนิธิ (/foundation/)" },
-          { value: "downloads", label: "ดาวน์โหลดเอกสาร (/downloads/)" },
-          { value: "global", label: "ข้อมูลติดต่อและส่วนกลาง" },
-          { value: "careers", label: "ร่วมงานกับเรา (/careers/)" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <PageSwitcher value={tab} onChange={setTab} />
 
       {loading ? (
         <Card className="overflow-hidden">
