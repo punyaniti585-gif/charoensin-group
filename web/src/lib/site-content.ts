@@ -24,7 +24,7 @@ import { ASSET_BUCKET, assetUrl, createLiveStore, restGetAll, useLive } from "@/
    the same pattern as the storage policy before a URL is built from them.
    ========================================================================== */
 
-export type SitePage = "home" | "businesses" | "about" | "foundation" | "downloads" | "global" | "careers";
+export type SitePage = "home" | "businesses" | "about" | "foundation" | "downloads" | "global" | "careers" | "track";
 
 interface Snapshot {
   /** `${page}:${key}:${lang}` → value */
@@ -42,7 +42,7 @@ async function loadSnapshot(): Promise<Snapshot | null> {
   const [texts, media] = await Promise.all([
     // Both tables can hold more rows than one request returns (about 1,700 texts can be edited), so they are read page by page
     restGetAll<{ page: string; key: string; lang: string; value: string }>(
-      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global)&lang=in.(th,en)&order=page.asc,key.asc,lang.asc",
+      "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global,track)&lang=in.(th,en)&order=page.asc,key.asc,lang.asc",
       "site_contents",
     ),
     restGetAll<{ slot: string; path: string; mime_type: string | null; updated_at: string | null }>(`site_media?select=slot,path,mime_type,updated_at&published=eq.true&bucket=eq.${ASSET_BUCKET}&order=slot.asc`, "site_media"),

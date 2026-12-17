@@ -165,7 +165,11 @@ export function foundationSections(state: FoundationState): Section[] {
               text(`book.journey.milestone.${i + 1}.what`, `เหตุการณ์สำคัญที่ ${i + 1} — รายละเอียด`, 120, m.what, eb.journey?.milestones?.[i]?.what),
             ]),
           ],
-          media: [],
+          media: [
+            image(FOUNDATION_SLOT.bookStart, "รูปประกอบหนังสือ หน้า 1 (จุดเริ่มต้น)", ITEM_BUILTIN[3]?.src ?? null, {
+              note: "แนะนำ 1600 x 1000 px (แนวนอน 16:10) JPG หรือ WebP ไม่เกิน 500 KB ถ้าไม่อัปโหลด จะใช้รูปโครงการลำดับที่ 4 ของส่วนผลงาน",
+            }),
+          ],
         },
         {
           id: "foundation-transparency",

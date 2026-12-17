@@ -532,3 +532,11 @@ html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP",
   .track-shimmer, .track-scan { animation: none; }
   .track-shimmer, .track-scan { opacity: 0; }
 }
+
+/* Pages of the foundation book: long text scrolls inside the page, without a visible bar */
+.book-scroll {
+  scrollbar-width: none;
+}
+.book-scroll::-webkit-scrollbar {
+  display: none;
+}
