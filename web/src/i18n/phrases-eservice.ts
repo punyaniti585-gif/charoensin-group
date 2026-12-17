@@ -11,6 +11,9 @@ import type { LanguageCode } from "@/data/languages";
 type Lang = Exclude<LanguageCode, "th">;
 
 const table: Record<string, [string, string, string, string]> = {
+  // links to the page (Navbar utility bar + mobile menu, Footer bottom bar)
+  "สำหรับพนักงาน": ["For employees", "员工专区", "員工專區", "従業員向け"],
+  "บริการพนักงาน (e-Service)": ["Employee services (e-Service)", "员工服务 (e-Service)", "員工服務 (e-Service)", "従業員サービス (e-Service)"],
   // header
   "บริการงานภายใน": ["Internal services", "内部服务", "內部服務", "社内サービス"],
   "ศูนย์รวมระบบบริการสำหรับพนักงานในเครือเจริญสิน": [

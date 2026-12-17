@@ -169,6 +169,13 @@ export default function Footer() {
             <p>&copy; {new Date().getFullYear()} {site.footer.name ?? (zh ? ZH_NAME : "Charoensin Group")} &mdash; All Rights Reserved.</p>
             <p className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1">
               <span className="whitespace-nowrap">{site.footer.note ?? t("ความมั่นคง ปลอดภัย และธรรมาภิบาล")}</span>
+              <span aria-hidden className="hidden text-[#CCA369]/60 md:inline">·</span>
+              <Link
+                href="/eservice/"
+                className="whitespace-nowrap rounded-sm text-[#E5E7EB] hover:text-[#CCA369] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]/70"
+              >
+                {t("บริการพนักงาน (e-Service)")}
+              </Link>
             </p>
           </div>
         </div>

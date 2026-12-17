@@ -182,6 +182,12 @@ export default function Navbar() {
           >
             {tm("ติดตามสถานะ")}
           </Link>
+          <Link
+            href="/eservice/"
+            className="py-1 text-[#1F1F1F]/80 hover:text-[#6B5A3A] transition-colors whitespace-nowrap"
+          >
+            {tm("สำหรับพนักงาน")}
+          </Link>
         </div>
       </div>
 
@@ -664,6 +670,13 @@ export default function Navbar() {
                 className="block py-2.5 text-base font-semibold text-[#1F1F1F] font-kanit border-b border-[#B39B6B]/15 hover:text-[#6B5A3A]"
               >
                 {tm("ติดตามสถานะ")}
+              </Link>
+              <Link
+                href="/eservice/"
+                onClick={() => setMobileOpen(false)}
+                className="block py-2.5 text-base font-semibold text-[#1F1F1F] font-kanit border-b border-[#B39B6B]/15 hover:text-[#6B5A3A]"
+              >
+                {tm("สำหรับพนักงาน")}
               </Link>
             </div>
 
