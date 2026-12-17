@@ -9,6 +9,7 @@ import { newsPhrases } from "./phrases-news";
 import { calendarPhrases } from "./phrases-calendar";
 import { careerPhrases } from "./phrases-careers";
 import { trackPhrases } from "./phrases-track";
+import { eservicePhrases } from "./phrases-eservice";
 
 /* ==========================================================================
    Content & UI phrases — keyed by the Thai source text
@@ -645,10 +646,10 @@ const ja: Phrases = {
 /* Lowest priority first: /businesses and affiliate phrases, then the base
    tables above, then /about and /downloads (later entries win on a shared key) */
 export const phraseDict: Partial<Record<LanguageCode, Phrases>> = {
-  en: { ...trackPhrases.en, ...careerPhrases.en, ...calendarPhrases.en, ...newsPhrases.en, ...businessPhrases.en, ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en, ...notFoundPhrases.en, ...a11yPhrases.en },
-  "zh-CN": { ...trackPhrases["zh-CN"], ...careerPhrases["zh-CN"], ...calendarPhrases["zh-CN"], ...newsPhrases["zh-CN"], ...businessPhrases["zh-CN"], ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"], ...notFoundPhrases["zh-CN"], ...a11yPhrases["zh-CN"] },
-  "zh-TW": { ...trackPhrases["zh-TW"], ...careerPhrases["zh-TW"], ...calendarPhrases["zh-TW"], ...newsPhrases["zh-TW"], ...businessPhrases["zh-TW"], ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"], ...notFoundPhrases["zh-TW"], ...a11yPhrases["zh-TW"] },
-  ja: { ...trackPhrases.ja, ...careerPhrases.ja, ...calendarPhrases.ja, ...newsPhrases.ja, ...businessPhrases.ja, ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja, ...notFoundPhrases.ja, ...a11yPhrases.ja },
+  en: { ...eservicePhrases.en, ...trackPhrases.en, ...careerPhrases.en, ...calendarPhrases.en, ...newsPhrases.en, ...businessPhrases.en, ...affiliatePhrases.en, ...en, ...aboutPhraseDict.en, ...downloadPhrases.en, ...notFoundPhrases.en, ...a11yPhrases.en },
+  "zh-CN": { ...eservicePhrases["zh-CN"], ...trackPhrases["zh-CN"], ...careerPhrases["zh-CN"], ...calendarPhrases["zh-CN"], ...newsPhrases["zh-CN"], ...businessPhrases["zh-CN"], ...affiliatePhrases["zh-CN"], ...zhCN, ...aboutPhraseDict["zh-CN"], ...downloadPhrases["zh-CN"], ...notFoundPhrases["zh-CN"], ...a11yPhrases["zh-CN"] },
+  "zh-TW": { ...eservicePhrases["zh-TW"], ...trackPhrases["zh-TW"], ...careerPhrases["zh-TW"], ...calendarPhrases["zh-TW"], ...newsPhrases["zh-TW"], ...businessPhrases["zh-TW"], ...affiliatePhrases["zh-TW"], ...zhTW, ...aboutPhraseDict["zh-TW"], ...downloadPhrases["zh-TW"], ...notFoundPhrases["zh-TW"], ...a11yPhrases["zh-TW"] },
+  ja: { ...eservicePhrases.ja, ...trackPhrases.ja, ...careerPhrases.ja, ...calendarPhrases.ja, ...newsPhrases.ja, ...businessPhrases.ja, ...affiliatePhrases.ja, ...ja, ...aboutPhraseDict.ja, ...downloadPhrases.ja, ...notFoundPhrases.ja, ...a11yPhrases.ja },
 };
 
 /** Brand names that must never fall back to English "Charoensin…" in Chinese */
