@@ -5,51 +5,46 @@ import type { ReactNode } from "react";
  * Inline SVG, `currentColor` stroke so the caller sets the gold / blue tone.
  */
 const PATHS: Record<string, ReactNode> = {
-  // Building
+  // Building (lucide Building2)
   "real-estate": (
     <>
-      <path d="M4 21V5.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V21" />
-      <path d="M14 10h5a1 1 0 0 1 1 1v10" />
-      <path d="M2.5 21h19" />
-      <path d="M8 8.5h2M8 12h2M8 15.5h2" />
+      <path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18" />
+      <path d="M2 22h20" />
+      <path d="M10 7h4M10 11h4M10 15h4" />
+      <path d="M9 22v-3h6v3" />
     </>
   ),
-  // Safety shoe with a shield mark
+  // Work boot with a sole line
   "leather-footwear": (
     <>
-      <path d="M3 17.5V9.2l3.6 1.1c1.5.5 2.8 1.6 3.6 3l.4.7 5 1.2c2.6.6 4.4 1.6 4.4 3.3V19H3z" />
-      <path d="M3 19h18" />
-      <path d="M13.5 6.2l2-.9 2 .9v1.9c0 1.2-.8 2.1-2 2.6-1.2-.5-2-1.4-2-2.6z" />
+      <path d="M5 3h6v8l2 1.5c1.2.8 3 1.3 5 1.8 1.7.4 2 1.2 2 2.2V19a1 1 0 0 1-1 1H5z" />
+      <path d="M5 16h15" />
+      <path d="M5 8h6" />
     </>
   ),
-  // Fibre / fabric roll
+  // Stacked sheets (lucide Layers) = non-woven fabric
   "non-woven": (
     <>
-      <ellipse cx="6.5" cy="12" rx="3" ry="7" />
-      <path d="M6.5 5h11a3 7 0 0 1 0 14h-11" />
-      <ellipse cx="6.5" cy="12" rx="1" ry="2.6" />
-      <path d="M12 8.5c2 1 3.5 1 6 0M12 15.5c2-1 3.5-1 6 0" />
+      <path d="m12 3 9 4.5-9 4.5-9-4.5z" />
+      <path d="m3 12 9 4.5 9-4.5" />
+      <path d="m3 16.5 9 4.5 9-4.5" />
     </>
   ),
-  // Lab flask
+  // Lab flask (lucide FlaskConical)
   chemical: (
     <>
-      <path d="M9.5 3h5" />
-      <path d="M10.5 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L13.5 9.2V3" />
-      <path d="M7.6 15h8.8" />
-      <circle cx="10.5" cy="17.5" r=".6" />
-      <circle cx="14" cy="16.8" r=".6" />
+      <path d="M10 2v7.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V2" />
+      <path d="M8.5 2h7" />
+      <path d="M7 16h10" />
     </>
   ),
-  // Network / nodes
+  // Mixed businesses (lucide LayoutGrid)
   other: (
     <>
-      <circle cx="12" cy="12" r="2.6" />
-      <circle cx="5" cy="5.5" r="1.8" />
-      <circle cx="19" cy="5.5" r="1.8" />
-      <circle cx="5" cy="18.5" r="1.8" />
-      <circle cx="19" cy="18.5" r="1.8" />
-      <path d="M6.3 6.8l3.6 3.6M17.7 6.8l-3.6 3.6M6.3 17.2l3.6-3.6M17.7 17.2l-3.6-3.6" />
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
     </>
   ),
 };
@@ -62,7 +57,7 @@ export default function GroupIcon({ groupKey, className = "h-4 w-4" }: { groupKe
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

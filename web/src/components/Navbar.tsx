@@ -277,7 +277,7 @@ export default function Navbar() {
                                   className="group/cat flex flex-col p-2 xl:p-3 rounded-xl transition-colors duration-200 hover:bg-[#F3EDE0]/60"
                                 >
                                   <div className="flex items-center gap-2 mb-1">
-                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#17295e]/[0.07] text-[#17295e] ring-1 ring-[#C8A96A]/60 transition-colors group-hover/cat:bg-[#17295e] group-hover/cat:text-[#E2CB9A]">
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#FAF8F3] text-[#1b3170] ring-1 ring-[#C8A96A] transition-colors group-hover/cat:bg-[#1b3170] group-hover/cat:text-[#E8C97F]">
                                       <GroupIcon groupKey={cat.key} className="h-4 w-4" />
                                     </span>
                                     <h4 className="text-sm font-semibold text-[#17295e] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
@@ -529,7 +529,7 @@ export default function Navbar() {
                           {menuCategories.map((cat) => (
                             <div key={cat.key} className="space-y-1.5">
                               <span className="text-sm font-bold text-[#6B5A3A] flex items-center gap-1.5">
-                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#17295e]/[0.07] text-[#17295e] ring-1 ring-[#C8A96A]/60">
+                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#FAF8F3] text-[#1b3170] ring-1 ring-[#C8A96A]">
                                   <GroupIcon groupKey={cat.key} className="h-3.5 w-3.5" />
                                 </span>
                                 {tm(cat.titleTh)}

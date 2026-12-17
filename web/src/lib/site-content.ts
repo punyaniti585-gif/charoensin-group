@@ -30,7 +30,7 @@ interface Snapshot {
   /** `${page}:${key}:${lang}` → value */
   texts: Record<string, string>;
   /** slot → file in the site-assets bucket */
-  media: Record<string, { path: string; mime: string | null }>;
+  media: Record<string, { path: string; mime: string | null; at?: string | null }>;
 }
 
 const PATH_RE = /^(?:(news|home|businesses|ventures|about|foundation|global|library)\/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp|avif|mp4|webm)|docs\/[a-z0-9][a-z0-9-]{0,99}\.pdf)$/;
@@ -45,7 +45,7 @@ async function loadSnapshot(): Promise<Snapshot | null> {
       "site_contents?select=page,key,lang,value&published=eq.true&page=in.(home,businesses,about,foundation,downloads,global)&lang=in.(th,en)&order=page.asc,key.asc,lang.asc",
       "site_contents",
     ),
-    restGetAll<{ slot: string; path: string; mime_type: string | null }>(`site_media?select=slot,path,mime_type&published=eq.true&bucket=eq.${ASSET_BUCKET}&order=slot.asc`, "site_media"),
+    restGetAll<{ slot: string; path: string; mime_type: string | null; updated_at: string | null }>(`site_media?select=slot,path,mime_type,updated_at&published=eq.true&bucket=eq.${ASSET_BUCKET}&order=slot.asc`, "site_media"),
   ]);
   if (!texts || !media) return null;
   const out: Snapshot = { texts: {}, media: {} };
@@ -53,7 +53,7 @@ async function loadSnapshot(): Promise<Snapshot | null> {
     if (typeof r.value === "string" && r.value.trim()) out.texts[`${r.page}:${r.key}:${r.lang}`] = r.value;
   }
   for (const r of media) {
-    if (typeof r.path === "string" && PATH_RE.test(r.path)) out.media[r.slot] = { path: r.path, mime: r.mime_type };
+    if (typeof r.path === "string" && PATH_RE.test(r.path)) out.media[r.slot] = { path: r.path, mime: r.mime_type, at: r.updated_at };
   }
   return out;
 }
@@ -68,7 +68,7 @@ export interface SiteContent {
   /** One specific language's edit */
   raw: (page: SitePage, key: string, lang: "th" | "en") => string | undefined;
   /** An uploaded picture or clip for this slot */
-  media: (slot: string) => { url: string; video: boolean; pdf: boolean } | undefined;
+  media: (slot: string) => { url: string; video: boolean; pdf: boolean; updatedAt?: string } | undefined;
   lang: string;
 }
 
@@ -90,7 +90,7 @@ export function useSiteContent(): SiteContent {
       media: (slot) => {
         const m = snap ? own(snap.media, slot) : undefined;
         if (!m || typeof m.path !== "string" || !PATH_RE.test(m.path)) return undefined;
-        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path), pdf: m.path.endsWith(".pdf") };
+        return { url: assetUrl(m.path), video: /\.(mp4|webm)$/.test(m.path), pdf: m.path.endsWith(".pdf"), updatedAt: typeof m.at === "string" ? m.at : undefined };
       },
     };
   }, [snap, lang]);

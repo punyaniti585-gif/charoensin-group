@@ -47,8 +47,8 @@ export function useDownloadCategories(): DownloadCategory[] {
       const file = site.media(DOC_SLOT(id));
       const link = shared(docKey(id, "link"));
       const size = shared(docKey(id, "size"));
-      const source: Pick<DownloadItem, "href" | "kind" | "size"> = file?.pdf
-        ? { href: file.url, kind: "pdf", size: size && SIZE_RE.test(size) ? size : undefined }
+      const source: Pick<DownloadItem, "href" | "kind" | "size" | "updatedAt"> = file?.pdf
+        ? { href: file.url, kind: "pdf", size: size && SIZE_RE.test(size) ? size : undefined, updatedAt: file.updatedAt }
         : link && HTTPS_RE.test(link)
           ? { href: link, kind: "web", size: undefined }
           : { href: b?.href ?? null, kind: b?.kind ?? "pdf", size: b?.size };
