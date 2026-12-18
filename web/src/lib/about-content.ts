@@ -157,6 +157,7 @@ export function useAboutContent() {
         kicker: tx("values.kicker", base.values.kicker),
         title: tx("values.title", base.values.title),
         subtitle: tx("values.subtitle", base.values.subtitle),
+        intro: tx("values.intro", base.values.intro),
         photoCaption: tx("values.photoCaption", base.values.photoCaption),
         // A list: the built-in values keep the ids "1"–"4", items added in the back office get their own
         items: numbered(ABOUT_LIST.values, base.values.items.length)

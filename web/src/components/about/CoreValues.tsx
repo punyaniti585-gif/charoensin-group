@@ -121,7 +121,7 @@ export default function CoreValues() {
                   aria-selected={on}
                   onClick={() => setSet(tab.id)}
                   className={`relative z-10 rounded-full px-4 sm:px-6 py-2.5 font-kanit text-sm sm:text-[15px] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] ${
-                    on ? "text-[#7D6532]" : "text-[#5C564E] hover:text-[#17295e]"
+                    on ? "text-white" : "text-[#5C564E] hover:text-[#17295e]"
                   }`}
                 >
                   {on && (
@@ -167,7 +167,7 @@ export default function CoreValues() {
                 setIsLightboxOpen(true);
               }
             }}
-            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(23,41,94,0.45)] bg-[#17295e] min-h-[300px] lg:sticky lg:top-28 lg:h-[min(520px,calc(100vh-21rem))] lg:min-h-[340px] lg:self-start flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
+            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(23,41,94,0.45)] bg-[#17295e] min-h-[300px] lg:self-stretch lg:min-h-[340px] flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
           >
             <Image
               src={oldPhoto}
@@ -176,7 +176,7 @@ export default function CoreValues() {
               sizes="(max-width: 1024px) 100vw, 560px"
               className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#17295e]/90 via-[#17295e]/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F2147]/95 via-[#0F2147]/70 to-transparent" />
             <span
               aria-hidden="true"
               className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/45 border border-white/30 text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
@@ -184,9 +184,9 @@ export default function CoreValues() {
               <ZoomIn className="w-4 h-4" />
             </span>
             <div className="relative p-6 xl:p-7 text-white z-10">
-              <span className="text-sm uppercase font-inter tracking-[0.2em] text-[#C8A96A] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
+              <span className="text-sm uppercase font-inter tracking-[0.2em] text-[#E6C980] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
               <h3 className="text-xl sm:text-2xl font-semibold font-kanit text-white leading-snug">{t("พลังแห่งความผูกพันและวัฒนธรรมเจริญสิน")}</h3>
-              <p className="mt-2 text-sm sm:text-[15px] font-sarabun text-white/85 leading-relaxed">
+              <p className="mt-2 text-sm sm:text-[15px] font-sarabun text-white/95 leading-relaxed">
                 {t("รากฐานความสำเร็จตลอดกว่า 9 ทศวรรษ เกิดจากหัวใจของบุคลากรทุกคนที่ยึดถือคุณธรรมร่วมกันเสมือนครอบครัว")}
               </p>
             </div>
@@ -206,6 +206,17 @@ export default function CoreValues() {
               }}
               className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
+              {set === "employees" && copy.values.intro && (
+                <motion.p
+                  variants={{
+                    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 22 },
+                    show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: csgEase } },
+                  }}
+                  className="sm:col-span-2 rounded-2xl border border-[#C8A96A]/40 border-l-4 border-l-[#B89B5E] bg-white px-5 py-4 font-sarabun text-[15px] sm:text-base leading-relaxed text-[#0F2147] whitespace-pre-line"
+                >
+                  {copy.values.intro}
+                </motion.p>
+              )}
               {cards.map(({ key, Icon, title, sub, text }, idx) => (
                 <motion.div
                   key={key}
@@ -223,15 +234,15 @@ export default function CoreValues() {
                         <Icon className="w-5 h-5" />
                       </div>
                       <span className="flex items-center gap-2">
-                        <span className="font-playfair text-sm text-[#C8A96A]">{String(idx + 1).padStart(2, "0")}</span>
-                        <span className="rounded-full bg-[#17295e]/[0.06] px-3 py-1 font-kanit text-sm text-[#5C564E]">{setLabel}</span>
+                        <span className="font-playfair text-base font-semibold text-[#7D6532]">{String(idx + 1).padStart(2, "0")}</span>
+                        <span className="rounded-full bg-[#17295e]/[0.06] px-3 py-1 font-kanit text-sm text-[#3F3A33]">{setLabel}</span>
                       </span>
                     </div>
                     <h4 className="text-lg sm:text-xl lg:[@media(max-height:820px)]:text-base font-semibold font-kanit text-[#17295e]">{title}</h4>
                     {sub && (
-                      <span className="text-sm font-inter uppercase text-[#7D6532] font-semibold tracking-wider block mt-0.5">{sub}</span>
+                      <span className="text-sm font-inter uppercase text-[#6B5428] font-semibold tracking-wider block mt-0.5">{sub}</span>
                     )}
-                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-[15px] lg:[@media(max-height:820px)]:text-sm font-sarabun text-[#5C564E] leading-relaxed lg:[@media(max-height:820px)]:leading-snug whitespace-pre-line">{text}</p>
+                    <p className="mt-2 text-[15px] font-sarabun text-slate-700 leading-relaxed whitespace-pre-line">{text}</p>
                   </div>
                 </motion.div>
               ))}

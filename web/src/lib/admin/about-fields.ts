@@ -258,6 +258,7 @@ export function aboutSections(state: AboutState): Section[] {
             text("values.kicker", "ข้อความเล็กเหนือหัวข้อ", 60, TH.values.kicker, EN.values.kicker),
             text("values.title", "หัวข้อ", 120, TH.values.title, EN.values.title),
             text("values.subtitle", "คำอธิบายใต้หัวข้อ", 400, TH.values.subtitle, EN.values.subtitle, { multiline: true }),
+            text("values.intro", "กล่องข้อความนำ (แท็บปรัชญาสำหรับพนักงาน)", 400, TH.values.intro, EN.values.intro, { multiline: true }),
             text("values.photoCaption", "คำบรรยายภาพประวัติศาสตร์", 200, TH.values.photoCaption, EN.values.photoCaption),
           ],
           media: [image(ABOUT_SLOT.valuesPhoto, "ภาพประวัติศาสตร์", coreValuesData.oldPhoto, { note: "แนะนำ 1200 x 1500 px (แนวตั้ง 4:5) JPG หรือ WebP ไม่เกิน 5 MB" })],
