@@ -14,7 +14,7 @@ import { Badge, Card, EmptyState, ErrorNote, PageHeader, TableSkeleton, inputCls
    the table, so the history cannot be edited from any browser. */
 
 const PAGE = 100;
-const ACTION_TONE: Record<string, Tone> = { create: "green", update: "blue", delete: "red", status: "gold" };
+const ACTION_TONE: Record<string, Tone> = { create: "green", update: "blue", delete: "red", status: "gold", view: "gray", download: "gray", export: "gray" };
 const categoryOf = (value: string) => AUDIT_CATEGORIES.find((c) => c.value === value) ?? { label: value, tone: "gray" as Tone };
 /** PostgREST pattern: keep letters, digits and the usual e-mail punctuation only */
 const emailPattern = (q: string) => q.replace(/[^\p{L}\p{N}@._+\-]/gu, "").slice(0, 100);

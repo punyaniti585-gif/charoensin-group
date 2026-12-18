@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Download, FileSpreadsheet, FileText, Loader2, Save, Search } from "lucide-react";
+import { logAccess } from "@/lib/admin/audit";
 import { downloadCsv } from "@/lib/admin/csv";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import { PUBLIC_NOTE_MAX, fieldErrors, handlingSchema, publicNoteSchema } from "@/lib/admin/schemas";
@@ -66,7 +67,8 @@ export default function ApplicationsPanel() {
   };
 
   /** Exactly the rows on screen: the current search and both filters */
-  const exportCsv = () =>
+  const exportCsv = () => {
+    logAccess("applications_export", { count: rows.length });
     downloadCsv(
       "job-applications",
       ["เลขที่ใบสมัคร", "วันที่สมัคร", "สถานะ", "ชื่อ-นามสกุล", "อีเมล", "โทรศัพท์", "ตำแหน่ง", "บริษัท", "แนะนำตัว", "เรซูเม่", "บันทึกภายใน"],
@@ -84,6 +86,7 @@ export default function ApplicationsPanel() {
         a.internal_note,
       ]),
     );
+  };
 
   return (
     <>
@@ -252,6 +255,7 @@ function ApplicationDrawer({ row, onClose, onSaved }: { row: JobApplicationRow; 
       console.error("[admin] resume", error);
       return setFileError("เปิดไฟล์ไม่ได้ — ไฟล์อาจถูกลบแล้ว หรือบัญชีนี้ไม่มีสิทธิ์อ่านไฟล์");
     }
+    logAccess(mode === "view" ? "resume_view" : "resume_download", { ref: row.application_no });
     if (mode === "download") return window.location.assign(data.signedUrl);
     if (tab) {
       tab.opener = null;
