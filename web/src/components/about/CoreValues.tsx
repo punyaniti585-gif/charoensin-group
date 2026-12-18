@@ -143,7 +143,7 @@ export default function CoreValues() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -fade / 2 }}
               transition={{ duration: 0.3, ease: csgEase }}
-              className="leading-relaxed mt-2 text-[15px] sm:text-base font-sarabun text-[#5C564E] max-w-4xl mx-auto lg:line-clamp-1 lg:[@media(max-height:820px)]:hidden"
+              className="leading-relaxed mt-2 text-[15px] sm:text-base font-sarabun text-[#5C564E] max-w-4xl mx-auto lg:line-clamp-1 lg:[@media(max-height:820px)]:hidden whitespace-pre-line"
             >
               {subtitle}
             </motion.p>
@@ -231,7 +231,7 @@ export default function CoreValues() {
                     {sub && (
                       <span className="text-sm font-inter uppercase text-[#7D6532] font-semibold tracking-wider block mt-0.5">{sub}</span>
                     )}
-                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-[15px] lg:[@media(max-height:820px)]:text-sm font-sarabun text-[#5C564E] leading-relaxed lg:[@media(max-height:820px)]:leading-snug">{text}</p>
+                    <p className="mt-2 lg:[@media(max-height:820px)]:mt-1 text-[15px] lg:[@media(max-height:820px)]:text-sm font-sarabun text-[#5C564E] leading-relaxed lg:[@media(max-height:820px)]:leading-snug whitespace-pre-line">{text}</p>
                   </div>
                 </motion.div>
               ))}
@@ -260,7 +260,7 @@ export default function CoreValues() {
                 <span>{copy.conduct.eyebrow}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#17295e]">{copy.conduct.title}</h3>
-              <p className="text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed">{copy.conduct.description}</p>
+              <p className="text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed whitespace-pre-line">{copy.conduct.description}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
                   href={codeOfConduct.href}

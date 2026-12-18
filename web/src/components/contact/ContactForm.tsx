@@ -87,7 +87,7 @@ export default function ContactForm() {
           <h2 id="contact-form-title" className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-tight text-[#17295e]">
             {c.title}
           </h2>
-          <p className="mt-2 font-sarabun text-[15px] leading-relaxed text-[#17295e]/70">{c.lead}</p>
+          <p className="mt-2 whitespace-pre-line font-sarabun text-[15px] leading-relaxed text-[#17295e]/70">{c.lead}</p>
 
           {ticket ? (
             <div
@@ -98,7 +98,7 @@ export default function ContactForm() {
             >
               <CheckCircle2 aria-hidden className="mx-auto h-9 w-9 text-[#2E7D4F]" />
               <h3 className="mt-3 font-kanit text-xl text-[#17295e]">{c.successTitle}</h3>
-              <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#17295e]/70">{c.successBody}</p>
+              <p className="leading-relaxed mt-1 whitespace-pre-line font-sarabun text-[15px] text-[#17295e]/70">{c.successBody}</p>
               <p className="mt-4 font-inter text-2xl font-medium tracking-wider text-[#17295e]">{ticket}</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <TrackNowButton reference={ticket} />
@@ -257,7 +257,7 @@ export default function ContactForm() {
                   </span>
                   <div>
                     <h3 className="font-kanit text-base text-[#17295e]">{item.title}</h3>
-                    <p className="mt-0.5 font-sarabun text-[15px] leading-relaxed text-[#17295e]/70">{item.body}</p>
+                    <p className="mt-0.5 whitespace-pre-line font-sarabun text-[15px] leading-relaxed text-[#17295e]/70">{item.body}</p>
                   </div>
                 </li>
               );

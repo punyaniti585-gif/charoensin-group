@@ -171,7 +171,7 @@ export default function VisionAndMission() {
           <motion.span variants={rule(0.82)} className="mt-6 block h-[2px] w-20 origin-left bg-[#C8A96A]" aria-hidden />
           <motion.p
             variants={fadeUp(0.92)}
-            className="mt-6 font-sarabun text-lg leading-[1.8] text-[#5C564E] sm:text-xl lg:text-2xl"
+            className="mt-6 font-sarabun text-lg leading-[1.8] text-[#5C564E] sm:text-xl lg:text-2xl whitespace-pre-line"
           >
             {v.lead}
           </motion.p>

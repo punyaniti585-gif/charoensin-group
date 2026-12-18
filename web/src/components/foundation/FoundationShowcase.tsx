@@ -245,7 +245,7 @@ export default function FoundationShowcase() {
                   {item.amount.toLocaleString("en-US")} <span className="text-base text-[#FAF8F3]/60">{c.impact.baht}</span>
                 </p>
               </div>
-              <p className="mt-6 font-sarabun text-[15px] font-light leading-relaxed text-[#14171F]/70">{c.impact.pillars[item.pillar].desc}</p>
+              <p className="mt-6 font-sarabun text-[15px] font-light leading-relaxed text-[#14171F]/70 whitespace-pre-line">{c.impact.pillars[item.pillar].desc}</p>
               <p className="leading-relaxed mt-6 font-sarabun text-sm text-[#7D6532]">{c.showcase.more}</p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {extra.map((s, j) => (

@@ -127,7 +127,7 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.9, ease: luxEase }}
-              className="mt-6 text-base lg:text-lg font-sarabun text-[#1F1F1F]/80 leading-relaxed max-w-md"
+              className="mt-6 text-base lg:text-lg font-sarabun text-[#1F1F1F]/80 leading-relaxed max-w-md whitespace-pre-line"
             >
               {hero.subtitle}
             </motion.p>

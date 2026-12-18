@@ -122,7 +122,7 @@ export default function ChairmanMessage() {
 
               <div className="space-y-3.5 text-[15px] sm:text-base font-sarabun text-[#5C564E] leading-relaxed">
                 {chairmanMessage.paragraphs.map((p, idx) => (
-                  <p key={`chair-p-${idx}`}>{p}</p>
+                  <p key={`chair-p-${idx}`} className="whitespace-pre-line">{p}</p>
                 ))}
               </div>
             </div>

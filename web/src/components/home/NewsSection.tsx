@@ -141,7 +141,7 @@ export default function NewsSection() {
               {t.title}
             </motion.h2>
             <motion.span variants={fadeUp} aria-hidden className="mt-5 block h-px w-16 bg-gradient-to-r from-[#a28757] to-transparent" />
-            <motion.p variants={fadeUp} className="mt-5 max-w-[26rem] font-sarabun text-base leading-relaxed text-[#6B5A3A]">
+            <motion.p variants={fadeUp} className="mt-5 max-w-[26rem] font-sarabun text-base leading-relaxed text-[#6B5A3A] whitespace-pre-line">
               {t.sub}
             </motion.p>
             {/* Featured story (same item as the /news hero): muted video loop over its cover */}

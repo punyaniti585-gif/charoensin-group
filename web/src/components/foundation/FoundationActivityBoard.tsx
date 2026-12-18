@@ -49,7 +49,7 @@ export default function FoundationActivityBoard() {
         <div>
           <FoundationTitle id="foundation-board-title" eyebrow={c.board.eyebrow} title={c.board.title} accent={c.board.accent} />
         </div>
-        <motion.p variants={fadeUp} className="leading-relaxed max-w-sm font-sarabun text-[15px] font-light text-[#14171F]/70">
+        <motion.p variants={fadeUp} className="leading-relaxed max-w-sm font-sarabun text-[15px] font-light text-[#14171F]/70 whitespace-pre-line">
           {c.board.lead}
         </motion.p>
       </Reveal>

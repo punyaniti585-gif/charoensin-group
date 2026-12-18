@@ -67,7 +67,7 @@ export function SectionHeading({
         {title}
       </motion.h2>
       {lead && (
-        <motion.p variants={fadeUp} className={`mt-4 font-sarabun text-base lg:text-lg leading-relaxed ${dark ? "text-white/65" : "text-[#14171F]/70"}`}>
+        <motion.p variants={fadeUp} className={`mt-4 font-sarabun text-base lg:text-lg leading-relaxed whitespace-pre-line ${dark ? "text-white/65" : "text-[#14171F]/70"}`}>
           {lead}
         </motion.p>
       )}

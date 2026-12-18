@@ -147,7 +147,7 @@ export default function ContactLocations() {
             <p className="leading-relaxed mt-1 font-sarabun text-sm text-[#7D6532]">{groupLabel}</p>
             <p className="mt-3 flex gap-2 font-sarabun text-[15px] leading-relaxed text-[#17295e]/75">
               <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#7D6532]" />
-              <span>{selected.address}</span>
+              <span className="whitespace-pre-line">{selected.address}</span>
             </p>
             <a
               href={telHref(selected.phone)}
