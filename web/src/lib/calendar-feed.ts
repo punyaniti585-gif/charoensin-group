@@ -35,6 +35,11 @@ interface Row {
   created_at: string;
 }
 
+/** A page of this site (/…, never //host) or an https address — the same rule as the back-office form.
+    Anything else (javascript:, data:, http:) is dropped, so a row written past the form cannot become a link. */
+const LINK_RE = /^(\/(?!\/)|https:\/\/)[^\s<>"'\\]*$/;
+const safeLink = (v: string | null) => (typeof v === "string" && v.length <= 500 && LINK_RE.test(v) ? v : undefined);
+
 /** PostgREST query for published announcements, newest first */
 export async function fetchAnnouncements(signal?: AbortSignal): Promise<Announcement[]> {
   const res = await fetch(
@@ -43,7 +48,7 @@ export async function fetchAnnouncements(signal?: AbortSignal): Promise<Announce
   );
   if (!res.ok) throw new Error(`calendar_announcements: HTTP ${res.status}`);
   const rows = (await res.json()) as Row[];
-  return rows.map((r) => ({ id: r.id, date: r.date, title: r.title, body: r.body ?? undefined, link: r.link ?? undefined, createdAt: r.created_at }));
+  return rows.map((r) => ({ id: r.id, date: r.date, title: r.title, body: r.body ?? undefined, link: safeLink(r.link), createdAt: r.created_at }));
 }
 
 const todayIso = () => {

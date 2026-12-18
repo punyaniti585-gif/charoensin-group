@@ -11,6 +11,7 @@ import {
 import "./globals.css";
 import NavMemory from "@/components/common/NavMemory";
 import ZoomControl, { ZOOM_INIT_SCRIPT } from "@/components/common/ZoomControl";
+import { SITE_URL } from "@/lib/site-url";
 
 /* Font variables are named --nf-* (next/font); globals.css builds the
    per-language stacks (--stack-head / --stack-body / --stack-display) from
@@ -55,10 +56,6 @@ const garamond = EB_Garamond({
 const notoSC = Noto_Serif_SC({ weight: ["400"], variable: "--nf-noto-sc", display: "swap", preload: false });
 const notoTC = Noto_Serif_TC({ weight: ["400"], variable: "--nf-noto-tc", display: "swap", preload: false });
 const notoJP = Noto_Serif_JP({ weight: ["400"], variable: "--nf-noto-jp", display: "swap", preload: false });
-
-/** Absolute base for Open Graph / Twitter image URLs. Set NEXT_PUBLIC_SITE_URL per
-    deployment (e.g. the final domain); falls back to the Vercel production URL. */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://charoensin-group.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
