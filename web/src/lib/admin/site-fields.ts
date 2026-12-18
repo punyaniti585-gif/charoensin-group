@@ -253,7 +253,7 @@ export function homeSections(state: HomeState): Section[] {
         },
         {
           id: "home-countries",
-          title: "ประเทศบนแผนที่ 10 ประเทศ",
+          title: `ประเทศบนแผนที่ ${COUNTRY_CODES.length} ประเทศ`,
           subtitle: COUNTRY_CODES.map((c) => TH.global.map.countries[c].name).join(" · "),
           texts: COUNTRY_CODES.flatMap((c) => [
             text(`global.country.${c}.name`, `${TH.global.map.countries[c].name} — ชื่อประเทศ`, 40, TH.global.map.countries[c].name, EN.global.map.countries[c]?.name ?? ""),

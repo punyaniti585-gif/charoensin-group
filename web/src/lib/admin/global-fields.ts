@@ -62,7 +62,7 @@ export function globalSections(): Section[] {
           subtitle: "สร้างคุณค่า เติบโตอย่างมั่นคง",
           texts: [
             text("footer.tagline", "คำโปรยท้ายเว็บ", 120, "สร้างคุณค่า เติบโตอย่างมั่นคง", "Creating value, growing with stability"),
-            text("footer.established", "บรรทัดปีที่สถาปนา", 80, "สถาปนา พ.ศ. 2489", "Established 1946"),
+            text("footer.established", "บรรทัดปีที่สถาปนา", 80, "สถาปนา พ.ศ. 2475", "Established 1932"),
             one("footer.slogan", "สโลแกนภาษาอังกฤษต่อท้ายบรรทัดปีที่สถาปนา", 80, FOOTER_SLOGAN),
             one("footer.name", "ชื่อบริษัทในบรรทัดลิขสิทธิ์ (ปีเปลี่ยนอัตโนมัติ)", 80, "Charoensin Group"),
             text("footer.note", "ข้อความมุมขวาล่างของท้ายเว็บ", 80, "ความมั่นคง ปลอดภัย และธรรมาภิบาล", "Stability, safety and good governance"),

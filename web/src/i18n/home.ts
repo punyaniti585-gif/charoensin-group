@@ -27,6 +27,24 @@ import { heroCopy, heroPillars } from "@/components/home/hero-data";
 
 const pillarsTh = Object.fromEntries(heroPillars.map((p) => [p.id, { name: p.nameTh, tagline: p.tagline }]));
 
+/** Countries on the footprint map (lower-case ISO codes, same order as the
+    map's country bar). Every figure that says how many countries comes from
+    this list, so adding or removing one keeps them in step. */
+const countriesTh: Record<string, { name: string; desc: string }> = {
+  th: { name: "ไทย", desc: "สำนักงานใหญ่และฐานธุรกิจหลักของกลุ่มเจริญสิน" },
+  cn: { name: "จีน", desc: "ตลาดการค้าและพันธมิตรซัพพลายเชนหลัก" },
+  jp: { name: "ญี่ปุ่น", desc: "มาตรฐานความปลอดภัยและเคมีภัณฑ์ยานยนต์" },
+  id: { name: "อินโดนีเซีย", desc: "ตลาดการค้าและเครือข่ายคู่ค้าในหมู่เกาะอาเซียน" },
+  vn: { name: "เวียดนาม", desc: "ตลาดการค้าและพันธมิตรธุรกิจในภูมิภาคอินโดจีน" },
+  tw: { name: "ไต้หวัน", desc: "พันธมิตรการค้าและซัพพลายเชนในเอเชียตะวันออก" },
+  la: { name: "ลาว", desc: "ตลาดการค้าชายแดนและคู่ค้าในลุ่มน้ำโขง" },
+  mm: { name: "พม่า", desc: "ตลาดการค้าชายแดนและเครือข่ายคู่ค้าในภูมิภาค" },
+  kh: { name: "กัมพูชา", desc: "ตลาดการค้าและคู่ค้าในภูมิภาคลุ่มน้ำโขง" },
+};
+/** Number of countries, e.g. 9 — and its two-digit form for the stats band ("09") */
+export const COUNTRY_COUNT = Object.keys(countriesTh).length;
+const countryCount2 = String(COUNTRY_COUNT).padStart(2, "0");
+
 const th = {
   hero: {
     script: heroCopy.script,
@@ -48,7 +66,7 @@ const th = {
     statsLabel: "สถิติเจริญสิน",
     strengths: [
       { value: "05", label: "เสาหลักอุตสาหกรรม" },
-      { value: "10", label: "ประเทศทั่วโลก" },
+      { value: countryCount2, label: "ประเทศทั่วโลก" },
       { value: "24", label: "บริษัทและแบรนด์ในเครือ" },
     ],
     stats: manifestoStats.map((s) => ({ unit: s.unit, label: s.label, note: s.note })),
@@ -56,7 +74,7 @@ const th = {
   global: {
     eyebrow: globalCopy.eyebrow,
     title: globalCopy.title,
-    lead: globalCopy.lead,
+    lead: globalCopy.lead.replace("{n}", String(COUNTRY_COUNT)),
     sub: globalCopy.sub,
     growthTitle: globalCopy.growthTitle,
     growthSub: globalCopy.growthSub,
@@ -65,23 +83,12 @@ const th = {
     milestones: growthMilestones.map((m) => ({ year: m.year, desc: m.desc })),
     /** Map section (FootprintMap) — country keys are lower-case ISO codes */
     map: {
-      label: "แผนที่ฐานธุรกิจและเครือข่าย 10 ประเทศของกลุ่มบริษัทเจริญสิน",
+      label: `แผนที่ฐานธุรกิจและเครือข่าย ${COUNTRY_COUNT} ประเทศของกลุ่มบริษัทเจริญสิน`,
       choose: "เลือกประเทศ",
       zoomIn: "ซูมเข้า",
       zoomOut: "ซูมออก",
       reset: "กลับมุมมองภาพรวม",
-      countries: {
-        th: { name: "ไทย", desc: "สำนักงานใหญ่และฐานธุรกิจหลักของกลุ่มเจริญสิน" },
-        cn: { name: "จีน", desc: "ตลาดการค้าและพันธมิตรซัพพลายเชนหลัก" },
-        kr: { name: "เกาหลีใต้", desc: "ฐานลูกค้านวัตกรรมสิ่งทอและวัสดุ" },
-        jp: { name: "ญี่ปุ่น", desc: "มาตรฐานความปลอดภัยและเคมีภัณฑ์ยานยนต์" },
-        in: { name: "อินเดีย", desc: "ตลาดเคมีภัณฑ์และพอลิเมอร์อุตสาหกรรม" },
-        ae: { name: "สหรัฐอาหรับเอมิเรตส์", desc: "ศูนย์กระจายสินค้าตะวันออกกลางและแอฟริกา" },
-        de: { name: "เยอรมนี", desc: "ฐานวิศวกรรมเทคโนโลยีความปลอดภัยยุโรป" },
-        gb: { name: "สหราชอาณาจักร", desc: "ตลาดการค้าระหว่างประเทศและพันธมิตรยุโรป" },
-        us: { name: "สหรัฐอเมริกา", desc: "ตลาดส่งออกหนังแท้และอุปกรณ์เซฟตี้สากล" },
-        au: { name: "ออสเตรเลีย", desc: "ตลาดผลิตภัณฑ์เพื่อความยั่งยืนและการเกษตร" },
-      } as Record<string, { name: string; desc: string }>,
+      countries: countriesTh,
     },
   },
   philosophy: {
@@ -134,15 +141,15 @@ const en: DeepPartial<HomeDict> = {
     tag: "ABOUT CHAROENSIN GROUP",
     title: "About Charoensin Group",
     vision:
-      "Charoensin Group is one of Thailand's leading conglomerates, operating with stability and sustainability for more than 80 years since its founding in 1946. Beginning as a family trading business, and built on strong foundations and a vision of continuous development, the Group today spans five industrial pillars.",
+      "Charoensin Group began doing business in Thailand in 1932 as a family business grounded in integrity, honesty and perseverance. Starting out in trading and leather tanning, the Group has since grown and diversified into a wide range of businesses spanning manufacturing, consumer goods and real estate.",
     story:
-      "With modern machinery and a professional team, we help our customers and partners operate efficiently, reduce waste and grow sustainably.",
+      "Drawing on long-accumulated experience and expertise, the Group is committed to strengthening its business capabilities, applying technology and innovation, and building partnerships to elevate its products and services — creating value for customers, business partners, employees and society, and driving the organisation toward stable and sustainable growth.",
     cta: "Learn more about us",
     statsLabel: "Charoensin in numbers",
     strengths: [
-      { value: "05", label: "Industrial pillars" },
-      { value: "10", label: "Countries worldwide" },
-      { value: "24", label: "Companies and brands" },
+      { label: "Industrial pillars" },
+      { label: "Countries worldwide" },
+      { label: "Companies and brands" },
     ],
     stats: [
       { unit: "years", label: "Established", note: "More than eight decades of stability" },
@@ -153,7 +160,7 @@ const en: DeepPartial<HomeDict> = {
   },
   global: {
     title: "Charoensin Group's Business Base",
-    lead: "CSG serves more than 10 million customers in 10 countries",
+    lead: `CSG serves more than 10 million customers in ${COUNTRY_COUNT} countries`,
     sub: "Connecting partners, distributors and production bases across continents to build stability and confidence worldwide.",
     growthTitle: "Growth Across Our Group",
     growthSub: "Steady, sustainable and continuous growth",
@@ -164,7 +171,7 @@ const en: DeepPartial<HomeDict> = {
       { year: "2025", desc: "A leap toward global growth, driving the circular economy" },
     ],
     map: {
-      label: "Map of Charoensin Group's business base and network in 10 countries",
+      label: `Map of Charoensin Group's business base and network in ${COUNTRY_COUNT} countries`,
       choose: "Choose a country",
       zoomIn: "Zoom in",
       zoomOut: "Zoom out",
@@ -172,14 +179,13 @@ const en: DeepPartial<HomeDict> = {
       countries: {
         th: { name: "Thailand", desc: "Headquarters and the Group's main business base" },
         cn: { name: "China", desc: "Key trade market and supply-chain partner" },
-        kr: { name: "South Korea", desc: "Customer base for textile and materials innovation" },
         jp: { name: "Japan", desc: "Safety standards and automotive chemicals" },
-        in: { name: "India", desc: "Industrial chemicals and polymers market" },
-        ae: { name: "United Arab Emirates", desc: "Distribution hub for the Middle East and Africa" },
-        de: { name: "Germany", desc: "European base for safety engineering and technology" },
-        gb: { name: "United Kingdom", desc: "International trade market and European partner" },
-        us: { name: "United States", desc: "Export market for genuine leather and safety equipment" },
-        au: { name: "Australia", desc: "Market for sustainable and agricultural products" },
+        id: { name: "Indonesia", desc: "Trade market and partner network across maritime ASEAN" },
+        vn: { name: "Vietnam", desc: "Trade market and business partners in Indochina" },
+        tw: { name: "Taiwan", desc: "Trade and supply-chain partners in East Asia" },
+        la: { name: "Laos", desc: "Cross-border trade and partners in the Mekong region" },
+        mm: { name: "Myanmar", desc: "Cross-border trade and a regional partner network" },
+        kh: { name: "Cambodia", desc: "Trade market and partners in the Mekong region" },
       },
     },
   },
@@ -187,10 +193,10 @@ const en: DeepPartial<HomeDict> = {
     title: "Our Philosophy",
     lead: "The beliefs and principles that guide our business — passed down through generations as a compass for lasting stability.",
     items: [
-      { title: "Integrity", desc: "We uphold transparency, ethics and our commitments in every aspect of business, building lasting trust with partners, allies and society." },
-      { title: "Mutual Benefit", desc: "We create shared value in every relationship — with partners, society, communities and our people — growing together fairly, securely and supportively." },
-      { title: "Continuous Improvement", desc: "We learn and grow together through research, innovation and modern industrial technology, raising performance to international standards." },
-      { title: "Commitment to Quality", desc: "We care about every detail and process to deliver the best quality and the highest safety standards to consumers and industries worldwide." },
+      { title: "Accountability", desc: "We own our work and its results, keep our commitments fully and transparently, and stand behind every decision — building lasting trust with customers, partners and society." },
+      { title: "Win-Win Mindset", desc: "We create shared value in every relationship — with customers, partners, our people and society — through fair, supportive collaboration so that everyone grows together securely." },
+      { title: "Continuous Improvement", desc: "We keep learning, reviewing and improving the way we work, applying technology and innovation to raise our efficiency and operating standards without pause." },
+      { title: "Quality First", desc: "We care about every detail and every step of our work to deliver products and services that are high-quality, up to standard and safe — so customers and consumers can always rely on them." },
     ],
   },
   ventures: {
@@ -233,14 +239,15 @@ const zhCN: DeepPartial<HomeDict> = {
     tag: "集团简介",
     title: "关于陳振誠集團",
     vision:
-      "陳振誠集團是泰国领先的多元化企业集团之一，自1946年创立以来，已稳健、可持续地经营超过80年。集团起步于家族贸易，凭借坚实的根基与持续发展的愿景，如今业务已覆盖五大产业支柱。",
-    story: "凭借现代化设备与专业团队，我们帮助客户与合作伙伴高效运营、减少损耗，实现可持续增长。",
+      "陳振誠集團自1932年起在泰国开展业务，源自一家坚守道德、诚信与勤奋的家族企业。集团以贸易和制革业起步，此后不断发展壮大，业务拓展至制造业、消费品及房地产等多个领域。",
+    story:
+      "凭借长期积累的经验与专业能力，集团致力于提升业务实力，应用技术与创新，并与合作伙伴携手，不断提升产品与服务水平，为客户、合作伙伴、员工及社会创造价值，推动企业实现稳健、可持续的发展。",
     cta: "了解更多",
     statsLabel: "陳振誠集團数据一览",
     strengths: [
-      { value: "05", label: "产业支柱" },
-      { value: "10", label: "覆盖国家" },
-      { value: "24", label: "旗下公司与品牌" },
+      { label: "产业支柱" },
+      { label: "覆盖国家" },
+      { label: "旗下公司与品牌" },
     ],
     stats: [
       { unit: "年", label: "创立至今", note: "逾八十年的稳健根基" },
@@ -252,7 +259,7 @@ const zhCN: DeepPartial<HomeDict> = {
   global: {
     eyebrow: "全球业务网络",
     title: "陳振誠集團业务版图",
-    lead: "CSG 为全球10个国家的逾1000万名客户提供服务",
+    lead: `CSG 为${COUNTRY_COUNT}个国家的逾1000万名客户提供服务`,
     sub: "连接跨洲的合作伙伴、经销商与生产基地，在国际上建立稳定与信任。",
     growthTitle: "集团业务增长概览",
     growthSub: "稳健、可持续的持续增长",
@@ -263,7 +270,7 @@ const zhCN: DeepPartial<HomeDict> = {
       { desc: "迈向国际的跨越式增长目标，推动循环经济" },
     ],
     map: {
-      label: "陳振誠集團10国业务与网络地图",
+      label: `陳振誠集團${COUNTRY_COUNT}国业务与网络地图`,
       choose: "选择国家",
       zoomIn: "放大",
       zoomOut: "缩小",
@@ -271,14 +278,13 @@ const zhCN: DeepPartial<HomeDict> = {
       countries: {
         th: { name: "泰国", desc: "集团总部与核心业务基地" },
         cn: { name: "中国", desc: "主要贸易市场与供应链合作伙伴" },
-        kr: { name: "韩国", desc: "纺织与材料创新客户基地" },
         jp: { name: "日本", desc: "安全标准与汽车化学品" },
-        in: { name: "印度", desc: "工业化学品与聚合物市场" },
-        ae: { name: "阿联酋", desc: "中东与非洲物流分销中心" },
-        de: { name: "德国", desc: "欧洲安全工程与技术基地" },
-        gb: { name: "英国", desc: "国际贸易市场与欧洲合作伙伴" },
-        us: { name: "美国", desc: "真皮与安全防护用品出口市场" },
-        au: { name: "澳大利亚", desc: "可持续与农业产品市场" },
+        id: { name: "印度尼西亚", desc: "东盟海岛地区的贸易市场与合作伙伴网络" },
+        vn: { name: "越南", desc: "印度支那地区的贸易市场与业务伙伴" },
+        tw: { name: "台湾", desc: "东亚地区的贸易与供应链伙伴" },
+        la: { name: "老挝", desc: "湄公河地区的边境贸易与合作伙伴" },
+        mm: { name: "缅甸", desc: "边境贸易与区域合作伙伴网络" },
+        kh: { name: "柬埔寨", desc: "湄公河地区的贸易市场与合作伙伴" },
       },
     },
   },
@@ -287,10 +293,10 @@ const zhCN: DeepPartial<HomeDict> = {
     title: "我们的理念",
     lead: "我们经营所秉持的信念与理念，代代相传，是引领企业实现长久稳健的指南针。",
     items: [
-      { title: "诚信", desc: "在各个层面坚持透明、道德与信守承诺，与合作伙伴、盟友及社会建立长久信任。" },
-      { title: "互利共赢", desc: "在每一段关系中共创价值——与合作伙伴、社会、社区及员工公平、稳健、互助地共同成长。" },
-      { title: "持续发展", desc: "通过研发、创新与现代工业技术共同学习与成长，不断将效率提升至国际标准。" },
-      { title: "品质至上", desc: "关注每个细节与生产环节，为全球消费者与产业提供最佳品质与最高安全标准。" },
+      { title: "对工作成果负责", desc: "主动承担工作及其成果，完整、透明地兑现承诺，并为每一项决定负责，与客户、合作伙伴及社会建立长久信任。" },
+      { title: "互利共赢", desc: "在与客户、合作伙伴、员工及社会的每一段关系中共创价值，以公平、互助的合作实现共同、稳健的成长。" },
+      { title: "持续改进", desc: "不断学习、检视并改进工作方式，应用技术与创新，持续提升效率与运营标准。" },
+      { title: "品质第一", desc: "关注每个细节与每个工作环节，提供优质、合规且安全的产品与服务，让客户与消费者始终放心信赖。" },
     ],
   },
   ventures: {
@@ -334,14 +340,15 @@ const zhTW: DeepPartial<HomeDict> = {
     tag: "集團簡介",
     title: "關於陳振誠集團",
     vision:
-      "陳振誠集團是泰國領先的多元化企業集團之一，自1946年創立以來，已穩健、永續地經營超過80年。集團起步於家族貿易，憑藉堅實的根基與持續發展的願景，如今事業已涵蓋五大產業支柱。",
-    story: "憑藉現代化設備與專業團隊，我們協助客戶與合作夥伴高效營運、減少損耗，實現永續成長。",
+      "陳振誠集團自1932年起在泰國經營事業，源自一家堅守道德、誠信與勤奮的家族企業。集團以貿易與製革業起步，此後持續發展壯大，事業拓展至製造業、消費品及不動產等多元領域。",
+    story:
+      "憑藉長期累積的經驗與專業能力，集團致力於提升事業實力，導入技術與創新，並與合作夥伴攜手，持續提升產品與服務，為客戶、合作夥伴、員工及社會創造價值，推動企業邁向穩健且永續的成長。",
     cta: "了解更多",
     statsLabel: "陳振誠集團數據一覽",
     strengths: [
-      { value: "05", label: "產業支柱" },
-      { value: "10", label: "涵蓋國家" },
-      { value: "24", label: "旗下公司與品牌" },
+      { label: "產業支柱" },
+      { label: "涵蓋國家" },
+      { label: "旗下公司與品牌" },
     ],
     stats: [
       { unit: "年", label: "創立至今", note: "逾八十年的穩健根基" },
@@ -353,7 +360,7 @@ const zhTW: DeepPartial<HomeDict> = {
   global: {
     eyebrow: "全球事業網絡",
     title: "陳振誠集團事業版圖",
-    lead: "CSG 為全球10個國家逾1000萬名客戶提供服務",
+    lead: `CSG 為${COUNTRY_COUNT}個國家逾1000萬名客戶提供服務`,
     sub: "連結跨洲的合作夥伴、經銷商與生產基地，在國際間建立穩定與信任。",
     growthTitle: "集團事業成長概覽",
     growthSub: "穩健、永續的持續成長",
@@ -364,7 +371,7 @@ const zhTW: DeepPartial<HomeDict> = {
       { desc: "邁向國際的跨越式成長目標，推動循環經濟" },
     ],
     map: {
-      label: "陳振誠集團10國事業與網絡地圖",
+      label: `陳振誠集團${COUNTRY_COUNT}國事業與網絡地圖`,
       choose: "選擇國家",
       zoomIn: "放大",
       zoomOut: "縮小",
@@ -372,14 +379,13 @@ const zhTW: DeepPartial<HomeDict> = {
       countries: {
         th: { name: "泰國", desc: "集團總部與核心事業基地" },
         cn: { name: "中國", desc: "主要貿易市場與供應鏈合作夥伴" },
-        kr: { name: "南韓", desc: "紡織與材料創新客戶基地" },
         jp: { name: "日本", desc: "安全標準與汽車化學品" },
-        in: { name: "印度", desc: "工業化學品與聚合物市場" },
-        ae: { name: "阿聯酋", desc: "中東與非洲物流配銷中心" },
-        de: { name: "德國", desc: "歐洲安全工程與技術基地" },
-        gb: { name: "英國", desc: "國際貿易市場與歐洲合作夥伴" },
-        us: { name: "美國", desc: "真皮與安全防護用品出口市場" },
-        au: { name: "澳洲", desc: "永續與農業產品市場" },
+        id: { name: "印尼", desc: "東協海島地區的貿易市場與合作夥伴網絡" },
+        vn: { name: "越南", desc: "印度支那地區的貿易市場與事業夥伴" },
+        tw: { name: "台灣", desc: "東亞地區的貿易與供應鏈夥伴" },
+        la: { name: "寮國", desc: "湄公河地區的邊境貿易與合作夥伴" },
+        mm: { name: "緬甸", desc: "邊境貿易與區域合作夥伴網絡" },
+        kh: { name: "柬埔寨", desc: "湄公河地區的貿易市場與合作夥伴" },
       },
     },
   },
@@ -388,10 +394,10 @@ const zhTW: DeepPartial<HomeDict> = {
     title: "我們的理念",
     lead: "我們經營所秉持的信念與理念，代代相傳，是引領企業實現長久穩健的指南針。",
     items: [
-      { title: "誠信", desc: "在各個層面堅持透明、道德與信守承諾，與合作夥伴、盟友及社會建立長久信任。" },
-      { title: "互利共贏", desc: "在每一段關係中共創價值——與合作夥伴、社會、社區及員工公平、穩健、互助地共同成長。" },
-      { title: "持續精進", desc: "透過研發、創新與現代工業技術共同學習與成長，不斷將效率提升至國際標準。" },
-      { title: "品質至上", desc: "關注每個細節與生產環節，為全球消費者與產業提供最佳品質與最高安全標準。" },
+      { title: "對工作成果負責", desc: "主動承擔工作及其成果，完整、透明地兌現承諾，並為每一項決定負責，與客戶、合作夥伴及社會建立長久信任。" },
+      { title: "互利共贏", desc: "在與客戶、合作夥伴、員工及社會的每一段關係中共創價值，以公平、互助的合作實現共同、穩健的成長。" },
+      { title: "持續改善", desc: "不斷學習、檢視並改善工作方式，導入技術與創新，持續提升效率與營運標準。" },
+      { title: "品質第一", desc: "關注每個細節與每個工作環節，提供優質、合乎標準且安全的產品與服務，讓客戶與消費者始終安心信賴。" },
     ],
   },
   ventures: {
@@ -434,14 +440,15 @@ const ja: DeepPartial<HomeDict> = {
     tag: "企業情報",
     title: "チャルンシン・グループについて",
     vision:
-      "チャルンシン・グループは、タイを代表するコングロマリットの一つです。1946年の創業以来80年以上にわたり、安定的かつ持続的に事業を展開してきました。家族経営の商いから始まり、強固な基盤と継続的な発展へのビジョンのもと、現在では5つの産業分野へと事業を広げています。",
-    story: "最新の設備とプロフェッショナルなチームにより、お客様とパートナーの効率的な事業運営、ロスの削減、そして持続的な成長を支援します。",
+      "チャルンシン・グループは、1932年にタイで事業を開始しました。徳義、誠実さ、勤勉を重んじる家族経営から出発し、商業と製革業を起点に、製造業、消費財、不動産へと多角的に事業を広げてきました。",
+    story:
+      "長年にわたり培ってきた経験と専門性を活かし、事業基盤の強化、技術とイノベーションの活用、パートナーとの協業を通じて製品とサービスの価値を高め、お客様、取引先、従業員、そして社会に価値を提供するとともに、安定的かつ持続的な成長を目指しています。",
     cta: "詳しく見る",
     statsLabel: "数字で見るチャルンシン",
     strengths: [
-      { value: "05", label: "産業分野" },
-      { value: "10", label: "展開国" },
-      { value: "24", label: "グループ企業・ブランド" },
+      { label: "産業分野" },
+      { label: "展開国" },
+      { label: "グループ企業・ブランド" },
     ],
     stats: [
       { unit: "年", label: "創業から", note: "80年以上にわたる安定の基盤" },
@@ -453,7 +460,7 @@ const ja: DeepPartial<HomeDict> = {
   global: {
     eyebrow: "グローバルネットワーク",
     title: "チャルンシン・グループの事業拠点",
-    lead: "CSGは世界10か国で1,000万人以上のお客様にサービスを提供しています",
+    lead: `CSGは${COUNTRY_COUNT}か国で1,000万人以上のお客様にサービスを提供しています`,
     sub: "大陸を越えてパートナー、販売代理店、生産拠点を結び、国際的な安定と信頼を築いています。",
     growthTitle: "グループ事業の成長",
     growthSub: "着実で持続的な成長",
@@ -464,7 +471,7 @@ const ja: DeepPartial<HomeDict> = {
       { desc: "グローバルへの飛躍的成長と循環型経済の推進" },
     ],
     map: {
-      label: "チャルンシン・グループの10か国の事業拠点とネットワーク",
+      label: `チャルンシン・グループの${COUNTRY_COUNT}か国の事業拠点とネットワーク`,
       choose: "国を選択",
       zoomIn: "拡大",
       zoomOut: "縮小",
@@ -472,14 +479,13 @@ const ja: DeepPartial<HomeDict> = {
       countries: {
         th: { name: "タイ", desc: "本社およびグループの中核事業拠点" },
         cn: { name: "中国", desc: "主要な貿易市場とサプライチェーンのパートナー" },
-        kr: { name: "韓国", desc: "繊維・素材イノベーションの顧客基盤" },
         jp: { name: "日本", desc: "安全基準と自動車用化学品" },
-        in: { name: "インド", desc: "工業用化学品・ポリマー市場" },
-        ae: { name: "アラブ首長国連邦", desc: "中東・アフリカ向け物流拠点" },
-        de: { name: "ドイツ", desc: "欧州の安全工学・技術拠点" },
-        gb: { name: "イギリス", desc: "国際貿易市場と欧州のパートナー" },
-        us: { name: "アメリカ", desc: "本革・安全用品の輸出市場" },
-        au: { name: "オーストラリア", desc: "持続可能な製品・農業製品の市場" },
+        id: { name: "インドネシア", desc: "ASEAN島しょ部の貿易市場とパートナー網" },
+        vn: { name: "ベトナム", desc: "インドシナ地域の貿易市場とビジネスパートナー" },
+        tw: { name: "台湾", desc: "東アジアの貿易・サプライチェーンのパートナー" },
+        la: { name: "ラオス", desc: "メコン地域の国境貿易とパートナー" },
+        mm: { name: "ミャンマー", desc: "国境貿易と地域のパートナー網" },
+        kh: { name: "カンボジア", desc: "メコン地域の貿易市場とパートナー" },
       },
     },
   },
@@ -488,10 +494,10 @@ const ja: DeepPartial<HomeDict> = {
     title: "私たちの理念",
     lead: "事業の根幹となる信念と考え方。世代を超えて受け継がれ、揺るぎない安定へと導く羅針盤です。",
     items: [
-      { title: "誠実", desc: "あらゆる場面で透明性、倫理、約束を守ることを大切にし、パートナーや社会との長期的な信頼を築きます。" },
-      { title: "共存共栄", desc: "パートナー、社会、地域、従業員とのあらゆる関係において価値を共創し、公正かつ着実に共に成長します。" },
-      { title: "継続的な発展", desc: "研究開発、イノベーション、最新の産業技術を通じて共に学び成長し、国際水準の効率を追求し続けます。" },
-      { title: "品質へのこだわり", desc: "細部や工程の一つひとつにこだわり、世界中の消費者と産業に最高の品質と安全基準をお届けします。" },
+      { title: "成果への責任", desc: "自らの仕事と成果に責任を持ち、約束を誠実かつ透明に果たし、すべての判断に責任を負うことで、お客様、取引先、社会との揺るぎない信頼を築きます。" },
+      { title: "Win-Winの精神", desc: "お客様、取引先、従業員、社会とのあらゆる関係において価値を共創し、公正で支え合う協力を通じて、すべての関係者が共に着実に成長することを目指します。" },
+      { title: "継続的改善", desc: "常に学び、見直し、仕事の進め方を改善し続けます。技術とイノベーションを活用し、効率と業務水準を絶えず高めていきます。" },
+      { title: "品質第一", desc: "細部とすべての工程に心を配り、高品質で基準を満たし、安全な製品とサービスを提供することで、お客様と消費者に常に信頼していただけるよう努めます。" },
     ],
   },
   ventures: {

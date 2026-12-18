@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { ATLAS_INSET, ATLAS_VIEWBOX, ATLAS_ZONES, type AtlasZone } from "@/data/atlas-map";
+import { ATLAS_VIEWBOX, ATLAS_ZONES, type AtlasZone } from "@/data/atlas-map";
 import { useHomeContent } from "@/lib/home-content";
 import { luxEase } from "./motion";
 
@@ -12,25 +12,21 @@ import { luxEase } from "./motion";
    Global Footprint Map — V.3 atlas (_reference/Home-Modern.html #csg-atlas)
    --------------------------------------------------------------------------
    • Map art is V.3's: a static base SVG (graticule, land, borders —
-     public/img/atlas-base.svg) under one inline SVG with the 10 country
+     public/img/atlas-base.svg) under one inline SVG with the 9 country
      outlines (src/data/atlas-map.ts), dotted Bézier routes from the Bangkok
-     HQ, country dots, and the USA inset (bottom-left; the US outline lives
-     inside it). A gold CSG emblem floats over the selected country.
-   • Layout: V.3's design frame is 1440×810; the composition we show is its
-     Asia–Europe–Australia crop VIEW (386,24 → 1432,810) fitted ("contain")
+     HQ and country dots. A gold CSG emblem floats over the selected country.
+   • Layout: V.3's design frame is 1440×810; the composition we show is an
+     East / Southeast Asia crop VIEW (790,120 → 1350,610) fitted ("contain")
      into the area under the centred country bar.
    • Camera = { zoom 1–3.5×, centre in frame px } written as ONE transform
      (translate3d + scale) on the map layer through motion values — no React
      render per frame. +/− zoom about the centre, drag pans, reset returns to
      the crop. No wheel handler → page / Lenis scrolling stays intact.
    • Overlays stay at real pixel size: the centred bar (top), the coordinate
-     pill (top-right), the USA inset pinned bottom-left (its own mini map; the
-     HQ → US route is drawn in screen space from the camera so it stays on
-     Bangkok while zooming), the country card docked beside the inset over
-     the South Atlantic (never over a target country) and the zoom controls
-     (bottom-right). On phones the bar sits above
-     and the card below the map.
-   • Hover: pointing at a country (map shape, dot, USA inset) or a bar button
+     pill (top-right), the country card docked bottom-left over the Indian
+     Ocean / Africa (never over a target country) and the zoom controls
+     (bottom-right). On phones the bar sits above and the card below the map.
+   • Hover: pointing at a country (map shape, dot) or a bar button
      previews it — highlight, route, card — without a click; a click locks it
      and leaving returns to the locked country. A gold pulse rides the dashed
      route from the Bangkok HQ to the previewed country.
@@ -39,8 +35,9 @@ import { luxEase } from "./motion";
      screen; reduced motion → no flow, float or flip.
    ========================================================================== */
 
-/** V.3 crop shown at zoom 1 (frame px) */
-const VIEW = { x: 386, y: 24, w: 1046, h: 786 };
+/** Crop shown at zoom 1 (frame px): East / Southeast Asia, with the
+    Indian Ocean to the bottom-left for the docked card */
+const VIEW = { x: 790, y: 120, w: 560, h: 490 };
 const ZMIN = 1;
 const ZMAX = 3.5;
 const BAR_H = 64; // desktop: room for the centred country bar
@@ -51,14 +48,13 @@ type Key = (typeof ATLAS_ZONES)[number]["key"];
 const INFO: Record<string, { code: string; en: string; city: string; lat: number; lon: number; image: string }> = {
   th: { code: "TH", en: "Thailand", city: "Bangkok", lat: 13.7563, lon: 100.5018, image: "/img/charoensin-group-entrance.webp" },
   cn: { code: "CN", en: "China", city: "Beijing", lat: 39.9042, lon: 116.4074, image: "/img/businesses/leather.webp" },
-  kr: { code: "KR", en: "South Korea", city: "Seoul", lat: 37.5665, lon: 126.978, image: "/img/businesses/textile.webp" },
   jp: { code: "JP", en: "Japan", city: "Tokyo", lat: 35.6762, lon: 139.6503, image: "/img/businesses/chemical.webp" },
-  in: { code: "IN", en: "India", city: "New Delhi", lat: 28.6139, lon: 77.209, image: "/img/cat-leather.webp" },
-  ae: { code: "AE", en: "United Arab Emirates", city: "Abu Dhabi", lat: 24.4539, lon: 54.3773, image: "/img/businesses/asset-condo.webp" },
-  de: { code: "DE", en: "Germany", city: "Berlin", lat: 52.52, lon: 13.405, image: "/img/cat-other.webp" },
-  gb: { code: "GB", en: "United Kingdom", city: "London", lat: 51.5072, lon: -0.1276, image: "/img/businesses/other.webp" },
-  us: { code: "US", en: "United States", city: "Washington", lat: 38.9072, lon: -77.0369, image: "/img/businesses/building.webp" },
-  au: { code: "AU", en: "Australia", city: "Canberra", lat: -35.2809, lon: 149.13, image: "/img/businesses/tile-realestate.webp" },
+  id: { code: "ID", en: "Indonesia", city: "Jakarta", lat: -6.2088, lon: 106.8456, image: "/img/businesses/textile.webp" },
+  vn: { code: "VN", en: "Vietnam", city: "Hanoi", lat: 21.0285, lon: 105.8542, image: "/img/cat-leather.webp" },
+  tw: { code: "TW", en: "Taiwan", city: "Taipei", lat: 25.033, lon: 121.5654, image: "/img/cat-other.webp" },
+  la: { code: "LA", en: "Laos", city: "Vientiane", lat: 17.9757, lon: 102.6331, image: "/img/businesses/other.webp" },
+  mm: { code: "MM", en: "Myanmar", city: "Naypyidaw", lat: 19.7633, lon: 96.0785, image: "/img/businesses/building.webp" },
+  kh: { code: "KH", en: "Cambodia", city: "Phnom Penh", lat: 11.5564, lon: 104.9282, image: "/img/businesses/tile-realestate.webp" },
 };
 
 /** HQ pin (V.3): Charoensin building, Bangkok */
@@ -87,9 +83,6 @@ function routeTo(z: AtlasZone) {
   return `M${hub[0]} ${hub[1]}Q${mx} ${my - lift} ${ax} ${ay}`;
 }
 const ROUTES = Object.fromEntries(ATLAS_ZONES.filter((z) => z.key !== "th").map((z) => [z.key, routeTo(z)]));
-/** US lives in the pinned inset (screen space), not on the main map */
-const US = ATLAS_ZONES.find((z) => z.key === "us")!;
-const MAP_ZONES = ATLAS_ZONES.filter((z) => z.key !== "us");
 
 export default function FootprintMap() {
   const reduce = useReducedMotion();
@@ -126,17 +119,6 @@ export default function FootprintMap() {
   const areaH = Math.max(1, box.h - top);
   /** zoom-1 scale: the V.3 crop "contain"-fitted under the bar */
   const s0 = Math.min(box.w / VIEW.w, areaH / VIEW.h);
-  /** USA inset: pinned to the bottom-left corner (left-6 bottom-6), its own
-      mini map at a fixed size — it no longer zooms with the main map */
-  const insetW = narrow ? 104 : box.w >= 1024 ? 200 : 176;
-  const insetH = (insetW * ATLAS_INSET.h) / ATLAS_INSET.w;
-  const insetLeft = narrow ? 8 : 24;
-  const insetTop = box.h - (narrow ? 8 : 24) - insetH;
-  const insetK = insetW / ATLAS_INSET.w;
-  const usDot = { x: insetLeft + (US.dot[0] - ATLAS_INSET.x) * insetK, y: insetTop + (US.dot[1] - ATLAS_INSET.y) * insetK };
-  /** Docked card: right beside the inset, over the South Atlantic */
-  const cardLeft = insetLeft + insetW + 16;
-
   /* ---------------- Camera (motion values → one transform) ---------------- */
   const z = useMotionValue(1);
   const cx = useMotionValue(VIEW.x + VIEW.w / 2);
@@ -171,21 +153,6 @@ export default function FootprintMap() {
     const S = s * zz;
     return `translate3d(${(ox - x * S).toFixed(2)}px, ${(oy - y * S).toFixed(2)}px, 0) scale(${S.toFixed(5)})`;
   });
-  /** HQ → inset route in screen px: re-drawn from the camera motion values,
-      so it stays attached to Bangkok while the map zooms / pans */
-  const gUx = useMotionValue(usDot.x);
-  const gUy = useMotionValue(usDot.y);
-  useEffect(() => {
-    gUx.set(usDot.x);
-    gUy.set(usDot.y);
-  }, [gUx, gUy, usDot.x, usDot.y]);
-  const usRoute = useTransform([z, cx, cy, gS, gX, gY, gUx, gUy], ([zz, x, y, s, ox, oy, ux, uy]: number[]) => {
-    const S = s * zz;
-    const hx = ox + (hub[0] - x) * S;
-    const hy = oy + (hub[1] - y) * S;
-    const lift = Math.min(190 * S, Math.hypot(ux - hx, uy - hy) * 0.32);
-    return `M${hx.toFixed(1)} ${hy.toFixed(1)}Q${((hx + ux) / 2).toFixed(1)} ${((hy + uy) / 2 - lift).toFixed(1)} ${ux.toFixed(1)} ${uy.toFixed(1)}`;
-  });
   /** The emblem keeps its real pixel size (undoes the map scale and zoom) */
   const counter = useTransform([z, gS], ([v, s]: number[]) => `scale(${(1 / (v * s)).toFixed(4)})`);
 
@@ -214,7 +181,7 @@ export default function FootprintMap() {
   const select = (k: Key) => {
     setLocked(k);
     // Zoomed in → glide to the country (at zoom 1 the whole crop is visible)
-    if (z.get() > 1.01 && k !== "us") {
+    if (z.get() > 1.01) {
       const d = ATLAS_ZONES.find((x) => x.key === k)!.dot;
       flyTo(z.get(), d[0], d[1]);
     }
@@ -245,7 +212,6 @@ export default function FootprintMap() {
     drag.current = null;
   };
 
-  const usOn = key === "us";
   const flow = inView && !reduce;
   const zones = useMemo(() => ATLAS_ZONES, []);
 
@@ -285,57 +251,6 @@ export default function FootprintMap() {
     </>
   );
 
-  /** Pinned USA inset — its own mini map (fixed size, bottom-left corner) */
-  const inset = (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={copy.countries.us?.name ?? "United States"}
-      aria-pressed={usOn}
-      onClick={() => select("us")}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), select("us"))}
-      onMouseEnter={() => preview("us")}
-      onMouseLeave={endPreview}
-      onFocus={() => preview("us")}
-      onBlur={endPreview}
-      className={`absolute z-20 cursor-pointer rounded-[4px] border bg-[#F7F5F0] transition-[border-color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
-        usOn ? "border-[#6B5A3A] shadow-[0_6px_18px_-8px_rgba(54,41,18,0.35)]" : "border-[#B39B6B]/55"
-      }`}
-      style={{ left: insetLeft, top: insetTop, width: insetW, height: insetH }}
-    >
-      <span className="absolute left-2 top-1.5 font-inter text-[12px] tracking-[0.16em] text-[#6B5A3A] sm:text-[12px]">USA · INSET</span>
-      <svg viewBox={`${ATLAS_INSET.x} ${ATLAS_INSET.y} ${ATLAS_INSET.w} ${ATLAS_INSET.h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-        <path d={US.d} fill="transparent" stroke="#1F1F1F" strokeWidth={1.2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        <AnimatePresence>
-          {usOn && (
-            <motion.path
-              key="us-fill"
-              d={US.d}
-              fill="#6B5A3A"
-              stroke="#6B5A3A"
-              strokeWidth={1.4}
-              vectorEffect="non-scaling-stroke"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: luxEase }}
-            />
-          )}
-        </AnimatePresence>
-        <g transform={`translate(${US.dot[0]} ${US.dot[1]})`}>
-          {usOn && !reduce && <circle r={8} fill="#B39B6B" opacity={0.18} className="map-hub-pulse" />}
-          <circle r={8} fill="#B39B6B" opacity={0.18} />
-          <circle r={usOn ? 6 : 4.6} fill={usOn ? "#C8A96A" : "#B39B6B"} stroke="#F7F5F0" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-        </g>
-      </svg>
-      {usOn && (
-        <div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${usDot.x - insetLeft}px, ${usDot.y - insetTop}px)` }}>
-          {emblem(narrow ? 30 : 44, narrow ? 12 : 20)}
-        </div>
-      )}
-    </div>
-  );
-
   /** Zoom controls: bottom-right on the map (desktop), a row under it (phones) */
   const zoomCtl = (
         <div className={`z-20 flex items-center overflow-hidden rounded-xl border border-[#a28757]/25 bg-white/95 shadow-sm ${narrow ? "relative flex-row [&>button]:h-7 [&>button]:w-7 [&>span]:w-9 [&>span]:border-y-0 [&>span]:border-x [&>button:last-child]:border-t-0 [&>button:last-child]:border-l" : "absolute bottom-3 right-3 flex-col"}`}>
@@ -354,36 +269,6 @@ export default function FootprintMap() {
         </div>
   );
 
-  /** HQ → USA route + pulse in screen px (follows the camera) */
-  const usRouteLayer = (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 z-[5] h-full w-full overflow-visible">
-      <motion.path
-        id="atlas-us-route"
-        d={usRoute}
-        fill="none"
-        stroke={usOn ? "#6B5A3A" : "#B39B6B"}
-        strokeOpacity={usOn ? 0.95 : 0.6}
-        strokeWidth={usOn ? 1.6 : 1.1}
-        strokeDasharray="2 6"
-        strokeLinecap="round"
-        className={usOn && flow ? "map-dash-flow" : undefined}
-      />
-      {usOn && flow && (
-        <g key="us-pulse">
-          <circle r={7} fill="#B39B6B" opacity={0.28}>
-            <animateMotion dur="1.8s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.25 1">
-              <mpath href="#atlas-us-route" />
-            </animateMotion>
-          </circle>
-          <circle r={3.2} fill="#6B5A3A" stroke="#F7F5F0" strokeWidth={1}>
-            <animateMotion dur="1.8s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.25 1">
-              <mpath href="#atlas-us-route" />
-            </animateMotion>
-          </circle>
-        </g>
-      )}
-    </svg>
-  );
   const bar = (
     <div role="tablist" aria-label={copy.choose} className={narrow ? "px-3 pt-3" : "absolute inset-x-0 top-3 z-20 px-3 pointer-events-none"}>
       <div className="mx-auto w-fit max-w-full pointer-events-auto" onMouseLeave={endPreview}>
@@ -417,7 +302,7 @@ export default function FootprintMap() {
   const card = (
     <article
       aria-live="polite"
-      style={narrow ? undefined : { left: cardLeft }}
+      style={narrow ? undefined : { left: 24 }}
       className={
         narrow
           ? "mx-3 mb-3 flex gap-3 rounded-2xl border border-[#a28757]/30 bg-[#FBF8F1] p-2"
@@ -471,7 +356,7 @@ export default function FootprintMap() {
 
       <div
         ref={boxRef}
-        className="relative w-full aspect-[1046/786] sm:aspect-auto sm:h-[480px] lg:h-[530px] overflow-hidden select-none touch-pan-y bg-[radial-gradient(ellipse_at_78%_30%,#fff_0%,transparent_55%)]"
+        className="relative w-full aspect-[560/490] sm:aspect-auto sm:h-[480px] lg:h-[530px] overflow-hidden select-none touch-pan-y bg-[radial-gradient(ellipse_at_78%_30%,#fff_0%,transparent_55%)]"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -498,8 +383,8 @@ export default function FootprintMap() {
             aria-label={copy.label}
             data-map-active={flow ? "true" : "false"}
           >
-            {/* Country outlines (9 — the US is drawn in the pinned inset) */}
-            {MAP_ZONES.map((zz) => (
+            {/* Country outlines (9) */}
+            {zones.map((zz) => (
               <path
                 key={zz.key}
                 d={zz.d}
@@ -516,7 +401,6 @@ export default function FootprintMap() {
             ))}
             {/* Selected country fill — fades in (opacity only) */}
             <AnimatePresence>
-              {key !== "us" && (
               <motion.path
                 key={`fill-${key}`}
                 d={zone.d}
@@ -530,11 +414,10 @@ export default function FootprintMap() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.45, ease: luxEase }}
               />
-              )}
             </AnimatePresence>
 
-            {/* Routes from the Bangkok HQ (the US route is drawn in screen space) */}
-            {MAP_ZONES.map((zz) =>
+            {/* Routes from the Bangkok HQ */}
+            {zones.map((zz) =>
               zz.key === "th" ? null : (
                 <path
                   key={`r-${zz.key}`}
@@ -555,7 +438,7 @@ export default function FootprintMap() {
             {/* Gold pulse travelling HQ → the hovered / selected country (SMIL
                 motion along the same route — no layout or paint per frame on
                 the map). Off screen or reduced motion: none. */}
-            {key !== "th" && key !== "us" && flow && (
+            {key !== "th" && flow && (
               <g key={`pulse-${key}`} pointerEvents="none">
                 <circle r={8} fill="#B39B6B" opacity={0.28}>
                   <animateMotion dur="1.8s" repeatCount="indefinite" path={ROUTES[key]} keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.25 1" />
@@ -567,7 +450,7 @@ export default function FootprintMap() {
             )}
 
             {/* Country dots */}
-            {MAP_ZONES.map((zz) => {
+            {zones.map((zz) => {
               const on = zz.key === key;
               return (
                 <g key={`d-${zz.key}`} transform={`translate(${zz.dot[0]} ${zz.dot[1]})`} className="cursor-pointer" onClick={() => select(zz.key)} onMouseEnter={() => preview(zz.key)} onMouseLeave={endPreview}>
@@ -580,17 +463,12 @@ export default function FootprintMap() {
             })}
           </svg>
 
-          {/* Champagne emblem over the selected country (keeps its size while
-              zooming). The US emblem sits in the pinned inset instead. */}
-          {key !== "us" && (
-            <div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${zone.dot[0]}px, ${zone.dot[1]}px)` }}>
-              <motion.div style={{ transform: counter }} className="origin-top-left">{narrow ? emblem(28, 0) : emblem(56)}</motion.div>
-            </div>
-          )}
+          {/* Champagne emblem over the selected country (keeps its size while zooming) */}
+          <div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${zone.dot[0]}px, ${zone.dot[1]}px)` }}>
+            <motion.div style={{ transform: counter }} className="origin-top-left">{narrow ? emblem(28, 0) : emblem(56)}</motion.div>
+          </div>
         </motion.div>
 
-        {usRouteLayer}
-        {inset}
 
         {!narrow && bar}
 
