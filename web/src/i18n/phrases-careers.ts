@@ -364,11 +364,11 @@ const table: Record<string, Entry> = {
     "可以。各職缺所需經驗已在職缺詳情中註明。",
     "応募できます。必要な経験は各職種の詳細に記載しています。",
   ],
-  "เรซูเม่หรือประวัติการทำงานล่าสุด (PDF, Word หรือรูปภาพ ขนาดไม่เกิน 10 MB)": [
-    "An up-to-date resume or CV (PDF, Word or image, up to 10 MB).",
-    "最新的简历（PDF、Word 或图片，不超过 10 MB）。",
-    "最新的履歷（PDF、Word 或圖片，不超過 10 MB）。",
-    "最新の履歴書・職務経歴書（PDF、Word、画像、10 MB 以内）。",
+  "เรซูเม่หรือประวัติการทำงานล่าสุด (PDF หรือรูปภาพ ขนาดไม่เกิน 10 MB)": [
+    "An up-to-date resume or CV (PDF or image, up to 10 MB).",
+    "最新的简历（PDF 或图片，不超过 10 MB）。",
+    "最新的履歷（PDF 或圖片，不超過 10 MB）。",
+    "最新の履歴書・職務経歴書（PDF または画像、10 MB 以内）。",
   ],
   "ฝ่ายทรัพยากรบุคคลจะติดต่อกลับผู้สมัครที่ผ่านการคัดเลือกเบื้องต้น": [
     "HR contacts applicants who pass the initial screening.",
@@ -436,11 +436,11 @@ const table: Record<string, Entry> = {
     "ご経験、スキル、志望理由など",
   ],
   "แนบเรซูเม่": ["Attach resume", "上传简历", "上傳履歷", "履歴書を添付"],
-  "รองรับ PDF, JPG, PNG, DOC, DOCX ขนาดไม่เกิน 10 MB": [
-    "PDF, JPG, PNG, DOC or DOCX, up to 10 MB",
-    "支持 PDF、JPG、PNG、DOC、DOCX，不超过 10 MB",
-    "支援 PDF、JPG、PNG、DOC、DOCX，不超過 10 MB",
-    "PDF・JPG・PNG・DOC・DOCX、10 MB 以内",
+  "รองรับ PDF, JPG, PNG ขนาดไม่เกิน 10 MB": [
+    "PDF, JPG or PNG, up to 10 MB",
+    "支持 PDF、JPG、PNG，不超过 10 MB",
+    "支援 PDF、JPG、PNG，不超過 10 MB",
+    "PDF・JPG・PNG、10 MB 以内",
   ],
   "เลือกไฟล์": ["Choose a file", "选择文件", "選擇檔案", "ファイルを選択"],
   "ลบไฟล์แนบ": ["Remove the attachment", "移除附件", "移除附件", "添付ファイルを削除"],
@@ -490,11 +490,11 @@ const table: Record<string, Entry> = {
   "ข้อความสั้นเกินไป": ["This is too short", "内容太短", "內容太短", "入力が短すぎます"],
   "ข้อความยาวเกินกำหนด": ["This is too long", "内容超出长度限制", "內容超出長度限制", "入力が長すぎます"],
   "กรุณาทำเครื่องหมายยินยอมก่อนส่ง": ["Tick the consent box before sending", "提交前请勾选同意", "送出前請勾選同意", "送信前に同意欄にチェックを入れてください"],
-  "รองรับเฉพาะไฟล์ PDF, JPG, PNG, DOC และ DOCX": [
-    "Only PDF, JPG, PNG, DOC and DOCX files are accepted",
-    "仅支持 PDF、JPG、PNG、DOC 和 DOCX 文件",
-    "僅支援 PDF、JPG、PNG、DOC 和 DOCX 檔案",
-    "PDF・JPG・PNG・DOC・DOCX のみ添付できます",
+  "รองรับเฉพาะไฟล์ PDF, JPG และ PNG": [
+    "Only PDF, JPG and PNG files are accepted",
+    "仅支持 PDF、JPG 和 PNG 文件",
+    "僅支援 PDF、JPG 和 PNG 檔案",
+    "PDF・JPG・PNG のみ添付できます",
   ],
   "ไฟล์มีขนาดเกิน 10 MB": ["The file is larger than 10 MB", "文件超过 10 MB", "檔案超過 10 MB", "ファイルが 10 MB を超えています"],
   "คุณส่งใบสมัครตำแหน่งนี้ไปแล้ว กรุณารอ 15 นาทีก่อนส่งซ้ำ": [

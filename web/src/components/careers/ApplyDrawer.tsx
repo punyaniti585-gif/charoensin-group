@@ -304,7 +304,7 @@ export default function ApplyDrawer({ job, open, onClose }: { job: JobPosition; 
                     label={t("แนบเรซูเม่")}
                     requiredLabel={t("จำเป็น")}
                     error={msg(errors.resume)}
-                    hint={t("รองรับ PDF, JPG, PNG, DOC, DOCX ขนาดไม่เกิน 10 MB")}
+                    hint={t("รองรับ PDF, JPG, PNG ขนาดไม่เกิน 10 MB")}
                   >
                     <input
                       ref={fileRef}

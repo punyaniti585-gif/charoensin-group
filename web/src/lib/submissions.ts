@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TURNSTILE_SITE_KEY, getTurnstileToken } from "@/lib/turnstile";
 
 /* ==========================================================================
    Contact + whistleblowing submissions (browser → Supabase)
@@ -208,15 +209,13 @@ function rememberSeen(k: Kind, h: string) {
   }
 }
 
-/* ---------------- Captcha hook (Cloudflare Turnstile, not enabled yet) ----------------
-   When Turnstile is added: load its script, render the widget, and register a
-   provider here that resolves to the token. The token is sent as
-   `captcha_token`; it must be verified server-side (an Edge Function in front
-   of the RPC) — a token checked only in the browser protects nothing. */
+/* ---------------- Captcha (Cloudflare Turnstile) ----------------
+   On only when the site is built with NEXT_PUBLIC_TURNSTILE_SITE_KEY. The
+   token is sent as `captcha_token` and verified server-side by the Edge
+   Function `submit` — a token checked only in the browser protects nothing. */
 
-export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
-
-let captchaProvider: (() => Promise<string | null>) | null = null;
+let captchaProvider: (() => Promise<string | null>) | null = TURNSTILE_SITE_KEY ? getTurnstileToken : null;
+/** Tests can swap the provider */
 export function setCaptchaProvider(fn: (() => Promise<string | null>) | null) {
   captchaProvider = fn;
 }
@@ -228,6 +227,52 @@ const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 /** False until the two public env vars are set — forms then show the fallback */
 export const submissionsConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+/* ---------------- Gateway (Edge Function `submit`) ----------------
+   With a Turnstile site key the forms no longer talk to the database
+   themselves: they post to the Edge Function, which checks the captcha,
+   limits each address, checks the resume and then calls the same database
+   functions (supabase/functions/submit). Without the key the forms use the
+   direct path below, as before — that path stops working once migration 018
+   has been run, so the key and 018 go together. */
+
+export const gatewayEnabled = Boolean(TURNSTILE_SITE_KEY && SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export type GatewayResult = { ok: true; ticket: string } | { ok: false; code: string };
+
+/** Posts one form to the Edge Function. `code` is the function's error code, or "captcha" / "network". */
+export async function postToGateway(kind: "contact" | "complaint" | "job", payload: Record<string, unknown>, resume?: File | null): Promise<GatewayResult> {
+  let token: string | null = null;
+  try {
+    token = captchaProvider ? await captchaProvider() : null;
+  } catch {
+    token = null;
+  }
+  if (!token) return { ok: false, code: "captcha" };
+
+  let body: BodyInit;
+  const headers: Record<string, string> = { apikey: SUPABASE_ANON_KEY };
+  if (resume) {
+    const form = new FormData();
+    form.set("kind", kind);
+    form.set("payload", JSON.stringify(payload));
+    form.set("captcha_token", token);
+    form.set("resume", resume);
+    body = form; // the browser sets the multipart boundary itself
+  } else {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify({ kind, payload, captcha_token: token });
+  }
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/submit`, { method: "POST", headers, body });
+    const answer = (await res.json().catch(() => null)) as { ticket?: unknown; error?: unknown } | null;
+    if (res.ok && typeof answer?.ticket === "string" && answer.ticket) return { ok: true, ticket: answer.ticket };
+    return { ok: false, code: typeof answer?.error === "string" ? answer.error : `http_${res.status}` };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
 
 export type SubmitResult = { ok: true; ticket: string } | { ok: false; error: FormErrorCode };
 
@@ -261,11 +306,18 @@ async function callRpc(fn: string, kind: Kind, hash: string, payload: Record<str
     return { ok: false, error: "notConfigured" };
   }
 
-  let captchaToken: string | null = null;
-  try {
-    captchaToken = captchaProvider ? await captchaProvider() : null;
-  } catch {
-    captchaToken = null;
+  if (gatewayEnabled) {
+    const sent = await postToGateway(kind, { ...payload, website: guard.honeypot });
+    if (sent.ok) {
+      rememberSeen(kind, hash);
+      return { ok: true, ticket: sent.ticket };
+    }
+    logFailure(fn, `the submit function answered "${sent.code}"`);
+    if (sent.code === "duplicate") {
+      rememberSeen(kind, hash);
+      return { ok: false, error: "duplicate" };
+    }
+    return { ok: false, error: sent.code === "rate_limited" ? "tooFast" : "failed" };
   }
 
   try {
@@ -277,7 +329,7 @@ async function callRpc(fn: string, kind: Kind, hash: string, payload: Record<str
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
       body: JSON.stringify({
-        payload: { ...payload, content_hash: hash, website: guard.honeypot, captcha_token: captchaToken },
+        payload: { ...payload, content_hash: hash, website: guard.honeypot },
       }),
     });
     if (!res.ok) {
