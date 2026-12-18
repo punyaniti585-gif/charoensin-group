@@ -14,10 +14,14 @@
 //                    swap sendMail() for the company's SMTP relay if preferred)
 //   MAIL_FROM        verified sender, e.g. "Charoensin Group <no-reply@charoensingroup.com>"
 //   ADMIN_URL        optional — back-office URL to link to
+//   CONTACT_TO       who is told about a contact message — one address or
+//                    several separated by commas
+//   COMPLAINT_TO     who is told about a whistleblowing report — same format
 //
-// Recipients
-//   contact_submissions   → contact@charoensingroup.com
-//   complaint_submissions → abuse@charoensingroup.com, kaweewan.su@charoensingroup.com
+// The recipients are secrets on purpose: no mailbox is written in this file,
+// and they can be changed without touching the code. If one of them is not
+// set, that kind of notification is NOT sent (and the function says so in
+// its log) — it never falls back to some other address.
 //
 // Privacy: a complaint email carries ONLY the ticket number, the type and the
 // time. The details and the reporter's identity stay in the database, where
@@ -28,13 +32,13 @@
 //   supabase functions deploy notify-submission --no-verify-jwt
 // ==========================================================================
 
-// TEST MODE — every notification goes to one test inbox for now.
-// Before go-live: delete TEST_TO and restore the two production lists below.
-const TEST_TO = ["punya.niti585@gmail.com"];
-const CONTACT_TO = TEST_TO;
-const COMPLAINT_TO = TEST_TO;
-// const CONTACT_TO = ["contact@charoensingroup.com"];
-// const COMPLAINT_TO = ["abuse@charoensingroup.com", "kaweewan.su@charoensingroup.com"];
+/** "a@x.co, b@y.co" → ["a@x.co", "b@y.co"]; anything that is not an address is dropped */
+const recipients = (name: string) =>
+  env(name)
+    .split(",")
+    .map((a) => a.trim())
+    .filter((a) => /^[^\s@<>"',]+@[^\s@<>"',]+\.[^\s@<>"',]{2,}$/.test(a))
+    .slice(0, 10);
 
 const SUBJECT_LABELS: Record<string, string> = {
   business_info: "ขอข้อมูลธุรกิจในเครือ",
@@ -108,7 +112,7 @@ function contactMail(r: Record<string, unknown>) {
     adminUrl ? `เปิดในระบบหลังบ้าน: ${adminUrl}` : ``,
   ].join("\n");
   const email = oneLine(r.email);
-  return { to: CONTACT_TO, subject, text, replyTo: /^[^\s@]+@[^\s@]+$/.test(email) ? email : undefined };
+  return { to: recipients("CONTACT_TO"), subject, text, replyTo: /^[^\s@]+@[^\s@]+$/.test(email) ? email : undefined };
 }
 
 function complaintMail(r: Record<string, unknown>) {
@@ -126,7 +130,7 @@ function complaintMail(r: Record<string, unknown>) {
     `เพื่อรักษาความลับ อีเมลนี้ไม่มีรายละเอียดของเรื่องและข้อมูลผู้แจ้ง`,
     `กรุณาเข้าสู่ระบบหลังบ้านเพื่ออ่านรายละเอียด${adminUrl ? `: ${adminUrl}` : ""}`,
   ].join("\n");
-  return { to: COMPLAINT_TO, subject: `[ร้องเรียน] ${ticket} — ${type}`, text, replyTo: undefined };
+  return { to: recipients("COMPLAINT_TO"), subject: `[ร้องเรียน] ${ticket} — ${type}`, text, replyTo: undefined };
 }
 
 Deno.serve(async (req) => {
@@ -155,6 +159,10 @@ Deno.serve(async (req) => {
         ? complaintMail(payload.record)
         : null;
   if (!mail) return Response.json({ skipped: true });
+  if (mail.to.length === 0) {
+    console.error(`notify-submission: no recipient — set the secret ${payload.table === "contact_submissions" ? "CONTACT_TO" : "COMPLAINT_TO"}`);
+    return Response.json({ skipped: true, reason: "no recipient" });
+  }
 
   try {
     await sendMail(mail.to, mail.subject, mail.text, mail.replyTo);

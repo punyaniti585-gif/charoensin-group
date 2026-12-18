@@ -10,7 +10,7 @@ import {
   type JobPosition,
 } from "@/data/careers-data";
 import { createLiveStore, onLiveWake, restGet, useLive } from "@/lib/live";
-import { MIN_FILL_MS, contentHash, sanitizeText } from "@/lib/submissions";
+import { MIN_FILL_MS, contentHash, gatewayEnabled, postToGateway, sanitizeText } from "@/lib/submissions";
 
 /* ==========================================================================
    Careers (browser → Supabase)
@@ -204,7 +204,7 @@ export const APPLY_ERRORS: Record<ApplyErrorCode, string> = {
   tooShort: "ข้อความสั้นเกินไป",
   tooLong: "ข้อความยาวเกินกำหนด",
   consent: "กรุณาทำเครื่องหมายยินยอมก่อนส่ง",
-  fileType: "รองรับเฉพาะไฟล์ PDF, JPG, PNG, DOC และ DOCX",
+  fileType: "รองรับเฉพาะไฟล์ PDF, JPG และ PNG",
   fileSize: "ไฟล์มีขนาดเกิน 10 MB",
   duplicate: "คุณส่งใบสมัครตำแหน่งนี้ไปแล้ว กรุณารอ 15 นาทีก่อนส่งซ้ำ",
   rateLimited: "ส่งใบสมัครครบจำนวนที่กำหนดต่อวันแล้ว กรุณาลองใหม่ในวันถัดไป",
@@ -216,14 +216,13 @@ export const APPLY_ERRORS: Record<ApplyErrorCode, string> = {
 
 export const APPLY_LIMITS = { name: 120, email: 254, message: 2000 } as const;
 export const RESUME_MAX_BYTES = 10 * 1024 * 1024;
-export const RESUME_ACCEPT = ".pdf,.jpg,.png,.doc,.docx";
+/** PDF and pictures only — a Word file can carry a macro (decided 2026-12-18) */
+export const RESUME_ACCEPT = ".pdf,.jpg,.jpeg,.png";
 const RESUME_TYPES: Record<string, string> = {
   pdf: "application/pdf",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   png: "image/png",
-  doc: "application/msword",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
@@ -371,6 +370,23 @@ export async function submitApplication(
   if (!careersConfigured) {
     logFailure("NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY were not set when the site was built");
     return { ok: false, error: "notConfigured" };
+  }
+
+  if (gatewayEnabled) {
+    // The Edge Function checks the captcha and the file, stores the resume and creates the application
+    const sent = await postToGateway(
+      "job",
+      { position_slug: position.slug, full_name: data.name, email: data.email, phone: data.phone, message: data.message || null, consent: data.consent, lang, website: guard.honeypot },
+      resume,
+    );
+    if (sent.ok) {
+      rememberSeen(hash);
+      return { ok: true, applicationNo: sent.ticket };
+    }
+    logFailure(`the submit function answered "${sent.code}"`);
+    if (sent.code === "duplicate") rememberSeen(hash);
+    const known: Record<string, ApplyErrorCode> = { duplicate: "duplicate", rate_limited: "rateLimited", position_closed: "closed", file_type: "fileType", file_size: "fileSize" };
+    return { ok: false, error: known[sent.code] ?? "failed" };
   }
 
   try {
