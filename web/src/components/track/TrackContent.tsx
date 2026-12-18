@@ -313,7 +313,7 @@ export default function TrackContent() {
             <motion.h1 variants={rise} id="track-title" className="mt-3 font-kanit text-[clamp(2rem,4.6vw,3.25rem)] font-normal leading-tight">
               {c("hero.title")}
             </motion.h1>
-            <motion.p variants={rise} className="mt-3 max-w-2xl font-sarabun text-[17px] leading-relaxed text-white/80 sm:text-lg">
+            <motion.p variants={rise} className="mt-3 max-w-2xl whitespace-pre-line font-sarabun text-[17px] leading-relaxed text-white/80 sm:text-lg">
               {c("hero.subtitle")}
             </motion.p>
           </div>
@@ -865,7 +865,7 @@ function PassFront({ loading, choosing }: { loading: boolean; choosing: boolean 
 
       <div className="relative mt-auto pt-10">
         <p className="font-kanit text-2xl font-normal leading-snug sm:text-[1.75rem]">{c("pass.title")}</p>
-        <p className="mt-2 max-w-md font-sarabun text-base leading-relaxed text-white/75">
+        <p className="mt-2 max-w-md whitespace-pre-line font-sarabun text-base leading-relaxed text-white/75">
           {loading ? t("กำลังตรวจสอบ…") : choosing ? t("เลือกรายการที่ตรงกันเพื่อดูสถานะ") : c("pass.intro")}
         </p>
         {/* three gold steps — decoration, the real timeline is on the back */}

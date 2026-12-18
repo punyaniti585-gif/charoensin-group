@@ -432,13 +432,13 @@ export default function MissionCompass() {
               tabIndex={-1}
             >
               <span className="vw-no">{pad(k)}</span>
-              <span className="vw-tx">{items[k]}</span>
+              <span className="vw-tx whitespace-pre-line">{items[k]}</span>
             </button>
           ))}
         </div>
         <div ref={detRef} className="vw-m-detail" aria-live="polite">
           <span ref={dnoRef} className="vw-no vw-sw">01</span>
-          <span ref={dtxRef} className="vw-tx vw-sw">{items[0]}</span>
+          <span ref={dtxRef} className="vw-tx vw-sw whitespace-pre-line">{items[0]}</span>
         </div>
         <div ref={hintRef} className="vw-m-hint">{t("↓ เลื่อนลงเพื่อหมุนเข็มทิศไปทีละพันธกิจ")}</div>
       </div>

@@ -380,7 +380,7 @@ function PageStart({ c }: { c: FoundationDict }) {
         <span className="font-kanit text-[clamp(2.2rem,3.8vw,3.4rem)] font-extralight leading-none text-[#7D6532]">{p.year}</span>
       </div>
       <h3 className={`mt-3 ${h3}`}>{p.title}</h3>
-      <p className={`mb-4 mt-2 ${body}`}>{p.body}</p>
+      <p className={`mb-4 mt-2 ${body} whitespace-pre-line`}>{p.body}</p>
       {/* Keeps 16:10 when there is room and gives up height (down to 6rem) when the text is long */}
       <div className="mt-auto aspect-[16/10] min-h-[6rem] w-full shrink overflow-hidden rounded-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -399,8 +399,8 @@ function PageJourney({ c }: { c: FoundationDict }) {
         {p.title} <span className="text-[#7D6532]">{p.accent}</span>
       </h3>
       <p className="mt-3 font-kanit text-base font-light text-[#7D6532] lg:text-[clamp(0.9rem,1.05vw,1.05rem)]">{p.lead}</p>
-      <p className={`mt-3 ${body}`}>{c.about.story}</p>
-      <p className={`mt-2 ${body}`}>{p.body}</p>
+      <p className={`mt-3 ${body} whitespace-pre-line`}>{c.about.story}</p>
+      <p className={`mt-2 ${body} whitespace-pre-line`}>{p.body}</p>
       <ol className="mt-auto shrink-0 border-l border-[#C8A96A] pl-4 pt-2">
         {p.milestones.map((m, i) => (
           <li key={i} className="relative py-1.5">
@@ -453,7 +453,7 @@ function PageIntention({ c }: { c: FoundationDict }) {
       <Eyebrow>{p.eyebrow}</Eyebrow>
       <div className="my-auto">
         <span aria-hidden className="block font-playfair text-6xl leading-none text-[#C8A96A]">“</span>
-        <blockquote className={`mt-2 font-kanit font-light leading-snug text-[clamp(1.1rem,1.7vw,1.6rem)] ${p.pending ? "text-[#17295e]/70 italic" : "text-[#17295e]"}`}>
+        <blockquote className={`mt-2 font-kanit font-light leading-snug whitespace-pre-line text-[clamp(1.1rem,1.7vw,1.6rem)] ${p.pending ? "text-[#17295e]/70 italic" : "text-[#17295e]"}`}>
           {p.quote}
         </blockquote>
         <p className="leading-relaxed mt-5 font-sarabun text-[15px] text-[#7D6532]">— {p.by}</p>
@@ -471,7 +471,7 @@ function PageTransparency({ c }: { c: FoundationDict }) {
       <h3 className={`mt-4 ${h3}`}>
         {p.title} <span className="text-[#7D6532]">{p.accent}</span>
       </h3>
-      <p className={`mt-4 ${body}`}>{p.body}</p>
+      <p className={`mt-4 ${body} whitespace-pre-line`}>{p.body}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={logo} alt="" className="mt-auto h-14 w-14 self-end rounded-full bg-white object-contain p-1.5 ring-1 ring-[#C8A96A]/60" />
     </div>

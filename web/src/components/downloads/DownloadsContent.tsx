@@ -352,7 +352,7 @@ function PreviewModal({
               <aside className="flex min-h-0 flex-col gap-5 px-5 py-5 md:overflow-y-auto">
                 <div className="order-2 md:order-1">
                   <p className="leading-relaxed font-kanit text-sm tracking-wide text-[#6B5A36]">{t("รายละเอียดเอกสาร")}</p>
-                  {item.desc && <p className="mt-1.5 font-sarabun text-[15px] leading-relaxed text-[#17295e]">{t(item.desc)}</p>}
+                  {item.desc && <p className="mt-1.5 font-sarabun text-[15px] leading-relaxed text-[#17295e] whitespace-pre-line">{t(item.desc)}</p>}
                   <dl className="mt-4 divide-y divide-[#C8A96A]/25 rounded-2xl border border-[#C8A96A]/30 bg-white">
                     {rows.map(([k, v]) => (
                       <div key={k} className="flex items-baseline justify-between gap-3 px-4 py-2.5 font-kanit text-sm">
@@ -536,7 +536,7 @@ export default function DownloadsContent() {
             </p>
             <h1 className="mt-4 font-kanit text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight">{tx("page.title", "ดาวน์โหลดเอกสาร")}</h1>
             <p className="mt-2 font-kanit text-lg sm:text-xl text-[#C8A96A]">{tx("page.subtitle", "เอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน")}</p>
-            <p className="mt-5 max-w-2xl font-sarabun text-base sm:text-lg leading-relaxed text-white/75">
+            <p className="mt-5 max-w-2xl font-sarabun text-base sm:text-lg leading-relaxed text-white/75 whitespace-pre-line">
               {tx("page.lead", "รวมเอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน ทั้งข้อมูลองค์กร รายงานประจำปี และนโยบายสำคัญ ในที่เดียว")}
             </p>
           </motion.div>
@@ -646,7 +646,7 @@ export default function DownloadsContent() {
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#C8A96A]/40 bg-[#F3EDE0] p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <h2 className="font-kanit text-xl sm:text-2xl font-semibold text-[#17295e]">{tx("more.title", "ต้องการเอกสารเพิ่มเติม?")}</h2>
-              <p className="leading-relaxed mt-1.5 font-sarabun text-[15px] sm:text-base text-[#5C564E]">
+              <p className="leading-relaxed mt-1.5 font-sarabun text-[15px] sm:text-base text-[#5C564E] whitespace-pre-line">
                 {tx("more.body", "ติดต่อฝ่ายสื่อสารองค์กรของกลุ่มบริษัทเจริญสิน เพื่อขอรับเอกสารที่ไม่มีในหน้านี้")}
               </p>
             </div>

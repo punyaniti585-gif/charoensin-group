@@ -196,10 +196,10 @@ export default function ManifestoSection() {
               </motion.h2>
               <motion.span variants={fadeUp} aria-hidden className="mt-5 block h-px w-16 bg-gradient-to-r from-[#a28757] to-transparent" />
               <div className="mt-5 space-y-4">
-                <motion.p variants={fadeUp} className="font-sarabun text-base xl:text-[1.05rem] leading-relaxed text-[#1C1F26]/75">
+                <motion.p variants={fadeUp} className="font-sarabun text-base xl:text-[1.05rem] leading-relaxed text-[#1C1F26]/75 whitespace-pre-line">
                   {t.vision}
                 </motion.p>
-                <motion.p variants={fadeUp} className="font-sarabun text-[15px] xl:text-base leading-relaxed text-[#1C1F26]/70">
+                <motion.p variants={fadeUp} className="font-sarabun text-[15px] xl:text-base leading-relaxed text-[#1C1F26]/70 whitespace-pre-line">
                   {t.story}
                 </motion.p>
               </div>

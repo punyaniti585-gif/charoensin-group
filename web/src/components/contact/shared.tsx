@@ -42,7 +42,7 @@ export function SectionHeader({ id, eyebrow, title, lead }: { id?: string; eyebr
           {title}
         </h2>
       </div>
-      {lead && <p className="max-w-md font-sarabun text-[17px] sm:text-lg leading-relaxed text-[#17295e]/70 lg:text-right">{lead}</p>}
+      {lead && <p className="max-w-md whitespace-pre-line font-sarabun text-[17px] sm:text-lg leading-relaxed text-[#17295e]/70 lg:text-right">{lead}</p>}
     </div>
   );
 }

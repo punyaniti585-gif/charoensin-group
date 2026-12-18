@@ -175,7 +175,7 @@ export default function LeadershipTeam() {
           <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#17295e] tracking-tight">
             {B.title}
           </h2>
-          <p className="leading-relaxed mt-3 text-[17px] sm:text-lg font-sarabun text-[#5C564E] max-w-2xl mx-auto">
+          <p className="leading-relaxed mt-3 text-[17px] sm:text-lg font-sarabun text-[#5C564E] max-w-2xl mx-auto whitespace-pre-line">
             {B.subtitle}
           </p>
 
@@ -283,7 +283,7 @@ export default function LeadershipTeam() {
               <span className="text-sm uppercase font-inter font-bold text-[#7D6532] tracking-widest block mb-1">
                 DISTINGUISHED ADVISORS
               </span>
-              <p className="text-sm sm:text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed">
+              <p className="text-sm sm:text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed whitespace-pre-line">
                 {B.advisorsDescription}
               </p>
             </div>
@@ -370,7 +370,7 @@ export default function LeadershipTeam() {
                 <div className="w-16 h-1 bg-[#C8A96A] rounded-full my-4" />
 
                 {/* Bio / Description */}
-                <p className="text-[15px] sm:text-base font-sarabun text-[#5C564E] leading-relaxed max-w-md">
+                <p className="text-[15px] sm:text-base font-sarabun text-[#5C564E] leading-relaxed max-w-md whitespace-pre-line">
                   {"bio" in selectedPerson && selectedPerson.bio
                     ? selectedPerson.bio
                     : "desc" in selectedPerson && selectedPerson.desc

@@ -111,7 +111,7 @@ export default function PhilosophySection() {
                   <span className="block font-playfair text-6xl lg:text-7xl leading-none text-[#cfc29f]">{p.number}</span>
                   <p className="leading-relaxed mt-4 font-inter text-sm uppercase tracking-[0.3em] text-[#cfc29f]">{p.enTitle}</p>
                   <h3 className="mt-2 font-kanit font-normal text-3xl lg:text-4xl text-white">{p.title}</h3>
-                  <p className="mt-3 max-w-xl font-sarabun text-base leading-relaxed text-white/80">{p.desc}</p>
+                  <p className="mt-3 max-w-xl font-sarabun text-base leading-relaxed text-white/80 whitespace-pre-line">{p.desc}</p>
                 </motion.div>
               </AnimatePresence>
             </div>

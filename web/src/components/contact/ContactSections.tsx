@@ -20,7 +20,7 @@ export function ContactHero() {
         <h1 id="contact-hero-title" className="mt-4 font-kanit text-[clamp(2.4rem,6vw,4.5rem)] font-normal leading-[1.08] tracking-tight">
           {c.title}
         </h1>
-        <p className="mt-4 max-w-2xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
+        <p className="mt-4 max-w-2xl whitespace-pre-line font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
       </div>
     </PhotoCard>
   );
@@ -85,7 +85,7 @@ export function ContactChannels() {
             <MapPin aria-hidden className="h-5 w-5" />
           </ChannelIcon>
           <p className={label}>{c.office}</p>
-          <p className="mt-1 font-sarabun text-[15px] leading-relaxed text-[#17295e]">{contactChannels.address}</p>
+          <p className="mt-1 whitespace-pre-line font-sarabun text-[15px] leading-relaxed text-[#17295e]">{contactChannels.address}</p>
           <p className="mt-auto inline-flex items-center gap-1.5 pt-2 font-kanit text-sm text-[#7D6532]">
             {c.viewMap}
             <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -109,7 +109,7 @@ export function ComplaintBanner() {
         <h2 id="complaint-banner-title" className="mt-5 font-kanit text-[clamp(1.8rem,4vw,3rem)] font-normal leading-tight">
           {c.title}
         </h2>
-        <p className="mt-3 max-w-xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
+        <p className="mt-3 max-w-xl whitespace-pre-line font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
         <Link href={SITE_LINKS.whistleblowing} className={`${goldButton} group mt-7`}>
           {c.cta}
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -31,7 +31,7 @@ export default function GlobalSection() {
           </div>
           <motion.div variants={fadeUp} className="max-w-md lg:text-right">
             <p className="font-kanit text-base text-[#6B5A3A]">{globalCopy.lead}</p>
-            <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#14171F]/70">{globalCopy.sub}</p>
+            <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#14171F]/70 whitespace-pre-line">{globalCopy.sub}</p>
           </motion.div>
         </Reveal>
 

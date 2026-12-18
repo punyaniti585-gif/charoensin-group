@@ -160,7 +160,7 @@ function Hero({
             </MaskLine>
           </h1>
           <Rise delay={0.45} onMount>
-            <p className="mt-5 max-w-xl font-sarabun text-lg leading-relaxed text-white/80 lg:text-xl">
+            <p className="mt-5 max-w-xl whitespace-pre-line font-sarabun text-lg leading-relaxed text-white/80 lg:text-xl">
               {c("hero.lead", t)}
             </p>
 
@@ -570,7 +570,7 @@ function PolicyAndTraining() {
             <SectionHeading id="careers-policy-title" eyebrow="Why Charoensin">
               {t("นโยบายการบริหารงานบุคคล")}
             </SectionHeading>
-            <p className="mt-4 font-sarabun text-base leading-relaxed text-[#17295e]/75 lg:text-lg">{c("policy.intro", t)}</p>
+            <p className="mt-4 whitespace-pre-line font-sarabun text-base leading-relaxed text-[#17295e]/75 lg:text-lg">{c("policy.intro", t)}</p>
           </Rise>
 
           <div role="tablist" aria-label={t("นโยบายการบริหารงานบุคคล")} className="mt-7 grid grid-cols-3 gap-2 sm:gap-3">
@@ -620,7 +620,7 @@ function PolicyAndTraining() {
               >
                 <p className="font-garamond text-xl font-semibold text-[#E2CB9A] sm:text-2xl">{pillar.en}</p>
                 <p className="mt-1 font-kanit text-base font-semibold leading-snug lg:text-lg">{c(`policy.${active + 1}.body` as ContentKey, t)}</p>
-                <p className="mt-2 font-sarabun text-base leading-relaxed text-white/75">{c(detailKey, t)}</p>
+                <p className="mt-2 whitespace-pre-line font-sarabun text-base leading-relaxed text-white/75">{c(detailKey, t)}</p>
               </motion.div>
             </AnimatePresence>
             {!reduce && !paused && (
@@ -672,7 +672,7 @@ function PolicyAndTraining() {
               </span>
               <div className="min-w-0">
                 <h3 className="font-kanit text-xl font-semibold leading-snug">{c(`training.${i + 1}.title` as ContentKey, t)}</h3>
-                <p className="mt-1.5 font-sarabun text-base leading-relaxed text-white/70">{c(`training.${i + 1}.body` as ContentKey, t)}</p>
+                <p className="mt-1.5 whitespace-pre-line font-sarabun text-base leading-relaxed text-white/70">{c(`training.${i + 1}.body` as ContentKey, t)}</p>
               </div>
             </motion.li>
           ))}
@@ -851,7 +851,7 @@ function Values() {
                   0{active + 1} / 0{CORE_VALUES.length}
                 </p>
                 <h3 className="mt-1 font-kanit text-2xl font-semibold leading-snug text-[#17295e] lg:text-[1.75rem]">{c(`value.${active + 1}.title` as ContentKey, t)}</h3>
-                <p className="mt-3 font-sarabun text-base leading-[1.85] text-[#17295e]/80 lg:text-lg">{c(`value.${active + 1}.body` as ContentKey, t)}</p>
+                <p className="mt-3 whitespace-pre-line font-sarabun text-base leading-[1.85] text-[#17295e]/80 lg:text-lg">{c(`value.${active + 1}.body` as ContentKey, t)}</p>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -900,7 +900,7 @@ function Journey() {
                   </span>
                   <div className="rounded-2xl border border-[#C8A96A]/25 px-4 py-3 transition-colors duration-300 group-hover:border-[#C8A96A] group-hover:bg-[#FDFBF6]">
                     <h3 className="font-kanit text-xl font-semibold leading-snug text-[#17295e]">{c(`journey.${i + 1}.title` as ContentKey, t)}</h3>
-                    <p className="mt-1 font-sarabun text-base leading-relaxed text-[#17295e]/70">{c(s.bodyKey, t)}</p>
+                    <p className="mt-1 whitespace-pre-line font-sarabun text-base leading-relaxed text-[#17295e]/70">{c(s.bodyKey, t)}</p>
                   </div>
                 </Rise>
               </li>
@@ -941,7 +941,7 @@ function Journey() {
                       initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, ease: EASE }}
-                      className="pb-4 font-sarabun text-base leading-relaxed text-[#17295e]/75"
+                      className="whitespace-pre-line pb-4 font-sarabun text-base leading-relaxed text-[#17295e]/75"
                     >
                       {c(f.aKey, t)}
                     </motion.p>

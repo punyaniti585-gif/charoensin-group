@@ -156,7 +156,7 @@ export default function BusinessChapter({ group, index }: Props) {
               {t(group.nameTh)}
             </h2>
             <p className="mt-2 font-kanit text-base sm:text-lg text-[#6B5A3A]">{t(group.tagline)}</p>
-            <p className="mt-4 font-sarabun text-[15px] sm:text-base text-[#1F1F1F]/75 leading-relaxed">
+            <p className="mt-4 font-sarabun text-[15px] sm:text-base text-[#1F1F1F]/75 leading-relaxed whitespace-pre-line">
               {t(group.description)}
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
@@ -426,7 +426,7 @@ function CompanyPanel({ company, group }: { company: Company; group: BusinessGro
         )}
 
         {company.description && (
-          <p className="mt-5 font-sarabun text-[15px] sm:text-[15px] text-[#1F1F1F]/80 leading-relaxed">
+          <p className="mt-5 font-sarabun text-[15px] sm:text-[15px] text-[#1F1F1F]/80 leading-relaxed whitespace-pre-line">
             {t(company.description)}
           </p>
         )}

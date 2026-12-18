@@ -194,7 +194,7 @@ export default function HistoryTimeline() {
                     <span className="inline-block self-start rounded-full bg-[#17295e] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
                     <h3 className="mt-3 font-kanit text-xl font-semibold text-[#17295e] sm:text-2xl xl:text-3xl">{era.title}</h3>
                     {/* long eras scroll inside the card instead of overflowing the pinned screen */}
-                    <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px]">
+                    <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px] whitespace-pre-line">
                       {era.description}
                     </p>
                   </motion.div>

@@ -56,7 +56,7 @@ export default function FoundationMissionStack() {
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
         <Reveal>
           <FoundationTitle id="foundation-mission-title" eyebrow={c.mission.eyebrow} title={c.mission.title} accent={c.mission.accent} />
-          <motion.p variants={fadeUp} className="mt-5 max-w-md font-sarabun text-[17px] sm:text-lg font-light leading-relaxed text-[#14171F]/70">
+          <motion.p variants={fadeUp} className="mt-5 max-w-md font-sarabun text-[17px] sm:text-lg font-light leading-relaxed text-[#14171F]/70 whitespace-pre-line">
             {c.impact.lead}
           </motion.p>
 
