@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { FileSpreadsheet, Loader2, Lock, Save, Search } from "lucide-react";
+import { logAccess } from "@/lib/admin/audit";
 import { downloadCsv } from "@/lib/admin/csv";
 import { errorText, getSupabase } from "@/lib/admin/supabase";
 import {
@@ -262,7 +263,8 @@ function ContactsPanel() {
   const open = data?.find((r) => r.id === openId) ?? null;
 
   /** Exactly the rows on screen: the current search and status filter */
-  const exportCsv = () =>
+  const exportCsv = () => {
+    logAccess("contacts_export", { count: rows.length });
     downloadCsv(
       "contact-messages",
       ["เลขอ้างอิง", "วันที่ส่ง", "สถานะ", "ชื่อ-นามสกุล", "บริษัท", "อีเมล", "โทรศัพท์", "เรื่อง", "ข้อความ", "บันทึกภายใน"],
@@ -279,6 +281,7 @@ function ContactsPanel() {
         r.internal_note,
       ]),
     );
+  };
 
   return (
     <>
@@ -388,6 +391,11 @@ function ComplaintsPanel() {
   const { data, error, loading, reload, setData } = useLoad(load);
   const [status, setStatus] = useState("all");
   const [openId, setOpenId] = useState<string | null>(null);
+  /** Opening a report is written to the access log (migration 016) */
+  const openReport = (r: ComplaintRow) => {
+    setOpenId(r.id);
+    logAccess("complaint_view", { ref: r.ticket_no });
+  };
 
   const [query, setQuery] = useState("");
 
@@ -443,7 +451,7 @@ function ComplaintsPanel() {
                 {rows.map((r) => {
                   const s = statusOf(COMPLAINT_STATUSES, r.status);
                   return (
-                    <tr key={r.id} {...rowKeys(() => setOpenId(r.id))}>
+                    <tr key={r.id} {...rowKeys(() => openReport(r))}>
                       <td className={`${tableCls.td} whitespace-nowrap font-garamond text-[16px]`}>{r.ticket_no}</td>
                       <td className={tableCls.td}>
                         <p className={r.status === "new" ? "font-semibold" : undefined}>{COMPLAINT_TYPE_LABEL[r.complaint_type] ?? r.complaint_type}</p>

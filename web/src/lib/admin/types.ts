@@ -80,8 +80,9 @@ export const AUDIT_CATEGORIES: { value: AuditCategory; label: string; tone: Tone
   { value: "inbox", label: "กล่องข้อความ", tone: "gray" },
   { value: "users", label: "ผู้ดูแลระบบ", tone: "red" },
 ];
-export type AuditAction = "create" | "update" | "delete" | "status";
-export const AUDIT_ACTION_LABEL: Record<string, string> = { create: "สร้าง", update: "แก้ไข", delete: "ลบ", status: "เปลี่ยนสถานะ" };
+/** create / update / delete / status: written by triggers (009). view / download / export: read events (016). */
+export type AuditAction = "create" | "update" | "delete" | "status" | "view" | "download" | "export";
+export const AUDIT_ACTION_LABEL: Record<string, string> = { create: "สร้าง", update: "แก้ไข", delete: "ลบ", status: "เปลี่ยนสถานะ", view: "เปิดอ่าน", download: "ดาวน์โหลด", export: "ส่งออกไฟล์" };
 export interface AuditLogRow {
   id: number;
   created_at: string;
