@@ -35,6 +35,8 @@ const PARTNER_ICONS: Record<string, LucideIcon> = {
 };
 const EMPLOYEE_ICONS = [ShieldCheck, HeartHandshake, Mountain, Users2];
 
+const TEAM_PHOTO = "/img/about/team-spirit.webp";
+
 export default function CoreValues() {
   const shouldReduceMotion = useReducedMotion();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -64,8 +66,10 @@ export default function CoreValues() {
   }, [isLightboxOpen, readIdx]);
 
   const { codeOfConduct } = coreValuesData;
-  const oldPhoto = about.images.valuesPhoto ?? coreValuesData.oldPhoto;
-  const oldPhotoCaption = copy.values.photoCaption;
+  /** Employee tab: the team photo with the intro text; partner tab: the archive photo with its heritage text */
+  const team = set === "employees";
+  const oldPhoto = team ? TEAM_PHOTO : (about.images.valuesPhoto ?? coreValuesData.oldPhoto);
+  const oldPhotoCaption = team ? t("ทีมงานกลุ่มเจริญสินร่วมใจกันในที่ทำงาน") : copy.values.photoCaption;
 
   /** The cards for the selected set, already translated */
   const cards =
@@ -174,15 +178,17 @@ export default function CoreValues() {
                 setIsLightboxOpen(true);
               }
             }}
-            className="group lg:col-span-5 relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(23,41,94,0.45)] bg-[#17295e] min-h-[300px] lg:self-stretch lg:min-h-[340px] flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]"
+            className={`group ${team ? "lg:col-span-6" : "lg:col-span-5"} relative rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-[0_24px_50px_-28px_rgba(23,41,94,0.45)] bg-[#17295e] ${team ? "pt-[66.7%] lg:pt-0" : "min-h-[300px]"} lg:self-stretch lg:min-h-[340px] flex flex-col justify-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F3]`}
           >
-            <Image
-              src={oldPhoto}
-              alt={oldPhotoCaption}
-              fill
-              sizes="(max-width: 1024px) 100vw, 560px"
-              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            />
+            <div className={team ? "absolute inset-x-0 top-0 aspect-[3/2] lg:inset-0 lg:aspect-auto" : "absolute inset-0"}>
+              <Image
+                src={oldPhoto}
+                alt={oldPhotoCaption}
+                fill
+                sizes="(max-width: 1024px) 100vw, 640px"
+                className={`object-cover ${team ? "object-[50%_12%]" : "object-center"} transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
+              />
+            </div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#0F2147]/95 via-[#0F2147]/70 to-transparent" />
             <span
               aria-hidden="true"
@@ -191,11 +197,17 @@ export default function CoreValues() {
               <ZoomIn className="w-4 h-4" />
             </span>
             <div className="relative p-6 xl:p-7 text-white z-10">
-              <span className="text-sm uppercase font-inter tracking-[0.2em] text-[#E6C980] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
-              <h3 className="text-xl sm:text-2xl font-semibold font-kanit text-white leading-snug">{t("พลังแห่งความผูกพันและวัฒนธรรมเจริญสิน")}</h3>
-              <p className="mt-2 text-sm sm:text-[15px] font-sarabun text-white/95 leading-relaxed">
-                {t("รากฐานความสำเร็จตลอดกว่า 9 ทศวรรษ เกิดจากหัวใจของบุคลากรทุกคนที่ยึดถือคุณธรรมร่วมกันเสมือนครอบครัว")}
-              </p>
+              {team ? (
+                <p className="font-sarabun text-base sm:text-[17px] leading-relaxed text-white whitespace-pre-line">{copy.values.intro}</p>
+              ) : (
+                <>
+                  <span className="text-sm uppercase font-inter tracking-[0.2em] text-[#E6C980] font-bold block mb-1">{t("มรดกทางประวัติศาสตร์")}</span>
+                  <h3 className="text-xl sm:text-2xl font-semibold font-kanit text-white leading-snug">{t("พลังแห่งความผูกพันและวัฒนธรรมเจริญสิน")}</h3>
+                  <p className="mt-2 text-sm sm:text-[15px] font-sarabun text-white/95 leading-relaxed">
+                    {t("รากฐานความสำเร็จตลอดกว่า 9 ทศวรรษ เกิดจากหัวใจของบุคลากรทุกคนที่ยึดถือคุณธรรมร่วมกันเสมือนครอบครัว")}
+                  </p>
+                </>
+              )}
             </div>
           </motion.div>
 
@@ -211,19 +223,8 @@ export default function CoreValues() {
                 show: { opacity: 1, transition: { staggerChildren: shouldReduceMotion ? 0 : 0.06 } },
                 exit: { opacity: 0, transition: { duration: 0.18 } },
               }}
-              className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3"
+              className={`${team ? "lg:col-span-6" : "lg:col-span-7"} grid grid-cols-1 sm:grid-cols-2 gap-3 content-start`}
             >
-              {set === "employees" && copy.values.intro && (
-                <motion.p
-                  variants={{
-                    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 22 },
-                    show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: csgEase } },
-                  }}
-                  className="sm:col-span-2 rounded-2xl border border-[#C8A96A]/40 border-l-4 border-l-[#B89B5E] bg-white px-5 py-4 font-sarabun text-[15px] sm:text-base leading-relaxed text-[#0F2147] whitespace-pre-line"
-                >
-                  {copy.values.intro}
-                </motion.p>
-              )}
               {cards.map(({ key, Icon, title, sub, text }, idx) => (
                 <motion.div
                   key={key}
