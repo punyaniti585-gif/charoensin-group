@@ -25,6 +25,24 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const HERO_COUNT = 5;
 const AUTO_S = 6; // seconds per hero story
 
+/** Wide group photos: shown whole — no settle-zoom, and on phones a full-width band on top instead of a crop */
+const STILL_COVERS = new Set(["/img/news/careers-team.webp"]);
+
+/** Headline that breaks between phrases (at the spaces) and balances its lines — no stray word on line 2 */
+function BalancedTitle({ text }: { text: string }) {
+  const phrases = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {phrases.map((p, i) => (
+        <React.Fragment key={i}>
+          <span className="inline-block">{p}</span>
+          {i < phrases.length - 1 ? " " : null}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
 /** Wide container + champagne card shell */
 const SHELL = "mx-auto w-full max-w-[1680px] px-3 sm:px-5 lg:px-6";
 
@@ -184,6 +202,7 @@ function OrbitalHero({ all }: { all: NewsItem[] }) {
   }, [n]);
 
   const story = stories[cur];
+  const still = STILL_COVERS.has(story.image);
   /** Signed distance from the current story, wrapped to −half…+half */
   const rel = (i: number) => ((i - cur + n + half) % n) - half;
 
@@ -203,20 +222,20 @@ function OrbitalHero({ all }: { all: NewsItem[] }) {
       <AnimatePresence initial={false}>
         <motion.div
           key={story.id}
-          className="absolute inset-0 -z-20"
-          initial={{ opacity: 0, scale: 1.06 }}
+          className={`-z-20 ${still ? "absolute inset-x-0 top-0 aspect-[2/1] lg:inset-0 lg:aspect-auto" : "absolute inset-0"}`}
+          initial={{ opacity: 0, scale: still ? 1 : 1.06 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ opacity: { duration: 1.1, ease: "easeInOut" }, scale: { duration: 6, ease: "easeOut" } }}
         >
-          <Image src={story.image} alt={t(story.title)} fill loading={cur === 0 ? "eager" : "lazy"} sizes="100vw" className="object-cover" />
+          <Image src={story.image} alt={t(story.title)} fill loading={cur === 0 ? "eager" : "lazy"} sizes="100vw" className="object-cover object-center" />
         </motion.div>
       </AnimatePresence>
       {/* Warm scrims for legibility */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#24170a]/90 via-[#24170a]/55 to-[#24170a]/15" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#24170a]/70 via-transparent to-[#24170a]/30" />
 
-      <div className="flex min-h-[600px] flex-col justify-between px-5 pb-24 pt-8 sm:px-10 sm:pt-10 lg:h-full lg:min-h-0 lg:pb-28 lg:pl-14 lg:pr-[340px] lg:pt-12">
+      <div className={`flex min-h-[600px] flex-col justify-between px-5 pb-24 pt-8 ${still ? "max-lg:!pt-[calc(47vw+1rem)]" : ""} sm:px-10 sm:pt-10 lg:h-full lg:min-h-0 lg:pb-28 lg:pl-14 lg:pr-[340px] lg:pt-12`}>
         {/* Top line: page title + counter */}
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -252,8 +271,8 @@ function OrbitalHero({ all }: { all: NewsItem[] }) {
               <p className="font-kanit text-sm text-[#E8D9B5]">
                 {t(story.category)} · <time dateTime={story.date}>{date(story.date)}</time>
               </p>
-              <h2 className="mt-3 max-w-4xl font-kanit text-[2.1rem] font-normal leading-[1.12] text-white sm:text-5xl lg:text-[3.6rem]">
-                {t(story.title)}
+              <h2 className="mt-3 max-w-4xl font-kanit text-[1.75rem] font-normal leading-[1.12] text-balance text-white sm:text-5xl lg:text-[2.8rem] xl:text-[3.6rem]">
+                <BalancedTitle text={t(story.title)} />
               </h2>
               <div className="mt-6 flex max-w-2xl gap-5">
                 <span aria-hidden className="w-px shrink-0 bg-gradient-to-b from-[#E8D9B5] to-[#E8D9B5]/10" />
