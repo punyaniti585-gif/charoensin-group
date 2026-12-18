@@ -427,6 +427,7 @@ export function businessSections(): Section[] {
     { value: "", label: "ค่าเดิมของเว็บไซต์" },
     { value: "ready", label: "พร้อมแสดง — แสดงแท็บบริษัท คำอธิบาย และรูป" },
     { value: "pending", label: "รอข้อมูล — แสดงเฉพาะโลโก้และชื่อในรายการ" },
+    { value: "hidden", label: "ซ่อนจากเว็บไซต์ — ไม่แสดงในเมนูและหน้าธุรกิจของเรา" },
   ];
 
   const groups: Section[] = businessGroups.map((g) => ({

@@ -125,8 +125,8 @@ export function AffiliatesHeroPanel({ id, onClose }: { id: string; onClose: (ref
               title={name(c.nameTh, c.nameEn)}
               className="group flex items-center gap-3 py-2 px-2 sm:px-3 rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
             >
-              <span className="relative block h-9 w-16 shrink-0">
-                <Image src={c.logo} alt="" fill sizes="64px" className="object-contain mix-blend-multiply" />
+              <span className="logo-plate relative block h-10 w-20 shrink-0">
+                <Image src={c.logo} alt="" fill sizes="80px" className="object-contain mix-blend-multiply" />
               </span>
               <span className="min-w-0 flex-1 leading-snug font-kanit text-sm font-medium text-[#17295e]">{label}</span>
               <span className="shrink-0 font-playfair text-sm text-[#7D6532]">{c.number}</span>

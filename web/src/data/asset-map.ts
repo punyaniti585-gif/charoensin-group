@@ -105,6 +105,22 @@ export const businessCategories = [
         logo: "/img/logos/clean/luigi-batani.png",
         category: "leather-footwear" as const,
       },
+      {
+        id: "galavela",
+        nameTh: "กาลาเวลา (GALAVELA)",
+        nameEn: "GALAVELA",
+        shortName: "GALAVELA",
+        logo: "/img/affiliate-galavela.png",
+        category: "leather-footwear" as const,
+      },
+      {
+        id: "ply",
+        nameTh: "พลาย (PLY)",
+        nameEn: "PLY",
+        shortName: "PLY",
+        logo: "/img/affiliate-ply.png",
+        category: "leather-footwear" as const,
+      },
     ],
   },
   {
@@ -255,6 +271,14 @@ export const businessCategories = [
         logo: "/img/affiliate-bbest.png",
         category: "other" as const,
       },
+      {
+        id: "chub",
+        nameTh: "ชับส์ ไรซ์ เฟิร์ส (CHUB'S RICE FIRST)",
+        nameEn: "CHUB'S RICE FIRST",
+        shortName: "CHUB'S",
+        logo: "/img/affiliate-chub.png",
+        category: "other" as const,
+      },
     ],
   },
 ];
@@ -290,6 +314,8 @@ export const companyLogoMap: Record<string, string> = {
   pangolin: "/img/affiliate-pangolin.png",
   manwood: "/img/logos/clean/manwood.png",
   "luigi-batani": "/img/logos/clean/luigi-batani.png",
+  galavela: "/img/affiliate-galavela.png",
+  ply: "/img/affiliate-ply.png",
   ttn: "/img/affiliate-ttn.png",
   smn: "/img/affiliate-smn.png",
   ft: "/img/affiliate-ft.png",
@@ -305,6 +331,7 @@ export const companyLogoMap: Record<string, string> = {
   caltree: "/img/affiliate-caltree.png",
   smartsense: "/img/affiliate-smartsense.png",
   bbest: "/img/affiliate-bbest.png",
+  chub: "/img/affiliate-chub.png",
   foundation: "/img/มูลนิธิวงษ์เจริญสิน (หรือ WCS FOUNDATION).jpg",
 };
 
