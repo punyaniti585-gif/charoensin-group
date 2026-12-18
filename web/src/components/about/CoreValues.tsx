@@ -39,15 +39,20 @@ export default function CoreValues() {
   const shouldReduceMotion = useReducedMotion();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [set, setSet] = useState<PhilosophySet>("partners");
+  /** Employee card whose full text is open in the reading dialog */
+  const [readIdx, setReadIdx] = useState<number | null>(null);
   const about = useAboutContent();
   const { copy } = about;
   const { t } = useT();
 
   // Lightbox: close on Escape + lock page scroll while open
   useEffect(() => {
-    if (!isLightboxOpen) return;
+    if (!isLightboxOpen && readIdx === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsLightboxOpen(false);
+      if (e.key === "Escape") {
+        setIsLightboxOpen(false);
+        setReadIdx(null);
+      }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -56,7 +61,7 @@ export default function CoreValues() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [isLightboxOpen]);
+  }, [isLightboxOpen, readIdx]);
 
   const { codeOfConduct } = coreValuesData;
   const oldPhoto = about.images.valuesPhoto ?? coreValuesData.oldPhoto;
@@ -89,6 +94,8 @@ export default function CoreValues() {
     { id: "employees", label: t("ปรัชญาสำหรับพนักงาน") },
   ];
   const fade = shouldReduceMotion ? 0 : 20;
+  const compact = set === "employees";
+  const reading = readIdx !== null ? cards[readIdx] : undefined;
 
   return (
     <>
@@ -242,7 +249,18 @@ export default function CoreValues() {
                     {sub && (
                       <span className="text-sm font-inter uppercase text-[#6B5428] font-semibold tracking-wider block mt-0.5">{sub}</span>
                     )}
-                    <p className="mt-2 text-[15px] font-sarabun text-slate-700 leading-relaxed whitespace-pre-line">{text}</p>
+                    <p className={`mt-2 text-[15px] font-sarabun text-slate-700 leading-relaxed whitespace-pre-line ${compact ? "line-clamp-3" : ""}`}>{text}</p>
+                    {compact && (
+                      <button
+                        type="button"
+                        onClick={() => setReadIdx(idx)}
+                        aria-haspopup="dialog"
+                        className="mt-2 inline-flex items-center gap-1 font-kanit text-sm font-medium text-[#6B5428] hover:text-[#17295e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] rounded"
+                      >
+                        {t("อ่านเพิ่ม")}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    )}
                   </div>
                 </motion.div>
               ))}
@@ -287,6 +305,46 @@ export default function CoreValues() {
         </motion.div>
       </div>
     </section>
+
+    <AnimatePresence>
+      {reading && (
+        <motion.div
+          key="value-reader"
+          role="dialog"
+          aria-modal="true"
+          aria-label={reading.title}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: csgEase }}
+          onClick={() => setReadIdx(null)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F2147]/70 p-4 sm:p-8"
+        >
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: csgEase }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-[#C8A96A]/50 bg-white p-6 sm:p-8"
+          >
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setReadIdx(null)}
+              aria-label={t("ปิด")}
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A96A]/40 text-[#17295e] hover:bg-[#FAF8F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <span className="font-playfair text-base font-semibold text-[#7D6532]">{String((readIdx ?? 0) + 1).padStart(2, "0")}</span>
+            <h4 className="mt-1 pr-10 font-kanit text-2xl font-semibold text-[#17295e]">{reading.title}</h4>
+            {reading.sub && <span className="mt-0.5 block font-inter text-sm font-semibold uppercase tracking-wider text-[#6B5428]">{reading.sub}</span>}
+            <p className="mt-4 font-sarabun text-base leading-relaxed text-slate-700 whitespace-pre-line">{reading.text}</p>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
 
     {/* ========================================================
         LIGHTBOX: Historic Heritage photograph (full size)
