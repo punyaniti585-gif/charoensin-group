@@ -110,7 +110,7 @@ export default function Footer() {
                 {site.footer.tagline ?? t("สร้างคุณค่า เติบโตอย่างมั่นคง")}
               </p>
               <p className="leading-relaxed mt-1 font-sarabun text-sm text-[#9CA3AF]">
-                {site.footer.established ?? t("สถาปนา พ.ศ. 2489")} · {site.footer.slogan}
+                {site.footer.established ?? t("สถาปนา พ.ศ. 2475")} · {site.footer.slogan}
               </p>
 
               <ul className="mt-7 flex items-center gap-3">
