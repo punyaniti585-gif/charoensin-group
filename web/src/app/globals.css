@@ -540,3 +540,14 @@ html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP",
 .book-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* White plate behind company logos (menus, /businesses): wide wordmarks stay legible on cream */
+.logo-plate {
+  overflow: hidden;
+  border: 1px solid rgb(200 169 106 / 0.45);
+  border-radius: 10px;
+  background: #fff;
+}
+.logo-plate > img {
+  padding: 5px 7px;
+}

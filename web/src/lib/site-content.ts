@@ -171,7 +171,7 @@ function applyCompany(c: Company, site: SiteContent): Company {
     website: [site.shared("businesses", k("website"))].find((u) => u && WEBSITE_RE.test(u)) ?? c.website,
     facts,
     gallery: gallery.length > 0 ? gallery : c.gallery,
-    status: status === "ready" || status === "pending" ? status : c.status,
+    status: status === "ready" || status === "pending" || status === "hidden" ? status : c.status,
   };
 }
 
@@ -185,7 +185,8 @@ function applyGroup(g: BusinessGroup, site: SiteContent): BusinessGroup {
     description: site.text("businesses", k("description")) ?? g.description,
     highlights: linesOf(site.text("businesses", k("highlights"))) ?? g.highlights,
     image: site.media(SLOT.groupCover(g.id))?.url ?? g.image,
-    companies: g.companies.map((c) => applyCompany(c, site)),
+    // A company hidden in the back office leaves every list; its own page shows a notice (CompanySummary)
+    companies: g.companies.map((c) => applyCompany(c, site)).filter((c) => c.status !== "hidden"),
   };
 }
 
@@ -255,7 +256,9 @@ export function useMenuCategories() {
         ...cat,
         titleTh: site.text("businesses", `group.${cat.key}.name`) ?? cat.titleTh,
         titleEn: site.raw("businesses", `group.${cat.key}.name`, "en") ?? cat.titleEn,
-        companies: cat.companies.map((c) => {
+        companies: cat.companies
+          .filter((c) => site.shared("businesses", `company.${c.id}.status`) !== "hidden")
+          .map((c) => {
           const nameEn = site.raw("businesses", `company.${c.id}.name`, "en");
           return {
             ...c,

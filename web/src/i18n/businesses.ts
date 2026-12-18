@@ -35,6 +35,32 @@ const ui: Record<string, [string, string, string, string]> = {
     "公司資料正在準備中",
     "企業情報は現在準備中です",
   ],
+  "อยู่ระหว่างอัปเดตข้อมูล": ["Information is being updated", "资料更新中", "資料更新中", "情報を更新中です"],
+  "ไม่พบข้อมูลบริษัทนี้": ["This company page is not available", "暂无该公司页面", "暫無該公司頁面", "この企業ページは現在ご覧いただけません"],
+  "หน้านี้ยังไม่เปิดให้เข้าชม กรุณาเลือกดูบริษัทอื่นจากหน้าธุรกิจของเรา": [
+    "This page is not open to visitors yet. Please choose another company from Our Businesses.",
+    "该页面暂未开放，请从“我们的业务”中选择其他公司。",
+    "該頁面暫未開放，請從「我們的業務」中選擇其他公司。",
+    "このページは現在公開されていません。事業紹介から他の企業をお選びください。",
+  ],
+  "GALAVELA เป็นแบรนด์ในเครือกลุ่มบริษัทเจริญสิน ภายใต้ธุรกิจผลิตหนังและรองเท้า ข้อมูลฉบับสมบูรณ์จะเผยแพร่เร็วๆ นี้": [
+    "GALAVELA is a brand of the Charoensin Group in the Leather & Footwear business. Full details will be published soon.",
+    "GALAVELA 是陳振誠集團旗下皮革与鞋类业务的品牌，完整资料即将发布。",
+    "GALAVELA 是陳振誠集團旗下皮革與鞋類業務的品牌，完整資料即將發布。",
+    "GALAVELAは、チャルンシン・グループの皮革・履物事業のブランドです。詳細は近日公開予定です。",
+  ],
+  "PLY เป็นแบรนด์ในเครือกลุ่มบริษัทเจริญสิน ภายใต้ธุรกิจผลิตหนังและรองเท้า ข้อมูลฉบับสมบูรณ์จะเผยแพร่เร็วๆ นี้": [
+    "PLY is a brand of the Charoensin Group in the Leather & Footwear business. Full details will be published soon.",
+    "PLY 是陳振誠集團旗下皮革与鞋类业务的品牌，完整资料即将发布。",
+    "PLY 是陳振誠集團旗下皮革與鞋類業務的品牌，完整資料即將發布。",
+    "PLYは、チャルンシン・グループの皮革・履物事業のブランドです。詳細は近日公開予定です。",
+  ],
+  "CHUB'S เป็นแบรนด์ในเครือกลุ่มบริษัทเจริญสิน ภายใต้ธุรกิจอื่นๆ ข้อมูลฉบับสมบูรณ์จะเผยแพร่เร็วๆ นี้": [
+    "CHUB'S is a brand of the Charoensin Group in the Other Ventures business. Full details will be published soon.",
+    "CHUB'S 是陳振誠集團旗下其他业务的品牌，完整资料即将发布。",
+    "CHUB'S 是陳振誠集團旗下其他業務的品牌，完整資料即將發布。",
+    "CHUB'Sは、チャルンシン・グループのその他事業のブランドです。詳細は近日公開予定です。",
+  ],
   "ขยายภาพ": ["Enlarge photo", "放大图片", "放大圖片", "写真を拡大"],
   "ดูภาพ": ["View photo", "查看图片", "查看圖片", "写真を見る"],
   "ภาพก่อนหน้า": ["Previous photo", "上一张", "上一張", "前の写真"],
@@ -128,7 +154,7 @@ const groupHighlights: Record<string, [string, string, string, string][]> = {
     ["Agent for world-class chemical brands", "世界级化工品牌代理", "世界級化工品牌代理", "世界的化学品ブランドの代理店"],
   ],
   other: [
-    ["7 group companies", "7 家集团公司", "7 家集團公司", "グループ企業7社"],
+    ["6 group companies", "6 家集团公司", "6 家集團公司", "グループ企業6社"],
     ["Investing in future industries", "投资未来产业", "投資未來產業", "未来産業への投資"],
   ],
 };

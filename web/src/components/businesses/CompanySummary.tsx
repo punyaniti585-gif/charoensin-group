@@ -37,6 +37,25 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
           transition: { duration: 0.8, delay, ease: luxEase },
         };
 
+  // Hidden in /admin/site-content: the static page still exists, so say so instead of showing the company
+  if (company.status === "hidden") {
+    return (
+      <section className="relative w-full bg-[#F7F1E7] py-20 sm:py-28">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+          <h1 className="font-kanit text-2xl sm:text-3xl font-semibold text-[#17295e]">{t("ไม่พบข้อมูลบริษัทนี้")}</h1>
+          <p className="mt-3 font-sarabun text-base text-[#1F1F1F]/75 leading-relaxed">{t("หน้านี้ยังไม่เปิดให้เข้าชม กรุณาเลือกดูบริษัทอื่นจากหน้าธุรกิจของเรา")}</p>
+          <Link
+            href={`/businesses#${group.id}`}
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#17295e] hover:bg-[#8A6F3A] text-white font-kanit text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] focus-visible:ring-offset-2"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            {t("กลับไปหน้าธุรกิจของเรา")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative w-full bg-[#F7F1E7] pt-8 sm:pt-10 lg:pt-12 pb-16 sm:pb-20 lg:pb-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -52,8 +71,8 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
           {/* ================= Identity panel ================= */}
           <motion.aside {...rise()} className="lg:col-span-4 lg:sticky lg:top-24">
             <div className="rounded-3xl bg-white border border-[#CCA369]/30 shadow-[0_14px_40px_rgba(107,90,58,0.10)] p-5 sm:p-7">
-              <span className="relative block h-20 w-36 sm:h-24 sm:w-44">
-                <Image src={company.logo} alt={`${t("โลโก้")} ${companyName}`} fill sizes="176px" className="object-contain mix-blend-multiply object-left" loading="eager" />
+              <span className="logo-plate relative block h-20 w-36 sm:h-24 sm:w-44">
+                <Image src={company.logo} alt={`${t("โลโก้")} ${companyName}`} fill sizes="176px" className="object-contain mix-blend-multiply" loading="eager" />
               </span>
 
               <Link
@@ -127,7 +146,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                 <div className="mt-4 flex items-start gap-3 rounded-2xl border border-dashed border-[#C8A96A]/70 bg-white/70 p-4 sm:p-5">
                   <Clock3 className="w-5 h-5 text-[#7D6532] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-kanit text-[15px] font-medium text-[#17295e]">{t("ข้อมูลบริษัทกำลังจัดเตรียม")}</p>
+                    <p className="font-kanit text-[15px] font-medium text-[#17295e]">{t(company.pendingLabel ?? "ข้อมูลบริษัทกำลังจัดเตรียม")}</p>
                     <p className="mt-1 font-sarabun text-[15px] text-[#1F1F1F]/75 leading-relaxed">{t(company.description ?? group.description)}</p>
                   </div>
                 </div>
@@ -199,8 +218,8 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
                         href={`/businesses/${c.slug}`}
                         className="group flex items-center gap-3 p-3 rounded-2xl bg-white border border-[#CCA369]/25 hover:border-[#a28757] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
                       >
-                        <span className="relative h-11 w-16 shrink-0">
-                          <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="64px" className="object-contain mix-blend-multiply" />
+                        <span className="logo-plate relative h-11 w-20 shrink-0">
+                          <Image src={c.logo} alt={`${t("โลโก้")} ${name(c.nameTh, c.nameEn)}`} fill sizes="80px" className="object-contain mix-blend-multiply" />
                         </span>
                         <span className="flex-1 min-w-0 font-kanit text-sm text-[#1F1F1F] leading-snug">{name(c.nameTh, c.nameEn)}</span>
                         <ArrowRight className="w-4 h-4 text-[#7D6532] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />

@@ -21,7 +21,8 @@ import { businessesLink } from "./site-links";
 // Types
 // ---------------------------------------------------------------------------
 
-export type CompanyStatus = "ready" | "pending";
+/** "hidden" is only ever set from the back office (site_contents company.<id>.status) */
+export type CompanyStatus = "ready" | "pending" | "hidden";
 
 export interface CompanyFact {
   value: string;
@@ -51,6 +52,8 @@ export interface Company {
   detailHref?: string;
   /** "pending" = content not yet supplied by the company */
   status: CompanyStatus;
+  /** Status line shown while pending, in place of "รอข้อมูลจากบริษัท" */
+  pendingLabel?: string;
 }
 
 export interface BusinessGroup {
@@ -223,6 +226,9 @@ export const businessGroups: BusinessGroup[] = [
         status: "ready",
       },
       { id: "luigi-batani", slug: "luigi-batani", nameTh: "ลุยจิ บาตานี (LUIGI BATANI)", nameEn: "Luigi Batani", shortName: "ลุยจิ บาตานี", logo: "/img/logos/clean/luigi-batani.png", status: "pending" },
+      // Placeholder entries: real copy, photos and links are still to come from the brands
+      { id: "galavela", slug: "galavela", nameTh: "กาลาเวลา (GALAVELA)", nameEn: "GALAVELA", shortName: "GALAVELA", logo: "/img/affiliate-galavela.png", description: "GALAVELA เป็นแบรนด์ในเครือกลุ่มบริษัทเจริญสิน ภายใต้ธุรกิจผลิตหนังและรองเท้า ข้อมูลฉบับสมบูรณ์จะเผยแพร่เร็วๆ นี้", status: "pending", pendingLabel: "อยู่ระหว่างอัปเดตข้อมูล" },
+      { id: "ply", slug: "ply", nameTh: "พลาย (PLY)", nameEn: "PLY", shortName: "PLY", logo: "/img/affiliate-ply.png", description: "PLY เป็นแบรนด์ในเครือกลุ่มบริษัทเจริญสิน ภายใต้ธุรกิจผลิตหนังและรองเท้า ข้อมูลฉบับสมบูรณ์จะเผยแพร่เร็วๆ นี้", status: "pending", pendingLabel: "อยู่ระหว่างอัปเดตข้อมูล" },
     ],
   },
   {
@@ -394,13 +400,14 @@ export const businessGroups: BusinessGroup[] = [
       "การลงทุนที่ต่อยอดความแข็งแกร่งของกลุ่ม ครอบคลุมบริการทางการเงิน ระบบสายไฟ เกษตรกรรม อาหาร การออกแบบอุตสาหกรรม และการรักษาความปลอดภัย",
     image: `${IMG}/other.webp`,
     imageAlt: "ธุรกิจอื่นๆ ของกลุ่มเจริญสิน",
-    highlights: ["5 บริษัทในกลุ่ม", "การลงทุนในอุตสาหกรรมอนาคต"],
+    highlights: ["6 บริษัทในกลุ่ม", "การลงทุนในอุตสาหกรรมอนาคต"],
     companies: [
       { id: "ccap", slug: "charoensin-capital", nameTh: "บริษัท เจริญสิน แคปปิตอล จำกัด", nameEn: "Charoensin Capital Co., Ltd.", shortName: "เจริญสิน แคปปิตอล", logo: "/img/affiliate-ccap.png", website: "https://www.ccap.co.th/", status: "pending" },
       { id: "tws", slug: "thai-wiring-system", nameTh: "บริษัท ไทย ไวร์ริ่ง ซิสเต็ม จำกัด", nameEn: "Thai Wiring System Co., Ltd.", shortName: "ไทย ไวร์ริ่ง ซิสเต็ม", logo: "/img/affiliate-tws.png", website: "http://thaiwiring.com/", status: "pending" },
       { id: "caltree", slug: "saeng-burapa-plantation", nameTh: "บริษัท แสงบูรพา แพลนเทชั่น จำกัด", nameEn: "Saeng Burapa Plantation Co., Ltd.", shortName: "แสงบูรพา แพลนเทชั่น", logo: "/img/affiliate-caltree.png", status: "pending" },
       { id: "smartsense", slug: "smart-sense-industrial-design", nameTh: "บริษัท สมาร์ท เซนส์ อินดัสเตรียล ดีไซน์ จำกัด", nameEn: "Smart Sense Industrial Design Co., Ltd.", shortName: "สมาร์ท เซนส์", logo: "/img/affiliate-smartsense.png", status: "pending" },
       { id: "bbest", slug: "b-best-service", nameTh: "บริษัท รักษาความปลอดภัย บี-เบสท์ เซอร์วิส จำกัด", nameEn: "B-Best Service Security Co., Ltd.", shortName: "บี-เบสท์ เซอร์วิส", logo: "/img/affiliate-bbest.png", status: "pending" },
+      { id: "chub", slug: "chubs", nameTh: "ชับส์ ไรซ์ เฟิร์ส (CHUB'S RICE FIRST)", nameEn: "CHUB'S RICE FIRST", shortName: "CHUB'S", logo: "/img/affiliate-chub.png", description: "CHUB'S เป็นแบรนด์ในเครือกลุ่มบริษัทเจริญสิน ภายใต้ธุรกิจอื่นๆ ข้อมูลฉบับสมบูรณ์จะเผยแพร่เร็วๆ นี้", status: "pending", pendingLabel: "อยู่ระหว่างอัปเดตข้อมูล" },
     ],
   },
 ];
@@ -422,7 +429,7 @@ export const businessHero = {
     { number: "02", group: "ผลิตหนังและรองเท้า", src: `${IMG}/leather.webp`, alt: "โรงฟอกหนัง ซีพีแอล", label: "ซีพีแอล", caption: "ฟอกหนัง สมุทรปราการ", groupId: "leather-footwear" },
     { number: "03", group: "สิ่งทอ", src: `${IMG}/textile.webp`, alt: "ผ้าใยสังเคราะห์ ทีทีเอ็น", label: "ทีทีเอ็น นันวูเว่น โซลูชั่น", caption: "ผ้าใยสังเคราะห์และผ้าสักหลาด", groupId: "non-woven" },
     { number: "04", group: "เคมีภัณฑ์", src: `${IMG}/chemical.webp`, alt: "เม็ดพลาสติกคอมปาวด์ ADB", label: "แอ็พพลาย ดีบี (ADB)", caption: "เข้าตลาด mai ปี 2560", groupId: "chemical" },
-    { number: "05", group: "ธุรกิจอื่นๆ", src: `${IMG}/other.webp`, alt: "ธุรกิจอื่นๆ ของกลุ่มเจริญสิน", label: "เจริญสิน แคปปิตอล และอื่นๆ", caption: "5 บริษัท การลงทุนในอุตสาหกรรมอนาคต", groupId: "other" },
+    { number: "05", group: "ธุรกิจอื่นๆ", src: `${IMG}/other.webp`, alt: "ธุรกิจอื่นๆ ของกลุ่มเจริญสิน", label: "เจริญสิน แคปปิตอล และอื่นๆ", caption: "6 บริษัท การลงทุนในอุตสาหกรรมอนาคต", groupId: "other" },
   ],
 };
 
