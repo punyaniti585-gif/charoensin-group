@@ -108,7 +108,7 @@ export default function ManifestoSection() {
                   exit={{ zIndex: 0, opacity: 1, transition: { duration: 0.9 } }}
                   transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
                 >
-                  <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" style={{ objectPosition: s.position }} />
+                  <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className={"fit" in s && s.fit === "contain" ? "object-contain" : "object-cover"} style={{ objectPosition: s.position }} />
                 </motion.div>
               </AnimatePresence>
               <div aria-hidden className="absolute inset-0 z-[1] bg-gradient-to-t from-[#17295e]/85 via-[#17295e]/25 to-transparent" />

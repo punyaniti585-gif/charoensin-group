@@ -117,7 +117,7 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
         role="dialog"
         aria-modal="true"
         aria-labelledby="pillar-title"
-        className="relative flex w-full max-w-[860px] max-h-[86vh] flex-col overflow-hidden rounded-2xl lg:rounded-3xl bg-white shadow-[0_40px_90px_-30px_rgba(20,15,5,0.55)] md:grid md:h-[min(460px,80vh)] md:grid-cols-[44%_1fr]"
+        className="relative flex w-full max-w-[860px] max-h-[86vh] flex-col overflow-hidden rounded-2xl lg:rounded-3xl bg-white shadow-[0_40px_90px_-30px_rgba(20,15,5,0.55)] md:grid md:min-h-[460px] md:max-h-[86vh] md:grid-cols-[44%_1fr]"
         style={{ transformOrigin: "0 0", willChange: "transform" }}
       >
         {/* Photo */}
@@ -139,12 +139,12 @@ export default function PillarModal({ pillar, origin, trigger, onClose }: Props)
               <h3 id="pillar-title" className="pillar-in mt-1 font-kanit font-normal text-2xl lg:text-[1.75rem] leading-snug text-[#14171F]" style={d(1)}>
                 {pillarCopy?.name ?? pillar.nameTh}
               </h3>
-              <p className="pillar-in mt-3 font-sarabun text-[15px] leading-relaxed text-[#14171F]/70 line-clamp-4" style={d(2)}>
+              <p className="pillar-in mt-4 font-sarabun text-[15px] leading-[1.75] text-[#14171F]/70" style={d(2)}>
                 {t(pillar.description)}
               </p>
 
               {pillar.highlights.length > 0 && (
-                <ul className="leading-relaxed pillar-in mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sarabun text-[15px] text-[#6B5A3A]" style={d(3)}>
+                <ul className="leading-relaxed pillar-in mt-5 flex flex-wrap gap-x-4 gap-y-2 font-sarabun text-[15px] text-[#6B5A3A]" style={d(3)}>
                   {pillar.highlights.map((h) => (
                     <li key={h} className="flex items-center gap-1.5">
                       <span aria-hidden className="h-1 w-1 rounded-full bg-[#a28757]" />

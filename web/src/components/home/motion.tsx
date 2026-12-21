@@ -44,15 +44,19 @@ export function SectionHeading({
   lead,
   align = "left",
   dark = false,
+  wide = false,
 }: {
   eyebrow: string;
   title: string;
   lead?: string;
   align?: "left" | "center";
   dark?: boolean;
+  /** wider text column, so a one-line lead is not wrapped early */
+  wide?: boolean;
 }) {
+  const max = wide ? "max-w-5xl" : "max-w-3xl";
   return (
-    <Reveal className={align === "center" ? "text-center mx-auto max-w-3xl" : "max-w-3xl"}>
+    <Reveal className={align === "center" ? `text-center mx-auto ${max}` : max}>
       <motion.p
         variants={fadeUp}
         className={`inline-flex items-center gap-3 font-inter text-sm font-medium uppercase tracking-[0.3em] ${dark ? "text-[#cfc29f]" : "text-[#7D6532]"}`}

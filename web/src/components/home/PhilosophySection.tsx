@@ -55,7 +55,7 @@ export default function PhilosophySection() {
     <section ref={sectionRef} aria-labelledby="philosophy-title" className="relative bg-[#FAF8F3] py-16 sm:py-20 lg:py-24">
       <div className="home-shell">
         <div id="philosophy-title">
-          <SectionHeading eyebrow={philosophyCopy.eyebrow} title={philosophyCopy.title} lead={philosophyCopy.lead} />
+          <SectionHeading eyebrow={philosophyCopy.eyebrow} title={philosophyCopy.title} lead={philosophyCopy.lead} wide />
         </div>
 
         <div

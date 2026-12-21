@@ -33,15 +33,15 @@ export const homeStats: HomeStat[] = [
   { label: "ก่อตั้งมาแล้ว", value: 80, unit: "ปี", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ" },
   { label: "ลูกค้าของเรา", value: 16890, unit: "ราย", note: "ที่มอบความไว้วางใจในสินค้าและบริการ" },
   { label: "พนักงานของเรา", value: 1390, unit: "คน", note: "บุคลากรมืออาชีพที่ร่วมขับเคลื่อนองค์กร" },
-  { label: "อัตราความพึงพอใจ", value: 99.9, decimals: 1, suffix: "%", unit: "ความพึงพอใจ", note: "มาตรฐานคุณภาพและความพึงพอใจสูงสุด" },
+  { label: "อัตราความพึงพอใจ", value: 95, decimals: 0, suffix: "%", unit: "ความพึงพอใจ", note: "มาตรฐานคุณภาพและความพึงพอใจสูงสุด" },
 ];
 
 /** Section 2 showcase card — stats cycling over real photos (public/img) */
 export const manifestoStats = [
-  { value: "80", unit: "ปี", label: "ก่อตั้งมาแล้ว", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ", image: "/img/charoensin-group-entrance.webp", imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน", position: "center" },
-  { value: "16,890", unit: "ราย", label: "ลูกค้าของเรา", note: "ที่มอบความไว้วางใจในสินค้าและบริการ", image: "/img/businesses/chemical.webp", imageAlt: "ธุรกิจและอุตสาหกรรมในเครือเจริญสิน", position: "center" },
-  { value: "1,390", unit: "คน", label: "พนักงานของเรา", note: "บุคลากรมืออาชีพที่ร่วมขับเคลื่อนองค์กร", image: "/img/about/vision.webp", imageAlt: "ทีมงานและบุคลากรของกลุ่มเจริญสิน", position: "center 30%" },
-  { value: "99.90", unit: "%", label: "อัตราความพึงพอใจ", note: "มาตรฐานคุณภาพและความพึงพอใจสูงสุด", image: "/img/businesses/other.webp", imageAlt: "มาตรฐานคุณภาพและนวัตกรรม", position: "center 25%" },
+  { value: "80", unit: "ปี", label: "ก่อตั้งมาแล้ว", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ", image: "/img/home/building-facade.webp", imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน", position: "center top", fit: "contain" as const },
+  { value: "16,890", unit: "ราย", label: "ลูกค้าของเรา", note: "ที่มอบความไว้วางใจในสินค้าและบริการ", image: "/img/home/slide-customers.webp", imageAlt: "ลูกค้าของกลุ่มเจริญสินในหลายประเทศทั่วเอเชีย", position: "center top", fit: "contain" as const },
+  { value: "1,390", unit: "คน", label: "พนักงานของเรา", note: "บุคลากรมืออาชีพที่ร่วมขับเคลื่อนองค์กร", image: "/img/home/slide-employees.webp", imageAlt: "ทีมพนักงานของกลุ่มเจริญสิน", position: "center top", fit: "contain" as const },
+  { value: "95", unit: "%", label: "อัตราความพึงพอใจ", note: "มาตรฐานคุณภาพและความพึงพอใจสูงสุด", image: "/img/home/slide-satisfaction.webp", imageAlt: "ความพึงพอใจของลูกค้าต่อกลุ่มเจริญสิน 95%", position: "center top", fit: "contain" as const },
 ];
 
 /* ---------- Section 3 — Global footprint + growth ---------- */
@@ -62,11 +62,11 @@ export const growthMilestones = [
   { year: "2568", value: 15, tag: "GLOBAL TARGET", bar: 1, desc: "เป้าหมายการเติบโตก้าวกระโดดสู่สากล พร้อมขับเคลื่อนเศรษฐกิจหมุนเวียน" },
 ];
 
-/* ---------- Section 4 — Philosophy ---------- */
+/* ---------- Section 4 — Core values (was: Philosophy) ---------- */
 export const philosophyCopy = {
-  eyebrow: "OUR PHILOSOPHY",
-  title: "ปรัชญาของเรา",
-  lead: "รากฐานความเชื่อและแนวคิดที่ยึดถือในการดำเนินธุรกิจ ส่งต่อคุณค่าจากรุ่นสู่รุ่น เป็นเข็มทิศนำทางสร้างความมั่นคงที่ยั่งยืน",
+  eyebrow: "CORE VALUES",
+  title: "ค่านิยมองค์กร",
+  lead: "หลักคิดและแนวทางปฏิบัติที่หล่อหลอมการทำงานร่วมกัน เพื่อส่งมอบคุณค่าที่ยั่งยืนให้ทุกภาคส่วน",
 };
 
 export const philosophies = [
