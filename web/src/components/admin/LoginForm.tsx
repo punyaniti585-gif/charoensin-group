@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarCheck, Eye, EyeOff, Loader2, Lock, LogIn, ShieldCheck } from "lucide-react";
@@ -89,6 +89,48 @@ export default function LoginForm() {
   // Where the person is heading (/admin/login/?next=…) picks the title
   const [target] = useState<"admin" | "eservice">(readTarget);
 
+  // Pointer-driven glass: tilt, spotlight and badge parallax. Everything is written straight to CSS variables
+  // (no React re-render), once per animation frame; mouse only, and not under reduced motion.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+  const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+  const onPointerMove = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { clientX: x, clientY: y } = e;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const card = cardRef.current;
+      const root = rootRef.current;
+      if (!card || !root) return;
+      const r = card.getBoundingClientRect();
+      const dx = clamp((x - (r.left + r.width / 2)) / (window.innerWidth / 2));
+      const dy = clamp((y - (r.top + r.height / 2)) / (window.innerHeight / 2));
+      card.style.setProperty("--ry", `${(dx * 5).toFixed(2)}deg`);
+      card.style.setProperty("--rx", `${(-dy * 5).toFixed(2)}deg`);
+      card.style.setProperty("--mx", `${(x - r.left).toFixed(0)}px`);
+      card.style.setProperty("--my", `${(y - r.top).toFixed(0)}px`);
+      card.dataset.hot = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? "1" : "0";
+      root.style.setProperty("--px", clamp((x / window.innerWidth) * 2 - 1).toFixed(3));
+      root.style.setProperty("--py", clamp((y / window.innerHeight) * 2 - 1).toFixed(3));
+    });
+  };
+  const onPointerLeave = () => {
+    cancelAnimationFrame(frame.current);
+    const card = cardRef.current;
+    const root = rootRef.current;
+    if (card) {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+      card.dataset.hot = "0";
+    }
+    if (root) {
+      root.style.setProperty("--px", "0");
+      root.style.setProperty("--py", "0");
+    }
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
   const lockedFor = Math.max(0, guard.until - now);
   const locked = lockedFor > 0;
 
@@ -152,7 +194,7 @@ export default function LoginForm() {
   const eservice = target === "eservice";
 
   return (
-    <div className="grid min-h-screen grid-rows-[auto_1fr] bg-white lg:grid-cols-2 lg:grid-rows-1">
+    <div ref={rootRef} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} className="grid min-h-screen grid-rows-[auto_1fr] bg-white lg:grid-cols-2 lg:grid-rows-1">
       {/* ---------------- Left: team photo on a warm panel ---------------- */}
       <aside className="p-3 sm:p-4 lg:p-6">
         <div className="relative isolate h-[200px] overflow-hidden rounded-2xl bg-[#FFE4CC] sm:h-[260px] lg:h-full lg:min-h-[560px]">
@@ -165,13 +207,17 @@ export default function LoginForm() {
           <div className="lg-photo absolute inset-x-0 bottom-0 top-12 lg:top-24">
             <Image src="/img/careers/team-cheer.webp" alt="ทีมงานกลุ่มบริษัทเจริญสิน" fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain object-bottom" />
           </div>
-          <div className="lg-badge lg-badge-a absolute right-4 top-16 z-10 hidden items-center gap-2 rounded-2xl bg-white/80 px-3 py-2 text-[13px] font-medium text-[#0F172A] shadow-[0_10px_30px_-12px_rgba(120,70,20,0.35)] sm:flex lg:right-8 lg:top-28">
+          <div className="lg-par lg-par-a absolute right-4 top-16 z-10 hidden sm:block lg:right-8 lg:top-28">
+            <div className="lg-badge lg-badge-a flex items-center gap-2 rounded-2xl border border-white/70 bg-white/55 px-3 py-2 text-[13px] font-medium text-[#0F172A] shadow-[0_10px_30px_-12px_rgba(120,70,20,0.35)] backdrop-blur-md">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#E8E6F7] text-[#5E5AA6]"><CalendarCheck className="h-4 w-4" aria-hidden /></span>
             ลา · อนุมัติ · ข้อมูลพนักงาน
+            </div>
           </div>
-          <div className="lg-badge lg-badge-b absolute bottom-24 left-4 z-10 hidden items-center gap-2 rounded-2xl bg-white/80 px-3 py-2 text-[13px] font-medium text-[#0F172A] shadow-[0_10px_30px_-12px_rgba(120,70,20,0.35)] lg:flex lg:left-8">
+          <div className="lg-par lg-par-b absolute bottom-24 left-4 z-10 hidden lg:left-8 lg:block">
+            <div className="lg-badge lg-badge-b flex items-center gap-2 rounded-2xl border border-white/70 bg-white/55 px-3 py-2 text-[13px] font-medium text-[#0F172A] shadow-[0_10px_30px_-12px_rgba(120,70,20,0.35)] backdrop-blur-md">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#DDF3E6] text-[#2F7D55]"><ShieldCheck className="h-4 w-4" aria-hidden /></span>
             ปลอดภัยด้วยสิทธิ์ตามหน้าที่
+            </div>
           </div>
         </div>
       </aside>
@@ -179,7 +225,12 @@ export default function LoginForm() {
       {/* ---------------- Right: the form ---------------- */}
       <main className="relative isolate flex items-start justify-center overflow-hidden px-6 pb-10 pt-8 sm:px-10 lg:items-center lg:py-10">
         <div aria-hidden className="lg-pastel pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/5" />
-        <div className="w-full max-w-[380px]">
+        <div aria-hidden className="lg-glow lg-blob-a pointer-events-none absolute -z-10" />
+        <div aria-hidden className="lg-glow lg-blob-b pointer-events-none absolute -z-10" />
+        <div ref={cardRef} data-hot="0" className="lg-card relative w-full max-w-[420px] rounded-3xl border border-white/70 bg-white/60 p-7 shadow-[0_8px_32px_rgba(0,0,0,0.06)] backdrop-blur-xl sm:p-8">
+          <div aria-hidden className="lg-spot pointer-events-none absolute inset-0 rounded-3xl" />
+          <div aria-hidden className="lg-spec pointer-events-none absolute inset-0 rounded-3xl" />
+          <div className="relative z-10">
           <h1 className="lg-rise text-center text-[26px] font-semibold leading-snug tracking-tight text-[#3B3B45]" style={{ animationDelay: "0.05s", fontFamily: "var(--nf-inter), system-ui, sans-serif" }}>
             Charoensin Group
             <span className="block">{eservice ? "e-Service" : "ระบบหลังบ้าน"}</span>
@@ -262,6 +313,7 @@ export default function LoginForm() {
               กลับไปหน้าเว็บไซต์
             </Link>
           </p>
+          </div>
         </div>
       </main>
     </div>

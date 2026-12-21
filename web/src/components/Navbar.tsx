@@ -57,6 +57,23 @@ export default function Navbar() {
   const [collapsed, setCollapsed] = useState(false);
   const [topBarH, setTopBarH] = useState(0);
   const [activeMega, setActiveMega] = useState<string | null>(null);
+  // Hover intent: a short delay before a menu opens or closes, so the pointer sweeping across the bar
+  // (or crossing the gap to the panel) does not flash menus. Switching between open menus is immediate.
+  const megaTimer = useRef<number | undefined>(undefined);
+  const openMega = (id: string) => {
+    window.clearTimeout(megaTimer.current);
+    if (activeMega !== null) setActiveMega(id);
+    else megaTimer.current = window.setTimeout(() => setActiveMega(id), 130);
+  };
+  const closeMega = () => {
+    window.clearTimeout(megaTimer.current);
+    megaTimer.current = window.setTimeout(() => setActiveMega(null), 150);
+  };
+  const closeMegaNow = () => {
+    window.clearTimeout(megaTimer.current);
+    setActiveMega(null);
+  };
+  useEffect(() => () => window.clearTimeout(megaTimer.current), []);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const topBarRef = useRef<HTMLDivElement>(null);
@@ -295,8 +312,8 @@ export default function Navbar() {
                     key={item.id}
                     data-nav={item.id}
                     className="relative"
-                    onMouseEnter={() => setActiveMega(item.id)}
-                    onMouseLeave={() => setActiveMega(null)}
+                    onMouseEnter={() => openMega(item.id)}
+                    onMouseLeave={closeMega}
                   >
                     <Link
                       href={item.href}
@@ -318,14 +335,14 @@ export default function Navbar() {
                     <AnimatePresence>
                       {isHovered && (
                         <motion.div
-                          initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                          transition={{ duration: 0.3, ease: easeCurve }}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 6 }}
+                          transition={{ duration: 0.22, ease: easeCurve }}
                           className="fixed left-0 right-0 top-full mt-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 pointer-events-auto"
                         >
                           {/* Cream panel, capped to the viewport so all 5 pillars (05 has 7 companies) fit one screen */}
-                          <div className="bg-[#FAF8F3] rounded-2xl shadow-2xl border border-[#C8A96A]/40 px-5 py-4 xl:px-6 xl:py-5 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain">
+                          <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 px-5 py-4 xl:px-6 xl:py-5 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain">
                             <div className="flex items-end justify-between gap-4 pb-3 mb-3 border-b border-[#C8A96A]/30">
                               <div>
                                 <span className="text-[11px] uppercase tracking-widest text-[#7D6532] font-semibold font-inter">
@@ -334,7 +351,7 @@ export default function Navbar() {
                                 <h3 className="text-xl font-semibold text-[#17295e] font-kanit">
                                   <Link
                                     href={item.href}
-                                    onClick={() => setActiveMega(null)}
+                                    onClick={closeMegaNow}
                                     className="hover:text-[#7D6532] transition-colors"
                                   >
                                     {tm("5 เสาหลักกลุ่มธุรกิจเจริญสิน")}
@@ -342,7 +359,7 @@ export default function Navbar() {
                                 </h3>
                               </div>
                               {/* Affiliate companies dropdown (from feat/03-businesses) */}
-                              <AffiliatesMenu variant="mega" onNavigate={() => setActiveMega(null)} />
+                              <AffiliatesMenu variant="mega" onNavigate={closeMegaNow} />
                             </div>
 
                             <div className="grid grid-cols-5 gap-2 xl:gap-4">
@@ -358,7 +375,7 @@ export default function Navbar() {
                                     <h4 className="text-sm font-semibold text-[#17295e] font-kanit group-hover/cat:text-[#6B5A3A] transition-colors">
                                       <Link
                                         href={businessesLink({ group: cat.key })}
-                                        onClick={() => setActiveMega(null)}
+                                        onClick={closeMegaNow}
                                         className="hover:underline underline-offset-4 decoration-[#CCA369]"
                                       >
                                         {tm(cat.titleTh.replace(/^[0-9]\./, ""))}
@@ -375,7 +392,7 @@ export default function Navbar() {
                                       <Link
                                         key={company.id}
                                         href={companyHref(company.id, cat.key)}
-                                        onClick={() => setActiveMega(null)}
+                                        onClick={closeMegaNow}
                                         title={tm(company.nameTh)}
                                         className="flex items-center gap-2.5 px-1.5 py-1 rounded-lg hover:bg-white/70 transition-colors group/item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCA369]"
                                       >
@@ -411,8 +428,8 @@ export default function Navbar() {
                     key={item.id}
                     data-nav={item.id}
                     className="relative"
-                    onMouseEnter={() => setActiveMega(item.id)}
-                    onMouseLeave={() => setActiveMega(null)}
+                    onMouseEnter={() => openMega(item.id)}
+                    onMouseLeave={closeMega}
                   >
                     <Link
                       href={item.href}
@@ -434,13 +451,13 @@ export default function Navbar() {
                     <AnimatePresence>
                       {isHovered && (
                         <motion.div
-                          initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                          transition={{ duration: 0.3, ease: easeCurve }}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 6 }}
+                          transition={{ duration: 0.22, ease: easeCurve }}
                           className="fixed left-0 right-0 top-full mt-1 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pointer-events-auto"
                         >
-                          <div className="bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#B39B6B]/30 p-6 md:p-8 backdrop-blur-xl">
+                          <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 p-6 md:p-8">
                             <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#F2EFE9]">
                               <div>
                                 <span className="text-xs uppercase tracking-widest text-[#6B5A3A] font-semibold font-inter">
@@ -491,8 +508,8 @@ export default function Navbar() {
                     key={item.id}
                     data-nav={item.id}
                     className="relative"
-                    onMouseEnter={() => setActiveMega(item.id)}
-                    onMouseLeave={() => setActiveMega(null)}
+                    onMouseEnter={() => openMega(item.id)}
+                    onMouseLeave={closeMega}
                   >
                     <Link
                       href={item.href}
@@ -514,11 +531,11 @@ export default function Navbar() {
                     <AnimatePresence>
                       {isHovered && (
                         <motion.div
-                          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                          transition={{ duration: 0.25, ease: easeCurve }}
-                          className="absolute left-0 top-full mt-1 w-56 rounded-xl bg-white shadow-xl border border-[#B39B6B]/25 py-2 z-50 overflow-hidden"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 6 }}
+                          transition={{ duration: 0.22, ease: easeCurve }}
+                          className="absolute left-0 top-full mt-1 w-56 rounded-xl bg-white shadow-xl border border-slate-200/80 py-2 z-50 overflow-hidden"
                         >
                           {item.children.map((sub) => (
                             <Link
