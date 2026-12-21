@@ -117,7 +117,7 @@ export function homeSections(state: HomeState): Section[] {
     const title = state.saved(k("title"), "th") || b?.title || "";
     return {
       id: `home-philosophy-${id}`,
-      title: title ? `${String(position + 1).padStart(2, "0")} · ${title}` : "ปรัชญาข้อใหม่",
+      title: title ? `${String(position + 1).padStart(2, "0")} · ${title}` : "ค่านิยมข้อใหม่",
       subtitle: b ? b.enTitle : "เพิ่มโดยแอดมิน",
       thumb: b?.image ?? null,
       texts: [
@@ -279,14 +279,14 @@ export function homeSections(state: HomeState): Section[] {
       ],
     },
     {
-      title: "ปรัชญาของเรา — หัวข้อ",
-      short: "ปรัชญา (หัวข้อ)",
+      title: "ค่านิยมองค์กร — หัวข้อ",
+      short: "ค่านิยม (หัวข้อ)",
       href: "/#philosophy-title",
       entities: [
         {
           id: "home-philosophy-heading",
           thumb: PHILOSOPHY_BUILTIN[0]?.image,
-          title: "หัวข้อของส่วนปรัชญา",
+          title: "หัวข้อของส่วนค่านิยมองค์กร",
           subtitle: TH.philosophy.title,
           texts: [
             text("philosophy.eyebrow", "ข้อความเล็กเหนือหัวข้อ", 60, TH.philosophy.eyebrow, EN.philosophy.eyebrow),
@@ -298,7 +298,7 @@ export function homeSections(state: HomeState): Section[] {
       ],
     },
     {
-      title: "ปรัชญาของเรา — รายการ",
+      title: "ค่านิยมองค์กร — รายการ",
       short: "ปรัชญา (รายการ)",
       href: "/#philosophy-title",
       note: "เพิ่ม ลบ หรือเลื่อนลำดับได้ — เลขลำดับ (01, 02 …) เรียงตามตำแหน่งในรายการ แนะนำ 3–5 ข้อ",

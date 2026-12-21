@@ -434,9 +434,7 @@ export default function HeroStage() {
           style={{ transformOrigin: "50% 50%", animationDelay: showIntro ? `${OPEN_AT}s` : undefined }}
         >
           <div ref={frameImgRef} className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.12)" }}>
-            {/* HQ entrance photo: anchored 85% down so the two elephants by the
-                door stay in frame (the photo is 3:2, the frame wider, and Act 1
-                adds a 1.12 zoom) */}
+            {/* HQ facade photo (16:9), centred, covering the frame; Act 1 adds a 1.12 zoom */}
             <div className={`absolute inset-0 ${showIntro ? "intro-zoom" : ""}`} style={{ animationDelay: showIntro ? `${OPEN_AT}s` : undefined }}>
               {heroMedia?.video ? (
                 <video
@@ -459,7 +457,7 @@ export default function HeroStage() {
                   loading="eager"
                   fetchPriority="high"
                   sizes="100vw"
-                  className={heroMedia ? "object-cover" : "object-cover object-[center_85%]"}
+                  className="object-cover"
                 />
               )}
             </div>

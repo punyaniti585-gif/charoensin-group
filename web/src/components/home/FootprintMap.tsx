@@ -7,6 +7,7 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { ATLAS_VIEWBOX, ATLAS_ZONES, type AtlasZone } from "@/data/atlas-map";
 import { useHomeContent } from "@/lib/home-content";
 import { luxEase } from "./motion";
+import CountryFlag, { FLAG_CODES } from "./CountryFlag";
 
 /* ==========================================================================
    Global Footprint Map — V.3 atlas (_reference/Home-Modern.html #csg-atlas)
@@ -320,7 +321,13 @@ export default function FootprintMap() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.55, ease: luxEase }}
           >
-            <Image src={info.image} alt="" fill sizes="280px" className="object-cover" />
+            {FLAG_CODES.includes(info.code) ? (
+              <div className="absolute inset-0 grid place-items-center bg-[#EFE7D4] p-2">
+                <CountryFlag code={info.code} className="h-full w-full" />
+              </div>
+            ) : (
+              <Image src={info.image} alt="" fill sizes="280px" className="object-cover" />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

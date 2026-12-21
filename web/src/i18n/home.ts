@@ -190,8 +190,9 @@ const en: DeepPartial<HomeDict> = {
     },
   },
   philosophy: {
-    title: "Our Philosophy",
-    lead: "The beliefs and principles that guide our business — passed down through generations as a compass for lasting stability.",
+    eyebrow: "CORE VALUES",
+    title: "Core Values",
+    lead: "The principles and practices that shape how we work together, delivering lasting value to every sector.",
     items: [
       { title: "Accountability", desc: "We own our work and its results, keep our commitments fully and transparently, and stand behind every decision — building lasting trust with customers, partners and society." },
       { title: "Win-Win Mindset", desc: "We create shared value in every relationship — with customers, partners, our people and society — through fair, supportive collaboration so that everyone grows together securely." },
@@ -289,9 +290,9 @@ const zhCN: DeepPartial<HomeDict> = {
     },
   },
   philosophy: {
-    eyebrow: "经营理念",
-    title: "我们的理念",
-    lead: "我们经营所秉持的信念与理念，代代相传，是引领企业实现长久稳健的指南针。",
+    eyebrow: "核心价值观",
+    title: "企业价值观",
+    lead: "凝聚协作的理念与行为准则，为各方创造长久价值。",
     items: [
       { title: "对工作成果负责", desc: "主动承担工作及其成果，完整、透明地兑现承诺，并为每一项决定负责，与客户、合作伙伴及社会建立长久信任。" },
       { title: "互利共赢", desc: "在与客户、合作伙伴、员工及社会的每一段关系中共创价值，以公平、互助的合作实现共同、稳健的成长。" },
@@ -390,9 +391,9 @@ const zhTW: DeepPartial<HomeDict> = {
     },
   },
   philosophy: {
-    eyebrow: "經營理念",
-    title: "我們的理念",
-    lead: "我們經營所秉持的信念與理念，代代相傳，是引領企業實現長久穩健的指南針。",
+    eyebrow: "核心價值觀",
+    title: "企業價值觀",
+    lead: "凝聚協作的理念與行為準則，為各方創造長久價值。",
     items: [
       { title: "對工作成果負責", desc: "主動承擔工作及其成果，完整、透明地兌現承諾，並為每一項決定負責，與客戶、合作夥伴及社會建立長久信任。" },
       { title: "互利共贏", desc: "在與客戶、合作夥伴、員工及社會的每一段關係中共創價值，以公平、互助的合作實現共同、穩健的成長。" },
@@ -490,9 +491,9 @@ const ja: DeepPartial<HomeDict> = {
     },
   },
   philosophy: {
-    eyebrow: "経営理念",
-    title: "私たちの理念",
-    lead: "事業の根幹となる信念と考え方。世代を超えて受け継がれ、揺るぎない安定へと導く羅針盤です。",
+    eyebrow: "コアバリュー",
+    title: "企業価値観",
+    lead: "協働を支える考え方と行動指針。あらゆる分野に持続的な価値をお届けします。",
     items: [
       { title: "成果への責任", desc: "自らの仕事と成果に責任を持ち、約束を誠実かつ透明に果たし、すべての判断に責任を負うことで、お客様、取引先、社会との揺るぎない信頼を築きます。" },
       { title: "Win-Winの精神", desc: "お客様、取引先、従業員、社会とのあらゆる関係において価値を共創し、公正で支え合う協力を通じて、すべての関係者が共に着実に成長することを目指します。" },
