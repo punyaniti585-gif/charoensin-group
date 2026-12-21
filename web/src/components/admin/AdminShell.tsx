@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Briefcase, CalendarDays, ExternalLink, History, Images, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarDays, ExternalLink, History, Images, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, canAccess, isAppRole, isReadOnlyRole, isTopRole, type AdminArea, type AppRole } from "@/lib/admin/types";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "./ui";
@@ -28,6 +28,8 @@ type AuthState =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "no-role"; email: string }
+  /** No back-office role, but an active employee profile (migration 019): belongs in /eservice */
+  | { status: "employee"; email: string }
   | { status: "suspended"; email: string }
   | { status: "error"; message: string }
   | { status: "ready"; userId: string; email: string; role: AppRole };
@@ -54,6 +56,20 @@ export function useAdmin(): AdminSession {
 }
 
 const LOGIN_PATH = "/admin/login/";
+const ESERVICE_HOME = "/eservice/";
+/** Roles that are E-Service HR (can_eservice_hr() in migration 019) — they get the switch to /eservice */
+const ESERVICE_ROLES: AppRole[] = ["admin", "super_admin", "hr"];
+
+/**
+ * Where the login page was asked to return to (/admin/login/?next=…). Only a
+ * path inside /eservice/ is accepted, so the parameter cannot send anyone to
+ * another site.
+ */
+function nextPath(): string | null {
+  if (typeof window === "undefined") return null;
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return /^\/eservice\/[a-z0-9\-/]*$/.test(next) ? next : null;
+}
 /** Sign out after this long without a click, key press or scroll */
 const IDLE_MS = 30 * 60_000;
 const IDLE_FLAG = "csg-admin-idle";
@@ -108,7 +124,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       if (!alive || current !== user.id) return;
       const email = user.email ?? "";
       if (error) setAuth({ status: "error", message: errorText(error) });
-      else if (!data || !isAppRole(data.role)) setAuth({ status: "no-role", email });
+      else if (!data || !isAppRole(data.role)) {
+        // Not staff — an employee signing in through the shared login page? (RLS: own row only.
+        // A project without migration 019 answers with an error, which counts as "no".)
+        const { data: employee } = await supabase.from("employees").select("id, is_active").eq("user_id", user.id).maybeSingle();
+        if (!alive || current !== user.id) return;
+        setAuth(employee?.is_active ? { status: "employee", email } : { status: "no-role", email });
+      }
       else if (data.active === false) setAuth({ status: "suspended", email });
       else setAuth({ status: "ready", userId: user.id, email, role: data.role });
     };
@@ -130,7 +152,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   // Send visitors without a session to the login page, and signed-in staff away from it
   useEffect(() => {
     if (auth.status === "signed-out" && !onLogin) router.replace(LOGIN_PATH);
-    if (auth.status === "ready" && onLogin) router.replace("/admin/");
+    if (auth.status === "ready" && onLogin) router.replace(nextPath() ?? "/admin/");
+    // An employee without a back-office role has nothing to see here
+    if (auth.status === "employee") router.replace(nextPath() ?? ESERVICE_HOME);
   }, [auth.status, onLogin, router]);
 
   const signOut = useCallback(async () => {
@@ -234,6 +258,14 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </Notice>
+      </Screen>
+    );
+  }
+
+  if (auth.status === "employee") {
+    return (
+      <Screen>
+        <Spinner label="กำลังไปยังระบบ E-Service…" />
       </Screen>
     );
   }
@@ -365,6 +397,12 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 </p>
                 <p className="text-[13px] text-[#D4AF37]">{ROLE_LABEL[session.role]}</p>
               </div>
+              {ESERVICE_ROLES.includes(session.role) && (
+                <Link href={ESERVICE_HOME} className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] text-white/70 hover:bg-white/5 hover:text-white">
+                  <ArrowLeftRight className="h-[18px] w-[18px] text-white/45" aria-hidden />
+                  ไประบบ E-Service
+                </Link>
+              )}
               <a href="/" target="_blank" rel="noopener" className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] text-white/70 hover:bg-white/5 hover:text-white">
                 <ExternalLink className="h-[18px] w-[18px] text-white/45" aria-hidden />
                 เปิดหน้าเว็บไซต์
