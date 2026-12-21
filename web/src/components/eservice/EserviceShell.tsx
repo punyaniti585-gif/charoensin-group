@@ -61,18 +61,18 @@ export function useEservice(): EserviceSession {
 
 type NavItem = { href: string; label: string; icon: typeof Send; show?: (s: EserviceSession) => boolean; soon?: boolean };
 const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: "ภาพรวม", items: [{ href: HOME, label: "ภาพรวม", icon: LayoutDashboard }] },
+  { title: "ภาพรวม", items: [{ href: HOME, label: "ภาพรวมวันนี้", icon: LayoutDashboard }] },
   {
     title: "ระบบลางาน",
     items: [
-      { href: "/eservice/leave/", label: "ยื่นและติดตามคำขอลา", icon: Send, show: (s) => Boolean(s.employee) },
+      { href: "/eservice/leave/", label: "ยื่นลา / ติดตาม", icon: Send, show: (s) => Boolean(s.employee) },
       { href: "/eservice/leave/approvals/", label: "อนุมัติคำขอลา", icon: CalendarCheck, show: (s) => s.hr || s.manager },
       { href: "/eservice/leave/register/", label: "ทะเบียนวันลา", icon: ClipboardList, show: (s) => s.hr },
     ],
   },
-  { title: "บริการและเบิกจ่าย", items: [{ href: "/eservice/services/", label: "บริการและเบิกจ่าย", icon: Wrench, soon: true }] },
-  { title: "ข้อมูลองค์กรและคู่มือ", items: [{ href: "/eservice/info/", label: "ข้อมูลองค์กรและคู่มือ", icon: BookOpen, soon: true }] },
-  { title: "ตั้งค่า", items: [{ href: "/eservice/settings/", label: "ตั้งค่า", icon: Settings, soon: true }] },
+  { title: "บริการ", items: [{ href: "/eservice/services/", label: "บริการและเบิกจ่าย", icon: Wrench, soon: true }] },
+  { title: "ข้อมูล", items: [{ href: "/eservice/info/", label: "ข้อมูลและคู่มือ", icon: BookOpen, soon: true }] },
+  { title: "ระบบ", items: [{ href: "/eservice/settings/", label: "ตั้งค่า", icon: Settings, soon: true }] },
 ];
 const ALL_ITEMS = GROUPS.flatMap((g) => g.items);
 
@@ -238,7 +238,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
       <ToastProvider>
         <div className="min-h-screen bg-[#FAF8F5] font-sarabun text-[#0F172A] lg:flex">
           {/* Mobile top bar */}
-          <div className="sticky top-0 z-30 flex items-center gap-3 bg-[#17295e] px-4 py-3 text-white lg:hidden">
+          <div className="sticky top-0 z-30 flex items-center gap-3 bg-[#0F172A] px-4 py-3 text-white lg:hidden">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="เปิดเมนู" aria-expanded={menuOpen} className="rounded-lg p-2 hover:bg-white/10">
               <Menu className="h-5 w-5" aria-hidden />
             </button>
@@ -248,31 +248,31 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
           {menuOpen && <button type="button" aria-label="ปิดเมนู" className="fixed inset-0 z-40 cursor-default bg-[#0F172A]/50 lg:hidden" onClick={() => setMenuOpen(false)} />}
 
           <aside
-            className={`fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col bg-[#17295e] text-white transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0 ${
+            className={`fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col bg-[#0F172A] text-white transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0 ${
               menuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible"
             }`}
           >
-            <div className="flex shrink-0 items-center gap-3 border-b border-[#C8A96A]/30 px-5 py-4">
+            <div className="flex shrink-0 items-center gap-3 border-b border-[#D4AF37]/25 px-5 py-3.5">
               <Image src="/img/csg-emblem.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
               <div className="min-w-0 flex-1">
                 <p className="font-kanit text-[17px] font-semibold leading-tight">Charoensin Group</p>
-                <p className="text-[13px] tracking-wide text-[#C8A96A]">บริการพนักงาน · E-Service</p>
+                <p className="text-[13px] tracking-wide text-[#D4AF37]">บริการพนักงาน · E-Service</p>
               </div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู" className="rounded-lg p-2 text-white/70 hover:bg-white/10 lg:hidden">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
 
-            <nav aria-label="เมนู E-Service" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+            <nav aria-label="เมนู E-Service" className="admin-nav-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2">
               {GROUPS.map((group, i) => {
                 const items = group.items.filter(visible);
                 if (items.length === 0) return null;
                 return (
-                  <div key={group.title} className={i > 0 ? "mt-4" : ""}>
-                    <p className="px-3 pb-1 font-kanit text-[13px] text-[#C8A96A]">
+                  <div key={group.title} className={i > 0 ? "mt-2.5" : ""}>
+                    <p className="px-3 pb-0.5 font-kanit text-[12px] text-[#D4AF37]">
                       {i + 1}. {group.title}
                     </p>
-                    <ul className="space-y-0.5">
+                    <ul className="space-y-px">
                       {items.map(({ href, label, icon: Icon, soon }) => {
                         const active = matched?.href === href;
                         return (
@@ -281,13 +281,15 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                               href={href}
                               onClick={() => setMenuOpen(false)}
                               aria-current={active ? "page" : undefined}
-                              className={`flex items-center gap-3 rounded-xl border px-3 py-2 font-kanit text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${
-                                active ? "border-[#C8A96A]/50 bg-white/10 text-white" : "border-transparent text-white/70 hover:bg-white/5 hover:text-white"
+                              className={`flex items-center gap-3 rounded-xl border px-3 py-1.5 font-kanit text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
+                                active
+                                  ? "border-[rgba(200,169,106,0.45)] bg-gradient-to-r from-[rgba(200,169,106,0.18)] to-[rgba(200,169,106,0.05)] text-white"
+                                  : "border-transparent text-white/65 hover:bg-white/5 hover:text-white"
                               }`}
                             >
-                              <Icon className={`h-5 w-5 shrink-0 ${active ? "text-[#C8A96A]" : "text-white/50"}`} aria-hidden />
-                              <span className="min-w-0 flex-1">{label}</span>
-                              {soon && <span className="shrink-0 rounded-full border border-white/25 px-2 text-[12px] leading-5 text-white/70">เร็วๆ นี้</span>}
+                              <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#E5C785]" : "text-white/45"}`} aria-hidden />
+                              <span className="min-w-0 flex-1 whitespace-nowrap">{label}</span>
+                              {soon && <span className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-1.5 text-[11px] leading-[18px] text-white/65">เร็วๆ นี้</span>}
                             </Link>
                           </li>
                         );
@@ -298,12 +300,12 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <div className="shrink-0 space-y-0.5 border-t border-[#C8A96A]/30 px-3 py-3">
-              <div className="px-3 pb-1.5">
+            <div className="shrink-0 space-y-0.5 border-t border-[#D4AF37]/25 px-3 py-2.5">
+              <div className="px-3 pb-1">
                 <p className="truncate text-sm text-white" title={auth.email}>
                   {who}
                 </p>
-                {subtitle && <p className="truncate text-[13px] text-[#C8A96A]">{subtitle}</p>}
+                {subtitle && <p className="truncate text-[13px] text-[#D4AF37]">{subtitle}</p>}
               </div>
               {auth.role && (
                 <Link href="/admin/" className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] text-white/80 hover:bg-white/5 hover:text-white">
