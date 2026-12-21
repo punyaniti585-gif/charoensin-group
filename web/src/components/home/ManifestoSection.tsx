@@ -81,7 +81,7 @@ export default function ManifestoSection() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, amount: 0.2 }}
-            className="lg:col-span-6 lg:flex lg:flex-col"
+            className="lg:col-span-6 lg:flex lg:flex-col lg:justify-center"
           >
             <div
               ref={cardRef}
@@ -94,11 +94,12 @@ export default function ManifestoSection() {
                 el.style.setProperty("--x", `${e.clientX - r.left}px`);
                 el.style.setProperty("--y", `${e.clientY - r.top}px`);
               }}
-              className="group relative mx-auto aspect-[4/3] w-full lg:flex-1 lg:max-w-[min(100%,calc((100svh-13rem)*4/3))] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#17295e] shadow-lg"
+              className="group relative mx-auto flex w-full flex-col lg:max-w-[min(100%,calc((100svh-13rem)*4/3))] overflow-hidden rounded-3xl border border-[#a28757]/25 bg-[#17295e] shadow-lg"
             >
               {/* Photo swap: the new photo wipes in from the right (clip-path)
                   while settling 1.05 → 1; the old one holds underneath until
                   the wipe has covered it */}
+              <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={s.image}
@@ -108,10 +109,10 @@ export default function ManifestoSection() {
                   exit={{ zIndex: 0, opacity: 1, transition: { duration: 0.9 } }}
                   transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
                 >
-                  <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className={"fit" in s && s.fit === "contain" ? "object-contain" : "object-cover"} style={{ objectPosition: s.position }} />
+                  <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" style={{ objectPosition: s.position }} />
                 </motion.div>
               </AnimatePresence>
-              <div aria-hidden className="absolute inset-0 z-[1] bg-gradient-to-t from-[#17295e]/85 via-[#17295e]/25 to-transparent" />
+              </div>
               {/* Pointer glare (hover devices) — soft gold light at --x/--y */}
               <div
                 aria-hidden
@@ -119,7 +120,7 @@ export default function ManifestoSection() {
               />
 
               {/* Bottom bar: dots + progress (left) · stat (right) */}
-              <div className="absolute inset-x-0 bottom-0 z-[3] flex items-end justify-between gap-4 p-5 sm:p-7">
+              <div className="relative z-[3] flex items-end justify-between gap-4 px-5 py-5 sm:px-7">
                 <div role="tablist" aria-label={t.statsLabel} className="flex items-center gap-3 sm:gap-4">
                   {manifestoStats.map((st, i) => {
                     const on = i === active;
