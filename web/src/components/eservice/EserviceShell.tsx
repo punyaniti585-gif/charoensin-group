@@ -21,8 +21,8 @@ import { Spinner, ToastProvider, btnGhost, btnPrimary } from "@/components/admin
    Like the back office, this guard only decides what to SHOW. The site is a
    static export; what an account can read or change is decided by row level
    security and the eservice_* functions of migration 019.
-   This is a functional skeleton — layout and colours are meant to be
-   replaced by the UX/UI design without touching the data code.
+   Look: "Soft Indigo" (design 3 of the previews) — navy gradient sidebar,
+   icons on rounded tiles, the current page's tile in gold.
    ========================================================================== */
 
 const HR_ROLES: AppRole[] = ["admin", "super_admin", "hr"];
@@ -236,43 +236,41 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   return (
     <EserviceContext.Provider value={session}>
       <ToastProvider>
-        <div className="min-h-screen bg-[#FAF8F5] font-sarabun text-[#0F172A] lg:flex">
+        <div className="min-h-screen bg-[#F3F5FA] font-sarabun text-[#172033] lg:flex">
           {/* Mobile top bar */}
-          <div className="sticky top-0 z-30 flex items-center gap-3 bg-[#0F172A] px-4 py-3 text-white lg:hidden">
+          <div className="sticky top-0 z-30 flex items-center gap-3 bg-[#17295E] px-4 py-3 text-white lg:hidden">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="เปิดเมนู" aria-expanded={menuOpen} className="rounded-lg p-2 hover:bg-white/10">
               <Menu className="h-5 w-5" aria-hidden />
             </button>
             <span className="font-kanit text-[17px] font-semibold">CSG E-Service</span>
           </div>
 
-          {menuOpen && <button type="button" aria-label="ปิดเมนู" className="fixed inset-0 z-40 cursor-default bg-[#0F172A]/50 lg:hidden" onClick={() => setMenuOpen(false)} />}
+          {menuOpen && <button type="button" aria-label="ปิดเมนู" className="fixed inset-0 z-40 cursor-default bg-[#0A1228]/45 lg:hidden" onClick={() => setMenuOpen(false)} />}
 
           <aside
-            className={`fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col bg-[#0F172A] text-white transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0 ${
+            className={`fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col bg-gradient-to-b from-[#1F3A82] via-[#17295E] via-55% to-[#13224F] text-[#DCE3F5] transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-[256px] lg:shrink-0 lg:translate-x-0 ${
               menuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible"
             }`}
           >
-            <div className="flex shrink-0 items-center gap-3 border-b border-[#D4AF37]/25 px-5 py-3.5">
-              <Image src="/img/csg-emblem.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+            <div className="flex shrink-0 items-center gap-3 px-[18px] pb-3 pt-5">
+              <Image src="/img/csg-emblem.png" alt="" width={36} height={36} className="h-9 w-9 rounded-[10px] bg-white object-contain p-[3px]" />
               <div className="min-w-0 flex-1">
-                <p className="font-kanit text-[17px] font-semibold leading-tight">Charoensin Group</p>
-                <p className="text-[13px] tracking-wide text-[#D4AF37]">บริการพนักงาน · E-Service</p>
+                <p className="font-kanit text-[15px] font-semibold leading-tight text-white">Charoensin Group</p>
+                <p className="text-[12px] text-[#A9B6DA]">บริการพนักงาน · E-Service</p>
               </div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู" className="rounded-lg p-2 text-white/70 hover:bg-white/10 lg:hidden">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
 
-            <nav aria-label="เมนู E-Service" className="admin-nav-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2">
+            <nav aria-label="เมนู E-Service" className="admin-nav-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-2">
               {GROUPS.map((group, i) => {
                 const items = group.items.filter(visible);
                 if (items.length === 0) return null;
                 return (
-                  <div key={group.title} className={i > 0 ? "mt-2.5" : ""}>
-                    <p className="px-3 pb-0.5 font-kanit text-[12px] text-[#D4AF37]">
-                      {i + 1}. {group.title}
-                    </p>
-                    <ul className="space-y-px">
+                  <div key={group.title} className={i > 0 ? "mt-3" : "mt-1"}>
+                    <p className="px-2 pb-1 text-[12px] text-[#8D9CC7]">{group.title}</p>
+                    <ul className="space-y-0.5">
                       {items.map(({ href, label, icon: Icon, soon }) => {
                         const active = matched?.href === href;
                         return (
@@ -281,15 +279,15 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                               href={href}
                               onClick={() => setMenuOpen(false)}
                               aria-current={active ? "page" : undefined}
-                              className={`flex items-center gap-3 rounded-xl border px-3 py-1.5 font-kanit text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
-                                active
-                                  ? "border-[rgba(200,169,106,0.45)] bg-gradient-to-r from-[rgba(200,169,106,0.18)] to-[rgba(200,169,106,0.05)] text-white"
-                                  : "border-transparent text-white/65 hover:bg-white/5 hover:text-white"
+                              className={`flex items-center gap-2.5 rounded-xl px-2 py-1.5 font-kanit text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${
+                                active ? "bg-white/[0.13] font-medium text-white" : "text-[#DCE3F5] hover:bg-white/[0.07] hover:text-white"
                               }`}
                             >
-                              <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#E5C785]" : "text-white/45"}`} aria-hidden />
+                              <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] ${active ? "bg-[#C8A96A] text-[#17295E]" : "bg-white/[0.08]"}`}>
+                                <Icon className="h-4 w-4" aria-hidden />
+                              </span>
                               <span className="min-w-0 flex-1 whitespace-nowrap">{label}</span>
-                              {soon && <span className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-1.5 text-[11px] leading-[18px] text-white/65">เร็วๆ นี้</span>}
+                              {soon && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>}
                             </Link>
                           </li>
                         );
@@ -300,25 +298,30 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <div className="shrink-0 space-y-0.5 border-t border-[#D4AF37]/25 px-3 py-2.5">
-              <div className="px-3 pb-1">
-                <p className="truncate text-sm text-white" title={auth.email}>
-                  {who}
-                </p>
-                {subtitle && <p className="truncate text-[13px] text-[#D4AF37]">{subtitle}</p>}
+            <div className="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-3">
+              <div className="mb-1.5 flex items-center gap-2.5 rounded-xl bg-white/[0.07] p-2">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#C8A96A] font-kanit text-sm font-semibold text-[#17295E]" aria-hidden>
+                  {who.trim().charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[13.5px] font-medium text-white" title={auth.email}>
+                    {who}
+                  </p>
+                  {subtitle && <p className="truncate text-[12px] text-[#A9B6DA]">{subtitle}</p>}
+                </div>
               </div>
               {auth.role && (
-                <Link href="/admin/" className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] text-white/80 hover:bg-white/5 hover:text-white">
-                  <ArrowLeftRight className="h-[18px] w-[18px] text-white/50" aria-hidden />
+                <Link href="/admin/" className="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white">
+                  <ArrowLeftRight className="h-4 w-4" aria-hidden />
                   ไประบบหลังบ้าน
                 </Link>
               )}
-              <a href="/" target="_blank" rel="noopener" className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] text-white/80 hover:bg-white/5 hover:text-white">
-                <ExternalLink className="h-[18px] w-[18px] text-white/50" aria-hidden />
+              <a href="/" target="_blank" rel="noopener" className="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white">
+                <ExternalLink className="h-4 w-4" aria-hidden />
                 เปิดหน้าเว็บไซต์
               </a>
-              <button type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left text-[15px] text-[#F3B4AC] hover:bg-white/5 hover:text-[#FFD5CF]">
-                <LogOut className="h-[18px] w-[18px]" aria-hidden />
+              <button type="button" onClick={signOut} className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left text-[14px] text-[#F2A7A7] hover:bg-white/[0.07] hover:text-[#FFD5CF]">
+                <LogOut className="h-4 w-4" aria-hidden />
                 ออกจากระบบ
               </button>
             </div>
