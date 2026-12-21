@@ -68,6 +68,8 @@ export default function ManifestoSection() {
   const inView = useInView(cardRef, { amount: 0.35 });
   const paused = hovering || !inView || !!reduce;
   const s = manifestoStats[active];
+  // Slide with `fill: "full"`: photo covers the whole card (gradient behind the stat bar)
+  const full = "fill" in s && s.fill === "full";
   const statCopy = t.stats[active];
   const next = () => setActive((i) => (i + 1) % manifestoStats.length);
 
@@ -99,20 +101,20 @@ export default function ManifestoSection() {
               {/* Photo swap: the new photo wipes in from the right (clip-path)
                   while settling 1.05 → 1; the old one holds underneath until
                   the wipe has covered it */}
-              <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden">
+              <div aria-hidden className="aspect-[16/9] w-full shrink-0" />
               <AnimatePresence initial={false}>
                 <motion.div
                   key={s.image}
-                  className="absolute inset-0"
+                  className={full ? "absolute inset-0 overflow-hidden" : "absolute inset-x-0 top-0 aspect-[16/9] overflow-hidden"}
                   initial={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 0% 100%)", scale: 1.05, zIndex: 1 }}
                   animate={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1, zIndex: 1 }}
                   exit={{ zIndex: 0, opacity: 1, transition: { duration: 0.9 } }}
                   transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
                 >
                   <Image src={s.image} alt={tr(s.imageAlt)} fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" style={{ objectPosition: s.position }} />
+                  {full && <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#17295e]/85 via-[#17295e]/25 to-transparent" />}
                 </motion.div>
               </AnimatePresence>
-              </div>
               {/* Pointer glare (hover devices) — soft gold light at --x/--y */}
               <div
                 aria-hidden

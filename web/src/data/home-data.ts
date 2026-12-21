@@ -38,7 +38,7 @@ export const homeStats: HomeStat[] = [
 
 /** Section 2 showcase card — stats cycling over real photos (public/img) */
 export const manifestoStats = [
-  { value: "80", unit: "ปี", label: "ก่อตั้งมาแล้ว", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ", image: "/img/home/building-facade.webp", imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน", position: "center" },
+  { value: "80", unit: "ปี", label: "ก่อตั้งมาแล้ว", note: "รากฐานความมั่นคงกว่า 8 ทศวรรษ", image: "/img/home/building-facade.webp", imageAlt: "อาคารสำนักงานใหญ่ กลุ่มบริษัทเจริญสิน", position: "center", fill: "full" as const },
   { value: "16,890", unit: "ราย", label: "ลูกค้าของเรา", note: "ที่มอบความไว้วางใจในสินค้าและบริการ", image: "/img/home/slide-customers.webp", imageAlt: "ลูกค้าของกลุ่มเจริญสินในหลายประเทศทั่วเอเชีย", position: "center" },
   { value: "1,390", unit: "คน", label: "พนักงานของเรา", note: "บุคลากรมืออาชีพที่ร่วมขับเคลื่อนองค์กร", image: "/img/home/slide-employees.webp", imageAlt: "ทีมพนักงานของกลุ่มเจริญสิน", position: "center" },
   { value: "95", unit: "%", label: "อัตราความพึงพอใจ", note: "มาตรฐานคุณภาพและความพึงพอใจสูงสุด", image: "/img/home/slide-satisfaction.webp", imageAlt: "ความพึงพอใจของลูกค้าต่อกลุ่มเจริญสิน 95%", position: "center" },
