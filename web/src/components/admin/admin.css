@@ -37,3 +37,32 @@ html[lang="en"] [data-admin] { --stack-head: var(--g), Georgia, var(--nf-kanit),
 .admin-nav-scroll::-webkit-scrollbar-track { background: transparent; }
 .admin-nav-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 .admin-nav-scroll:hover::-webkit-scrollbar-thumb, .admin-nav-scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(200, 169, 106, 0.35); }
+
+/* ---- Login page (components/admin/LoginForm): entrance + ambient motion, transform / opacity only ---- */
+@keyframes lg-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes lg-photo { from { opacity: 0; transform: translate3d(0, 36px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes lg-badge { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes lg-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+@keyframes lg-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(26px, 18px, 0) scale(1.08); } }
+@keyframes lg-shake { 0%, 100% { transform: none; } 20% { transform: translate3d(-6px, 0, 0); } 40% { transform: translate3d(5px, 0, 0); } 60% { transform: translate3d(-3px, 0, 0); } 80% { transform: translate3d(2px, 0, 0); } }
+
+.lg-rise { animation: lg-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lg-photo { animation: lg-photo 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.lg-badge { animation: lg-badge 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, lg-float 6s ease-in-out infinite; }
+.lg-badge-a { animation-delay: 0.7s, 1.3s; }
+.lg-badge-b { animation-delay: 0.9s, 2.4s; animation-duration: 0.6s, 7s; }
+.lg-glow { will-change: transform; animation: lg-drift 12s ease-in-out infinite; }
+.lg-glow-a { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }
+.lg-glow-b { background: radial-gradient(closest-side, rgba(255, 176, 120, 0.55), rgba(255, 176, 120, 0)); animation-delay: -5s; animation-duration: 15s; }
+.lg-shake { animation: lg-shake 0.4s ease-in-out both; }
+/* Soft pastel wash at the bottom of the form side (gradients only, no blur filter) */
+.lg-pastel {
+  background:
+    radial-gradient(40% 70% at 18% 100%, rgba(255, 225, 200, 0.75), rgba(255, 225, 200, 0)),
+    radial-gradient(38% 60% at 52% 105%, rgba(255, 190, 225, 0.55), rgba(255, 190, 225, 0)),
+    radial-gradient(38% 65% at 86% 100%, rgba(200, 240, 160, 0.6), rgba(200, 240, 160, 0)),
+    radial-gradient(30% 50% at 60% 100%, rgba(170, 225, 255, 0.5), rgba(170, 225, 255, 0));
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-rise, .lg-photo, .lg-badge, .lg-glow, .lg-shake { animation: none; }
+}

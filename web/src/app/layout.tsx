@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import NavMemory from "@/components/common/NavMemory";
+import LoginTransition from "@/components/common/LoginTransition";
 import ZoomControl, { ZOOM_INIT_SCRIPT } from "@/components/common/ZoomControl";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -88,6 +89,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sarabun text-csg-dark bg-white">
         <script dangerouslySetInnerHTML={{ __html: ZOOM_INIT_SCRIPT }} />
         <NavMemory />
+        <LoginTransition />
         {children}
         <ZoomControl />
       </body>

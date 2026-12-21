@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -35,6 +35,17 @@ const mainMenu = [...navigationMenu].sort((a, b) => {
   const ib = MENU_ORDER.indexOf(b.id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
 });
+
+/** Which main-menu item the current page belongs to (longest matching path wins; "/" only on the home page) */
+function activeNavId(pathname: string): string | null {
+  let best: { id: string; len: number } | null = null;
+  for (const item of mainMenu) {
+    const base = item.href.split(/[#?]/)[0].replace(/\/+$/, "") || "/";
+    const hit = base === "/" ? pathname === "/" : pathname === base || pathname.startsWith(base + "/");
+    if (hit && (!best || base.length > best.len)) best = { id: item.id, len: base.length };
+  }
+  return best?.id ?? null;
+}
 
 export default function Navbar() {
   const tm = useMenuT();
@@ -114,6 +125,56 @@ export default function Navbar() {
   // full-screen opening) and slide it in once the visitor scrolls into Act 2.
   const pathname = usePathname();
   const isHome = pathname === "/";
+
+  // Sliding pill behind the main menu: follows the hovered / focused item, rests on the current page's item.
+  // Moved straight on the DOM (transform + width), so hovering never re-renders the navbar.
+  const capRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const hoverNav = useRef<string | null>(null);
+  const restNav = useRef<string | null>(null);
+  const pillShown = useRef(false);
+  const placePill = useCallback(() => {
+    const cap = capRef.current;
+    const pill = pillRef.current;
+    if (!cap || !pill) return;
+    const id = hoverNav.current ?? restNav.current;
+    const el = id ? cap.querySelector<HTMLElement>(`[data-nav="${id}"]`) : null;
+    if (!el || el.offsetWidth === 0) {
+      pill.style.opacity = "0";
+      pillShown.current = false;
+      return;
+    }
+    const jump = !pillShown.current; // first appearance: no slide in from wherever it was
+    if (jump) pill.style.transition = "none";
+    pill.style.width = `${el.offsetWidth}px`;
+    pill.style.height = `${el.offsetHeight}px`;
+    pill.style.transform = `translate3d(${el.offsetLeft}px, ${el.offsetTop}px, 0)`;
+    pill.style.opacity = "1";
+    if (jump) {
+      void pill.offsetWidth; // flush, then bring the transition back
+      pill.style.transition = "";
+      pillShown.current = true;
+    }
+  }, []);
+  const pointNav = (e: { target: EventTarget }) => {
+    hoverNav.current = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]")?.dataset.nav ?? null;
+    placePill();
+  };
+  const leaveNav = () => {
+    hoverNav.current = null;
+    placePill();
+  };
+  useEffect(() => {
+    restNav.current = activeNavId(pathname);
+    placePill();
+  }, [pathname, placePill]);
+  useEffect(() => {
+    const cap = capRef.current;
+    if (!cap) return;
+    const ro = new ResizeObserver(placePill); // language / zoom / font load change the item widths
+    ro.observe(cap);
+    return () => ro.disconnect();
+  }, [placePill]);
   const [pastHeroIntro, setPastHeroIntro] = useState(false);
   const homeHidden = isHome && !pastHeroIntro;
   useEffect(() => {
@@ -209,9 +270,22 @@ export default function Navbar() {
           <nav
             ref={navRef}
             inert={tooTight}
-            className={`hidden lg:flex items-center gap-0.5 xl:gap-1 2xl:gap-3 shrink-0 ${tooTight ? "!absolute left-0 top-0 invisible pointer-events-none" : ""}`}
+            className={`hidden lg:flex items-center gap-1 xl:gap-1.5 2xl:gap-3 shrink-0 ${tooTight ? "!absolute left-0 top-0 invisible pointer-events-none" : ""}`}
           >
-            {/* 8 main items, then the language switcher */}
+            {/* 8 main items inside a glass capsule, then the language switcher */}
+            <div
+              ref={capRef}
+              onMouseOver={pointNav}
+              onMouseLeave={leaveNav}
+              onFocus={pointNav}
+              onBlur={leaveNav}
+              className="relative isolate flex items-center gap-0.5 xl:gap-1 2xl:gap-2 rounded-full border border-white/70 bg-white/55 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_6px_rgba(107,90,58,0.08)]"
+            >
+              <span
+                ref={pillRef}
+                aria-hidden
+                className="nav-pill pointer-events-none absolute left-0 top-0 -z-10 rounded-full border border-[#B39B6B]/30 bg-gradient-to-b from-white to-[#F3EDE0] opacity-0 shadow-[0_2px_8px_rgba(107,90,58,0.16)]"
+              />
             {mainMenu.map((item) => {
               const isHovered = activeMega === item.id;
 
@@ -219,16 +293,17 @@ export default function Navbar() {
                 return (
                   <div
                     key={item.id}
+                    data-nav={item.id}
                     className="relative"
                     onMouseEnter={() => setActiveMega(item.id)}
                     onMouseLeave={() => setActiveMega(null)}
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
+                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-full whitespace-nowrap ${
                         isHovered
-                          ? "text-[#6B5A3A] bg-[#B39B6B]/10"
-                          : "text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03]"
+                          ? "text-[#6B5A3A]"
+                          : "text-[#1F1F1F] hover:text-[#6B5A3A]"
                       }`}
                     >
                       <span className="whitespace-nowrap">{tm(item.label)}</span>
@@ -334,16 +409,17 @@ export default function Navbar() {
                 return (
                   <div
                     key={item.id}
+                    data-nav={item.id}
                     className="relative"
                     onMouseEnter={() => setActiveMega(item.id)}
                     onMouseLeave={() => setActiveMega(null)}
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
+                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-full whitespace-nowrap ${
                         isHovered
-                          ? "text-[#6B5A3A] bg-[#B39B6B]/10"
-                          : "text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03]"
+                          ? "text-[#6B5A3A]"
+                          : "text-[#1F1F1F] hover:text-[#6B5A3A]"
                       }`}
                     >
                       <span className="whitespace-nowrap">{tm(item.label)}</span>
@@ -413,16 +489,17 @@ export default function Navbar() {
                 return (
                   <div
                     key={item.id}
+                    data-nav={item.id}
                     className="relative"
                     onMouseEnter={() => setActiveMega(item.id)}
                     onMouseLeave={() => setActiveMega(null)}
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-md whitespace-nowrap ${
+                      className={`flex items-center gap-1 xl:gap-1.5 px-2.5 py-1.5 text-sm font-medium transition-colors rounded-full whitespace-nowrap ${
                         isHovered
-                          ? "text-[#6B5A3A] bg-[#B39B6B]/10"
-                          : "text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03]"
+                          ? "text-[#6B5A3A]"
+                          : "text-[#1F1F1F] hover:text-[#6B5A3A]"
                       }`}
                     >
                       <span className="whitespace-nowrap">{tm(item.label)}</span>
@@ -463,12 +540,14 @@ export default function Navbar() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="px-2.5 py-1.5 text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] hover:bg-black/[0.03] transition-colors rounded-md whitespace-nowrap"
+                  data-nav={item.id}
+                  className="relative px-2.5 py-1.5 text-sm font-medium text-[#1F1F1F] hover:text-[#6B5A3A] transition-colors rounded-full whitespace-nowrap"
                 >
                   <span className="whitespace-nowrap">{tm(item.label)}</span>
                 </Link>
               );
             })}
+            </div>
             <span aria-hidden className="mx-1 h-3.5 w-px shrink-0 bg-black/10 xl:mx-1.5" />
             <LanguageSwitcher />
           </nav>
