@@ -288,7 +288,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   if (onLogin) {
     // signed-out → the login form; ready → about to be redirected to the dashboard
-    return <Screen>{auth.status === "signed-out" ? children : <Spinner label="กำลังตรวจสอบสิทธิ์…" />}</Screen>;
+    // The login page is a full-bleed two-column layout of its own; the spinner keeps the centred screen
+    return auth.status === "signed-out" ? <div className="min-h-screen font-sarabun text-[#0F172A]">{children}</div> : <Screen><Spinner label="กำลังตรวจสอบสิทธิ์…" /></Screen>;
   }
 
   if (auth.status !== "ready") {

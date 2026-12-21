@@ -551,3 +551,43 @@ html[lang="ja"] { --stack-display: var(--g), var(--nf-noto-jp), "Noto Serif JP",
 .logo-plate > img {
   padding: 5px 7px;
 }
+
+/* ---- Login → app transition overlay (components/common/LoginTransition) ---- */
+@keyframes lt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lt-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lt-logo { from { opacity: 0; transform: scale(0.9) translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes lt-shine { from { transform: translate3d(-130%, 0, 0) skewX(-18deg); } to { transform: translate3d(330%, 0, 0) skewX(-18deg); } }
+@keyframes lt-glow { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+.lt-overlay.lt-in { animation: lt-fade-in 0.3s ease-out both; }
+.lt-overlay.lt-out { animation: lt-fade-out 0.45s ease-in both; pointer-events: none; }
+.lt-logo { animation: lt-logo 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.lt-caption { animation: lt-fade-in 0.5s ease-out 0.5s both; }
+.lt-glow {
+  position: absolute; left: 50%; top: 50%; width: min(620px, 100vw); aspect-ratio: 1;
+  margin: calc(min(620px, 100vw) / -2) 0 0 calc(min(620px, 100vw) / -2);
+  background: radial-gradient(closest-side, rgba(179, 155, 107, 0.28), rgba(179, 155, 107, 0));
+  animation: lt-glow 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* The light sweep only shows inside the logo's own shape */
+.lt-shine-mask {
+  overflow: hidden;
+  -webkit-mask: url(/img/csg-vertical-white.png) center / contain no-repeat;
+  mask: url(/img/csg-vertical-white.png) center / contain no-repeat;
+}
+.lt-shine {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(229, 201, 138, 0.95), transparent);
+  animation: lt-shine 0.9s ease-in-out 0.55s both;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-overlay.lt-in, .lt-overlay.lt-out, .lt-logo, .lt-caption, .lt-glow, .lt-shine { animation-duration: 0.01ms; animation-delay: 0s; }
+  .lt-shine { display: none; }
+}
+
+/* Navbar: sliding pill behind the main menu (moved with transform + width from Navbar.tsx) */
+.nav-pill {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), width 0.5s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease, opacity 0.25s ease;
+  will-change: transform, width;
+}
+@media (prefers-reduced-motion: reduce) { .nav-pill { transition: opacity 0.01ms; } }
