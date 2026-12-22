@@ -68,6 +68,11 @@ export async function fetchAttendance(employeeId: string, workDate: string): Pro
   return unwrap(await getSupabase().from("attendance_logs").select("*").eq("employee_id", employeeId).eq("work_date", workDate).maybeSingle());
 }
 
+/** The person's own latest days, newest first */
+export async function fetchRecentAttendance(employeeId: string, limit: number): Promise<AttendanceLog[]> {
+  return unwrap(await getSupabase().from("attendance_logs").select("*").eq("employee_id", employeeId).order("work_date", { ascending: false }).limit(limit));
+}
+
 export async function checkIn(wfh: boolean): Promise<void> {
   unwrap(await getSupabase().rpc("eservice_check_in", { p_wfh: wfh }));
 }

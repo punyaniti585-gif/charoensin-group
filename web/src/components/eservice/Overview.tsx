@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, Briefcase, CalendarDays, Fingerprint, Loader2, LogOut, Shield, Thermometer, TreePalm, type LucideIcon } from "lucide-react";
+import { AlertCircle, ArrowRight, Briefcase, CalendarDays, Clock, Fingerprint, ListChecks, Loader2, LogOut, Send, Shield, Thermometer, TreePalm, type LucideIcon } from "lucide-react";
 import { EmptyState, ErrorNote, useLoad, useToast } from "@/components/admin/ui";
-import { checkIn, checkOut, eserviceErrorText, fetchAttendance, fetchLeaveTypes, fetchMyBalances, fetchTrafficLight } from "@/lib/eservice/api";
+import { checkIn, checkOut, eserviceErrorText, fetchAttendance, fetchLeaveTypes, fetchMyBalances, fetchRecentAttendance, fetchTrafficLight } from "@/lib/eservice/api";
 import { TRAFFIC_LABEL, bangkokToday, formatDays, formatTime, remainingDays, type TrafficRow, type TrafficStatus } from "@/lib/eservice/types";
+import CalendarCard from "./CalendarCard";
 import { useEservice } from "./EserviceShell";
 
 /* /eservice — today's attendance, own leave balance, traffic light per department.
@@ -18,7 +19,6 @@ const CARD = "rounded-[18px] bg-white p-5 shadow-[0_1px_2px_rgba(23,41,94,0.06),
 const TRAFFIC = { green: "#1F9D63", yellow: "#E0A21B", red: "#D64545", none: "#B7BECC" } as const;
 const STATUS_DOT: Record<TrafficStatus, string> = { present: "#34C77B", wfh: TRAFFIC.yellow, late: TRAFFIC.yellow, leave: TRAFFIC.yellow, absent: TRAFFIC.red };
 
-const thaiDate = (d: Date) => d.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Bangkok" });
 const clockText = (d: Date) => d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
 
 /** The current time, refreshed every 15 seconds */
@@ -56,7 +56,7 @@ function Loading() {
 
 /* ---------------- Attendance (hero) ---------------- */
 
-function Attendance({ employeeId }: { employeeId: string }) {
+function Attendance({ employeeId, onSaved }: { employeeId: string; onSaved: () => void }) {
   const toast = useToast();
   const now = useNow();
   const today = bangkokToday();
@@ -70,6 +70,7 @@ function Attendance({ employeeId }: { employeeId: string }) {
       await action();
       toast(true, done);
       reload();
+      onSaved();
     } catch (e) {
       toast(false, eserviceErrorText(e));
     } finally {
@@ -226,7 +227,7 @@ function Balances({ employeeId }: { employeeId: string }) {
       ) : !data || data.length === 0 ? (
         <EmptyState title="ยังไม่มีประเภทการลา" hint="ฝ่ายบุคคลยังไม่ได้ตั้งค่าประเภทการลา" />
       ) : (
-        <ul className="mt-4 grid gap-2.5">
+        <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
           {data.map(({ type, entitled, used, pending, left }) => {
             const look = LEAVE_LOOK[type.code] ?? LEAVE_DEFAULT;
             const Icon = look.icon;
@@ -238,7 +239,7 @@ function Balances({ employeeId }: { employeeId: string }) {
                 <div className="min-w-0">
                   <p className="text-[14.5px] font-medium">{type.name_th}</p>
                   <p className="text-[12.5px] text-[#8F98AB]">
-                    ใช้ไป {formatDays(used)} · รออนุมัติ {formatDays(pending)}
+                    ใช้ไป {formatDays(used)} · รอ {formatDays(pending)}
                   </p>
                 </div>
                 <p className="ml-auto whitespace-nowrap font-kanit text-[26px] font-semibold text-[#17295E]" aria-label={`คงเหลือ ${formatDays(left)} จาก ${formatDays(entitled)} วัน`}>
@@ -353,30 +354,108 @@ function TrafficLight() {
   );
 }
 
+/* ---------------- Shortcuts ---------------- */
+
+const SHORTCUTS: { href: string; label: string; hint: string; icon: LucideIcon }[] = [
+  { href: "/eservice/leave/", label: "ยื่นคำขอลา", hint: "แนบไฟล์ได้", icon: Send },
+  { href: "/eservice/leave/", label: "ติดตามคำขอ", hint: "สถานะคำขอลา", icon: ListChecks },
+  { href: "#attendance-log", label: "การเข้างาน", hint: "ประวัติล่าสุด", icon: Clock },
+  { href: "#calendar", label: "ปฏิทิน", hint: "วันหยุดและกิจกรรม", icon: CalendarDays },
+];
+
+function Shortcuts() {
+  return (
+    <nav aria-label="ทางลัด" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {SHORTCUTS.map(({ href, label, hint, icon: Icon }) => (
+        <Link
+          key={label}
+          href={href}
+          className="flex items-center gap-2.5 rounded-2xl border border-[#E3E7F0] bg-white p-3 transition-transform hover:-translate-y-0.5 hover:border-[#C8A96A] focus-visible:outline-2 focus-visible:outline-[#C8A96A] motion-reduce:transition-none"
+        >
+          <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[11px] bg-[#EAF0FF] text-[#2B4AA8]">
+            <Icon className="h-[18px] w-[18px]" aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-kanit text-[15px] font-medium leading-snug">{label}</span>
+            <span className="hidden text-[12.5px] text-[#8F98AB] sm:block">{hint}</span>
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/* ---------------- Own attendance history ---------------- */
+
+const shortDay = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" });
+
+function History({ employeeId }: { employeeId: string }) {
+  const { data, error, loading, reload } = useLoad(useCallback(() => fetchRecentAttendance(employeeId, 5), [employeeId]));
+
+  return (
+    <section id="attendance-log" aria-labelledby="log-title" className={`${CARD} scroll-mt-20`}>
+      <h2 id="log-title" className="font-kanit text-[17px] font-semibold">
+        การเข้างานล่าสุด
+      </h2>
+      {loading && !data ? (
+        <Loading />
+      ) : error ? (
+        <div className="mt-3">
+          <ErrorNote message={error} onRetry={reload} />
+        </div>
+      ) : !data || data.length === 0 ? (
+        <p className="mt-2 text-[14.5px] text-[#8F98AB]">ยังไม่มีประวัติการลงเวลา</p>
+      ) : (
+        <ul className="mt-2">
+          {data.map((row) => (
+            <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E3E7F0] py-2 text-[14.5px]">
+              <span className="min-w-[88px]">{shortDay(row.work_date)}</span>
+              <span className="tabular-nums">
+                {row.check_in_at ? formatTime(row.check_in_at) : "--:--"} – {row.check_out_at ? formatTime(row.check_out_at) : "--:--"}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-[#5F6A80]">
+                <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: STATUS_DOT[row.traffic_status] }} />
+                {row.traffic_status === "wfh" ? "WFH" : TRAFFIC_LABEL[row.traffic_status]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /* ---------------- Page ---------------- */
 
 export default function Overview() {
-  const { employee, email } = useEservice();
-  const now = useNow();
+  const { employee } = useEservice();
+  // Bumped after a check-in or check-out so the history list is read again
+  const [saved, setSaved] = useState(0);
   return (
     <>
-      <header className="mb-6">
-        <h1 className="font-kanit text-2xl font-semibold text-[#17295E] sm:text-[26px]">สวัสดี {employee?.full_name_th ?? email}</h1>
-        <p className="mt-0.5 text-[15px] text-[#5F6A80]">{thaiDate(now)} · ภาพรวมวันนี้</p>
-      </header>
-      <div className="space-y-[18px]">
-        {employee ? (
-          <div className="grid grid-cols-1 gap-[18px] xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-            <Attendance employeeId={employee.id} />
-            <Balances employeeId={employee.id} />
-          </div>
-        ) : (
-          <div className={`${CARD} flex gap-3 text-[15px] text-[#5F6A80]`}>
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2B4AA8]" aria-hidden />
-            บัญชีนี้เข้าใช้งานในฐานะฝ่ายบุคคล จึงไม่มีการลงเวลาและวันลาของตัวเอง ใช้เมนู “อนุมัติคำขอลา” และ “ทะเบียนวันลา” ได้ตามปกติ
-          </div>
-        )}
-        <TrafficLight />
+      <h1 className="sr-only">Dashboard</h1>
+      <div className="grid grid-cols-1 items-start gap-[18px] xl:grid-cols-[minmax(0,1fr)_320px] xl:grid-rows-[auto_1fr]">
+        <div className="grid min-w-0 gap-[18px]">
+          {employee ? (
+            <>
+              <Shortcuts />
+              <Attendance employeeId={employee.id} onSaved={() => setSaved((n) => n + 1)} />
+              <Balances employeeId={employee.id} />
+            </>
+          ) : (
+            <div className={`${CARD} flex gap-3 text-[15px] text-[#5F6A80]`}>
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2B4AA8]" aria-hidden />
+              บัญชีนี้เข้าใช้งานในฐานะฝ่ายบุคคล จึงไม่มีการลงเวลาและวันลาของตัวเอง ใช้เมนู “อนุมัติคำขอลา” และ “ทะเบียนวันลา” ได้ตามปกติ
+            </div>
+          )}
+        </div>
+        <div className="grid min-w-0 items-start gap-[18px] md:grid-cols-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:grid-cols-1">
+          <CalendarCard employeeId={employee?.id ?? null} className={CARD} />
+          {employee && <History key={saved} employeeId={employee.id} />}
+        </div>
+        <div className="min-w-0 xl:col-start-1">
+          <TrafficLight />
+        </div>
       </div>
     </>
   );
