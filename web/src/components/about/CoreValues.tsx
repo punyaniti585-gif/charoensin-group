@@ -116,7 +116,7 @@ export default function CoreValues() {
           className="shrink-0 text-center max-w-4xl mx-auto"
         >
           <p className="leading-relaxed flex items-center justify-center gap-3 font-kanit text-sm sm:text-sm font-medium tracking-[0.28em] text-[#7D6532]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
-          <h2 className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#17295e] tracking-tight">{copy.values.title}</h2>
+          <h2 className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#17295e] leading-snug tracking-tight">{copy.values.title}</h2>
           <div
             role="tablist"
             aria-label={t("เลือกกลุ่มปรัชญา")}
@@ -289,7 +289,7 @@ export default function CoreValues() {
                 <FileText className="w-3.5 h-3.5 text-[#C8A96A]" />
                 <span>{copy.conduct.eyebrow}</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#17295e]">{copy.conduct.title}</h3>
+              <h3 className="text-2xl sm:text-3xl font-semibold font-kanit text-[#17295e] leading-snug">{copy.conduct.title}</h3>
               <p className="text-[15px] md:text-base font-sarabun text-[#5C564E] leading-relaxed whitespace-pre-line">{copy.conduct.description}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link

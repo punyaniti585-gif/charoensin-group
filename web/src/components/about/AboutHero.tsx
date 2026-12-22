@@ -69,7 +69,7 @@ function HeroTypography({
   const hasShimmer = subAfter !== undefined;
 
   const headlineType = isDesktop
-    ? "text-4xl md:text-6xl lg:text-7xl font-bold font-kanit tracking-tight leading-[1.18]"
+    ? "text-4xl md:text-6xl lg:text-7xl font-bold font-kanit tracking-tight leading-[1.3]"
     : "text-2xl xs:text-3xl font-bold font-kanit tracking-tight leading-snug";
 
   const dark = isDesktop && ink === "dark";
@@ -300,7 +300,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                         <span className="text-sm font-mono text-[#7D6532] block leading-none">
                           {jump.id}
                         </span>
-                        <span className="font-kanit text-sm font-medium text-white truncate block">
+                        <span className="font-kanit text-sm font-medium leading-snug text-white block">
                           {t(jump.label)}
                         </span>
                       </div>
@@ -451,7 +451,7 @@ export default function AboutHero({ showDock = true }: { showDock?: boolean } = 
                         <span className="text-sm font-mono text-[#CCA369]/80 block leading-none mb-0.5">
                           {jump.id}
                         </span>
-                        <span className="font-kanit text-sm font-medium text-white truncate block">
+                        <span className="font-kanit text-sm font-medium leading-snug text-white block">
                           {t(jump.label)}
                         </span>
                       </div>

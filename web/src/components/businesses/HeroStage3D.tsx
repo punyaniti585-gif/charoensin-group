@@ -298,10 +298,10 @@ function CardFace({
           compact ? "px-2.5 py-1.5" : "px-3 py-2"
         }`}
       >
-        <span className={`block font-kanit font-semibold leading-tight drop-shadow ${compact ? "text-sm" : "text-sm"}`}>
+        <span className={`block font-kanit font-semibold leading-snug drop-shadow ${compact ? "text-sm" : "text-sm"}`}>
           {tile.group}
         </span>
-        <span className={`block font-sarabun text-white/85 leading-snug truncate ${compact ? "text-sm" : "text-sm"}`}>
+        <span className={`block font-sarabun text-white/85 leading-snug ${compact ? "text-sm" : "text-sm"}`}>
           {tile.label}
         </span>
       </span>

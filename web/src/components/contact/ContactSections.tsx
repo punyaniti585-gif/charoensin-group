@@ -17,7 +17,7 @@ export function ContactHero() {
     <PhotoCard image={page.heroImage} eager labelledBy="contact-hero-title">
       <div className="flex min-h-[18rem] flex-col items-center justify-end px-6 pb-10 pt-24 text-center sm:min-h-[24rem] sm:pb-14 lg:min-h-[28rem]">
         <Eyebrow light>{c.eyebrow}</Eyebrow>
-        <h1 id="contact-hero-title" className="mt-4 font-kanit text-[clamp(2.4rem,6vw,4.5rem)] font-normal leading-[1.08] tracking-tight">
+        <h1 id="contact-hero-title" className="mt-4 font-kanit text-[clamp(2.4rem,6vw,4.5rem)] font-normal leading-[1.3] tracking-tight">
           {c.title}
         </h1>
         <p className="mt-4 max-w-2xl whitespace-pre-line font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
@@ -106,7 +106,7 @@ export function ComplaintBanner() {
         <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A96A]/60 text-[#E2CB9A]">
           <Lock aria-hidden className="h-5 w-5" />
         </span>
-        <h2 id="complaint-banner-title" className="mt-5 font-kanit text-[clamp(1.8rem,4vw,3rem)] font-normal leading-tight">
+        <h2 id="complaint-banner-title" className="mt-5 font-kanit text-[clamp(1.8rem,4vw,3rem)] font-normal leading-snug">
           {c.title}
         </h2>
         <p className="mt-3 max-w-xl whitespace-pre-line font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>

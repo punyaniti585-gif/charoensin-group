@@ -157,7 +157,7 @@ export default function VenturesShowcase() {
                   <p className="leading-relaxed font-inter text-sm uppercase tracking-[0.24em] text-[#cfc29f]">
                     {pad2(idx + 1)} / {pad2(ventures.length)} · {lang.startsWith("zh") && /charoensin/i.test(v.nameEn) ? name(v.nameTh, v.nameEn) : v.nameEn}
                   </p>
-                  <h3 className="mt-2 font-kanit font-normal text-3xl sm:text-4xl leading-tight">{name(v.nameTh, v.nameEn)}</h3>
+                  <h3 className="mt-2 font-kanit font-normal text-3xl sm:text-4xl leading-snug">{name(v.nameTh, v.nameEn)}</h3>
                   <p className="leading-relaxed mt-2 max-w-md font-sarabun text-[15px] text-white/75 line-clamp-2">{t(v.tagline)}</p>
                 </div>
                 {v.video && (

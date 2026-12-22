@@ -70,7 +70,7 @@ export default function FoundationActivityBoard() {
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={caption(i).caption}
-                className="block w-full bg-white p-2 pb-9 text-left shadow-[0_18px_30px_-20px_rgba(23,41,94,0.5)] outline-none focus-visible:ring-2 focus-visible:ring-[#17295e] sm:p-2.5 sm:pb-11"
+                className="block w-full bg-white p-2 pb-[4.25rem] text-left shadow-[0_18px_30px_-20px_rgba(23,41,94,0.5)] outline-none focus-visible:ring-2 focus-visible:ring-[#17295e] sm:p-2.5 sm:pb-[4.5rem]"
                 whileHover={reduce ? undefined : { rotate: -t, y: -12, scale: 1.05, zIndex: 5 }}
                 whileFocus={reduce ? undefined : { rotate: -t, y: -12, scale: 1.05, zIndex: 5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
@@ -79,7 +79,7 @@ export default function FoundationActivityBoard() {
                 <span className="block aspect-square overflow-hidden bg-[#17295e]">
                   <ShotImage shot={s} />
                 </span>
-                <span className="leading-relaxed absolute inset-x-2.5 bottom-2.5 truncate font-sarabun text-sm text-[#17295e]/70 sm:bottom-3.5">{caption(i).caption}</span>
+                <span className="absolute inset-x-2.5 bottom-2.5 font-sarabun leading-snug text-sm text-[#17295e]/70 sm:bottom-3.5">{caption(i).caption}</span>
               </motion.button>
             </motion.li>
           );

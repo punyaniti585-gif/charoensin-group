@@ -30,7 +30,7 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
             <span className="text-sm sm:text-sm uppercase tracking-[0.3em] text-[#6B5A3A] font-inter font-semibold">
               {site.text("businesses", "index.eyebrow") ?? "Business Groups"}
             </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit tracking-tight text-[#1F1F1F]">
+            <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit leading-snug tracking-tight text-[#1F1F1F]">
               {site.text("businesses", "index.title") ?? "กลุ่มธุรกิจในเครือ"}
             </h2>
           </div>
@@ -64,10 +64,10 @@ export default function BusinessIndex({ groups }: { groups: BusinessGroup[] }) {
                       {g.number}
                     </span>
                     <span className="relative flex-1 min-w-0">
-                      <span className="block font-kanit text-xl sm:text-2xl lg:text-3xl font-semibold text-[#1F1F1F] group-hover:text-[#6B5A3A] transition-colors">
+                      <span className="block font-kanit text-xl sm:text-2xl lg:text-3xl font-semibold leading-snug text-[#1F1F1F] group-hover:text-[#6B5A3A] transition-colors">
                         {g.nameTh}
                       </span>
-                      <span className="leading-relaxed block mt-0.5 font-sarabun text-sm sm:text-[15px] text-[#1F1F1F]/70 truncate">
+                      <span className="leading-relaxed block mt-0.5 font-sarabun text-sm sm:text-[15px] text-[#1F1F1F]/70">
                         {g.tagline}
                       </span>
                     </span>

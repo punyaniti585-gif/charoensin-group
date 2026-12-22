@@ -310,7 +310,7 @@ export default function TrackContent() {
             <motion.div variants={rise}>
               <Eyebrow light>Track status</Eyebrow>
             </motion.div>
-            <motion.h1 variants={rise} id="track-title" className="mt-3 font-kanit text-[clamp(2rem,4.6vw,3.25rem)] font-normal leading-tight">
+            <motion.h1 variants={rise} id="track-title" className="mt-3 font-kanit text-[clamp(2rem,4.6vw,3.25rem)] font-normal leading-snug">
               {c("hero.title")}
             </motion.h1>
             <motion.p variants={rise} className="mt-3 max-w-2xl whitespace-pre-line font-sarabun text-[17px] leading-relaxed text-white/80 sm:text-lg">

@@ -29,7 +29,7 @@ export default function FoundationContact() {
           {c.eyebrow}
           <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
         </motion.p>
-        <motion.h2 variants={fadeUp} id="foundation-contact-title" className="mt-6 font-kanit font-normal leading-[1.08] tracking-tight text-[clamp(2.5rem,7vw,6rem)]">
+        <motion.h2 variants={fadeUp} id="foundation-contact-title" className="mt-6 font-kanit font-normal leading-[1.3] tracking-tight text-[clamp(2.5rem,7vw,6rem)]">
           {c.title} <span className="font-playfair italic text-[#C8A96A]">{c.accent}</span>
         </motion.h2>
         <motion.p variants={fadeUp} className="mt-6 max-w-xl font-sarabun text-base sm:text-lg leading-relaxed text-white/70 whitespace-pre-line">

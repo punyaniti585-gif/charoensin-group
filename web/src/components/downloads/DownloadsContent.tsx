@@ -534,7 +534,7 @@ export default function DownloadsContent() {
               <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
               {site.text("downloads", "page.eyebrow") ?? "DOCUMENT CENTER"}
             </p>
-            <h1 className="mt-4 font-kanit text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight">{tx("page.title", "ดาวน์โหลดเอกสาร")}</h1>
+            <h1 className="mt-4 font-kanit text-4xl sm:text-5xl lg:text-6xl font-semibold leading-snug tracking-tight">{tx("page.title", "ดาวน์โหลดเอกสาร")}</h1>
             <p className="mt-2 font-kanit text-lg sm:text-xl text-[#C8A96A]">{tx("page.subtitle", "เอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน")}</p>
             <p className="mt-5 max-w-2xl font-sarabun text-base sm:text-lg leading-relaxed text-white/75 whitespace-pre-line">
               {tx("page.lead", "รวมเอกสารเผยแพร่ของกลุ่มบริษัทเจริญสิน ทั้งข้อมูลองค์กร รายงานประจำปี และนโยบายสำคัญ ในที่เดียว")}
@@ -628,7 +628,7 @@ export default function DownloadsContent() {
                     <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                     {c.eyebrow}
                   </p>
-                  <h2 className="mt-1.5 font-kanit text-2xl sm:text-3xl font-semibold text-[#17295e]">{t(c.title)}</h2>
+                  <h2 className="mt-1.5 font-kanit text-2xl sm:text-3xl font-semibold leading-snug text-[#17295e]">{t(c.title)}</h2>
                 </div>
                 <span className="shrink-0 font-kanit text-sm text-[#5C564E]">{tf("{n} รายการ", { n: c.items.length })}</span>
               </div>

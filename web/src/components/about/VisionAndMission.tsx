@@ -164,7 +164,7 @@ export default function VisionAndMission() {
           </motion.div>
           <motion.h2
             variants={fadeUp(0.68)}
-            className="mt-4 font-kanit text-4xl font-semibold leading-tight tracking-tight text-[#17295e] sm:text-5xl lg:text-6xl"
+            className="mt-4 font-kanit text-4xl font-semibold leading-snug tracking-tight text-[#17295e] sm:text-5xl lg:text-6xl"
           >
             {v.title}
           </motion.h2>

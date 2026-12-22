@@ -153,7 +153,7 @@ export default function GrowthTimeline({ title, subtitle }: { title: string; sub
     <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} className="mx-auto w-full max-w-[1440px]">
       <motion.h3
         variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: luxEase } } }}
-        className="text-center font-kanit font-normal text-2xl sm:text-3xl text-[#14171F]"
+        className="text-center font-kanit font-normal text-2xl sm:text-3xl leading-snug text-[#14171F]"
       >
         {title}
       </motion.h3>

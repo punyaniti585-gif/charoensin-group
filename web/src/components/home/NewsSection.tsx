@@ -137,7 +137,7 @@ export default function NewsSection() {
               <span aria-hidden className="h-px w-8 bg-[#a28757]" />
               {t.eyebrow}
             </motion.p>
-            <motion.h2 id="news-title" variants={fadeUp} className="mt-3 font-kanit font-normal text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.15] text-[#14171F]">
+            <motion.h2 id="news-title" variants={fadeUp} className="mt-3 font-kanit font-normal text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.3] text-[#14171F]">
               {t.title}
             </motion.h2>
             <motion.span variants={fadeUp} aria-hidden className="mt-5 block h-px w-16 bg-gradient-to-r from-[#a28757] to-transparent" />
@@ -259,7 +259,7 @@ export default function NewsSection() {
                               />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate font-kanit text-[15px] leading-tight text-[#050505]">{pageName}</span>
+                              <span className="block truncate font-kanit text-[15px] leading-snug text-[#050505]">{pageName}</span>
                               <span className="leading-relaxed mt-0.5 flex items-center gap-1 font-sarabun text-sm text-[#65676B]">
                                 <time dateTime={item.date}>{date(item.date)}</time>
                                 <span aria-hidden>·</span>
@@ -284,7 +284,7 @@ export default function NewsSection() {
 
                           {/* Short copy: 1-line headline + 2-line summary + "… see more" */}
                           <div className="px-4 pt-3">
-                            <h3 className="font-kanit text-base leading-snug text-[#050505] line-clamp-1">{tr(item.title)}</h3>
+                            <h3 className="font-kanit text-base leading-snug text-[#050505] line-clamp-2">{tr(item.title)}</h3>
                             <p className="mt-1 font-sarabun text-[15px] leading-relaxed text-[#050505]/75 line-clamp-2">{tr(item.excerpt)}</p>
                             <span className="leading-relaxed mt-0.5 block font-sarabun text-[15px] text-[#65676B] group-hover/post:underline">… {t.seeMore}</span>
                           </div>
@@ -298,7 +298,7 @@ export default function NewsSection() {
                             ].map(({ Icon, label }) => (
                               <span key={label} className="leading-relaxed flex min-w-0 items-center justify-center gap-1.5 rounded-md py-1.5 font-sarabun text-sm text-[#65676B]">
                                 <Icon aria-hidden className="h-4 w-4 shrink-0" />
-                                <span className="truncate">{label}</span>
+                                <span className="min-w-0 text-center leading-snug">{label}</span>
                               </span>
                             ))}
                           </div>

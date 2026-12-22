@@ -208,7 +208,7 @@ export default function MenuOverlay({
                       >
                         <span className="w-7 font-playfair text-sm text-[#C8A96A]">{m.id}</span>
                         <span
-                          className={`font-kanit text-2xl xl:text-[1.9rem] leading-tight transition-colors duration-300 ${on ? "text-[#cfc29f]" : "text-white/85 group-hover:text-[#cfc29f]"}`}
+                          className={`font-kanit text-2xl xl:text-[1.9rem] leading-snug transition-colors duration-300 ${on ? "text-[#cfc29f]" : "text-white/85 group-hover:text-[#cfc29f]"}`}
                         >
                           {tm(m.label)}
                         </span>

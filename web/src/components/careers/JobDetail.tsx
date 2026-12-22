@@ -142,7 +142,7 @@ export default function JobDetail({ slug }: { slug: string }) {
             </p>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <h1 id="job-title" className="min-w-0 font-kanit text-3xl font-semibold leading-[1.15] sm:text-4xl lg:text-5xl">
+            <h1 id="job-title" className="min-w-0 font-kanit text-3xl font-semibold leading-[1.3] sm:text-4xl lg:text-5xl">
               <MaskLine delay={0.15} onMount>
                 {t(job.title)}
               </MaskLine>

@@ -286,7 +286,7 @@ export default function FootprintMap() {
                 onMouseEnter={() => preview(zz.key)}
                 onFocus={() => preview(zz.key)}
                 onBlur={endPreview}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-kanit text-sm leading-none transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-kanit text-sm leading-snug transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
                   on ? "bg-[#14171F] text-white" : "text-[#14171F]/75 hover:bg-[#a28757]/10 hover:text-[#14171F]"
                 }`}
               >
@@ -347,11 +347,11 @@ export default function FootprintMap() {
             </span>
             <span>{pad2(zones.length)}</span>
           </div>
-          <p className="mt-0.5 font-kanit text-[21px] leading-tight text-[#1F1F1F]">{name}</p>
+          <p className="mt-0.5 font-kanit text-[21px] leading-snug text-[#1F1F1F]">{name}</p>
           <p className="font-inter text-sm uppercase tracking-[0.12em] text-[#6B5A3A]">
             {info.en} · {info.city}
           </p>
-          <p className="mt-0.5 font-sarabun text-sm leading-snug text-[#4A4438] line-clamp-2">{copy.countries[key]?.desc}</p>
+          <p className="mt-0.5 font-sarabun text-sm leading-snug text-[#4A4438]">{copy.countries[key]?.desc}</p>
         </motion.div>
       </AnimatePresence>
     </article>

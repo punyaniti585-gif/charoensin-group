@@ -25,7 +25,7 @@ export default function GlobalSection() {
               <span aria-hidden className="h-px w-8 bg-[#a28757]" />
               {globalCopy.eyebrow}
             </motion.p>
-            <motion.h2 id="global-title" variants={fadeUp} className="mt-2 font-kanit font-normal text-2xl sm:text-3xl lg:text-[2.1rem] leading-tight text-[#14171F]">
+            <motion.h2 id="global-title" variants={fadeUp} className="mt-2 font-kanit font-normal text-2xl sm:text-3xl lg:text-[2.1rem] leading-snug text-[#14171F]">
               {globalCopy.title}
             </motion.h2>
           </div>

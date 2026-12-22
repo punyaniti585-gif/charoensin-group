@@ -73,7 +73,7 @@ export function WhistleHero() {
       </Link>
       <div className="flex min-h-[16rem] flex-col items-center justify-end px-6 pb-10 pt-24 text-center sm:min-h-[21rem] sm:pb-14">
         <Eyebrow light>{c.eyebrow}</Eyebrow>
-        <h1 id="whistle-hero-title" className="mt-4 font-kanit text-[clamp(2.2rem,5.4vw,4rem)] font-normal leading-[1.08] tracking-tight">
+        <h1 id="whistle-hero-title" className="mt-4 font-kanit text-[clamp(2.2rem,5.4vw,4rem)] font-normal leading-[1.3] tracking-tight">
           {c.title}
         </h1>
         <p className="mt-4 max-w-2xl font-sarabun text-[17px] sm:text-lg leading-relaxed text-white/80">{c.lead}</p>
@@ -98,7 +98,7 @@ function Stepper({ steps, current, done }: { steps: string[]; current: number; d
             >
               {complete ? <Check aria-hidden className="h-4 w-4" /> : i + 1}
             </span>
-            <span className={`mt-2 block px-1 font-kanit text-sm leading-tight sm:text-sm ${reached ? "text-[#17295e]" : "text-[#17295e]/70"}`}>{label}</span>
+            <span className={`mt-2 block px-1 font-kanit text-sm leading-snug sm:text-sm ${reached ? "text-[#17295e]" : "text-[#17295e]/70"}`}>{label}</span>
           </li>
         );
       })}
@@ -283,7 +283,7 @@ export function WhistleForm() {
             id="whistle-form-title"
             ref={headingRef}
             tabIndex={-1}
-            className="mt-3 font-kanit text-[clamp(1.5rem,3vw,2.25rem)] font-normal leading-tight text-[#17295e] focus:outline-none"
+            className="mt-3 font-kanit text-[clamp(1.5rem,3vw,2.25rem)] font-normal leading-snug text-[#17295e] focus:outline-none"
           >
             {ticket ? c.success.title : c.headings[step]}
           </h2>

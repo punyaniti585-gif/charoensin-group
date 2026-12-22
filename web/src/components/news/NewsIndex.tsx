@@ -271,7 +271,7 @@ function OrbitalHero({ all }: { all: NewsItem[] }) {
               <p className="font-kanit text-sm text-[#E8D9B5]">
                 {t(story.category)} · <time dateTime={story.date}>{date(story.date)}</time>
               </p>
-              <h2 className="mt-3 max-w-4xl font-kanit text-[1.75rem] font-normal leading-[1.12] text-balance text-white sm:text-5xl lg:text-[2.8rem] xl:text-[3.6rem]">
+              <h2 className="mt-3 max-w-4xl font-kanit text-[1.75rem] font-normal leading-[1.3] text-balance text-white sm:text-5xl lg:text-[2.8rem] xl:text-[3.6rem]">
                 <BalancedTitle text={t(story.title)} />
               </h2>
               <div className="mt-6 flex max-w-2xl gap-5">
@@ -409,7 +409,7 @@ function CapsuleBar({
         <LayoutGrid aria-hidden className="h-4 w-4 shrink-0 text-[#7D6532]" />
         <span className="min-w-0">
           <span className="hidden font-inter text-sm uppercase tracking-[0.18em] text-[#7D6532] sm:block">{t("หมวดหมู่")}</span>
-          <span className="block max-w-[6.5rem] truncate font-kanit text-sm text-[#17295e] sm:max-w-[11rem]">{label}</span>
+          <span className="block font-kanit text-sm leading-snug text-[#17295e]">{label}</span>
         </span>
         <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-[#17295e]/70 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>

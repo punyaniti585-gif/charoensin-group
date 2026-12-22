@@ -143,7 +143,7 @@ export default function HistoryTimeline() {
                 <span aria-hidden className="h-px w-8 bg-[#C8A96A]" />
                 {copy.timeline.kicker}
               </p>
-              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-tight text-[#17295e]">
+              <h2 className="mt-2 font-kanit text-2xl sm:text-3xl lg:text-[2.6rem] font-semibold leading-snug text-[#17295e]">
                 {copy.timeline.title}
               </h2>
             </div>
@@ -192,7 +192,7 @@ export default function HistoryTimeline() {
                     className="relative flex max-h-[34svh] flex-col rounded-[20px] border border-[#C8A96A]/30 bg-white/85 p-5 sm:max-h-[36svh] sm:p-7 lg:max-h-[52vh] lg:rounded-[24px] xl:p-9"
                   >
                     <span className="inline-block self-start rounded-full bg-[#17295e] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
-                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#17295e] sm:text-2xl xl:text-3xl">{era.title}</h3>
+                    <h3 className="mt-3 font-kanit text-xl font-semibold text-[#17295e] sm:text-2xl xl:text-3xl leading-snug">{era.title}</h3>
                     {/* long eras scroll inside the card instead of overflowing the pinned screen */}
                     <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px] whitespace-pre-line">
                       {era.description}

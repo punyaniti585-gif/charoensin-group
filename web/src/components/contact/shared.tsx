@@ -38,7 +38,7 @@ export function SectionHeader({ id, eyebrow, title, lead }: { id?: string; eyebr
     <div className="mb-7 flex flex-col gap-3 sm:mb-9 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
       <div>
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 id={id} className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-tight text-[#17295e]">
+        <h2 id={id} className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-snug text-[#17295e]">
           {title}
         </h2>
       </div>

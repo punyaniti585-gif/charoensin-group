@@ -172,7 +172,7 @@ export default function LeadershipTeam() {
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-10"
         >
           <p className="leading-relaxed flex items-center justify-center gap-3 font-kanit text-sm sm:text-sm font-medium tracking-[0.28em] text-[#7D6532]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{B.kicker.toUpperCase()}</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#17295e] tracking-tight">
+          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold font-kanit text-[#17295e] leading-snug tracking-tight">
             {B.title}
           </h2>
           <p className="leading-relaxed mt-3 text-[17px] sm:text-lg font-sarabun text-[#5C564E] max-w-2xl mx-auto whitespace-pre-line">

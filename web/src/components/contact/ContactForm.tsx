@@ -84,7 +84,7 @@ export default function ContactForm() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
         <div className="min-w-0">
           <Eyebrow>{c.eyebrow}</Eyebrow>
-          <h2 id="contact-form-title" className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-tight text-[#17295e]">
+          <h2 id="contact-form-title" className="mt-3 font-kanit text-[clamp(1.6rem,3.2vw,2.5rem)] font-normal leading-snug text-[#17295e]">
             {c.title}
           </h2>
           <p className="mt-2 whitespace-pre-line font-sarabun text-[15px] leading-relaxed text-[#17295e]/70">{c.lead}</p>
