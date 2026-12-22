@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, LogOut, Menu, Search } from "lucide-react";
+import { Bell, LogOut, Menu, Search, UserRound } from "lucide-react";
 import { getSupabase } from "@/lib/admin/supabase";
 import { fetchMyRequests, fetchPendingRequests } from "@/lib/eservice/api";
 import { LEAVE_STATUS_LABEL, formatDate, type LeaveStatus } from "@/lib/eservice/types";
@@ -263,6 +263,11 @@ export default function TopBar({ session, entries, pathname, onMenu, menuOpen, o
         {pop === "profile" && (
           <div className={POP}>
             <Profile session={session} />
+            {session.employee && (
+              <Link href="/eservice/profile/" onClick={close} className={`${ROW} text-[#2B4AA8]`}>
+                <UserRound className="mt-0.5 h-4 w-4" aria-hidden /> ดูข้อมูลส่วนตัว
+              </Link>
+            )}
             <button type="button" onClick={onSignOut} className={`${ROW} text-[#A3271B]`}>
               <LogOut className="mt-0.5 h-4 w-4" aria-hidden /> ออกจากระบบ
             </button>

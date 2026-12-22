@@ -237,6 +237,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   // What the top bar's search can jump to: the menu this account sees, plus the sections of the dashboard
   const entries: SearchEntry[] = [
     ...ALL_ITEMS.filter(visible).map((n) => ({ href: n.href, label: n.label, keywords: n.href === "/eservice/leave/" ? "ลาป่วย ลากิจ ลาพักร้อน คำขอลา สถานะ" : n.href === HOME ? "ภาพรวม ลงเวลา เข้างาน wfh" : "" })),
+    ...(auth.employee ? [{ href: "/eservice/profile/", label: "ข้อมูลส่วนตัว", keywords: "โปรไฟล์ profile เงินเดือน payroll เอกสาร" }] : []),
     { href: `${HOME}#calendar`, label: "ปฏิทิน", keywords: "วันหยุด กิจกรรม วันสำคัญ" },
     ...(auth.employee ? [{ href: `${HOME}#attendance-log`, label: "การเข้างานล่าสุด", keywords: "ประวัติ ลงเวลา มาสาย" }] : []),
   ];
@@ -299,7 +300,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-3">
-              <div className="mb-1.5 flex items-center gap-2.5 rounded-xl bg-white/[0.07] p-2">
+              <ProfileCard href={auth.employee ? "/eservice/profile/" : null} current={pathname === "/eservice/profile/"} onClick={() => setMenuOpen(false)}>
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#C8A96A] font-kanit text-sm font-semibold text-[#17295E]" aria-hidden>
                   {who.trim().charAt(0).toUpperCase()}
                 </span>
@@ -309,7 +310,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                   </p>
                   {subtitle && <p className="truncate text-[12px] text-[#A9B6DA]">{subtitle}</p>}
                 </div>
-              </div>
+              </ProfileCard>
               {auth.role && (
                 <Link href="/admin/" className="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white">
                   <ArrowLeftRight className="h-4 w-4" aria-hidden />
@@ -351,6 +352,23 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
         </div>
       </ToastProvider>
     </EserviceContext.Provider>
+  );
+}
+
+/** The name at the foot of the menu; a link to the profile for people who have one */
+function ProfileCard({ href, current, onClick, children }: { href: string | null; current: boolean; onClick: () => void; children: ReactNode }) {
+  const base = "mb-1.5 flex items-center gap-2.5 rounded-xl p-2";
+  if (!href) return <div className={`${base} bg-white/[0.07]`}>{children}</div>;
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={current ? "page" : undefined}
+      title="ดูข้อมูลส่วนตัว"
+      className={`${base} transition-colors hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${current ? "bg-white/[0.13] ring-1 ring-inset ring-[#C8A96A]/60" : "bg-white/[0.07]"}`}
+    >
+      {children}
+    </Link>
   );
 }
 
