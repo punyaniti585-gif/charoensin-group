@@ -69,7 +69,7 @@ export interface MediaFileRow {
 }
 
 /** public.admin_audit_logs (009) — written by database triggers, read-only here */
-export type AuditCategory = "site" | "media" | "news" | "calendar" | "positions" | "applications" | "inbox" | "users";
+export type AuditCategory = "site" | "media" | "news" | "calendar" | "positions" | "applications" | "inbox" | "users" | "eservice";
 export const AUDIT_CATEGORIES: { value: AuditCategory; label: string; tone: Tone }[] = [
   { value: "site", label: "จัดการหน้าเว็บไซต์", tone: "gold" },
   { value: "media", label: "คลังสื่อและเอกสาร", tone: "gold" },
@@ -79,6 +79,7 @@ export const AUDIT_CATEGORIES: { value: AuditCategory; label: string; tone: Tone
   { value: "applications", label: "ใบสมัครงาน", tone: "green" },
   { value: "inbox", label: "กล่องข้อความ", tone: "gray" },
   { value: "users", label: "ผู้ดูแลระบบ", tone: "red" },
+  { value: "eservice", label: "บริการพนักงาน (e-Service)", tone: "blue" },
 ];
 /** create / update / delete / status: written by triggers (009). view / download / export: read events (016). */
 export type AuditAction = "create" | "update" | "delete" | "status" | "view" | "download" | "export";
