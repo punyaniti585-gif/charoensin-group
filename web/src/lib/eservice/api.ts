@@ -33,6 +33,10 @@ export function eserviceErrorText(error: unknown): string {
     ["CSG_SELF_APPROVAL", "ไม่สามารถอนุมัติคำขอของตัวเองได้"],
     ["CSG_BAD_DECISION", "กรุณาเลือกอนุมัติหรือไม่อนุมัติ"],
     ["CSG_ALREADY_IN", "วันนี้ลงเวลาเข้างานแล้ว"],
+    ["CSG_BAD_NAME", "ชื่อภาษาอังกฤษยาวเกินกำหนด"],
+    ["CSG_BAD_MARITAL_STATUS", "สถานภาพสมรสไม่ถูกต้อง"],
+    ["CSG_BAD_PHONE", "เบอร์โทรไม่ถูกต้อง — ใช้ตัวเลข 6–30 ตัว และ + - ( ) ได้"],
+    ["CSG_BAD_ADDRESS", "ที่อยู่ยาวเกินกำหนด"],
     ["CSG_NOT_IN", "ยังไม่ได้ลงเวลาเข้างาน หรือลงเวลาออกงานไปแล้ว"],
   ];
   const hit = known.find(([code]) => msg.includes(code));
