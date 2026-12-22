@@ -8,7 +8,7 @@ export const luxEase = [0.22, 1, 0.36, 1] as const;
 
 /** Mask box for slide-up headline reveals (padding protects Thai marks) */
 export const MASK_CLASS =
-  "inline-block overflow-hidden align-bottom pt-[0.18em] pb-[0.12em] -my-[0.15em]";
+  "inline-block overflow-hidden align-bottom -mx-[0.2em] px-[0.2em] pt-[0.3em] pb-[0.2em] -mt-[0.27em] -mb-[0.23em]";
 
 const fmt = (n: number, suffix: string) => `${Math.round(n).toLocaleString("en-US")}${suffix}`;
 

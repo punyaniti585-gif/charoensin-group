@@ -154,7 +154,7 @@ export default function FoundationHero() {
                   </span>
                   <span aria-hidden className="block">
                     {words.map((w, i) => (
-                      <Mask key={i} reduce={reduce} delay={T.title + i * 0.12} className={i < words.length - 1 ? "mr-[0.22em]" : ""}>
+                      <Mask key={i} reduce={reduce} delay={T.title + i * 0.12} className={i < words.length - 1 ? "mr-[0.02em]" : ""}>
                         <Spot>{w}</Spot>
                       </Mask>
                     ))}
@@ -300,7 +300,7 @@ function Mask({
   ariaHidden?: boolean;
 }) {
   return (
-    <span aria-hidden={ariaHidden || undefined} className={`-mb-[0.2em] -mt-[0.3em] inline-block min-w-0 max-w-full overflow-hidden pb-[0.2em] pt-[0.3em] align-bottom ${className}`}>
+    <span aria-hidden={ariaHidden || undefined} className={`-mb-[0.2em] -ml-[0.2em] -mt-[0.3em] inline-block min-w-0 max-w-full overflow-hidden pb-[0.2em] pl-[0.2em] pr-[0.2em] pt-[0.3em] align-bottom ${className}`}>
       <motion.span
         className="inline-block"
         initial={reduce ? false : { y: "125%" }}
@@ -327,7 +327,7 @@ function WordRotator({ words, tail, reduce, start }: { words: string[]; tail: st
   }, [reduce, words.length, start]);
 
   return (
-    <span className="relative -mb-[0.2em] -mt-[0.3em] inline-flex overflow-hidden pb-[0.2em] pt-[0.3em] align-bottom">
+    <span className="relative -mx-[0.1em] -mb-[0.2em] -mt-[0.3em] inline-flex overflow-hidden px-[0.1em] pb-[0.2em] pt-[0.3em] align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={i}

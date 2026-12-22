@@ -30,7 +30,7 @@ const SHIMMER_PHRASE = "80 ปี";
 
 // Per-phrase mask box; padding keeps Thai upper/lower marks from being clipped
 const PHRASE_MASK_CLASS =
-  "inline-block overflow-hidden align-bottom pt-[0.18em] pb-[0.12em] -my-[0.15em]";
+  "inline-block overflow-hidden align-bottom -mx-[0.2em] px-[0.2em] pt-[0.3em] pb-[0.2em] -mt-[0.27em] -mb-[0.23em]";
 
 interface HeroTypographyProps {
   variant: "mobile" | "desktop";
