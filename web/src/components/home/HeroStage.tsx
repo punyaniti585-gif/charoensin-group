@@ -380,7 +380,7 @@ export default function HeroStage() {
                   <span className="font-playfair text-lg lg:text-2xl leading-none text-[#7D6532]">{pad2(p.number)}</span>
                   <div className="min-w-0 flex-1">
                     <p className="font-kanit text-sm sm:text-sm lg:text-[15px] leading-snug text-[#1F1F1F] line-clamp-2">{tx.pillars[p.id]?.name ?? p.nameTh}</p>
-                    <p className="leading-relaxed hidden sm:block font-sarabun text-sm lg:text-sm text-[#7D6532] truncate">{tx.pillars[p.id]?.tagline ?? p.tagline}</p>
+                    <p className="leading-relaxed hidden sm:block font-sarabun text-sm lg:text-sm text-[#7D6532]">{tx.pillars[p.id]?.tagline ?? p.tagline}</p>
                   </div>
                   <ArrowUpRight className="hidden sm:block h-4 w-4 shrink-0 text-[#7D6532] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>

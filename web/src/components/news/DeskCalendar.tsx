@@ -374,7 +374,7 @@ function CalendarPage({
         <div className="flex items-end gap-4 border-b border-[#D4AF37]/25 pb-4">
           <span className="font-inter text-5xl font-light leading-none tabular-nums text-[#8A6F3A] sm:text-6xl">{String(m).padStart(2, "0")}</span>
           <div className="min-w-0">
-            <p className="font-kanit text-xl leading-tight text-[#17295e] sm:text-2xl">
+            <p className="font-kanit text-xl leading-snug text-[#17295e] sm:text-2xl">
               {monthLocal}
               {lang !== "en" && <span className="text-[#17295e]/70"> / </span>}
               {lang !== "en" && <span className="font-inter text-sm tracking-[0.2em] text-[#7D6532] sm:text-base">{monthEn}</span>}
@@ -465,7 +465,7 @@ function CalendarPage({
               className="mt-2 flex w-full items-center gap-2 rounded-xl bg-[#FAF3E3] px-3 py-1.5 text-left font-sarabun text-sm text-[#6B5A3A] transition-colors hover:bg-[#F3E7C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757]"
             >
               <Hourglass aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#7D6532]" />
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 leading-snug">
                 <span className="font-kanit text-[#17295e]">
                   {upcoming.days === 0 ? t("วันนี้") : upcoming.days === 1 ? t("พรุ่งนี้") : tf("อีก {n} วัน", { n: upcoming.days })}
                 </span>
@@ -474,7 +474,7 @@ function CalendarPage({
               </span>
             </button>
           )}
-          <ul className="-mx-1.5 mt-1.5 min-h-0 flex-1 space-y-0.5 overflow-hidden px-1.5 py-0.5">
+          <ul className="-mx-1.5 mt-1.5 min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-1.5 py-0.5">
             {listed.length === 0 && <li className="font-sarabun text-sm text-[#14171F]/70">{t("ไม่มีวันหยุดหรือวันสำคัญในเดือนนี้")}</li>}
             {listed.slice(0, 6).map((e) => (
               <li key={e.date + e.title} data-row={e.date} className={`flex items-start gap-3 rounded-lg px-2 py-1 font-sarabun text-sm transition-[background-color,box-shadow] duration-300 ${selected === e.date ? GLOW : ""}`}>
@@ -513,7 +513,7 @@ function CalendarPage({
             <BellRing aria-hidden className="h-4 w-4" />
             {t("บันทึกของเดือนนี้ / ประกาศอัปเดต")}
           </h3>
-          <ul className="-mx-1.5 mt-1.5 min-h-0 flex-1 space-y-1 overflow-hidden px-1.5 py-0.5">
+          <ul className="-mx-1.5 mt-1.5 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-1.5 py-0.5">
             {notes.length === 0 && <li className="font-sarabun text-sm text-white/50">{t("ยังไม่มีประกาศในเดือนนี้")}</li>}
             {notes.slice(0, 4).map((a) => (
               <li key={a.id} data-row={noteRow(a, listed)} className={`rounded-lg px-2 py-1 font-sarabun text-sm transition-[background-color,box-shadow] duration-300 ${selected === a.date ? GLOW : ""}`}>

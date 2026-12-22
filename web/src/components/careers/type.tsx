@@ -41,7 +41,7 @@ export function MaskLine({
   const from = reduce ? { opacity: 0 } : { y: "110%" };
   const to = reduce ? { opacity: 1 } : { y: 0 };
   return (
-    <span ref={box} className="block overflow-hidden pb-[0.14em]">
+    <span ref={box} className="-mb-[0.2em] -mt-[0.3em] block overflow-hidden pb-[0.2em] pt-[0.3em]">
       <motion.span
         className="block will-change-transform"
         initial={from}
@@ -79,7 +79,7 @@ export function SectionHeading({
       </motion.div>
       <h2
         id={id}
-        className={`mt-3 font-kanit text-3xl font-semibold leading-[1.2] sm:text-4xl ${light ? "text-white" : "text-[#17295e]"}`}
+        className={`mt-3 font-kanit text-3xl font-semibold leading-[1.3] sm:text-4xl ${light ? "text-white" : "text-[#17295e]"}`}
       >
         <MaskLine delay={0.12}>{children}</MaskLine>
       </h2>

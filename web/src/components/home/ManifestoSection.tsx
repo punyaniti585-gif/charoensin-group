@@ -193,7 +193,7 @@ export default function ManifestoSection() {
               <motion.h2
                 id="manifesto-title"
                 variants={fadeUp}
-                className="mt-5 font-kanit font-normal text-3xl md:text-4xl leading-tight text-[#1C1F26]"
+                className="mt-5 font-kanit font-normal text-3xl md:text-4xl leading-snug text-[#1C1F26]"
               >
                 {t.title}
               </motion.h2>

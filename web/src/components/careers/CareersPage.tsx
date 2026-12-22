@@ -151,7 +151,7 @@ function Hero({
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="relative z-10 flex flex-col justify-center px-5 py-10 sm:px-9 sm:py-14 lg:px-14 lg:py-20">
           <Eyebrow light>Careers</Eyebrow>
-          <h1 id="careers-hero-title" className="mt-4 font-kanit text-4xl font-semibold leading-[1.15] sm:text-5xl lg:text-6xl">
+          <h1 id="careers-hero-title" className="mt-4 font-kanit text-4xl font-semibold leading-[1.3] sm:text-5xl lg:text-6xl">
             <MaskLine delay={0.1} onMount>
               {c("hero.title1", t)}
             </MaskLine>

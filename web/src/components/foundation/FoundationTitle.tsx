@@ -48,14 +48,14 @@ export default function FoundationTitle({
       </p>
       <h2
         id={id}
-        className={`mt-5 font-kanit font-light leading-[1.1] tracking-tight text-[clamp(2.2rem,4.6vw,4rem)] ${dark ? "text-[#FAF8F3]" : "text-[#17295e]"}`}
+        className={`mt-5 font-kanit font-light leading-[1.3] tracking-tight text-[clamp(2.2rem,4.6vw,4rem)] ${dark ? "text-[#FAF8F3]" : "text-[#17295e]"}`}
       >
-        <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+        <span className="-mb-[0.2em] -mt-[0.3em] inline-block overflow-hidden pb-[0.2em] pt-[0.3em] align-bottom">
           <motion.span className="inline-block" variants={rise(0.1)}>
             {title}
           </motion.span>
         </span>{" "}
-        <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+        <span className="-mb-[0.2em] -mt-[0.3em] inline-block overflow-hidden pb-[0.2em] pt-[0.3em] align-bottom">
           <motion.span className="relative isolate inline-block" style={{ color: gold }} variants={rise(0.22)}>
             {accent}
             <motion.span

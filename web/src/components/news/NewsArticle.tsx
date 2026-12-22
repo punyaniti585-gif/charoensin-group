@@ -58,7 +58,7 @@ export default function NewsArticle({ item, related }: { item: NewsItem; related
                   {date(item.date)}
                 </time>
               </FadeItem>
-              <h1 className="mt-5 font-kanit text-3xl font-normal leading-[1.15] text-[#17295e] sm:text-5xl lg:text-[3.6rem]">
+              <h1 className="mt-5 font-kanit text-3xl font-normal leading-[1.3] text-[#17295e] sm:text-5xl lg:text-[3.6rem]">
                 <MaskLine>{t(item.title)}</MaskLine>
               </h1>
               <FadeItem>

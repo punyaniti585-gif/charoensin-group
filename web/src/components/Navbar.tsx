@@ -405,7 +405,7 @@ export default function Navbar() {
                                             className="object-contain mix-blend-multiply"
                                           />
                                         </div>
-                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-tight text-[#17295e] line-clamp-2 group-hover/item:text-[#7D6532] transition-colors">
+                                        <span className="min-w-0 font-kanit text-[14px] xl:text-[15px] font-bold leading-snug text-[#17295e] line-clamp-2 group-hover/item:text-[#7D6532] transition-colors">
                                           {company.shortName || tm(company.nameTh)}
                                         </span>
                                       </Link>

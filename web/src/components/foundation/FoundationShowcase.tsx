@@ -237,7 +237,7 @@ export default function FoundationShowcase() {
             </div>
             <div className="flex flex-col p-6 sm:p-8 lg:p-10">
               <p className="leading-relaxed font-inter text-sm font-medium uppercase tracking-[0.3em] text-[#7D6532]">{c.hero.pillars[item.pillar].area}</p>
-              <h3 className="mt-4 pr-10 font-kanit text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-tight">{c.gallery.items[open].caption}</h3>
+              <h3 className="mt-4 pr-10 font-kanit text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-snug">{c.gallery.items[open].caption}</h3>
               <p className="leading-relaxed mt-2 font-sarabun text-[15px] text-[#14171F]/70">{c.gallery.items[open].place}</p>
               <div className="mt-6 rounded-2xl bg-[#17295e] px-5 py-4 text-[#FAF8F3]">
                 <p className="leading-relaxed font-sarabun text-sm text-[#C8A96A]">{c.showcase.donated}</p>

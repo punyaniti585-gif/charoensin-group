@@ -283,7 +283,7 @@ export function ActivitiesCarousel() {
                     )}
                   </div>
                   <div className={`px-1 pt-4 text-center transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
-                    <h3 className="font-kanit text-lg leading-snug text-[#17295e] line-clamp-1 sm:text-xl">{t(item.title)}</h3>
+                    <h3 className="font-kanit text-lg leading-snug text-[#17295e] line-clamp-2 sm:text-xl">{t(item.title)}</h3>
                     <p className="leading-relaxed mt-1 font-sarabun text-[15px] text-[#14171F]/70">
                       <time dateTime={item.date}>{date(item.date)}</time> · <span className="text-[#7D6532] group-hover:underline">{t("ดูภาพบรรยากาศ")}</span>
                     </p>

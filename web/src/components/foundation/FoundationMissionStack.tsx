@@ -142,12 +142,12 @@ export default function FoundationMissionStack() {
                   </div>
                   <div className="px-1 pb-1 pt-4 sm:px-2">
                     <h3 className="font-kanit text-xl font-light text-[#17295e] sm:text-2xl">{c.impact.pillars[i].name}</h3>
-                    <p className="mt-1.5 line-clamp-2 font-sarabun text-[15px] font-light leading-relaxed text-[#14171F]/70">{c.impact.pillars[i].desc}</p>
+                    <p className="mt-1.5 font-sarabun text-[15px] font-light leading-relaxed text-[#14171F]/70">{c.impact.pillars[i].desc}</p>
                     <ul className="leading-relaxed mt-3 flex flex-col gap-1 border-t border-[#C8A96A]/30 pt-3 font-sarabun text-[15px]">
                       {p.projects.length ? (
                         p.projects.map((x, j) => (
                           <li key={j} className="flex items-baseline justify-between gap-4 text-[#17295e]">
-                            <span className="truncate">{c.impact.pillars[i].projects[j]}</span>
+                            <span className="min-w-0">{c.impact.pillars[i].projects[j]}</span>
                             <span className="shrink-0 font-kanit text-[#6B5A3A]">
                               {x.amount.toLocaleString("en-US")} {c.impact.baht}
                             </span>

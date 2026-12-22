@@ -66,7 +66,7 @@ export function SectionHeading({
       </motion.p>
       <motion.h2
         variants={fadeUp}
-        className={`mt-4 font-kanit font-normal text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.18] tracking-tight ${dark ? "text-white" : "text-[#14171F]"}`}
+        className={`mt-4 font-kanit font-normal text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.3] tracking-tight ${dark ? "text-white" : "text-[#14171F]"}`}
       >
         {title}
       </motion.h2>

@@ -151,7 +151,7 @@ export default function BusinessChapter({ group, index }: Props) {
             </span>
             <h2
               id={`${group.id}-title`}
-              className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit tracking-tight text-[#1F1F1F]"
+              className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold font-kanit leading-snug tracking-tight text-[#1F1F1F]"
             >
               {t(group.nameTh)}
             </h2>

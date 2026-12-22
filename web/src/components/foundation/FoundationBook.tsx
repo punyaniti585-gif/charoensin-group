@@ -366,7 +366,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 const body = "font-sarabun text-base font-light leading-relaxed text-[#14171F]/75 lg:text-[clamp(0.8rem,0.92vw,0.95rem)]";
-const h3 = "font-kanit font-light leading-tight text-[#17295e] text-[clamp(1.2rem,1.75vw,1.7rem)]";
+const h3 = "font-kanit font-light leading-snug text-[#17295e] text-[clamp(1.2rem,1.75vw,1.7rem)]";
 
 function PageStart({ c }: { c: FoundationDict }) {
   const p = c.book.start;

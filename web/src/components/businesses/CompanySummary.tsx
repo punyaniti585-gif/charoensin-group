@@ -42,7 +42,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
     return (
       <section className="relative w-full bg-[#F7F1E7] py-20 sm:py-28">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
-          <h1 className="font-kanit text-2xl sm:text-3xl font-semibold text-[#17295e]">{t("ไม่พบข้อมูลบริษัทนี้")}</h1>
+          <h1 className="font-kanit text-2xl sm:text-3xl font-semibold leading-snug text-[#17295e]">{t("ไม่พบข้อมูลบริษัทนี้")}</h1>
           <p className="mt-3 font-sarabun text-base text-[#1F1F1F]/75 leading-relaxed">{t("หน้านี้ยังไม่เปิดให้เข้าชม กรุณาเลือกดูบริษัทอื่นจากหน้าธุรกิจของเรา")}</p>
           <Link
             href={`/businesses#${group.id}`}
