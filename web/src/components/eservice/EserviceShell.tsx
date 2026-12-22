@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, BookOpen, CalendarCheck, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Menu, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, BookOpen, CalendarCheck, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
+import TopBar, { type SearchEntry } from "./TopBar";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "@/components/admin/ui";
 
 /* ==========================================================================
@@ -61,7 +62,7 @@ export function useEservice(): EserviceSession {
 
 type NavItem = { href: string; label: string; icon: typeof Send; show?: (s: EserviceSession) => boolean; soon?: boolean };
 const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: "ภาพรวม", items: [{ href: HOME, label: "ภาพรวมวันนี้", icon: LayoutDashboard }] },
+  { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard }] },
   {
     title: "ระบบลางาน",
     items: [
@@ -233,18 +234,17 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   const who = auth.employee?.full_name_th ?? auth.email;
   const subtitle = auth.employee ? [auth.employee.employee_code, auth.employee.position].filter(Boolean).join(" · ") : auth.role ? ROLE_LABEL[auth.role] : "";
 
+  // What the top bar's search can jump to: the menu this account sees, plus the sections of the dashboard
+  const entries: SearchEntry[] = [
+    ...ALL_ITEMS.filter(visible).map((n) => ({ href: n.href, label: n.label, keywords: n.href === "/eservice/leave/" ? "ลาป่วย ลากิจ ลาพักร้อน คำขอลา สถานะ" : n.href === HOME ? "ภาพรวม ลงเวลา เข้างาน wfh" : "" })),
+    { href: `${HOME}#calendar`, label: "ปฏิทิน", keywords: "วันหยุด กิจกรรม วันสำคัญ" },
+    ...(auth.employee ? [{ href: `${HOME}#attendance-log`, label: "การเข้างานล่าสุด", keywords: "ประวัติ ลงเวลา มาสาย" }] : []),
+  ];
+
   return (
     <EserviceContext.Provider value={session}>
       <ToastProvider>
         <div className="min-h-screen bg-[#F3F5FA] font-sarabun text-[#172033] lg:flex">
-          {/* Mobile top bar */}
-          <div className="sticky top-0 z-30 flex items-center gap-3 bg-[#17295E] px-4 py-3 text-white lg:hidden">
-            <button type="button" onClick={() => setMenuOpen(true)} aria-label="เปิดเมนู" aria-expanded={menuOpen} className="rounded-lg p-2 hover:bg-white/10">
-              <Menu className="h-5 w-5" aria-hidden />
-            </button>
-            <span className="font-kanit text-[17px] font-semibold">CSG E-Service</span>
-          </div>
-
           {menuOpen && <button type="button" aria-label="ปิดเมนู" className="fixed inset-0 z-40 cursor-default bg-[#0A1228]/45 lg:hidden" onClick={() => setMenuOpen(false)} />}
 
           <aside
@@ -327,15 +327,17 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
             </div>
           </aside>
 
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
-            <div className="mx-auto w-full max-w-[1200px]">
+          <div className="min-w-0 flex-1">
+            <TopBar session={session} entries={entries} pathname={pathname} menuOpen={menuOpen} onMenu={() => setMenuOpen(true)} onSignOut={signOut} />
+            <main className="px-4 py-5 sm:px-8 sm:py-6">
+            <div className="mx-auto w-full max-w-[1280px]">
               {blocked ? (
                 <div className="flex min-h-[60vh] items-center justify-center">
                   <Notice title="บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้">
                     หน้า “{matched?.label}” เปิดได้เฉพาะผู้ที่เกี่ยวข้อง
                     <div className="mt-5 flex justify-center">
                       <Link href={HOME} className={btnPrimary}>
-                        กลับหน้าภาพรวม
+                        กลับหน้า Dashboard
                       </Link>
                     </div>
                   </Notice>
@@ -344,7 +346,8 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                 children
               )}
             </div>
-          </main>
+            </main>
+          </div>
         </div>
       </ToastProvider>
     </EserviceContext.Provider>
