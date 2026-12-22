@@ -49,7 +49,7 @@ const fadeV: Variants = {
  */
 export function MaskLine({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className="-mb-[0.2em] -mt-[0.3em] block overflow-hidden pb-[0.2em] pt-[0.3em]">
+    <span className="-mb-[0.2em] -ml-[0.2em] -mt-[0.3em] block overflow-hidden pb-[0.2em] pl-[0.2em] pr-[0.2em] pt-[0.3em]">
       <motion.span variants={lineV} className={`block ${className ?? ""}`}>
         {children}
       </motion.span>

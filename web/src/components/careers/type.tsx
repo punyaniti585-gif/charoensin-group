@@ -41,7 +41,7 @@ export function MaskLine({
   const from = reduce ? { opacity: 0 } : { y: "110%" };
   const to = reduce ? { opacity: 1 } : { y: 0 };
   return (
-    <span ref={box} className="-mb-[0.2em] -mt-[0.3em] block overflow-hidden pb-[0.2em] pt-[0.3em]">
+    <span ref={box} className="-mb-[0.2em] -ml-[0.2em] -mt-[0.3em] block overflow-hidden pb-[0.2em] pl-[0.2em] pr-[0.2em] pt-[0.3em]">
       <motion.span
         className="block will-change-transform"
         initial={from}

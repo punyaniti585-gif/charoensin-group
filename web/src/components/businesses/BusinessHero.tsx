@@ -103,7 +103,7 @@ export default function BusinessHero({ hero, ctaTargetId }: Props) {
 
             {/* Headline: masked slide-up + soft gold shimmer */}
             <h1 className="mt-4 text-5xl sm:text-6xl xl:text-7xl font-bold font-kanit tracking-tight leading-[1.3]">
-              <span className="inline-block overflow-hidden align-bottom pt-[0.18em] pb-[0.12em] -my-[0.15em]">
+              <span className="inline-block overflow-hidden align-bottom -mx-[0.2em] px-[0.2em] pt-[0.3em] pb-[0.2em] -mt-[0.27em] -mb-[0.23em]">
                 <motion.span
                   className="inline-block text-[#1F1F1F]"
                   initial={reduce ? false : { y: "100%" }}
