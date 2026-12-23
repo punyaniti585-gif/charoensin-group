@@ -1,13 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeftRight, Briefcase, CalendarDays, ExternalLink, History, Images, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Newspaper, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
-import { ROLE_LABEL, canAccess, isAppRole, isReadOnlyRole, isTopRole, type AdminArea, type AppRole } from "@/lib/admin/types";
+import { ROLE_LABEL, canAccess, isAppRole, isTopRole, type AdminArea, type AppRole } from "@/lib/admin/types";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "./ui";
+import { AdminContext, BADGE_EVENT, adminSession } from "./session";
+
+export { refreshBadges, useAdmin, type AdminSession } from "./session";
 
 /* ==========================================================================
    Back office shell: session + role check, sidebar, sign-out.
@@ -34,27 +37,6 @@ type AuthState =
   | { status: "error"; message: string }
   | { status: "ready"; userId: string; email: string; role: AppRole };
 
-export interface AdminSession {
-  userId: string;
-  email: string;
-  role: AppRole;
-  /** Super admin: complaint_submissions, deletes, staff and the audit log are admin-only in the database */
-  isAdmin: boolean;
-  /** The "viewer" role (015): pages hide their add / save / delete controls. The database refuses the writes either way. */
-  readOnly: boolean;
-  /** May this role open that part of the back office? */
-  can: (area: AdminArea) => boolean;
-}
-
-const AdminContext = createContext<AdminSession | null>(null);
-
-/** The signed-in staff member. Only available inside the guarded admin pages. */
-export function useAdmin(): AdminSession {
-  const session = useContext(AdminContext);
-  if (!session) throw new Error("useAdmin() used outside the admin shell");
-  return session;
-}
-
 const LOGIN_PATH = "/admin/login/";
 const ESERVICE_HOME = "/eservice/";
 /** Roles that are E-Service HR (can_eservice_hr() in migration 019) — they get the switch to /eservice */
@@ -70,6 +52,13 @@ function nextPath(): string | null {
   const next = new URLSearchParams(window.location.search).get("next") ?? "";
   return /^\/eservice\/[a-z0-9\-/]*$/.test(next) ? next : null;
 }
+/** HR works in E-Service: the same page there, for an address of the back office */
+function hrPath(pathname: string): string {
+  if (pathname.startsWith("/admin/careers/positions/")) return "/eservice/hr/careers/";
+  if (pathname.startsWith("/admin/careers/")) return "/eservice/hr/applications/";
+  return ESERVICE_HOME;
+}
+
 /** Sign out after this long without a click, key press or scroll */
 const IDLE_MS = 30 * 60_000;
 const IDLE_FLAG = "csg-admin-idle";
@@ -88,9 +77,6 @@ const NAV: { href: string; label: string; icon: typeof Users; area?: AdminArea }
   { href: "/admin/audit-logs/", label: "ประวัติการใช้งาน", icon: History, area: "audit" },
 ];
 
-/** Tells the sidebar to count the "new" items again (after a status was saved) */
-const BADGE_EVENT = "csg-admin-badges";
-export const refreshBadges = () => window.dispatchEvent(new Event(BADGE_EVENT));
 const BADGE_REFRESH_MS = 60_000;
 
 const withSlash = (p: string) => (p.endsWith("/") ? p : `${p}/`);
@@ -100,6 +86,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const onLogin = pathname.startsWith("/admin/login");
   const [auth, setAuth] = useState<AuthState>(adminConfigured ? { status: "loading" } : { status: "unconfigured" });
+  const isHr = auth.status === "ready" && auth.role === "hr";
   const [menuOpen, setMenuOpen] = useState(false);
   /** Position of the hover pill inside the nav (null = hidden) */
   const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
@@ -152,10 +139,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   // Send visitors without a session to the login page, and signed-in staff away from it
   useEffect(() => {
     if (auth.status === "signed-out" && !onLogin) router.replace(LOGIN_PATH);
-    if (auth.status === "ready" && onLogin) router.replace(nextPath() ?? "/admin/");
+    if (auth.status === "ready" && !isHr && onLogin) router.replace(nextPath() ?? "/admin/");
+    if (isHr) router.replace(onLogin ? (nextPath() ?? ESERVICE_HOME) : hrPath(pathname));
     // An employee without a back-office role has nothing to see here
     if (auth.status === "employee") router.replace(nextPath() ?? ESERVICE_HOME);
-  }, [auth.status, onLogin, router]);
+  }, [auth.status, isHr, onLogin, pathname, router]);
 
   const signOut = useCallback(async () => {
     await getSupabase().auth.signOut();
@@ -262,7 +250,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
-  if (auth.status === "employee") {
+  if (auth.status === "employee" || isHr) {
     return (
       <Screen>
         <Spinner label="กำลังไปยังระบบ E-Service…" />
@@ -300,14 +288,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const session: AdminSession = {
-    userId: auth.userId,
-    email: auth.email,
-    role: auth.role,
-    isAdmin: isTopRole(auth.role),
-    readOnly: isReadOnlyRole(auth.role),
-    can: (area) => canAccess(auth.role, area),
-  };
+  const session = adminSession(auth.userId, auth.email, auth.role);
   const allowed = (area?: AdminArea) => !area || canAccess(auth.role, area);
   const nav = NAV.filter((n) => allowed(n.area));
   // The longest matching href wins, so /admin/careers/positions/ does not also light up /admin/careers/

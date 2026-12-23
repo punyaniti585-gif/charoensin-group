@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, Users, Wrench, X } from "lucide-react";
+import { BADGE_EVENT } from "@/components/admin/session";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
@@ -12,7 +13,7 @@ import TopBar, { type SearchEntry } from "./TopBar";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "@/components/admin/ui";
 
 /* ==========================================================================
-   E-Service shell: session check, sidebar (5 groups), sign-out.
+   E-Service shell: session check, sidebar, sign-out.
    --------------------------------------------------------------------------
    One sign-in for /admin and /eservice: the same Supabase client and session
    (lib/admin/supabase.ts), and the same login page (/admin/login/?next=…).
@@ -29,6 +30,10 @@ import { Spinner, ToastProvider, btnGhost, btnPrimary } from "@/components/admin
 const HR_ROLES: AppRole[] = ["admin", "super_admin", "hr"];
 const IDLE_MS = 30 * 60_000;
 const HOME = "/eservice/";
+const APPLICATIONS = "/eservice/hr/applications/";
+const BADGE_REFRESH_MS = 60_000;
+/** Menus that start folded unless the current page is inside them */
+const FOLDED = ["บริการ"];
 
 export interface EserviceSession {
   userId: string;
@@ -39,7 +44,7 @@ export interface EserviceSession {
   hr: boolean;
   /** Has at least one direct report */
   manager: boolean;
-  /** An active back-office role, if any — shows the switch to /admin */
+  /** An active back-office role, if any — all but "hr" get the switch to /admin */
   role: AppRole | null;
 }
 
@@ -74,16 +79,27 @@ const SERVICES: SubItem[] = [
 ];
 const pages = (tree: SubItem[]): NavItem[] => tree.flatMap((t) => [...(t.href ? [{ href: t.href, label: t.label, icon: Wrench, keywords: t.keywords }] : []), ...pages(t.children ?? [])]);
 const GROUPS: NavGroup[] = [
-  { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh รายงาน สรุป export ฝ่ายบุคคล" }] },
   {
-    title: "การเข้างาน",
-    collapsible: Clock,
+    title: "ภาพรวม",
+    items: [
+      { href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh รายงาน สรุป export ฝ่ายบุคคล" },
+      { href: "/eservice/calendar/", label: "ปฏิทิน", icon: CalendarDays, keywords: "วันหยุด กิจกรรม วันสำคัญ วันลา" },
+    ],
+  },
+  {
+    title: "ของฉัน",
     items: [
       { href: "/eservice/attendance/", label: "เวลาเข้างานของฉัน", icon: Clock, show: (s) => Boolean(s.employee), keywords: "ประวัติ ลงเวลา มาสาย ชั่วโมงทำงาน attendance" },
       { href: "/eservice/leave/", label: "ยื่นใบลา", icon: Send, show: (s) => Boolean(s.employee), keywords: "ลาป่วย ลากิจ ลาพักร้อน คำขอลา สถานะ ติดตาม" },
     ],
   },
-  { title: "ปฏิทิน", hideTitle: true, items: [{ href: "/eservice/calendar/", label: "ปฏิทิน", icon: CalendarDays, keywords: "วันหยุด กิจกรรม วันสำคัญ วันลา" }] },
+  {
+    title: "สรรหาบุคลากร",
+    items: [
+      { href: APPLICATIONS, label: "ใบสมัครงาน", icon: Users, show: (s) => s.hr, keywords: "ผู้สมัคร เรซูเม่ resume recruitment สมัครงาน" },
+      { href: "/eservice/hr/careers/", label: "ตำแหน่งงาน", icon: Briefcase, show: (s) => s.hr, keywords: "เปิดรับสมัคร ประกาศงาน careers recruitment" },
+    ],
+  },
   {
     title: "จัดการการลา",
     items: [
@@ -95,6 +111,8 @@ const GROUPS: NavGroup[] = [
   { title: "บริการ", collapsible: Wrench, tree: SERVICES, items: pages(SERVICES) },
   { title: "ระบบ", items: [{ href: "/eservice/settings/", label: "ตั้งค่า", icon: Settings, soon: true }] },
 ];
+/** A link at the foot of the menu */
+const FOOT = "flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white";
 const ALL_ITEMS = GROUPS.flatMap((g) => g.items);
 
 const withSlash = (p: string) => (p.endsWith("/") ? p : `${p}/`);
@@ -108,6 +126,8 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   /** Menus the person has closed; everything starts open */
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const toggle = useCallback((key: string) => setClosed((c) => ({ ...c, [key]: !c[key] })), []);
+  /** Job applications with status "new", shown on the menu */
+  const [newApplications, setNewApplications] = useState(0);
 
   useEffect(() => {
     if (!adminConfigured) return;
@@ -191,6 +211,25 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
       events.forEach((e) => window.removeEventListener(e, reset, { capture: true }));
     };
   }, [signedIn, signOut]);
+
+  const countsApplications = auth.status === "ready" && auth.hr;
+  useEffect(() => {
+    if (!countsApplications) return;
+    let alive = true;
+    const run = async () => {
+      const { count, error } = await getSupabase().from("job_applications").select("id", { count: "exact", head: true }).eq("status", "new");
+      if (alive) setNewApplications(error ? 0 : (count ?? 0));
+    };
+    run();
+    const timer = window.setInterval(() => document.visibilityState === "visible" && run(), BADGE_REFRESH_MS);
+    window.addEventListener(BADGE_EVENT, run);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener(BADGE_EVENT, run);
+    };
+    // pathname: count again whenever the person moves to another page
+  }, [countsApplications, pathname]);
 
   if (auth.status === "unconfigured") {
     return (
@@ -291,14 +330,15 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                 if (items.length === 0) return null;
                 const GroupIcon = group.collapsible;
                 const inside = items.some((item) => item.href === matched?.href);
-                const subOpen = !closed[group.title];
+                const folded = closed[group.title] ?? (FOLDED.includes(group.title) && !inside);
+                const subOpen = !folded;
                 const listId = `nav-group-${i}`;
                 return (
                   <div key={group.title} className={i > 0 ? "mt-3" : "mt-1"}>
                     {GroupIcon ? (
                       <button
                         type="button"
-                        onClick={() => toggle(group.title)}
+                        onClick={() => setClosed((c) => ({ ...c, [group.title]: !folded }))}
                         aria-expanded={subOpen}
                         aria-controls={listId}
                         className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left font-kanit text-[15px] transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${inside ? "font-medium text-white" : "text-[#DCE3F5]"}`}
@@ -334,6 +374,11 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                                 </span>
                               )}
                               <span className={`min-w-0 flex-1 whitespace-nowrap ${GroupIcon ? "py-0.5" : ""} `}>{label}</span>
+                              {href === APPLICATIONS && newApplications > 0 && (
+                                <span aria-label={`ใบสมัครใหม่ ${newApplications} รายการ`} className="min-w-[22px] shrink-0 rounded-full bg-[#C8A96A] px-1.5 text-center font-sarabun text-[12px] font-bold leading-[20px] text-[#17295E]">
+                                  {newApplications > 99 ? "99+" : newApplications}
+                                </span>
+                              )}
                               {soon && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>}
                             </Link>
                           </li>
@@ -346,7 +391,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <div className="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-3">
+            <div className="shrink-0 border-t border-white/10 px-3 py-2">
               <ProfileCard href={auth.employee ? "/eservice/profile/" : null} current={pathname === "/eservice/profile/"} onClick={() => setMenuOpen(false)}>
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#C8A96A] font-kanit text-sm font-semibold text-[#17295E]" aria-hidden>
                   {who.trim().charAt(0).toUpperCase()}
@@ -358,20 +403,22 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                   {subtitle && <p className="truncate text-[12px] text-[#A9B6DA]">{subtitle}</p>}
                 </div>
               </ProfileCard>
-              {auth.role && (
-                <Link href="/admin/" className="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white">
+              {auth.role && auth.role !== "hr" && (
+                <Link href="/admin/" className={FOOT}>
                   <ArrowLeftRight className="h-4 w-4" aria-hidden />
                   ไประบบหลังบ้าน
                 </Link>
               )}
-              <a href="/" target="_blank" rel="noopener" className="flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white">
-                <ExternalLink className="h-4 w-4" aria-hidden />
-                เปิดหน้าเว็บไซต์
-              </a>
-              <button type="button" onClick={signOut} className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left text-[14px] text-[#F2A7A7] hover:bg-white/[0.07] hover:text-[#FFD5CF]">
-                <LogOut className="h-4 w-4" aria-hidden />
-                ออกจากระบบ
-              </button>
+              <div className="flex items-center justify-between gap-1">
+                <a href="/" target="_blank" rel="noopener" className={FOOT}>
+                  <ExternalLink className="h-4 w-4" aria-hidden />
+                  หน้าเว็บไซต์
+                </a>
+                <button type="button" onClick={signOut} className={`${FOOT} !text-[#F2A7A7] hover:!text-[#FFD5CF]`}>
+                  <LogOut className="h-4 w-4" aria-hidden />
+                  ออกจากระบบ
+                </button>
+              </div>
             </div>
           </aside>
 
@@ -441,7 +488,7 @@ function SubList({ id, hidden, tree, current, closed, toggle, onNavigate }: { id
 
 /** The name at the foot of the menu; a link to the profile for people who have one */
 function ProfileCard({ href, current, onClick, children }: { href: string | null; current: boolean; onClick: () => void; children: ReactNode }) {
-  const base = "mb-1.5 flex items-center gap-2.5 rounded-xl p-2";
+  const base = "mb-1 flex items-center gap-2.5 rounded-xl p-2";
   if (!href) return <div className={`${base} bg-white/[0.07]`}>{children}</div>;
   return (
     <Link
