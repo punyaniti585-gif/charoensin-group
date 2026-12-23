@@ -8,6 +8,7 @@ import { checkIn, checkOut, eserviceErrorText, fetchAttendance, fetchLeaveTypes,
 import { TRAFFIC_LABEL, bangkokToday, formatDays, formatTime, remainingDays, type TrafficRow, type TrafficStatus } from "@/lib/eservice/types";
 import CalendarCard from "./CalendarCard";
 import { useEservice } from "./EserviceShell";
+import HrReport from "./HrReport";
 
 /* /eservice — today's attendance, own leave balance, traffic light per department.
    Look: "Soft Indigo" (design 3 of the previews): the attendance card is the
@@ -428,7 +429,7 @@ function History({ employeeId }: { employeeId: string }) {
 /* ---------------- Page ---------------- */
 
 export default function Overview() {
-  const { employee } = useEservice();
+  const { employee, hr } = useEservice();
   // Bumped after a check-in or check-out so the history list is read again
   const [saved, setSaved] = useState(0);
   return (
@@ -445,7 +446,7 @@ export default function Overview() {
           ) : (
             <div className={`${CARD} flex gap-3 text-[15px] text-[#5F6A80]`}>
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2B4AA8]" aria-hidden />
-              บัญชีนี้เข้าใช้งานในฐานะฝ่ายบุคคล จึงไม่มีการลงเวลาและวันลาของตัวเอง ใช้เมนู “อนุมัติคำขอลา” และ “ทะเบียนวันลา” ได้ตามปกติ
+              บัญชีนี้เข้าใช้งานในฐานะฝ่ายบุคคล จึงไม่มีการลงเวลาและวันลาของตัวเอง ดูรายงานฝ่ายบุคคลด้านล่าง หรือใช้เมนูในกลุ่ม “จัดการการลา”
             </div>
           )}
         </div>
@@ -457,6 +458,7 @@ export default function Overview() {
           <TrafficLight />
         </div>
       </div>
+      {hr && <HrReport />}
     </>
   );
 }
