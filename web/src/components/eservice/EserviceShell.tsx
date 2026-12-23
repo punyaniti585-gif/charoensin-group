@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, BookOpen, CalendarCheck, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, BookOpen, CalendarCheck, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
@@ -60,13 +60,22 @@ export function useEservice(): EserviceSession {
   return session;
 }
 
-type NavItem = { href: string; label: string; icon: typeof Send; show?: (s: EserviceSession) => boolean; soon?: boolean };
-const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard }] },
+type NavItem = { href: string; label: string; icon: typeof Send; show?: (s: EserviceSession) => boolean; soon?: boolean; keywords?: string };
+/** `collapsible` = one menu row that opens and closes its pages */
+type NavGroup = { title: string; items: NavItem[]; collapsible?: typeof Send };
+const GROUPS: NavGroup[] = [
+  { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh" }] },
   {
-    title: "ระบบลางาน",
+    title: "การเข้างาน",
+    collapsible: Clock,
     items: [
-      { href: "/eservice/leave/", label: "ยื่นลา / ติดตาม", icon: Send, show: (s) => Boolean(s.employee) },
+      { href: "/eservice/attendance/", label: "เวลาเข้างานของฉัน", icon: Clock, show: (s) => Boolean(s.employee), keywords: "ประวัติ ลงเวลา มาสาย ชั่วโมงทำงาน attendance" },
+      { href: "/eservice/leave/", label: "ยื่นใบลา", icon: Send, show: (s) => Boolean(s.employee), keywords: "ลาป่วย ลากิจ ลาพักร้อน คำขอลา สถานะ ติดตาม" },
+    ],
+  },
+  {
+    title: "จัดการการลา",
+    items: [
       { href: "/eservice/leave/approvals/", label: "อนุมัติคำขอลา", icon: CalendarCheck, show: (s) => s.hr || s.manager },
       { href: "/eservice/leave/register/", label: "ทะเบียนวันลา", icon: ClipboardList, show: (s) => s.hr },
     ],
@@ -85,6 +94,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [auth, setAuth] = useState<AuthState>(adminConfigured ? { status: "loading" } : { status: "unconfigured" });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [subOpen, setSubOpen] = useState(true);
 
   useEffect(() => {
     if (!adminConfigured) return;
@@ -236,10 +246,9 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
 
   // What the top bar's search can jump to: the menu this account sees, plus the sections of the dashboard
   const entries: SearchEntry[] = [
-    ...ALL_ITEMS.filter(visible).map((n) => ({ href: n.href, label: n.label, keywords: n.href === "/eservice/leave/" ? "ลาป่วย ลากิจ ลาพักร้อน คำขอลา สถานะ" : n.href === HOME ? "ภาพรวม ลงเวลา เข้างาน wfh" : "" })),
+    ...ALL_ITEMS.filter(visible).map((n) => ({ href: n.href, label: n.label, keywords: n.keywords ?? "" })),
     ...(auth.employee ? [{ href: "/eservice/profile/", label: "ข้อมูลส่วนตัว", keywords: "โปรไฟล์ profile เงินเดือน payroll เอกสาร" }] : []),
     { href: `${HOME}#calendar`, label: "ปฏิทิน", keywords: "วันหยุด กิจกรรม วันสำคัญ" },
-    ...(auth.employee ? [{ href: `${HOME}#attendance-log`, label: "การเข้างานล่าสุด", keywords: "ประวัติ ลงเวลา มาสาย" }] : []),
   ];
 
   return (
@@ -268,10 +277,29 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
               {GROUPS.map((group, i) => {
                 const items = group.items.filter(visible);
                 if (items.length === 0) return null;
+                const GroupIcon = group.collapsible;
+                const inside = items.some((item) => item.href === matched?.href);
+                const listId = `nav-group-${i}`;
                 return (
                   <div key={group.title} className={i > 0 ? "mt-3" : "mt-1"}>
-                    <p className="px-2 pb-1 text-[12px] text-[#8D9CC7]">{group.title}</p>
-                    <ul className="space-y-0.5">
+                    {GroupIcon ? (
+                      <button
+                        type="button"
+                        onClick={() => setSubOpen((o) => !o)}
+                        aria-expanded={subOpen}
+                        aria-controls={listId}
+                        className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left font-kanit text-[15px] transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${inside ? "font-medium text-white" : "text-[#DCE3F5]"}`}
+                      >
+                        <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] ${inside && !subOpen ? "bg-[#C8A96A] text-[#17295E]" : "bg-white/[0.08]"}`}>
+                          <GroupIcon className="h-4 w-4" aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1 whitespace-nowrap">{group.title}</span>
+                        <ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${subOpen ? "" : "-rotate-90"}`} aria-hidden />
+                      </button>
+                    ) : (
+                      <p className="px-2 pb-1 text-[12px] text-[#8D9CC7]">{group.title}</p>
+                    )}
+                    <ul id={listId} hidden={Boolean(GroupIcon) && !subOpen} className={GroupIcon ? "ml-[23px] mt-0.5 space-y-0.5 border-l border-white/15 pl-3" : "space-y-0.5"}>
                       {items.map(({ href, label, icon: Icon, soon }) => {
                         const active = matched?.href === href;
                         return (
@@ -284,10 +312,12 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                                 active ? "bg-white/[0.13] font-medium text-white" : "text-[#DCE3F5] hover:bg-white/[0.07] hover:text-white"
                               }`}
                             >
-                              <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] ${active ? "bg-[#C8A96A] text-[#17295E]" : "bg-white/[0.08]"}`}>
-                                <Icon className="h-4 w-4" aria-hidden />
-                              </span>
-                              <span className="min-w-0 flex-1 whitespace-nowrap">{label}</span>
+                              {!GroupIcon && (
+                                <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] ${active ? "bg-[#C8A96A] text-[#17295E]" : "bg-white/[0.08]"}`}>
+                                  <Icon className="h-4 w-4" aria-hidden />
+                                </span>
+                              )}
+                              <span className={`min-w-0 flex-1 whitespace-nowrap ${GroupIcon ? "py-0.5" : ""} ${GroupIcon && active ? "text-[#E7D3A6]" : ""}`}>{label}</span>
                               {soon && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>}
                             </Link>
                           </li>
