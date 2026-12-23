@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Plus, Send, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Send } from "lucide-react";
 import { ErrorNote, useLoad } from "@/components/admin/ui";
 import { holidaysComplete } from "@/data/eservice-calendar";
 import { fetchLeaveBetween, workingDays } from "@/lib/eservice/attendance";
@@ -10,6 +10,7 @@ import { KIND_LABEL, isoDay, itemsOn, longDate, type DayItem, type DayItemKind }
 import { bangkokToday, type LeaveRequest } from "@/lib/eservice/types";
 import { useEservice } from "./EserviceShell";
 import { CARD, DateField } from "./fields";
+import { Panel, TiltCard } from "./overlay";
 
 /* /eservice/calendar — month view of holidays, important days, company events and
    the signed-in person's own leave. Events have no table yet: HR sees the form
@@ -168,74 +169,6 @@ export default function CalendarPage() {
       {open === "day" && <DayPanel date={selected} items={itemsOn(selected, leaves)} canRequest={Boolean(employee)} onClose={close} />}
       {open === "add" && hr && <AddPanel date={selected} onClose={close} />}
     </>
-  );
-}
-
-/** The calendar card leans a little towards the pointer, with a soft light under it (mouse only) */
-function TiltCard({ children }: { children: ReactNode }) {
-  const card = useRef<HTMLDivElement>(null);
-  const light = useRef<HTMLDivElement>(null);
-  const move = (e: PointerEvent) => {
-    const el = card.current;
-    if (!el || e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `perspective(1400px) rotateX(${(-y * 2.4).toFixed(2)}deg) rotateY(${(x * 2.4).toFixed(2)}deg)`;
-    if (light.current) {
-      light.current.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
-      light.current.style.opacity = "1";
-    }
-  };
-  const leave = () => {
-    if (card.current) card.current.style.transform = "";
-    if (light.current) light.current.style.opacity = "0";
-  };
-  return (
-    <div ref={card} onPointerMove={move} onPointerLeave={leave} className={`es-tilt relative overflow-hidden !p-3 sm:!p-5 ${CARD}`}>
-      <div ref={light} aria-hidden className="pointer-events-none absolute left-0 top-0 z-10 -ml-40 -mt-40 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(120,150,255,0.10),transparent_65%)] opacity-0 transition-opacity duration-300" />
-      <div className="relative">{children}</div>
-    </div>
-  );
-}
-
-/** A panel from the right (from below on phones). Esc and the backdrop close it; focus stays inside. */
-function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const box = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const focusable = () => [...(box.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input, select, textarea") ?? [])];
-    focusable()[0]?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
-      if (e.key !== "Tab") return;
-      const list = focusable();
-      const edge = e.shiftKey ? list[0] : list[list.length - 1];
-      if (document.activeElement === edge) {
-        e.preventDefault();
-        (e.shiftKey ? list[list.length - 1] : list[0])?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      opener?.focus();
-    };
-  }, [onClose]);
-
-  return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-stretch sm:justify-end">
-      <div className="admin-fade absolute inset-0 bg-[#0A1228]/45" onClick={onClose} />
-      <section ref={box} role="dialog" aria-modal="true" aria-label={title} className="es-panel es-panel-side relative max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-h-none sm:w-[380px] sm:rounded-l-2xl sm:rounded-tr-none">
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 font-kanit text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="rounded-lg p-1.5 hover:bg-[#EEF1F8]">
-            <X className="h-5 w-5" aria-hidden />
-          </button>
-        </div>
-        <div className="mt-3">{children}</div>
-      </section>
-    </div>
   );
 }
 
