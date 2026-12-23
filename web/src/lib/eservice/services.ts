@@ -2,9 +2,9 @@ import { getSupabase } from "@/lib/admin/supabase";
 import { eserviceErrorText, ATTACHMENT_ACCEPT } from "./api";
 
 /* ==========================================================================
-   E-Service "บริการ": helpdesk and meeting rooms (migration 022).
+   E-Service "บริการ": helpdesk and meeting rooms (022), company cars (023).
    Reading goes through row level security; every change is a function call.
-   Until 022 has been run, the fetch functions answer null = "not open yet".
+   Until the migration has been run, the fetch functions answer null = "not open yet".
    ========================================================================== */
 
 export type TicketCategory = "it_repair" | "software" | "access" | "other";
@@ -79,6 +79,11 @@ export function serviceErrorText(error: unknown): string {
     ["CSG_BAD_TIME", "วันหรือเวลาไม่ถูกต้อง — จองย้อนหลังไม่ได้ และจองล่วงหน้าได้ไม่เกิน 180 วัน"],
     ["CSG_BAD_TITLE", "กรุณากรอกหัวข้อการประชุม (ไม่เกิน 120 ตัวอักษร)"],
     ["CSG_OVER_CAPACITY", "จำนวนผู้เข้าร่วมเกินความจุของห้อง"],
+    ["CSG_TERMS", "กรุณายอมรับเงื่อนไขให้ครบทั้ง 4 ข้อ"],
+    ["CSG_BAD_VEHICLE", "ไม่พบรถคันนี้ หรือปิดให้จองแล้ว"],
+    ["CSG_BAD_DESTINATION", "กรุณาระบุปลายทาง (ไม่เกิน 200 ตัวอักษร)"],
+    ["CSG_BAD_PURPOSE", "กรุณาระบุจุดประสงค์ (ไม่เกิน 300 ตัวอักษร)"],
+    ["CSG_VEHICLE_TAKEN", "รถคันนี้ถูกจองในช่วงเวลานี้แล้ว กรุณาเลือกเวลาหรือรถคันอื่น"],
     ["CSG_ROOM_TAKEN", "ช่วงเวลานี้มีคนจองห้องนี้แล้ว กรุณาเลือกเวลาหรือห้องอื่น"],
   ];
   const hit = known.find(([code]) => msg.includes(code));
@@ -161,4 +166,79 @@ export async function bookRoom(form: { roomId: string; date: string; start: stri
 
 export async function cancelBooking(id: string): Promise<void> {
   done(await getSupabase().rpc("eservice_cancel_booking", { p_id: id }));
+}
+
+/* ---------------- Company cars (migration 023) ---------------- */
+
+export interface Vehicle {
+  id: string;
+  code: string;
+  model: string;
+  plate: string;
+  color: string | null;
+  seats: number | null;
+  photo_path: string | null;
+  is_active: boolean;
+  /** A link to the photo that works for an hour (the bucket is private) */
+  photo_url?: string;
+}
+
+export interface VehicleBooking {
+  id: string;
+  vehicle_id: string;
+  booked_by: string;
+  booker_name: string;
+  booker_phone: string | null;
+  destination: string;
+  purpose: string;
+  assigned_by: string | null;
+  companions: string | null;
+  /** "YYYY-MM-DDTHH:MM:SS", Thailand local time */
+  pickup_at: string;
+  return_at: string;
+  status: "confirmed" | "cancelled";
+  vehicle?: { model: string; plate: string; color: string | null } | null;
+}
+
+export async function fetchVehicles(): Promise<Vehicle[] | null> {
+  const cars = listOrOff<Vehicle>(await getSupabase().from("vehicles").select("*").order("code"));
+  if (!cars) return null;
+  const paths = cars.flatMap((c) => (c.photo_path ? [c.photo_path] : []));
+  if (paths.length === 0) return cars;
+  // A missing photo leaves the placeholder; it must not stop the page
+  const { data } = await getSupabase().storage.from("vehicle-photos").createSignedUrls(paths, 3600);
+  const urls = new Map((data ?? []).map((x) => [x.path, x.signedUrl]));
+  return cars.map((c) => ({ ...c, photo_url: (c.photo_path && urls.get(c.photo_path)) || undefined }));
+}
+
+/** Every booking that touches the range, however long it is */
+export async function fetchVehicleBookings(from: string, to: string): Promise<VehicleBooking[] | null> {
+  return listOrOff(
+    await getSupabase()
+      .from("vehicle_bookings")
+      .select("*, vehicle:vehicles(model, plate, color)")
+      .lte("pickup_at", `${to}T23:59:59`)
+      .gte("return_at", `${from}T00:00:00`)
+      .order("pickup_at")
+      .limit(1000),
+  );
+}
+
+export async function bookVehicle(form: { vehicleId: string; pickup: string; ret: string; destination: string; purpose: string; assignedBy: string; companions: string; accepted: boolean }): Promise<void> {
+  done(
+    await getSupabase().rpc("eservice_book_vehicle", {
+      p_vehicle_id: form.vehicleId,
+      p_pickup: form.pickup,
+      p_return: form.ret,
+      p_destination: form.destination,
+      p_purpose: form.purpose,
+      p_accept_terms: form.accepted,
+      p_assigned_by: form.assignedBy || null,
+      p_companions: form.companions || null,
+    }),
+  );
+}
+
+export async function cancelVehicleBooking(id: string): Promise<void> {
+  done(await getSupabase().rpc("eservice_cancel_vehicle_booking", { p_id: id }));
 }

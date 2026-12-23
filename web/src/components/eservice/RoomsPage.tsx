@@ -1,20 +1,19 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Plus, Search } from "lucide-react";
+import { ArrowLeft, Plus, Search } from "lucide-react";
 import { ErrorNote, Spinner, useLoad, useToast } from "@/components/admin/ui";
 import { bookRoom, cancelBooking, fetchBookingsBetween, fetchRooms, serviceErrorText, type Booking, type Room } from "@/lib/eservice/services";
-import { isoDay, longDate } from "@/lib/eservice/calendar";
+import { longDate } from "@/lib/eservice/calendar";
 import { bangkokToday, formatDate } from "@/lib/eservice/types";
+import { addDays, BookingMonth, clockNow, listRange, Pager, type MonthEntry } from "./BookingMonth";
 import { useEservice } from "./EserviceShell";
-import { BTN_ACCENT, BTN_OUTLINE, CARD, DateField, PILL } from "./fields";
-import { ConfirmDialog, Modal, Panel, TiltCard } from "./overlay";
+import { BTN_ACCENT, BTN_OUTLINE, CARD, DateField, Field, PILL } from "./fields";
+import { ConfirmDialog, Modal, Panel } from "./overlay";
 
 /* /eservice/services/rooms — month view of every booking, the booking form, and
    the filterable list. Layout and colours follow the design "service จองห้อง". */
 
-const WEEKDAYS = [["อา", "อาทิตย์"], ["จ", "จันทร์"], ["อ", "อังคาร"], ["พ", "พุธ"], ["พฤ", "พฤหัสบดี"], ["ศ", "ศุกร์"], ["ส", "เสาร์"]];
-const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleDateString("th-TH", { month: "long" }));
 /** 08:00 … 19:00 in half hours */
 const SLOTS = Array.from({ length: 23 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const PAGE_SIZE = 10;
@@ -22,11 +21,6 @@ const PAGE_SIZE = 10;
 const hm = (time: string) => time.slice(0, 5);
 const span = (b: Booking) => `${hm(b.start_time)} - ${hm(b.end_time)}`;
 const roomName = (b: Booking) => b.room?.name ?? "ห้องประชุม";
-/** The time in Bangkok, "HH:MM" */
-const clockNow = () => new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-const lastOfMonth = (y: number, m: number) => isoDay(y, m, new Date(y, m + 1, 0).getDate());
-
 export default function RoomsPage() {
   const { employee } = useEservice();
   const [view, setView] = useState<"calendar" | "list">("calendar");
@@ -40,6 +34,19 @@ export default function RoomsPage() {
   const today = bangkokToday();
   const canBook = Boolean(employee) && !off && Boolean(rooms.data?.some((r) => r.is_active));
 
+  const load = useCallback(async (from: string, to: string): Promise<MonthEntry[] | null> => {
+    const rows = await fetchBookingsBetween(from, to);
+    return rows && rows.filter((b) => b.status === "confirmed").map((b) => ({
+      id: b.id,
+      from: b.booking_date,
+      to: b.booking_date,
+      time: hm(b.start_time),
+      tag: roomName(b),
+      title: b.title,
+      detail: `${formatDate(b.booking_date)} · ${span(b)} · ${roomName(b)}`,
+      open: () => setDetail(b),
+    }));
+  }, []);
   const changed = () => setVersion((v) => v + 1);
   const closeDetail = useCallback(() => setDetail(null), []);
   const bookButton = employee && (
@@ -66,7 +73,7 @@ export default function RoomsPage() {
       {rooms.error && <div className="mb-3"><ErrorNote message={rooms.error} onRetry={rooms.reload} /></div>}
 
       {view === "calendar" ? (
-        <Month version={version} onList={() => setView("list")} bookButton={bookButton} onOpen={setDetail} onBook={canBook ? setBooking : null} />
+        <BookingMonth load={load} version={version} noun="ห้อง" onList={() => setView("list")} action={bookButton} onBook={canBook ? setBooking : null} />
       ) : (
         <BookingList version={version} rooms={rooms.data ?? []} onOpen={setDetail} />
       )}
@@ -74,153 +81,6 @@ export default function RoomsPage() {
       {booking && employee && <BookingForm date={booking} rooms={(rooms.data ?? []).filter((r) => r.is_active)} onClose={() => setBooking(null)} onBooked={changed} />}
       {detail && <Detail booking={detail} onClose={closeDetail} onChanged={changed} />}
     </>
-  );
-}
-
-/* ---------------- Calendar ---------------- */
-
-function Month({ version, onList, bookButton, onOpen, onBook }: { version: number; onList: () => void; bookButton: ReactNode; onOpen: (b: Booking) => void; onBook: ((date: string) => void) | null }) {
-  const today = bangkokToday();
-  const thisYear = Number(today.slice(0, 4));
-  const years = [thisYear - 1, thisYear, thisYear + 1];
-  const [shown, setShown] = useState(() => ({ y: thisYear, m: Number(today.slice(5, 7)) - 1, turn: "" }));
-  const [day, setDay] = useState<string | null>(null);
-  const { y, m } = shown;
-  const { data, error, reload } = useLoad(
-    useCallback(async () => ({ key: `${y}-${m}`, rows: (await fetchBookingsBetween(isoDay(y, m, 1), lastOfMonth(y, m))) ?? [], version }), [y, m, version]),
-  );
-  const bookings = data?.key === `${y}-${m}` ? data.rows.filter((b) => b.status === "confirmed") : [];
-  const of = (date: string) => bookings.filter((b) => b.booking_date === date);
-
-  const offset = new Date(y, m, 1).getDay();
-  const days = Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => {
-    const date = isoDay(y, m, i + 1);
-    return { n: i + 1, date, list: of(date), weekend: (offset + i) % 7 === 0 || (offset + i) % 7 === 6 };
-  });
-  const index = (y - years[0]) * 12 + m;
-  const go = (next: number) => {
-    const i = Math.min(Math.max(next, 0), years.length * 12 - 1);
-    if (i !== index) setShown({ y: years[0] + Math.floor(i / 12), m: i % 12, turn: i > index ? "es-turn-next" : "es-turn-prev" });
-  };
-  const closeDay = useCallback(() => setDay(null), []);
-  const plain = "cursor-pointer rounded-lg bg-transparent py-1 font-kanit text-[17px] font-medium hover:bg-[#F3F5FA] focus-visible:outline-2 focus-visible:outline-[#C8A96A]";
-  const arrow = "grid h-9 w-9 place-items-center rounded-full border border-[#D5DBEA] bg-white hover:bg-[#F1F3F8] focus-visible:outline-2 focus-visible:outline-[#C8A96A] disabled:opacity-35";
-
-  return (
-    <>
-      {error && <div className="mb-3"><ErrorNote message={error} onRetry={reload} /></div>}
-      <p aria-live="polite" className="sr-only">{`${MONTHS[m]} ${y + 543}`}</p>
-      <TiltCard>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
-            <button type="button" className={arrow} aria-label="เดือนก่อน" disabled={index === 0} onClick={() => go(index - 1)}>
-              <ChevronLeft className="h-5 w-5" aria-hidden />
-            </button>
-            <select aria-label="เดือน" className={plain} value={m} onChange={(e) => go((y - years[0]) * 12 + Number(e.target.value))}>
-              {MONTHS.map((name, i) => (
-                <option key={name} value={i}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <select aria-label="ปี พ.ศ." className={plain} value={y} onChange={(e) => go((Number(e.target.value) - years[0]) * 12 + m)}>
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year + 543}
-                </option>
-              ))}
-            </select>
-            <button type="button" className={arrow} aria-label="เดือนถัดไป" disabled={index === years.length * 12 - 1} onClick={() => go(index + 1)}>
-              <ChevronRight className="h-5 w-5" aria-hidden />
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={BTN_OUTLINE} onClick={onList}>
-              รายการจอง
-            </button>
-            {bookButton}
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-7 gap-1 px-1 md:gap-2 md:px-2.5" aria-hidden>
-          {WEEKDAYS.map(([short, full]) => (
-            <span key={short} className="rounded-xl bg-gradient-to-b from-[#62E6D7] to-[#35CFC0] py-1.5 text-center font-kanit text-[13px] font-medium text-[#0B2F4A] shadow-[0_6px_12px_-7px_rgba(20,140,128,0.8),inset_0_1px_0_rgba(255,255,255,0.55)] md:text-[15px]">
-              <span className="md:hidden">{short}</span>
-              <span className="hidden md:inline">{full}</span>
-            </span>
-          ))}
-        </div>
-        <div className="mt-2 rounded-2xl bg-[#F3F4F8] p-1 md:p-2.5">
-          <div key={`${y}-${m}`} className={`grid grid-cols-7 gap-1 md:gap-2 ${shown.turn}`}>
-            {Array.from({ length: offset }, (_, i) => (
-              <span key={`blank-${i}`} />
-            ))}
-            {days.map(({ n, date, list, weekend }) => (
-              <div key={date} className={`es-cell relative h-12 min-w-0 rounded-xl p-1 shadow-[0_1px_2px_rgba(23,41,94,0.08)] hover:shadow-[0_14px_24px_-12px_rgba(23,41,94,0.45)] md:h-[108px] md:p-1.5 ${date === today ? "bg-[#DFF7F4] ring-2 ring-[#2BBFB0]" : "bg-white"}`}>
-                <button type="button" onClick={() => setDay(date)} aria-current={date === today ? "date" : undefined} aria-label={`${longDate(date)} การจอง ${list.length} รายการ`} className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-[#C8A96A]" />
-                <span aria-hidden className={`pointer-events-none relative block text-center text-[14px] md:text-left md:text-[16px] ${date === today ? "font-semibold text-[#0B6F66]" : weekend ? "text-[#8A93A8]" : ""}`}>{n}</span>
-                <span aria-hidden className="pointer-events-none relative mt-0.5 flex justify-center gap-[3px] md:hidden">
-                  {list.slice(0, 4).map((b) => (
-                    <span key={b.id} className="h-[6px] w-[6px] rounded-full bg-[#1FA99B]" />
-                  ))}
-                </span>
-                <span className="relative mt-0.5 hidden min-w-0 space-y-0.5 md:block">
-                  {list.slice(0, list.length > 2 ? 1 : 2).map((b) => (
-                    <button key={b.id} type="button" onClick={() => onOpen(b)} title={`${span(b)} ${roomName(b)} · ${b.title}`} className="block w-full rounded-md bg-[#43DCCD] px-1.5 py-0.5 text-left text-[11px] leading-[15px] text-[#08263F] hover:bg-[#2FCBBC] focus-visible:outline-2 focus-visible:outline-[#17295E]">
-                      <span className="flex items-center justify-between gap-1">
-                        <span className="flex shrink-0 items-center gap-0.5">
-                          <Clock className="h-2.5 w-2.5" aria-hidden /> {hm(b.start_time)}
-                        </span>
-                        <span className="min-w-0 truncate">{roomName(b)}</span>
-                      </span>
-                      <span className="block truncate font-semibold">{b.title}</span>
-                    </button>
-                  ))}
-                  {list.length > 2 && <span aria-hidden className="pointer-events-none block text-[11px] text-[#5F6A80]">+{list.length - 1} รายการ</span>}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </TiltCard>
-
-      {/* Phones: the grid shows dots only, so the bookings are listed underneath */}
-      <section aria-label="การจองของเดือนนี้" className="mt-4 space-y-2 md:hidden">
-        {bookings.length === 0 && <p className="text-[14px] text-[#5F6A80]">เดือนนี้ยังไม่มีการจอง</p>}
-        {bookings.map((b) => (
-          <BookingRow key={b.id} booking={b} withDate onOpen={onOpen} />
-        ))}
-      </section>
-
-      {day && (
-        <Panel title={longDate(day)} onClose={closeDay}>
-          {of(day).length === 0 ? <p className="text-[#5F6A80]">ยังไม่มีการจอง</p> : (
-            <div className="space-y-2">
-              {of(day).map((b) => (
-                <BookingRow key={b.id} booking={b} onOpen={(x) => { setDay(null); onOpen(x); }} />
-              ))}
-            </div>
-          )}
-          {onBook && day >= today && day <= addDays(today, 180) && (
-            <button type="button" className={`${BTN_ACCENT} mt-5 w-full`} onClick={() => { setDay(null); onBook(day); }}>
-              <Plus className="h-4 w-4" aria-hidden /> จองห้องในวันนี้
-            </button>
-          )}
-        </Panel>
-      )}
-    </>
-  );
-}
-
-function BookingRow({ booking, withDate, onOpen }: { booking: Booking; withDate?: boolean; onOpen: (b: Booking) => void }) {
-  return (
-    <button type="button" onClick={() => onOpen(booking)} className="block w-full rounded-xl border-l-4 border-[#2BBFB0] bg-white px-3 py-2 text-left shadow-sm hover:bg-[#F3FCFB]">
-      <span className="block text-[13px] text-[#5F6A80]">
-        {withDate && `${formatDate(booking.booking_date)} · `}
-        {span(booking)} · {roomName(booking)}
-      </span>
-      <span className="block break-words font-kanit text-[15px]">{booking.title}</span>
-    </button>
   );
 }
 
@@ -332,19 +192,6 @@ function BookingForm({ date, rooms, onClose, onBooked }: { date: string; rooms: 
   );
 }
 
-function Field({ id, label, required, error, children }: { id: string; label: string; required?: boolean; error?: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block text-[15px]">
-        {label}
-        {required && <span className="text-[#C73333]"> *</span>}
-      </label>
-      {children}
-      {error && <p className="mt-1 text-[13px] text-[#A3271B]" role="alert">{error}</p>}
-    </div>
-  );
-}
-
 /* ---------------- One booking ---------------- */
 
 function Detail({ booking: b, onClose, onChanged }: { booking: Booking; onClose: () => void; onChanged: () => void }) {
@@ -402,20 +249,10 @@ function Detail({ booking: b, onClose, onChanged }: { booking: Booking; onClose:
 
 /* ---------------- List ---------------- */
 
-/** 1 … 4 5 6 … 12 */
-function pageNumbers(current: number, total: number): (number | "…")[] {
-  const keep = [...new Set([1, current - 1, current, current + 1, total])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
-  return keep.flatMap((n, i) => (i > 0 && n - keep[i - 1] > 1 ? (["…", n] as (number | "…")[]) : [n]));
-}
-
 function BookingList({ version, rooms, onOpen }: { version: number; rooms: Room[]; onOpen: (b: Booking) => void }) {
   const today = bangkokToday();
-  const [from, setFrom] = useState(`${today.slice(0, 7)}-01`);
-  /** To the end of next month, so what has been booked ahead shows */
-  const [to, setTo] = useState(() => {
-    const month = Number(today.slice(5, 7));
-    return lastOfMonth(Number(today.slice(0, 4)) + (month === 12 ? 1 : 0), month % 12);
-  });
+  const [from, setFrom] = useState(() => listRange(today)[0]);
+  const [to, setTo] = useState(() => listRange(today)[1]);
   const [roomId, setRoomId] = useState("");
   const [status, setStatus] = useState("");
   const [query, setQuery] = useState("");
@@ -430,7 +267,6 @@ function BookingList({ version, rooms, onOpen }: { version: number; rooms: Room[
   const current = Math.min(page, pages);
   const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const first = () => setPage(1);
-  const step = "grid h-9 min-w-9 place-items-center rounded-lg px-2 text-[14px] hover:bg-[#F1F3F8] focus-visible:outline-2 focus-visible:outline-[#C8A96A] disabled:opacity-35";
 
   return (
     <section className={CARD}>
@@ -489,17 +325,7 @@ function BookingList({ version, rooms, onOpen }: { version: number; rooms: Room[
             </table>
           </div>
           {rows.length === 0 && <p className="py-8 text-center text-[#5F6A80]">ไม่พบการจองตามตัวกรอง</p>}
-          {pages > 1 && (
-            <nav aria-label="หน้าของรายการ" className="mt-4 flex flex-wrap items-center justify-center gap-1">
-              <button type="button" className={step} aria-label="หน้าก่อน" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-              {pageNumbers(current, pages).map((n, i) =>
-                n === "…" ? <span key={`gap-${i}`} className="px-1">…</span> : (
-                  <button key={n} type="button" aria-current={n === current ? "page" : undefined} className={`${step} ${n === current ? "bg-[#E7E5F6] font-semibold" : ""}`} onClick={() => setPage(n)}>{n}</button>
-                ),
-              )}
-              <button type="button" className={step} aria-label="หน้าถัดไป" disabled={current === pages} onClick={() => setPage(current + 1)}><ChevronRight className="h-4 w-4" aria-hidden /></button>
-            </nav>
-          )}
+          <Pager current={current} pages={pages} onPage={setPage} />
         </>
       )}
     </section>

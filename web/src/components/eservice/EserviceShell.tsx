@@ -67,7 +67,7 @@ type SubItem = { label: string; href?: string; keywords?: string; children?: Sub
 type NavGroup = { title: string; items: NavItem[]; collapsible?: typeof Send; hideTitle?: boolean; tree?: SubItem[] };
 const SERVICES: SubItem[] = [
   { label: "Helpdesk", href: "/eservice/services/helpdesk/", keywords: "แจ้งซ่อม IT ระบบ ซอฟต์แวร์ ขอสิทธิ์" },
-  { label: "การจองทรัพยากร", children: [{ label: "จองห้องประชุม", href: "/eservice/services/rooms/", keywords: "ห้อง ประชุม จอง" }, { label: "จองรถยนต์" }] },
+  { label: "การจองทรัพยากร", children: [{ label: "จองห้องประชุม", href: "/eservice/services/rooms/", keywords: "ห้อง ประชุม จอง" }, { label: "จองรถยนต์", href: "/eservice/services/vehicles/", keywords: "รถ ยานพาหนะ จอง เดินทาง" }] },
   { label: "เบิกจ่ายและจัดซื้อ" },
   { label: "ทรัพย์สินและเอกสาร" },
   { label: "คลังความรู้และคู่มือ" },
