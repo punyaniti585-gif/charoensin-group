@@ -72,8 +72,8 @@ export const philosophyCopy = {
 export const philosophies = [
   {
     number: "01",
-    image: "/img/about/ethics.webp",
-    imageAlt: "ความซื่อสัตย์และจริยธรรมองค์กร",
+    image: "/img/home/value-accountability.webp",
+    imageAlt: "ทีมงานวิเคราะห์ผลงานและตัวเลขร่วมกัน",
     imagePosition: "center",
     title: "ความรับผิดชอบต่อผลลัพธ์ของงาน",
     enTitle: "Accountability",
