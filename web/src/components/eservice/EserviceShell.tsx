@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, Wrench, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
@@ -74,7 +74,7 @@ const SERVICES: SubItem[] = [
 ];
 const pages = (tree: SubItem[]): NavItem[] => tree.flatMap((t) => [...(t.href ? [{ href: t.href, label: t.label, icon: Wrench, keywords: t.keywords }] : []), ...pages(t.children ?? [])]);
 const GROUPS: NavGroup[] = [
-  { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh" }] },
+  { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh รายงาน สรุป export ฝ่ายบุคคล" }] },
   {
     title: "การเข้างาน",
     collapsible: Clock,
@@ -89,6 +89,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { href: "/eservice/leave/approvals/", label: "อนุมัติคำขอลา", icon: CalendarCheck, show: (s) => s.hr || s.manager },
       { href: "/eservice/leave/register/", label: "ทะเบียนวันลา", icon: ClipboardList, show: (s) => s.hr },
+      { href: "/eservice/hr/import/", label: "นำเข้าเวลาสแกนบัตร", icon: Upload, show: (s) => s.hr, keywords: "สแกนนิ้ว บัตร import csv excel เวลาเข้างาน" },
     ],
   },
   { title: "บริการ", collapsible: Wrench, tree: SERVICES, items: pages(SERVICES) },
