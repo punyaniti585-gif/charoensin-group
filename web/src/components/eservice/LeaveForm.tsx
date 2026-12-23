@@ -20,13 +20,20 @@ const REASON_MAX = 1980;
 
 const control = "w-full rounded-xl border bg-white px-3 py-2 text-[15px] outline-none focus:ring-2 focus:ring-[#2B4AA8]/30 disabled:bg-[#F1F3F8]";
 const border = (bad?: string) => (bad ? "border-[#D64545]" : "border-[#D5DBEA]");
+/** /eservice/leave/?date=YYYY-MM-DD (from the calendar) starts the form on that day */
+function dateFromAddress(): string {
+  if (typeof window === "undefined") return "";
+  const value = new URLSearchParams(window.location.search).get("date") ?? "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : "";
+}
+
 const fileSize = (bytes: number) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 export default function LeaveForm({ employeeId, types, onDone }: { employeeId: string; types: LeaveType[]; onDone: () => void }) {
   const toast = useToast();
   const [code, setCode] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
+  const [start, setStart] = useState(dateFromAddress);
+  const [end, setEnd] = useState(dateFromAddress);
   const [period, setPeriod] = useState<Period>("full");
   const [reason, setReason] = useState("");
   const [file, setFile] = useState<File | null>(null);

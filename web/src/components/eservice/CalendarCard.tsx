@@ -4,33 +4,17 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLoad } from "@/components/admin/ui";
-import { EVENTS, holidayName } from "@/data/eservice-calendar";
 import { fetchMyRequests } from "@/lib/eservice/api";
-import { bangkokToday, type LeaveRequest } from "@/lib/eservice/types";
+import { isoDay as iso, itemsOn, longDate, type DayItemKind } from "@/lib/eservice/calendar";
+import { bangkokToday } from "@/lib/eservice/types";
 
 /* Month calendar: public holidays (red), company activities (purple) and the
    person's own leave, pending or approved (gold). */
 
-const COLOR = { holiday: "#D64545", event: "#8B5FC7", leave: "#C8A96A" } as const;
+const COLOR: Record<DayItemKind, string> = { holiday: "#D64545", important: "#F09595", event: "#8B5FC7", leave: "#C8A96A" };
 const WEEKDAYS = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const monthTitle = (y: number, m: number) => new Date(y, m, 1).toLocaleDateString("th-TH", { month: "long", year: "numeric" });
-const longDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
-
-function itemsOn(date: string, leaves: LeaveRequest[]) {
-  const items: { color: string; text: string }[] = [];
-  const holiday = holidayName(date);
-  if (holiday) items.push({ color: COLOR.holiday, text: holiday });
-  if (EVENTS[date]) items.push({ color: COLOR.event, text: EVENTS[date] });
-  for (const r of leaves) {
-    if ((r.status === "pending" || r.status === "approved") && r.start_date <= date && date <= r.end_date) {
-      items.push({ color: COLOR.leave, text: `${r.leave_type?.name_th ?? "ลา"} (${r.status === "approved" ? "อนุมัติแล้ว" : "รออนุมัติ"})` });
-    }
-  }
-  return items;
-}
 
 export default function CalendarCard({ employeeId, className }: { employeeId: string | null; className: string }) {
   const today = bangkokToday();
@@ -91,7 +75,7 @@ export default function CalendarCard({ employeeId, className }: { employeeId: st
               <span className={`grid h-7 w-7 place-items-center rounded-full text-[15px] ${date === today ? "bg-[#2B4AA8] text-white" : weekend ? "text-[#8F98AB]" : ""}`}>{day}</span>
               <span aria-hidden className="mt-0.5 flex h-[5px] gap-[3px]">
                 {items.map((x, j) => (
-                  <span key={j} className="h-[5px] w-[5px] rounded-full" style={{ background: x.color }} />
+                  <span key={j} className="h-[5px] w-[5px] rounded-full" style={{ background: COLOR[x.kind] }} />
                 ))}
               </span>
             </button>
@@ -101,7 +85,8 @@ export default function CalendarCard({ employeeId, className }: { employeeId: st
 
       <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 border-t border-[#E3E7F0] pt-2.5 text-[13px] text-[#5F6A80]">
         {[
-          [COLOR.holiday, "วันสำคัญ"],
+          [COLOR.holiday, "วันหยุด"],
+          [COLOR.important, "วันสำคัญ"],
           [COLOR.event, "กิจกรรม"],
           ...(employeeId ? [[COLOR.leave, "วันลาของฉัน"]] : []),
         ].map(([color, label]) => (
@@ -119,12 +104,15 @@ export default function CalendarCard({ employeeId, className }: { employeeId: st
         ) : (
           chosen.map((x, i) => (
             <p key={i} className="flex items-start gap-2">
-              <span aria-hidden className="mt-2 h-[9px] w-[9px] shrink-0 rounded-full" style={{ background: x.color }} />
+              <span aria-hidden className="mt-2 h-[9px] w-[9px] shrink-0 rounded-full" style={{ background: COLOR[x.kind] }} />
               {x.text}
             </p>
           ))
         )}
         {error && <p className="text-[#A3271B]">โหลดวันลาของคุณไม่สำเร็จ</p>}
+        <Link href="/eservice/calendar/" className="mr-4 mt-1 inline-block text-[#2B4AA8] hover:underline">
+          ดูปฏิทินเต็ม →
+        </Link>
         {employeeId && (
           <Link href="/eservice/leave/" className="mt-1 inline-block text-[#2B4AA8] hover:underline">
             ยื่นคำขอลา →

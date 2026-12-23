@@ -360,7 +360,7 @@ const SHORTCUTS: { href: string; label: string; hint: string; icon: LucideIcon }
   { href: "/eservice/leave/", label: "ยื่นคำขอลา", hint: "แนบไฟล์ได้", icon: Send },
   { href: "/eservice/leave/", label: "ติดตามคำขอ", hint: "สถานะคำขอลา", icon: ListChecks },
   { href: "#attendance-log", label: "การเข้างาน", hint: "ประวัติล่าสุด", icon: Clock },
-  { href: "#calendar", label: "ปฏิทิน", hint: "วันหยุดและกิจกรรม", icon: CalendarDays },
+  { href: "/eservice/calendar/", label: "ปฏิทิน", hint: "วันหยุดและกิจกรรม", icon: CalendarDays },
 ];
 
 function Shortcuts() {

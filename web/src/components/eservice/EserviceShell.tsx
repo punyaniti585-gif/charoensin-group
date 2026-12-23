@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, BookOpen, CalendarCheck, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, BookOpen, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
@@ -62,7 +62,7 @@ export function useEservice(): EserviceSession {
 
 type NavItem = { href: string; label: string; icon: typeof Send; show?: (s: EserviceSession) => boolean; soon?: boolean; keywords?: string };
 /** `collapsible` = one menu row that opens and closes its pages */
-type NavGroup = { title: string; items: NavItem[]; collapsible?: typeof Send };
+type NavGroup = { title: string; items: NavItem[]; collapsible?: typeof Send; hideTitle?: boolean };
 const GROUPS: NavGroup[] = [
   { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh" }] },
   {
@@ -73,6 +73,7 @@ const GROUPS: NavGroup[] = [
       { href: "/eservice/leave/", label: "ยื่นใบลา", icon: Send, show: (s) => Boolean(s.employee), keywords: "ลาป่วย ลากิจ ลาพักร้อน คำขอลา สถานะ ติดตาม" },
     ],
   },
+  { title: "ปฏิทิน", hideTitle: true, items: [{ href: "/eservice/calendar/", label: "ปฏิทิน", icon: CalendarDays, keywords: "วันหยุด กิจกรรม วันสำคัญ วันลา" }] },
   {
     title: "จัดการการลา",
     items: [
@@ -248,7 +249,6 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   const entries: SearchEntry[] = [
     ...ALL_ITEMS.filter(visible).map((n) => ({ href: n.href, label: n.label, keywords: n.keywords ?? "" })),
     ...(auth.employee ? [{ href: "/eservice/profile/", label: "ข้อมูลส่วนตัว", keywords: "โปรไฟล์ profile เงินเดือน payroll เอกสาร" }] : []),
-    { href: `${HOME}#calendar`, label: "ปฏิทิน", keywords: "วันหยุด กิจกรรม วันสำคัญ" },
   ];
 
   return (
@@ -296,7 +296,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                         <span className="min-w-0 flex-1 whitespace-nowrap">{group.title}</span>
                         <ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${subOpen ? "" : "-rotate-90"}`} aria-hidden />
                       </button>
-                    ) : (
+                    ) : group.hideTitle ? null : (
                       <p className="px-2 pb-1 text-[12px] text-[#8D9CC7]">{group.title}</p>
                     )}
                     <ul id={listId} hidden={Boolean(GroupIcon) && !subOpen} className={GroupIcon ? "ml-[23px] mt-0.5 space-y-0.5 border-l border-white/15 pl-3" : "space-y-0.5"}>

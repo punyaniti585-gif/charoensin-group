@@ -11,6 +11,27 @@
   .admin-fade, .admin-slide, .admin-pop { animation: none; }
 }
 
+/* E-Service calendar: the month turns like a page; the day panel grows in. Transform and opacity only */
+@keyframes es-turn-next { from { transform: perspective(900px) rotateY(24deg) translateX(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes es-turn-prev { from { transform: perspective(900px) rotateY(-24deg) translateX(-18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes es-side { from { transform: translateX(40px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes es-sheet { from { transform: translateY(48px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.es-turn-next { animation: es-turn-next 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: left center; }
+.es-turn-prev { animation: es-turn-prev 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: right center; }
+.es-panel { animation: es-sheet 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (min-width: 640px) { .es-panel-side { animation-name: es-side; } }
+
+.es-tilt { transition: transform 0.25s ease-out; }
+.es-cell { transition: transform 0.18s ease-out; }
+@media (hover: hover) { .es-cell:hover { transform: translateY(-3px) scale(1.025); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .es-turn-next, .es-turn-prev, .es-panel { animation: none; }
+  .es-tilt, .es-cell { transition: none; }
+  .es-cell:hover { transform: none; }
+}
+
 /* Sideways-scrolling rows (jump bar) without a visible scrollbar */
 .admin-no-scrollbar { scrollbar-width: none; }
 .admin-no-scrollbar::-webkit-scrollbar { display: none; }
