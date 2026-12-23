@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, BookOpen, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Wrench, X } from "lucide-react";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
@@ -61,8 +61,18 @@ export function useEservice(): EserviceSession {
 }
 
 type NavItem = { href: string; label: string; icon: typeof Send; show?: (s: EserviceSession) => boolean; soon?: boolean; keywords?: string };
+/** A row of a collapsible menu: a page, a sub-menu (`children`), or neither = "coming soon" */
+type SubItem = { label: string; href?: string; keywords?: string; children?: SubItem[] };
 /** `collapsible` = one menu row that opens and closes its pages */
-type NavGroup = { title: string; items: NavItem[]; collapsible?: typeof Send; hideTitle?: boolean };
+type NavGroup = { title: string; items: NavItem[]; collapsible?: typeof Send; hideTitle?: boolean; tree?: SubItem[] };
+const SERVICES: SubItem[] = [
+  { label: "Helpdesk", href: "/eservice/services/helpdesk/", keywords: "แจ้งซ่อม IT ระบบ ซอฟต์แวร์ ขอสิทธิ์" },
+  { label: "การจองทรัพยากร", children: [{ label: "จองห้องประชุม", href: "/eservice/services/rooms/", keywords: "ห้อง ประชุม จอง" }, { label: "จองรถยนต์" }] },
+  { label: "เบิกจ่ายและจัดซื้อ" },
+  { label: "ทรัพย์สินและเอกสาร" },
+  { label: "คลังความรู้และคู่มือ" },
+];
+const pages = (tree: SubItem[]): NavItem[] => tree.flatMap((t) => [...(t.href ? [{ href: t.href, label: t.label, icon: Wrench, keywords: t.keywords }] : []), ...pages(t.children ?? [])]);
 const GROUPS: NavGroup[] = [
   { title: "ภาพรวม", items: [{ href: HOME, label: "Dashboard", icon: LayoutDashboard, keywords: "ภาพรวม ลงเวลา เข้างาน wfh" }] },
   {
@@ -81,8 +91,7 @@ const GROUPS: NavGroup[] = [
       { href: "/eservice/leave/register/", label: "ทะเบียนวันลา", icon: ClipboardList, show: (s) => s.hr },
     ],
   },
-  { title: "บริการ", items: [{ href: "/eservice/services/", label: "บริการและเบิกจ่าย", icon: Wrench, soon: true }] },
-  { title: "ข้อมูล", items: [{ href: "/eservice/info/", label: "ข้อมูลและคู่มือ", icon: BookOpen, soon: true }] },
+  { title: "บริการ", collapsible: Wrench, tree: SERVICES, items: pages(SERVICES) },
   { title: "ระบบ", items: [{ href: "/eservice/settings/", label: "ตั้งค่า", icon: Settings, soon: true }] },
 ];
 const ALL_ITEMS = GROUPS.flatMap((g) => g.items);
@@ -95,7 +104,9 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [auth, setAuth] = useState<AuthState>(adminConfigured ? { status: "loading" } : { status: "unconfigured" });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [subOpen, setSubOpen] = useState(true);
+  /** Menus the person has closed; everything starts open */
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const toggle = useCallback((key: string) => setClosed((c) => ({ ...c, [key]: !c[key] })), []);
 
   useEffect(() => {
     if (!adminConfigured) return;
@@ -279,13 +290,14 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                 if (items.length === 0) return null;
                 const GroupIcon = group.collapsible;
                 const inside = items.some((item) => item.href === matched?.href);
+                const subOpen = !closed[group.title];
                 const listId = `nav-group-${i}`;
                 return (
                   <div key={group.title} className={i > 0 ? "mt-3" : "mt-1"}>
                     {GroupIcon ? (
                       <button
                         type="button"
-                        onClick={() => setSubOpen((o) => !o)}
+                        onClick={() => toggle(group.title)}
                         aria-expanded={subOpen}
                         aria-controls={listId}
                         className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left font-kanit text-[15px] transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${inside ? "font-medium text-white" : "text-[#DCE3F5]"}`}
@@ -299,6 +311,9 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                     ) : group.hideTitle ? null : (
                       <p className="px-2 pb-1 text-[12px] text-[#8D9CC7]">{group.title}</p>
                     )}
+                    {group.tree ? (
+                      <SubList id={listId} hidden={!subOpen} tree={group.tree} current={matched?.href} closed={closed} toggle={toggle} onNavigate={() => setMenuOpen(false)} />
+                    ) : (
                     <ul id={listId} hidden={Boolean(GroupIcon) && !subOpen} className={GroupIcon ? "ml-[23px] mt-0.5 space-y-0.5 border-l border-white/15 pl-3" : "space-y-0.5"}>
                       {items.map(({ href, label, icon: Icon, soon }) => {
                         const active = matched?.href === href;
@@ -309,7 +324,7 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                               onClick={() => setMenuOpen(false)}
                               aria-current={active ? "page" : undefined}
                               className={`flex items-center gap-2.5 rounded-xl px-2 py-1.5 font-kanit text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-[#C8A96A] ${
-                                active ? "bg-white/[0.13] font-medium text-white" : "text-[#DCE3F5] hover:bg-white/[0.07] hover:text-white"
+                                active ? (GroupIcon ? "bg-[#6258AE] font-medium text-white" : "bg-white/[0.13] font-medium text-white") : "text-[#DCE3F5] hover:bg-white/[0.07] hover:text-white"
                               }`}
                             >
                               {!GroupIcon && (
@@ -317,13 +332,14 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                                   <Icon className="h-4 w-4" aria-hidden />
                                 </span>
                               )}
-                              <span className={`min-w-0 flex-1 whitespace-nowrap ${GroupIcon ? "py-0.5" : ""} ${GroupIcon && active ? "text-[#E7D3A6]" : ""}`}>{label}</span>
+                              <span className={`min-w-0 flex-1 whitespace-nowrap ${GroupIcon ? "py-0.5" : ""} `}>{label}</span>
                               {soon && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>}
                             </Link>
                           </li>
                         );
                       })}
                     </ul>
+                    )}
                   </div>
                 );
               })}
@@ -382,6 +398,43 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
         </div>
       </ToastProvider>
     </EserviceContext.Provider>
+  );
+}
+
+/** The rows under "บริการ", with its own sub-menu one level down */
+function SubList({ id, hidden, tree, current, closed, toggle, onNavigate }: { id: string; hidden?: boolean; tree: SubItem[]; current?: string; closed: Record<string, boolean>; toggle: (key: string) => void; onNavigate: () => void }) {
+  const row = "flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left font-kanit text-[15px]";
+  const hover = "transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-[#C8A96A]";
+  return (
+    <ul id={id} hidden={hidden} className="ml-[23px] mt-0.5 space-y-0.5 border-l border-white/15 pl-3">
+      {tree.map((item) => {
+        const open = !closed[item.label];
+        const subId = `nav-sub-${item.label}`.replace(/\s+/g, "-");
+        const active = Boolean(item.href) && item.href === current;
+        return (
+          <li key={item.label}>
+            {item.href ? (
+              <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={`${row} ${hover} ${active ? "bg-[#6258AE] font-medium text-white" : "text-[#DCE3F5]"}`}>
+                {item.label}
+              </Link>
+            ) : item.children ? (
+              <>
+                <button type="button" onClick={() => toggle(item.label)} aria-expanded={open} aria-controls={subId} className={`${row} ${hover} text-[#DCE3F5]`}>
+                  <span className="min-w-0 flex-1">{item.label}</span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? "" : "-rotate-90"}`} aria-hidden />
+                </button>
+                <SubList id={subId} hidden={!open} tree={item.children} current={current} closed={closed} toggle={toggle} onNavigate={onNavigate} />
+              </>
+            ) : (
+              <span className={`${row} flex-wrap justify-between gap-y-0 text-[#AEBADC]`}>
+                <span>{item.label}</span>
+                <span className="whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] font-sarabun text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
