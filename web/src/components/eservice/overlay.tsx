@@ -90,13 +90,13 @@ export function Panel({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** A centred dialog for forms */
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLElement>(null);
   useDialog(box, onClose);
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-3">
       <div className="admin-fade absolute inset-0 bg-[#0A1228]/45" onClick={onClose} />
-      <section ref={box} role="dialog" aria-modal="true" aria-label={title} className="admin-pop relative max-h-full w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+      <section ref={box} role="dialog" aria-modal="true" aria-label={title} className={`admin-pop relative max-h-full w-full ${wide ? "max-w-[680px]" : "max-w-[420px]"} overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6`}>
         <div className="border-b border-[#E8ECF4] pb-3">
           <Head title={title} onClose={onClose} />
         </div>

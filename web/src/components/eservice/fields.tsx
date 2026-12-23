@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { formatDate } from "@/lib/eservice/types";
 
@@ -44,3 +45,17 @@ export function DateField({ id, label, value, onChange, min, max, disabled, inva
 export const BTN_ACCENT = "inline-flex items-center justify-center gap-2 rounded-full bg-[#6258AE] px-5 py-2 font-kanit text-white shadow-[0_6px_14px_-8px_rgba(98,88,174,0.9)] hover:bg-[#514898] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A96A] disabled:cursor-not-allowed disabled:opacity-45";
 export const BTN_OUTLINE = "inline-flex items-center justify-center gap-2 rounded-full border border-[#8D85C9] bg-white px-5 py-2 font-kanit text-[#4C4396] hover:bg-[#F1EFFB] focus-visible:outline-2 focus-visible:outline-[#C8A96A] disabled:opacity-45";
 export const PILL = "w-full rounded-full border border-[#D5DBEA] bg-white px-4 py-2 text-[15px] outline-none focus:ring-2 focus:ring-[#6258AE]/35 disabled:bg-[#F1F3F8]";
+
+/** A labelled control of the booking forms */
+export function Field({ id, label, required, error, children }: { id: string; label: string; required?: boolean; error?: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1 block text-[15px]">
+        {label}
+        {required && <span className="text-[#C73333]"> *</span>}
+      </label>
+      {children}
+      {error && <p className="mt-1 text-[13px] text-[#A3271B]" role="alert">{error}</p>}
+    </div>
+  );
+}
