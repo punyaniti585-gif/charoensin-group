@@ -440,11 +440,11 @@ export const leadershipData = {
   ] as LeaderPerson[],
   executiveDirectors: [
     { name: "นุชนภา วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b5.webp" },
-    { name: "ดร.กิตติชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b6.webp" },
-    { name: "ภูวสิษฐ์ วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b7.webp" },
+    { name: "ดร.กิติชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b6.webp" },
+    { name: "ภูวสิษฐ์ วงษ์เจริญสิน", role: "ประธานเจ้าหน้าที่บริหารฝ่ายการเงิน/การลงทุน", image: "/img/about/b7.webp" },
     { name: "วุฒิชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b8.webp" },
     { name: "สุวัชชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b9.webp" },
-    { name: "ณัฐกิตติ์ วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b10.webp" },
+    { name: "ณัฏฐกิตติ์ วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b10.webp" },
     { name: "ดร.อิสระ วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b11.webp" },
   ] as LeaderPerson[],
   advisorsDescription:
