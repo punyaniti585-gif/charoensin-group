@@ -274,7 +274,7 @@ const en: Over<AboutDict> = {
     advisors: [
       { name: "Dr. Kasemsun Chinnavaso", role: "Advisor", desc: "A national expert in the environment and natural resource management." },
       { name: "Pol. Gen. Damrongsak Kittiprapas", role: "Advisor", desc: "Former Commissioner-General of the Royal Thai Police, expert in security, public administration and governance." },
-      { name: "Gen. Asst. Prof. Dr. Ruj Kasiwut", role: "Advisor", desc: "An expert in strategy, planning and organisational innovation." },
+      { name: "Asst.Prof.Gen. Ruj Kasiwut, Ph.D.", role: "Advisor", desc: "An expert in strategy, planning and organisational innovation." },
       { name: "Sirat Tamsakul", role: "Advisor", desc: "An expert in business law, international trade and corporate governance." },
       { name: "Wijarn Phadungwithi", role: "Advisor", desc: "An expert in finance, accounting and internal audit." },
       { name: "Chalalai Suksathit", role: "Advisor", desc: "An expert in people development, corporate culture and human resource management." },
