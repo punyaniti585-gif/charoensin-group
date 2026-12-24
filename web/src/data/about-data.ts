@@ -429,23 +429,23 @@ export const leadershipData = {
     "คณะกรรมการและผู้บริหารกลุ่มบริษัทเจริญสิน ผู้ทรงคุณวุฒิและประสบการณ์ที่ร่วมกันขับเคลื่อนองค์กรสู่อนาคต",
   /* Names, titles and photo order from the V.3 reference (visionbyclaude). */
   groupChairman: {
-    name: "รัตนชัย วงศ์เจริญสิน",
+    name: "รัตนชัย วงษ์เจริญสิน",
     role: "ประธานกลุ่มเจริญสิน",
     image: "/img/about/b1.webp",
   } as LeaderPerson,
   viceChairmen: [
-    { name: "ธวัชชัย วงศ์เจริญสิน", role: "รองประธาน", image: "/img/about/b2.webp" },
-    { name: "มานิตย์ วงศ์เจริญสิน", role: "รองประธาน", image: "/img/about/b3.webp" },
-    { name: "วิวัฒน์ วงศ์เจริญสิน", role: "รองประธาน / ประธานเจ้าหน้าที่บริหาร", image: "/img/about/b4.webp" },
+    { name: "ธวัชชัย วงษ์เจริญสิน", role: "รองประธาน", image: "/img/about/b2.webp" },
+    { name: "มานิต วงษ์เจริญสิน", role: "รองประธาน", image: "/img/about/b3.webp" },
+    { name: "วิวัฒน์ วงษ์เจริญสิน", role: "รองประธาน / ประธานเจ้าหน้าที่บริหาร", image: "/img/about/b4.webp" },
   ] as LeaderPerson[],
   executiveDirectors: [
-    { name: "นุชนภา วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b5.webp" },
-    { name: "ดร.กิตติชัย วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b6.webp" },
-    { name: "ภูวสิษฐ์ วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b7.webp" },
-    { name: "วุฒิชัย วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b8.webp" },
-    { name: "สุวัชชัย วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b9.webp" },
-    { name: "ณัฐกิตติ์ วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b10.webp" },
-    { name: "ดร.อิสระ วงศ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b11.webp" },
+    { name: "นุชนภา วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b5.webp" },
+    { name: "ดร.กิติชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b6.webp" },
+    { name: "ภูวสิษฏ์ วงษ์เจริญสิน", role: "ประธานเจ้าหน้าที่บริหารฝ่ายการเงิน/การลงทุน", image: "/img/about/b7.webp" },
+    { name: "วุฒิชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b8.webp" },
+    { name: "สุวัชชัย วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b9.webp" },
+    { name: "ณัฏฐกิตติ์ วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b10.webp" },
+    { name: "ดร.อิสระ วงษ์เจริญสิน", role: "กรรมการบริหาร", image: "/img/about/b11.webp" },
   ] as LeaderPerson[],
   advisorsDescription:
     "คณะที่ปรึกษาผู้ทรงคุณวุฒิระดับประเทศหลากหลายสาขา ทั้งด้านสิ่งแวดล้อม ความมั่นคง ยุทธศาสตร์ กฎหมาย และการตรวจสอบภายใน ร่วมให้คำแนะนำเพื่อการบริหารที่โปร่งใสและมีประสิทธิภาพ",
@@ -463,7 +463,7 @@ export const leadershipData = {
       desc: "อดีตผู้บัญชาการตำรวจแห่งชาติ ผู้ทรงคุณวุฒิด้านความมั่นคง การบริหารงานภาครัฐ และธรรมาภิบาล",
     },
     {
-      name: "ผศ. ดร. พลเอก รุจ กสิวุฒิ",
+      name: "ผศ.พลเอก ดร.รุจ กสิวุฒิ",
       role: "ที่ปรึกษา",
       image: "/img/about/a3.webp",
       desc: "ผู้เชี่ยวชาญด้านยุทธศาสตร์ การวางแผน และการพัฒนานวัตกรรมองค์กร",

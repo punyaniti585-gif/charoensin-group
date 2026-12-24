@@ -21,6 +21,20 @@ import {
 type Openable = (LeaderPerson | AdvisoryPerson) & { categoryTag?: string };
 
 /** Section label above a row of people */
+/** Keep each space-separated part of a name on one line so Thai words are never split mid-word ("กสิ" / "วุฒิ"). */
+function NameText({ name }: { name: string }) {
+  return (
+    <>
+      {name.split(" ").map((part, i) => (
+        <span key={i}>
+          {i > 0 && " "}
+          <span className="whitespace-nowrap">{part}</span>
+        </span>
+      ))}
+    </>
+  );
+}
+
 function RowTitle({ title }: { title: string }) {
   return (
     <div className="mb-8 flex items-center justify-center gap-3">
@@ -97,7 +111,7 @@ function Person({
           GROUP CHAIRMAN
         </span>
       )}
-      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#17295e] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}>{p.name}</span>
+      <span className={`relative mt-3 font-kanit font-bold leading-snug text-[#17295e] ${big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]"}`}><NameText name={p.name} /></span>
       <span className={`relative mt-0.5 font-kanit font-medium text-[#6B5A3A] ${big ? "text-sm sm:text-base" : "text-sm sm:text-sm"}`}>{p.role}</span>
       {/* "click for profile" cue: always on the chairman card (as V.1), on hover elsewhere */}
       <span
@@ -358,7 +372,7 @@ export default function LeadershipTeam() {
 
                 {/* Person Name */}
                 <h3 className="text-2xl sm:text-3xl font-bold font-kanit text-[#17295e]">
-                  {selectedPerson.name}
+                  <NameText name={selectedPerson.name} />
                 </h3>
 
                 {/* Person Role */}

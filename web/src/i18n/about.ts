@@ -263,10 +263,10 @@ const en: Over<AboutDict> = {
       { name: "Wiwat Wongcharoensin", role: "Vice Chairman / Chief Executive Officer", bio: "" },
     ],
     directors: [
-      { name: "Nuchnapha Wongcharoensin", role: "Executive Director" },
-      { name: "Dr. Kittichai Wongcharoensin", role: "Executive Director" },
-      { name: "Phuwasit Wongcharoensin", role: "Executive Director" },
-      { name: "Wutthichai Wongcharoensin", role: "Executive Director" },
+      { name: "Nutnapa Wongcharoensin", role: "Executive Director" },
+      { name: "Dr. Kitichai Wongcharoensin", role: "Executive Director" },
+      { name: "Puvasith Wongcharoensin", role: "Chief Finance Officer" },
+      { name: "Wuttichai Wongcharoensin", role: "Executive Director" },
       { name: "Suwatchai Wongcharoensin", role: "Executive Director" },
       { name: "Natthakit Wongcharoensin", role: "Executive Director" },
       { name: "Dr. Itsara Wongcharoensin", role: "Executive Director" },
@@ -274,7 +274,7 @@ const en: Over<AboutDict> = {
     advisors: [
       { name: "Dr. Kasemsun Chinnavaso", role: "Advisor", desc: "A national expert in the environment and natural resource management." },
       { name: "Pol. Gen. Damrongsak Kittiprapas", role: "Advisor", desc: "Former Commissioner-General of the Royal Thai Police, expert in security, public administration and governance." },
-      { name: "Gen. Asst. Prof. Dr. Ruj Kasiwut", role: "Advisor", desc: "An expert in strategy, planning and organisational innovation." },
+      { name: "Asst.Prof.Gen. Ruj Kasiwut, Ph.D.", role: "Advisor", desc: "An expert in strategy, planning and organisational innovation." },
       { name: "Sirat Tamsakul", role: "Advisor", desc: "An expert in business law, international trade and corporate governance." },
       { name: "Wijarn Phadungwithi", role: "Advisor", desc: "An expert in finance, accounting and internal audit." },
       { name: "Chalalai Suksathit", role: "Advisor", desc: "An expert in people development, corporate culture and human resource management." },
@@ -406,7 +406,7 @@ const zhCN: Over<AboutDict> = {
       { role: "副董事长", bio: "" },
       { role: "副董事长 / 首席执行官", bio: "" },
     ],
-    directors: [{ role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }],
+    directors: [{ role: "执行董事" }, { role: "首席财务官" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }, { role: "执行董事" }],
     advisors: [
       { role: "顾问", desc: "国家级环境与自然资源管理专家。" },
       { role: "顾问", desc: "前泰国国家警察总监，安全、公共行政与治理专家。" },
@@ -542,7 +542,7 @@ const zhTW: Over<AboutDict> = {
       { role: "副董事長", bio: "" },
       { role: "副董事長 / 執行長", bio: "" },
     ],
-    directors: [{ role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }],
+    directors: [{ role: "執行董事" }, { role: "首席財務官" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }, { role: "執行董事" }],
     advisors: [
       { role: "顧問", desc: "國家級環境與自然資源管理專家。" },
       { role: "顧問", desc: "前泰國國家警察總監，安全、公共行政與治理專家。" },
@@ -676,7 +676,7 @@ const ja: Over<AboutDict> = {
       { role: "副会長", bio: "" },
       { role: "副会長 / 最高経営責任者", bio: "" },
     ],
-    directors: [{ role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }],
+    directors: [{ role: "執行取締役" }, { role: "最高財務責任者" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }, { role: "執行取締役" }],
     advisors: [
       { role: "顧問", desc: "環境および天然資源管理の国内有数の専門家。" },
       { role: "顧問", desc: "元タイ国家警察長官。安全保障、行政、ガバナンスの専門家。" },
