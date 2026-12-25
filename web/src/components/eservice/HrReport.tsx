@@ -2,12 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { Download, Search } from "lucide-react";
-import { ErrorNote, Spinner, useLoad, useToast } from "@/components/admin/ui";
-import { downloadCsv } from "@/lib/admin/csv";
-import { eserviceErrorText } from "@/lib/eservice/api";
-import { fetchMonthReport, leaveDays, logHrExport, type PersonMonth } from "@/lib/eservice/hr";
+import { ErrorNote, Spinner, useLoad } from "@/components/admin/ui";
+import { fetchMonthReport, leaveDays, type PersonMonth } from "@/lib/eservice/hr";
 import { bangkokToday, formatDate, formatDays } from "@/lib/eservice/types";
 import { lastOfMonth, Pager } from "./BookingMonth";
+import ExportDialog from "./ExportDialog";
 import { BTN_ACCENT, CARD, PILL } from "./fields";
 
 /* The HR part of the Dashboard: month and department filter, four figures,
@@ -25,7 +24,6 @@ const SERIES = [
 const total = (list: PersonMonth[], pick: (p: PersonMonth) => number) => list.reduce((sum, p) => sum + pick(p), 0);
 
 export default function HrReport() {
-  const toast = useToast();
   const today = bangkokToday();
   const thisYear = Number(today.slice(0, 4));
   const [year, setYear] = useState(thisYear);
@@ -55,22 +53,6 @@ export default function HrReport() {
   const rows = people.filter((p) => !text || `${p.code} ${p.name}`.toLowerCase().includes(text));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages);
-
-  const exportCsv = async () => {
-    setExporting(true);
-    try {
-      await logHrExport(key, people.length);
-      downloadCsv(
-        `hr-attendance-${key}`,
-        ["รหัสพนักงาน", "ชื่อ-สกุล", "แผนก", "มาทำงาน (วัน)", "มาสาย (ครั้ง)", "ลาป่วย (วัน)", "ลากิจ (วัน)", "พักร้อน (วัน)", "ลาอื่นๆ (วัน)", "ยังไม่ลงเวลา/ขาด (วัน)"],
-        people.map((p) => [p.code, p.name, p.department, p.present, p.late, p.sick, p.personal, p.annual, p.other, p.missing]),
-      );
-    } catch (err) {
-      toast(false, eserviceErrorText(err));
-    } finally {
-      setExporting(false);
-    }
-  };
 
   const cards = [
     { label: "พนักงานทั้งหมด (Active)", value: String(people.length), unit: "คน", color: "#17295E" },
@@ -109,7 +91,7 @@ export default function HrReport() {
               </option>
             ))}
           </select>
-          <button type="button" className={BTN_ACCENT} disabled={!report || people.length === 0 || exporting} onClick={exportCsv}>
+          <button type="button" className={BTN_ACCENT} disabled={!report || people.length === 0} onClick={() => setExporting(true)}>
             <Download className="h-4 w-4" aria-hidden /> Export CSV
           </button>
         </div>
@@ -202,6 +184,16 @@ export default function HrReport() {
             <Pager current={current} pages={pages} onPage={setPage} />
           </div>
         </div>
+      )}
+      {exporting && report && (
+        <ExportDialog
+          month={key}
+          monthLabel={`${MONTHS[month]} ${year + 543}`}
+          everyone={report.people}
+          filtered={people}
+          filterLabel={department === "all" ? "ทุกแผนก" : (people[0]?.department ?? "")}
+          onClose={() => setExporting(false)}
+        />
       )}
     </section>
   );
