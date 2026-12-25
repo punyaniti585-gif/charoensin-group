@@ -3,8 +3,8 @@
 import { useCallback, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Badge, Card, ConfirmDialog, EmptyState, ErrorNote, PageHeader, Spinner, btnDanger, tableCls, useLoad, useToast } from "@/components/admin/ui";
-import { cancelLeave, eserviceErrorText, fetchLeaveTypes, fetchMyRequests } from "@/lib/eservice/api";
-import { LEAVE_STATUS_LABEL, LEAVE_STATUS_TONE, formatDate, formatDays, type LeaveRequest } from "@/lib/eservice/types";
+import { cancelLeave, eserviceErrorText, fetchLeaveTypes, fetchMyBalancesAllYears, fetchMyRequests } from "@/lib/eservice/api";
+import { LEAVE_STATUS_LABEL, LEAVE_STATUS_TONE, formatDate, formatDays, type LeaveBalance, type LeaveRequest } from "@/lib/eservice/types";
 import { useEservice } from "./EserviceShell";
 import LeaveForm from "./LeaveForm";
 
@@ -16,6 +16,11 @@ export default function LeavePage() {
   const employeeId = employee?.id ?? "";
   const types = useLoad(useCallback(() => fetchLeaveTypes(), []));
   const requests = useLoad(useCallback(() => (employeeId ? fetchMyRequests(employeeId) : Promise.resolve<LeaveRequest[]>([])), [employeeId]));
+  const balances = useLoad(useCallback(() => (employeeId ? fetchMyBalancesAllYears(employeeId) : Promise.resolve<LeaveBalance[]>([])), [employeeId]));
+  const refresh = () => {
+    requests.reload();
+    balances.reload();
+  };
   const [cancelling, setCancelling] = useState<LeaveRequest | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,7 +31,7 @@ export default function LeavePage() {
       await cancelLeave(cancelling.id);
       toast(true, `ยกเลิกคำขอ ${cancelling.request_no} แล้ว`);
       setCancelling(null);
-      requests.reload();
+      refresh();
     } catch (e) {
       toast(false, eserviceErrorText(e));
     } finally {
@@ -49,7 +54,7 @@ export default function LeavePage() {
             <EmptyState title="ยังไม่มีประเภทการลา" hint="ฝ่ายบุคคลยังไม่ได้ตั้งค่าประเภทการลา" />
           </Card>
         ) : (
-          <LeaveForm employeeId={employeeId} types={types.data} onDone={requests.reload} />
+          <LeaveForm employeeId={employeeId} types={types.data} balances={balances.data} balancesFailed={balances.error !== null} onDone={refresh} />
         )}
 
         <Card>

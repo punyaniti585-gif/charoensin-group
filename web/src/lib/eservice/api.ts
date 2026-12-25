@@ -1,5 +1,5 @@
 import { errorText, getSupabase } from "@/lib/admin/supabase";
-import type { AttendanceLog, BalanceRow, LeaveBalance, LeaveRequest, LeaveStatus, LeaveType, TrafficRow } from "./types";
+import type { AttendanceLog, BalanceRow, LeaveBalance, LeaveContext, LeaveRequest, LeaveStatus, LeaveType, TrafficRow } from "./types";
 
 /* ==========================================================================
    E-Service — every query and function call of phase 1 (migration 019).
@@ -58,6 +58,11 @@ export async function fetchLeaveTypes(): Promise<LeaveType[]> {
 
 export async function fetchMyBalances(employeeId: string, year: number): Promise<LeaveBalance[]> {
   return unwrap(await getSupabase().from("leave_balances").select("*").eq("employee_id", employeeId).eq("year", year));
+}
+
+/** Own balances of every year: a request for January counts against next year */
+export async function fetchMyBalancesAllYears(employeeId: string): Promise<LeaveBalance[]> {
+  return unwrap(await getSupabase().from("leave_balances").select("*").eq("employee_id", employeeId));
 }
 
 export async function fetchMyRequests(employeeId: string): Promise<LeaveRequest[]> {
@@ -149,6 +154,14 @@ export async function fetchPendingRequests(hr: boolean, employeeId: string | nul
   const rows = unwrap<LeaveRequest[]>(await query);
   // Nobody decides their own request (the database refuses it too)
   return rows.filter((r) => r.employee_id !== employeeId);
+}
+
+/** Balance and team clashes per waiting request, by request id. null = migration 025 has not been run. */
+export async function fetchLeaveContext(): Promise<Map<string, LeaveContext> | null> {
+  const { data, error } = await getSupabase().rpc("eservice_leave_context");
+  if (error?.code === "PGRST202" || error?.code === "42883") return null;
+  if (error) throw error;
+  return new Map((data as LeaveContext[]).map((row) => [row.request_id, row]));
 }
 
 /** HR register: every request that starts in `year`, optionally one status */

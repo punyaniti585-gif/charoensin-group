@@ -67,6 +67,24 @@ export interface LeaveRequest {
   employee?: Pick<Employee, "full_name_th" | "employee_code"> | null;
 }
 
+/** One row of eservice_leave_context() (migration 025): what the approver sees next to a request */
+export interface LeaveContext {
+  request_id: string;
+  has_balance: boolean;
+  /** Other waiting requests are already taken off */
+  days_before: number | null;
+  days_after: number | null;
+  other_pending_days: number | null;
+  /** Sick + personal leave of that year, this request included; null for other types */
+  sick_personal_days: number | null;
+  sick_personal_alert: number;
+  /** Active people of the team, the requester included */
+  team_size: number;
+  clash_people: number;
+  /** Team mates on leave on the same dates. No leave type and no reason, on purpose. */
+  clashes: { name: string; start: string; end: string; half: boolean; status: "pending" | "approved" }[];
+}
+
 export type TrafficStatus = "present" | "wfh" | "late" | "leave" | "absent";
 
 /** public.attendance_logs */

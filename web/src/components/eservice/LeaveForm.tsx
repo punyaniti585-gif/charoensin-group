@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, FileText, Loader2, Upload, X } from "lucid
 import { useToast } from "@/components/admin/ui";
 import { workingDays } from "@/lib/eservice/attendance";
 import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_BYTES, eserviceErrorText, fetchMyRequests, submitLeave, uploadAttachment } from "@/lib/eservice/api";
-import { formatDate, formatDays, type LeaveType } from "@/lib/eservice/types";
+import { formatDate, formatDays, remainingDays, type LeaveBalance, type LeaveType } from "@/lib/eservice/types";
 import { CARD, DateField } from "./fields";
 
 /* The request form of /eservice/leave: form on the left, live summary on the right,
@@ -29,7 +29,7 @@ function dateFromAddress(): string {
 
 const fileSize = (bytes: number) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
-export default function LeaveForm({ employeeId, types, onDone }: { employeeId: string; types: LeaveType[]; onDone: () => void }) {
+export default function LeaveForm({ employeeId, types, balances, balancesFailed, onDone }: { employeeId: string; types: LeaveType[]; balances: LeaveBalance[] | null; balancesFailed: boolean; onDone: () => void }) {
   const toast = useToast();
   const [code, setCode] = useState("");
   const [start, setStart] = useState(dateFromAddress);
@@ -52,6 +52,11 @@ export default function LeaveForm({ employeeId, types, onDone }: { employeeId: s
   const validRange = start !== "" && lastDay !== "" && start <= lastDay;
   const working = validRange ? workingDays(start, lastDay).length : 0;
   const days = half ? Math.min(working, 1) * 0.5 : working;
+
+  // Balance of the leave year, not of today. No row yet = the type's default applies on the first request.
+  const leaveYear = validRange && start.slice(0, 4) === lastDay.slice(0, 4) ? Number(start.slice(0, 4)) : null;
+  const balance = balances?.find((b) => b.leave_type_id === type?.id && b.year === leaveYear);
+  const before = type && leaveYear !== null && days > 0 && balances ? (balance ? remainingDays(balance) : type.default_days_per_year) : null;
 
   const pickFile = (next: File | null) => {
     if (!next) return;
@@ -235,6 +240,9 @@ export default function LeaveForm({ employeeId, types, onDone }: { employeeId: s
               <Line label="วันที่ลา">{dateText}</Line>
               <Line label="รูปแบบการลา">{PERIOD_LABEL[period]}</Line>
               <Line label="จำนวนวันทำงาน">{validRange ? `${formatDays(days)} วัน` : ""}</Line>
+              {type && leaveYear !== null && days > 0 && (before !== null || balancesFailed) && (
+                <BalanceChange title={`วันลาคงเหลือ (${type.name_th} ปี ${leaveYear + 543})`} before={before} days={days} pending={balance?.pending_days ?? 0} />
+              )}
               <div>
                 <dt className="font-semibold">เหตุผลการลา</dt>
                 <dd className="mt-0.5 whitespace-pre-wrap break-words text-[#172033]/75">{reason.trim() || "–"}</dd>
@@ -281,6 +289,36 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
     <div className="flex items-start justify-between gap-3">
       <dt className="shrink-0 font-semibold">{label}</dt>
       <dd className="min-w-0 break-words text-right text-[#172033]/75">{children || "–"}</dd>
+    </div>
+  );
+}
+
+/** Free days before and after this request. It warns; the person can still send. */
+function BalanceChange({ title, before, days, pending }: { title: string; before: number | null; days: number; pending: number }) {
+  const after = before === null ? 0 : before - days;
+  return (
+    <div className={`rounded-xl border px-3.5 py-3 ${after < 0 ? "border-[#EBD68C] bg-[#FFF8E1]" : "border-[#D5DBEA] bg-[#F5F7FC]"}`}>
+      <dt className="text-[14px] font-semibold">{title}</dt>
+      <dd className="mt-1" aria-live="polite">
+        {before === null ? (
+          <span className="text-[14px] text-[#172033]/65">โหลดยอดวันลาไม่สำเร็จ ยังส่งคำขอได้ตามปกติ</span>
+        ) : (
+          <>
+            <span className="flex flex-wrap items-baseline gap-x-2 text-[14px]">
+              ก่อนลา <strong className="font-kanit text-[18px] font-semibold">{formatDays(before)}</strong>
+              <span aria-hidden>→</span>
+              หลังลา <strong className={`font-kanit text-[18px] font-semibold ${after < 0 ? "text-[#A3271B]" : "text-[#17295E]"}`}>{formatDays(after)}</strong> วัน
+            </span>
+            {pending > 0 && <span className="block text-[13px] text-[#172033]/65">หักคำขอที่รออนุมัติ {formatDays(pending)} วันแล้ว</span>}
+            {after < 0 && (
+              <span className="mt-1.5 flex items-start gap-1.5 text-[13px] text-[#7A5C0E]">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                เกินสิทธิ์ {formatDays(-after)} วัน ยังส่งคำขอได้ แต่ผู้อนุมัติจะเห็นคำเตือน
+              </span>
+            )}
+          </>
+        )}
+      </dd>
     </div>
   );
 }
