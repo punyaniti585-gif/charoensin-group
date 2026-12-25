@@ -1,5 +1,6 @@
 import { getSupabase } from "@/lib/admin/supabase";
 import { buildRows, fetchLateAfter, workingDays } from "./attendance";
+import type { ExportKind } from "./mask";
 import type { AttendanceLog, Employee, LeaveRequest } from "./types";
 
 /* ==========================================================================
@@ -120,10 +121,12 @@ export async function fetchMonthReport(monthStart: string, monthEnd: string, tod
 
 export const leaveDays = (p: PersonMonth) => p.sick + p.personal + p.annual + p.other;
 
-/** Writes an "export" line in the audit log. Before 024 is run there is nothing to write to. */
-export async function logHrExport(month: string, count: number): Promise<void> {
-  const { error } = await getSupabase().rpc("eservice_log_hr_export", { p_month: month, p_count: count });
-  if (error && error.code !== "PGRST202" && error.code !== "42883") throw error;
+/** Writes an "export" line in the audit log. Before 026 is run the line does not say which kind. */
+export async function logHrExport(month: string, count: number, kind: ExportKind): Promise<void> {
+  const db = getSupabase();
+  let { error } = await db.rpc("eservice_log_hr_export", { p_month: month, p_count: count, p_kind: kind });
+  if (error?.code === "PGRST202" || error?.code === "42883") ({ error } = await db.rpc("eservice_log_hr_export", { p_month: month, p_count: count }));
+  if (error) throw error;
 }
 
 /** Everyone on file, to check the codes of an import against */
