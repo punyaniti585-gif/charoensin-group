@@ -13,6 +13,25 @@ function star(cx: number, cy: number, R: number, points = 5, inner = 0.382, rot 
 }
 
 const FLAGS: Record<string, React.ReactNode> = {
+  CN: (
+    <>
+      <rect width="30" height="20" fill="#DE2910" />
+      <polygon points={star(5, 5, 3)} fill="#FFDE00" />
+      <polygon points={star(10, 2, 1)} fill="#FFDE00" />
+      <polygon points={star(12, 4, 1)} fill="#FFDE00" />
+      <polygon points={star(12, 7, 1)} fill="#FFDE00" />
+      <polygon points={star(10, 9, 1)} fill="#FFDE00" />
+    </>
+  ),
+  TW: (
+    <>
+      <rect width="30" height="20" fill="#FE0000" />
+      <rect width="15" height="10" fill="#000095" />
+      <polygon points={star(7.5, 5, 3.8, 12, 0.62)} fill="#fff" />
+      <circle cx="7.5" cy="5" r="2.1" fill="#000095" />
+      <circle cx="7.5" cy="5" r="1.7" fill="#fff" />
+    </>
+  ),
   JP: (
     <>
       <rect width="30" height="20" fill="#fff" />
