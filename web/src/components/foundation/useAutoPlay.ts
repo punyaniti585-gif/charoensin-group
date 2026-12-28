@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnimationFrame, useInView, useMotionValue, useReducedMotion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 
 export const AUTOPLAY_MS = 4500;
 
@@ -28,6 +29,7 @@ export function useAutoPlay<T extends HTMLElement>({
   delay?: number;
 }) {
   const reduce = !!useReducedMotion();
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
   const ref = useRef<T>(null);
   const inView = useInView(ref, { amount: 0.2 });
   const progress = useMotionValue(0);
@@ -92,7 +94,7 @@ export function useAutoPlay<T extends HTMLElement>({
     ref,
     progress,
     reset,
-    enabled,
+    enabled: !stillView,
     stopped,
     toggle: () => setStopped((s) => !s),
     hoverProps,

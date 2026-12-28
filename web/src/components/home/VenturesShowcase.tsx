@@ -8,6 +8,7 @@ import type { VentureVideo } from "@/data/ventures-data";
 import { useVentures } from "@/lib/site-content";
 import { useT } from "@/i18n";
 import { useHomeContent } from "@/lib/home-content";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 import { SectionHeading, luxEase } from "./motion";
 import VideoModal from "./VideoModal";
 
@@ -49,6 +50,7 @@ export default function VenturesShowcase() {
   /** Buddhist-era years (e.g. ADB "2548") read as CE outside Thai */
   const factValue = (v: string) => (lang !== "th" && /^25dd$/.test(v) ? String(Number(v) - 543) : v);
   const reduce = useReducedMotion();
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
   const [idx, setIdx] = useState(0);
   const [video, setVideo] = useState<VentureVideo | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -101,7 +103,7 @@ export default function VenturesShowcase() {
                 >
                   <span className={`font-playfair ${on ? "text-white" : "text-[#cfc29f]"}`}>{pad2(i + 1)}</span>
                   {x.code === "CSR" ? t("มูลนิธิ") : x.code}
-                  {on && !reduce && (
+                  {on && !stillView && (
                     <span aria-hidden className="absolute inset-x-3 bottom-[3px] h-[2px] overflow-hidden rounded-full bg-white/25">
                       {!hold && (
                         <span

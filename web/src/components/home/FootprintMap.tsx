@@ -6,6 +6,7 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useReduced
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { ATLAS, ATLAS_ART, ATLAS_ZONES, type AtlasZone } from "@/data/atlas-map";
 import { useHomeContent } from "@/lib/home-content";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 import { luxEase } from "./motion";
 import CountryFlag, { FLAG_CODES } from "./CountryFlag";
 
@@ -131,6 +132,7 @@ const LIGHT: [number, string, number, number][] = [
 
 export default function FootprintMap() {
   const reduce = useReducedMotion();
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
   const copy = useHomeContent().global.map;
   /** The selected country — changes on click only */
   const [key, setKey] = useState<Key>("th");
@@ -564,7 +566,7 @@ export default function FootprintMap() {
               return (
                 <div key={`p-${zz.key}`} aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${zz.dot[0]}px, ${zz.dot[1]}px)`, transformStyle: "preserve-3d" }}>
                   <motion.div className="origin-top-left" style={{ transform: counter, transformStyle: "preserve-3d" }}>
-                    {!reduce && (
+                    {!stillView && (
                       <>
                         <span className={`map-pin-ring ${on ? "is-on" : ""}`} style={{ animationDelay: `${-i * 0.37}s` }} />
                         {on && <span className="map-pin-ring is-on" style={{ animationDelay: `${-i * 0.37 - 1.3}s` }} />}

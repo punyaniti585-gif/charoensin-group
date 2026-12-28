@@ -14,6 +14,7 @@ import {
 } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { useFoundationContent } from "@/lib/foundation-content";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 import { luxEase } from "@/components/home/motion";
 import FoundationBook from "./FoundationBook";
 
@@ -350,7 +351,8 @@ function Counter({ to, delay, reduce }: { to: number; delay: number; reduce: boo
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true });
   const [count, setN] = useState(0);
-  const n = reduce ? to : count;
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
+  const n = stillView ? to : count;
 
   useEffect(() => {
     if (reduce || !seen) return;

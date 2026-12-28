@@ -50,6 +50,7 @@ import {
 } from "@/data/careers-data";
 import { telHref } from "@/data/locations-data";
 import { useCareersContent, useJobPositions } from "@/lib/careers";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 import { ghostButton, goldButton, primaryButton } from "@/components/contact/shared";
 import { CountUp, Eyebrow, GoldText, MaskLine, SectionHeading } from "./type";
 import JobCard from "./JobCard";
@@ -498,6 +499,7 @@ function PolicyAndTraining() {
   const c = useCareersContent();
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
   const [paused, setPaused] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   /** Training box scrolls inside itself on wide screens; the fade hints there is more below */
@@ -623,7 +625,7 @@ function PolicyAndTraining() {
                 <p className="mt-2 whitespace-pre-line font-sarabun text-base leading-relaxed text-white/75">{c(detailKey, t)}</p>
               </motion.div>
             </AnimatePresence>
-            {!reduce && !paused && (
+            {!stillView && !paused && (
               <motion.span
                 key={`bar-${active}`}
                 aria-hidden
@@ -759,6 +761,7 @@ function Values() {
   const { t } = useT();
   const c = useCareersContent();
   const reduce = useReducedMotion();
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
@@ -804,7 +807,7 @@ function Values() {
               />
             </motion.div>
           </div>
-          {!reduce && <p className="leading-relaxed mt-3 font-sarabun text-sm text-[#17295e]/70">{t("ลากเพื่อหมุนสัญลักษณ์ · 360°")}</p>}
+          {!stillView && <p className="leading-relaxed mt-3 font-sarabun text-sm text-[#17295e]/70">{t("ลากเพื่อหมุนสัญลักษณ์ · 360°")}</p>}
         </div>
 
         <div className="min-w-0">
