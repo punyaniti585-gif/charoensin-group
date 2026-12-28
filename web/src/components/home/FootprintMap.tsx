@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type Variants } from "framer-motion";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { ATLAS, ATLAS_ART, ATLAS_ZONES, type AtlasZone } from "@/data/atlas-map";
 import { useHomeContent } from "@/lib/home-content";
@@ -401,12 +401,12 @@ export default function FootprintMap() {
     </div>
   );
 
-  /** Info card: the glass shell stays; the old contents leave before the new
-      ones enter, so two countries never overlap */
-  const slide = {
-    initial: reduce ? (false as const) : { opacity: 0, x: -10 },
-    animate: { opacity: 1, x: 0, transition: { duration: 0.2, ease: luxEase } },
-    exit: { opacity: 0, transition: { duration: reduce ? 0 : 0.15 } },
+  /** Info card: never empty and never doubled. The new flag fades in over the
+      old one, which stays until it is covered (or fades off the HQ photo,
+      always mounted underneath). The text swaps at once and settles in. */
+  const swap = reduce ? 0 : 0.2;
+  const flagExit: Variants = {
+    exit: (toPhoto: boolean) => ({ opacity: 0, zIndex: 0, transition: toPhoto ? { duration: swap } : { delay: swap, duration: 0.01 } }),
   };
   const card = (
     <motion.article
@@ -415,19 +415,29 @@ export default function FootprintMap() {
       className={
         narrow
           ? "mx-3 mb-3 mt-2 overflow-hidden rounded-2xl border border-[#a28757]/25 bg-white/80 p-2.5"
-          : "absolute bottom-6 left-6 z-20 w-[300px] overflow-hidden rounded-2xl border border-white/80 bg-white/65 p-2.5 shadow-[0_2px_4px_rgba(20,16,10,0.05),0_26px_46px_-18px_rgba(23,41,94,0.4)] backdrop-blur-md"
+          : "absolute bottom-6 left-6 z-20 w-[320px] overflow-hidden rounded-2xl border border-white/80 bg-white/65 p-2.5 shadow-[0_2px_4px_rgba(20,16,10,0.05),0_26px_46px_-18px_rgba(23,41,94,0.4)] backdrop-blur-md"
       }
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={key} {...slide} className="flex min-h-[7rem] items-center gap-3">
-          <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-[#EFE7D4]">
-            {FLAG_CODES.includes(info.code) ? (
-              <CountryFlag code={info.code} className="absolute inset-0 h-full w-full p-2" />
-            ) : (
-              <Image src={HQ_IMAGE} alt="" fill sizes="112px" className="object-cover" />
+      <div className="flex min-h-[7rem] items-center gap-3">
+        <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-[#EFE7D4]">
+          <Image src={HQ_IMAGE} alt="" fill sizes="112px" className="object-cover" />
+          <AnimatePresence initial={false} custom={key === "th"}>
+            {FLAG_CODES.includes(info.code) && (
+              <motion.div
+                key={info.code}
+                variants={flagExit}
+                exit="exit"
+                initial={{ opacity: 0, zIndex: 1 }}
+                animate={{ opacity: 1, zIndex: 1 }}
+                transition={{ duration: swap }}
+                className="absolute inset-0 bg-[#EFE7D4]"
+              >
+                <CountryFlag code={info.code} className="h-full w-full p-2" />
+              </motion.div>
             )}
-          </div>
-          <div className="min-w-0 py-0.5">
+          </AnimatePresence>
+        </div>
+        <motion.div key={key} initial={reduce ? false : { opacity: 0.35, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: swap, ease: luxEase }} className="min-w-0 py-0.5">
             <div className="flex items-center gap-1.5 font-inter text-[12px] tracking-[0.14em] text-[#6B5A3A]">
               <span>{pad2(index + 1)}</span>
               <span className="relative block h-px w-[34px] overflow-hidden bg-[#1b1e23]/20">
@@ -437,10 +447,9 @@ export default function FootprintMap() {
             </div>
             <p className="mt-0.5 font-kanit text-[21px] leading-snug text-[#17295e]">{name}</p>
             {name !== info.en && <p className="font-inter text-sm uppercase tracking-[0.12em] text-[#6B5A3A]">{info.en}</p>}
-            <p className="mt-0.5 font-sarabun text-[15px] leading-snug text-[#4A4438]">{copy.countries[key]?.desc}</p>
-          </div>
+            <p className="mt-0.5 font-sarabun text-[15px] leading-snug text-balance text-[#4A4438]">{copy.countries[key]?.desc}</p>
         </motion.div>
-      </AnimatePresence>
+      </div>
     </motion.article>
   );
 
@@ -537,7 +546,7 @@ export default function FootprintMap() {
             {zones.map((zz, i) => {
               const on = zz.key === key;
               return (
-                <div key={`p-${zz.key}`} aria-hidden className="absolute left-0 top-0" style={{ transform: `translate(${zz.dot[0]}px, ${zz.dot[1]}px)`, transformStyle: "preserve-3d" }}>
+                <div key={`p-${zz.key}`} aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${zz.dot[0]}px, ${zz.dot[1]}px)`, transformStyle: "preserve-3d" }}>
                   <motion.div className="origin-top-left" style={{ transform: counter, transformStyle: "preserve-3d" }}>
                     {!reduce && (
                       <>
@@ -547,7 +556,7 @@ export default function FootprintMap() {
                     )}
                     <span className={`pointer-events-none absolute rounded-full border-[1.5px] border-white ${on ? "-left-[5px] -top-[5px] h-2.5 w-2.5 bg-[#17295e]" : "-left-1 -top-1 h-2 w-2 bg-[#A28757]"}`} />
                     {PIN_TARGETS.includes(zz.key) && (
-                      <span className={`absolute cursor-pointer rounded-full ${narrow ? "-left-2.5 -top-2.5 h-5 w-5" : "-left-1.5 -top-1.5 h-3 w-3"}`} onClick={() => select(zz.key)} {...hoverProps(zz.key)} />
+                      <span className={`pointer-events-auto absolute cursor-pointer rounded-full ${narrow ? "-left-2.5 -top-2.5 h-5 w-5" : "-left-1.5 -top-1.5 h-3 w-3"}`} onClick={() => select(zz.key)} {...hoverProps(zz.key)} />
                     )}
                     {/* Name label while pointing (the selected one has its emblem) */}
                     {!on && hover === zz.key && (

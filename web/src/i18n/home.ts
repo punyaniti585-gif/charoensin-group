@@ -31,7 +31,7 @@ const pillarsTh = Object.fromEntries(heroPillars.map((p) => [p.id, { name: p.nam
     map's country bar). Every figure that says how many countries comes from
     this list, so adding or removing one keeps them in step. */
 const countriesTh: Record<string, { name: string; desc: string }> = {
-  th: { name: "ไทย", desc: "สำนักงานใหญ่และฐานธุรกิจหลักของกลุ่มเจริญสิน" },
+  th: { name: "ไทย", desc: "สำนักงานใหญ่และฐานธุรกิจหลัก" },
   cn: { name: "จีน", desc: "ตลาดส่งออก" },
   tw: { name: "ไต้หวัน", desc: "ตลาดส่งออก" },
   mm: { name: "พม่า", desc: "ตลาดส่งออก" },
