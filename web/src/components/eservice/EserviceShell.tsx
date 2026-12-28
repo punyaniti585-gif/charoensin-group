@@ -75,7 +75,7 @@ const SERVICES: SubItem[] = [
   { label: "การจองทรัพยากร", children: [{ label: "จองห้องประชุม", href: "/eservice/services/rooms/", keywords: "ห้อง ประชุม จอง" }, { label: "จองรถยนต์", href: "/eservice/services/vehicles/", keywords: "รถ ยานพาหนะ จอง เดินทาง" }] },
   { label: "เบิกจ่ายและจัดซื้อ" },
   { label: "ทรัพย์สินและเอกสาร" },
-  { label: "คลังความรู้และคู่มือ" },
+  { label: "คลังนโยบายและคู่มือ", href: "/eservice/services/library/", keywords: "นโยบาย ระเบียบ ข้อบังคับ คู่มือ เอกสาร สวัสดิการ policy handbook" },
 ];
 const pages = (tree: SubItem[]): NavItem[] => tree.flatMap((t) => [...(t.href ? [{ href: t.href, label: t.label, icon: Wrench, keywords: t.keywords }] : []), ...pages(t.children ?? [])]);
 const GROUPS: NavGroup[] = [
