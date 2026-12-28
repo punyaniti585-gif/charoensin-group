@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
-import { MotionConfig, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { MotionConfig, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { aboutHeroData } from "@/data/about-data";
 import { useT } from "@/i18n";
@@ -17,8 +17,11 @@ import "./about.css";
      logo cards pop up one after another.
    • After that: the building and cards float slowly (CSS, about.css) and,
      with a mouse on desktop, the building tilts a few degrees while the
-     cards drift a little further than it.
-   • Entrance, float, tilt and hover each sit on their own element, so no two
+     cards drift a little further than it; the card under the mouse also
+     tilts and grows a little, with a softer shadow.
+   • Scrolling away: the building leaves slower than the text and settles
+     from 1.0 to 0.96.
+   • Entrance, scroll, float, tilt and hover each sit on their own element, so no two
      of them write the same transform. Transform / opacity only.
    • Phones and tablets: one column, cards in a grid under the building.
    • prefers-reduced-motion: no float, tilt, slide or scale (plain fade).
@@ -50,6 +53,41 @@ const rise = (delay: number) => ({
   transition: { duration: 0.85, delay, ease },
 });
 
+type Logo = (typeof LOGOS)[number];
+
+/** Glass logo card. Under a mouse on desktop it tilts towards the pointer. */
+function LogoCard({ logo, name, still }: { logo: Logo; name: string; still: boolean }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const spring = { stiffness: 180, damping: 20 };
+  const rotateY = useSpring(useTransform(x, (v) => v * 12), spring);
+  const rotateX = useSpring(useTransform(y, (v) => v * -10), spring);
+  return (
+    <div
+      onPointerMove={(e) => {
+        if (still || e.pointerType !== "mouse" || window.innerWidth < 1024) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        x.set((e.clientX - r.left) / r.width - 0.5);
+        y.set((e.clientY - r.top) / r.height - 0.5);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      <motion.div style={{ rotateX, rotateY, transformPerspective: 600 }} whileHover={{ scale: 1.05 }} transition={{ duration: 0.45, ease }}>
+        <Link
+          href={logo.href}
+          className="csg-logo-card relative flex h-[4.5rem] items-center justify-center rounded-2xl border border-[#C8A96A]/45 bg-white/75 px-3 backdrop-blur-md transition-colors duration-500 hover:border-[#a28757] hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] lg:h-20 lg:px-5"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- fixed-height logo, natural ratio */}
+          <img src={logo.src} width={logo.w} height={logo.h} alt={name} draggable={false} className={`${logo.size} w-auto max-w-full object-contain`} />
+        </Link>
+      </motion.div>
+    </div>
+  );
+}
+
 export default function AboutHero() {
   const { t } = useT();
   const reduce = useReducedMotion();
@@ -69,7 +107,15 @@ export default function AboutHero() {
   const rotateY = useTransform(sx, (v) => v * 7);
   const rotateX = useTransform(sy, (v) => v * -5);
   const driftX = useTransform(sx, (v) => v * 16);
-  const driftY = useTransform(sy, (v) => v * 12);
+
+  // Scroll away: 0 while the hero is on screen, 1 once it has left at the top
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const lag = (p: number) => (reduce || p === 0 ? 0 : p * (window.innerWidth < 1024 ? 16 : 90));
+  const sceneY = useTransform(scrollYProgress, lag);
+  const sceneScale = useTransform(scrollYProgress, (p) => (reduce ? 1 : 1 - 0.04 * p));
+  // The cards sit between the text and the building in depth
+  const driftY = useTransform([sy, scrollYProgress], ([v, p]: number[]) => v * 12 + (p > 0 && window.innerWidth >= 1024 ? lag(p) * 0.4 : 0));
 
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
     if (reduce || e.pointerType !== "mouse" || window.innerWidth < 1024) return;
@@ -95,7 +141,7 @@ export default function AboutHero() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="csg-about-hero relative w-full overflow-hidden text-[#17295e]">
+      <section ref={sectionRef} className="csg-about-hero relative w-full overflow-hidden text-[#17295e]">
         <div className="mx-auto grid w-full max-w-[1360px] items-center gap-6 px-4 pb-8 pt-9 sm:px-6 sm:pt-12 lg:min-h-[min(calc(100svh-6.75rem),50rem)] lg:grid-cols-[45fr_55fr] lg:gap-2 lg:px-10 lg:py-8">
           <div>
             <h1 className="font-kanit text-[clamp(2.25rem,10vw,3.75rem)] font-bold leading-[1.32] tracking-tight lg:text-[clamp(2.75rem,4.5vw,4.25rem)] lg:[&:lang(en)]:text-[clamp(2.25rem,3.7vw,3.5rem)]">
@@ -147,6 +193,7 @@ export default function AboutHero() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.3, ease }}
             >
+              <motion.div style={{ y: sceneY, scale: sceneScale }}>
               <motion.div style={{ rotateX, rotateY, transformPerspective: 1200 }}>
                 <div className="csg-float">
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export: own srcSet, transparent art */}
@@ -163,7 +210,8 @@ export default function AboutHero() {
                   />
                 </div>
               </motion.div>
-              <figcaption className="mt-1 font-kanit text-sm leading-relaxed text-[#7D6532] lg:text-right">{t("ภาพจำลองอาคารเจริญสิน")}</figcaption>
+              </motion.div>
+              <figcaption className="mt-1 font-kanit text-sm leading-relaxed text-[#7D6532] lg:text-center">{t("ภาพจำลองอาคารเจริญสิน")}</figcaption>
             </motion.figure>
 
             <motion.ul
@@ -180,13 +228,7 @@ export default function AboutHero() {
                   transition={{ delay: 0.95 + i * 0.13, opacity: { duration: 0.45, delay: 0.95 + i * 0.13 }, type: "spring", stiffness: 170, damping: 17 }}
                 >
                   <div className="csg-float-card" style={{ animationDelay: `${-i * 1.3}s` }}>
-                    <Link
-                      href={c.href}
-                      className="flex h-[4.5rem] items-center justify-center rounded-2xl border border-[#C8A96A]/45 bg-white/75 px-3 shadow-[0_1px_2px_rgba(31,23,8,0.06),0_16px_30px_-16px_rgba(23,41,94,0.4)] backdrop-blur-md transition-[transform,background-color,border-color] duration-300 hover:-translate-y-1 hover:border-[#a28757] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] lg:h-20 lg:px-5"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- fixed-height logo, natural ratio */}
-                      <img src={c.src} width={c.w} height={c.h} alt={t(c.name)} draggable={false} className={`${c.size} w-auto max-w-full object-contain`} />
-                    </Link>
+                    <LogoCard logo={c} name={t(c.name)} still={!!reduce} />
                   </div>
                 </motion.li>
               ))}

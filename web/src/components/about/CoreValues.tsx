@@ -37,6 +37,9 @@ const EMPLOYEE_ICONS = [ShieldCheck, HeartHandshake, Mountain, Users2];
 
 const TEAM_PHOTO = "/img/about/team-spirit.webp";
 
+/** Header lines appear one after another, unhurried */
+const headIn = { hidden: {}, show: { transition: { staggerChildren: 0.16 } } };
+
 export default function CoreValues() {
   const shouldReduceMotion = useReducedMotion();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -98,6 +101,10 @@ export default function CoreValues() {
     { id: "employees", label: t("ปรัชญาสำหรับพนักงาน") },
   ];
   const fade = shouldReduceMotion ? 0 : 20;
+  const lineIn = {
+    hidden: { opacity: 0, y: fade },
+    show: { opacity: 1, y: 0, transition: { duration: 1, ease: csgEase } },
+  };
   const compact = set === "employees";
   const reading = readIdx !== null ? cards[readIdx] : undefined;
 
@@ -109,15 +116,23 @@ export default function CoreValues() {
         <div className="flex flex-col gap-3 pb-6 pt-8 lg:pb-4 lg:pt-5 lg:[@media(max-height:820px)]:pt-3">
         {/* Header: eyebrow → title → toggle → one-line subtitle */}
         <motion.div
-          initial={{ opacity: 0, y: fade }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: csgEase }}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: "some" }}
+          variants={headIn}
           className="shrink-0 text-center max-w-4xl mx-auto"
         >
-          <p className="leading-relaxed flex items-center justify-center gap-3 font-kanit text-sm sm:text-sm font-medium tracking-[0.28em] text-[#7D6532]"><span aria-hidden className="h-px w-8 bg-[#C8A96A]" />{copy.values.kicker.toUpperCase()}</p>
-          <h2 className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#17295e] leading-snug tracking-tight">{copy.values.title}</h2>
-          <div
+          <motion.p variants={lineIn} className="leading-relaxed flex items-center justify-center gap-3 font-kanit text-sm sm:text-sm font-medium tracking-[0.28em] text-[#7D6532]">
+            <motion.span
+              aria-hidden
+              variants={{ hidden: { scaleX: shouldReduceMotion ? 1 : 0 }, show: { scaleX: 1, transition: { duration: 1.4, ease: csgEase } } }}
+              className="h-px w-8 origin-left bg-[#C8A96A]"
+            />
+            {copy.values.kicker.toUpperCase()}
+          </motion.p>
+          <motion.h2 variants={lineIn} className="mt-1 text-3xl sm:text-4xl xl:text-[2.6rem] font-semibold font-kanit text-[#17295e] leading-snug tracking-tight">{copy.values.title}</motion.h2>
+          <motion.div
+            variants={lineIn}
             role="tablist"
             aria-label={t("เลือกกลุ่มปรัชญา")}
             className="relative mx-auto mt-3 inline-grid grid-cols-2 rounded-full border border-[#C8A96A]/40 bg-white p-1 shadow-[0_8px_24px_-16px_rgba(23,41,94,0.4)]"
@@ -146,7 +161,8 @@ export default function CoreValues() {
                 </button>
               );
             })}
-          </div>
+          </motion.div>
+          <motion.div variants={lineIn}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={set}
@@ -159,6 +175,7 @@ export default function CoreValues() {
               {subtitle}
             </motion.p>
           </AnimatePresence>
+          </motion.div>
         </motion.div>
 
         {/* Historic photo (left) + philosophy cards (right) */}
@@ -211,27 +228,21 @@ export default function CoreValues() {
             </div>
           </motion.div>
 
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="wait">
             <motion.div
               key={set}
               role="tabpanel"
-              initial="hidden"
-              animate="show"
-              exit="exit"
-              variants={{
-                hidden: { opacity: 1 },
-                show: { opacity: 1, transition: { staggerChildren: shouldReduceMotion ? 0 : 0.06 } },
-                exit: { opacity: 0, transition: { duration: 0.18 } },
-              }}
+              exit={{ opacity: 0, transition: { duration: 0.18 } }}
               className={`${team ? "lg:col-span-6" : "lg:col-span-7"} grid grid-cols-1 sm:grid-cols-2 gap-3 content-start`}
             >
               {cards.map(({ key, Icon, title, sub, text }, idx) => (
                 <motion.div
                   key={key}
-                  variants={{
-                    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 22 },
-                    show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: csgEase } },
-                  }}
+                  // each card waits until it is on screen
+                  initial={{ opacity: 0, y: fade }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : idx * 0.09, ease: csgEase }}
                   className={`group min-h-0 p-4 lg:[@media(max-height:820px)]:p-3.5 rounded-3xl bg-white border border-[#C8A96A]/35 hover:border-[#C8A96A] transition-colors duration-300 flex flex-col justify-between ${
                     cards.length % 2 === 1 && idx === cards.length - 1 ? "sm:col-span-2" : ""
                   }`}

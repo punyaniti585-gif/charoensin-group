@@ -2,12 +2,28 @@
 
 import React from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { visionAndMissionData } from "@/data/about-data";
 import PopPortrait from "./PopPortrait";
 import { useAboutContent } from "@/lib/about-content";
 import { csgEase } from "@/components/ui/MotionWrapper";
 import { Quote } from "lucide-react";
+
+/** Letter: title, gold rule, then each paragraph and hairline, one after another.
+    Each starts when it comes into view (so on phones they follow the reader). */
+const once = { once: true, amount: "some", margin: "0px 0px -8% 0px" } as const;
+const reveal = (i: number) => ({
+  initial: { opacity: 0, y: 18 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: once,
+  transition: { duration: 1.1, delay: 0.15 + i * 0.14, ease: csgEase },
+});
+const draw = (i: number) => ({
+  initial: { scaleX: 0, opacity: 0 },
+  whileInView: { scaleX: 1, opacity: 1 },
+  viewport: once,
+  transition: { duration: 1.4, delay: 0.15 + i * 0.14, ease: csgEase },
+});
 
 const WRITE_EASE = [0.65, 0, 0.35, 1] as const;
 
@@ -33,21 +49,20 @@ function Signature({ src, alt, reduce }: { src: string; alt: string; reduce: boo
           <Image src={src} alt={alt} fill sizes="176px" className="object-contain" />
         </motion.div>
       </motion.div>
-      {/* gold pen nib riding the writing edge */}
-      {!reduce && (
+      {/* gold pen nib riding the writing edge (always in the markup, so it matches
+          the static HTML; never shown with reduced motion) */}
         <motion.span
           aria-hidden
           className="absolute left-0 top-1/2 -mt-1 h-2 w-2 rounded-full bg-[#C8A96A] shadow-[0_0_0_3px_rgba(200,169,106,0.25)]"
           variants={{
             hidden: { x: 0, opacity: 0 },
-            show: {
+            show: reduce ? { opacity: 0 } : {
               x: [0, 176],
               opacity: [0, 1, 1, 0],
               transition: { duration: dur, delay: 0.3, ease: WRITE_EASE, opacity: { duration: dur, delay: 0.3, times: [0, 0.08, 0.9, 1] } },
             },
           }}
         />
-      )}
     </motion.div>
   );
 }
@@ -64,6 +79,7 @@ export default function ChairmanMessage() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <section
       id="chairman"
       className="relative w-full pt-4 md:pt-6 pb-12 md:pb-16 overflow-hidden scroll-mt-28"
@@ -115,14 +131,17 @@ export default function ChairmanMessage() {
 
             {/* Right: Chairman's Letter Body (Clean Title without tag badge) */}
             <div className="lg:col-span-8 space-y-4">
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-kanit text-[#17295e] leading-snug tracking-tight">
+              <motion.h3 {...reveal(0)} className="text-2xl sm:text-3xl lg:text-4xl font-bold font-kanit text-[#17295e] leading-snug tracking-tight">
                 {chairmanMessage.title}
-              </h3>
-              <div className="w-16 h-1 bg-gradient-to-r from-[#C8A96A] to-[#E6C786] rounded-full mb-4" />
+              </motion.h3>
+              <motion.div aria-hidden {...draw(1)} className="origin-left w-16 h-1 bg-gradient-to-r from-[#C8A96A] to-[#E6C786] rounded-full mb-4" />
 
               <div className="space-y-3.5 text-[15px] sm:text-base font-sarabun text-[#5C564E] leading-relaxed">
                 {chairmanMessage.paragraphs.map((p, idx) => (
-                  <p key={`chair-p-${idx}`} className="whitespace-pre-line">{p}</p>
+                  <React.Fragment key={`chair-p-${idx}`}>
+                    {idx > 0 && <motion.div aria-hidden {...draw(1 + idx * 2)} className="h-px origin-left bg-[#C8A96A]/40" />}
+                    <motion.p {...reveal(2 + idx * 2)} className="whitespace-pre-line">{p}</motion.p>
+                  </React.Fragment>
                 ))}
               </div>
             </div>
@@ -130,5 +149,6 @@ export default function ChairmanMessage() {
         </motion.div>
       </div>
     </section>
+    </MotionConfig>
   );
 }
