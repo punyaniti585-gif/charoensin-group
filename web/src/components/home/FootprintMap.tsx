@@ -10,7 +10,7 @@ import { luxEase } from "./motion";
 import CountryFlag, { FLAG_CODES } from "./CountryFlag";
 
 /* ==========================================================================
-   Export map: Thailand (HQ) → 8 Asian countries, Europe and America
+   Export map: Thailand (HQ) → 10 Asian markets, Europe and America
    --------------------------------------------------------------------------
    • Map art: public/img/atlas-base.svg over a flat navy copy of the land set
      back in Z (the depth), under one inline SVG with the selectable outlines
@@ -27,7 +27,8 @@ import CountryFlag, { FLAG_CODES } from "./CountryFlag";
      No wheel handler → page / Lenis scrolling stays intact.
    • Selection changes on click only (map shape, pin or bar button) and stays.
      Pointing at a country just tints it and shows its name: the card, route
-     and camera never react to hover.
+     and camera never react to hover. Neighbours share exact border lines and
+     the label lingers 80 ms, so it does not blink along a border.
    • Route: an arc draws from Bangkok to the country over its straight ground
      shadow, then a light with a short tail rides along it.
    • Off screen every loop pauses; reduced motion → no tilt, light, rings,
@@ -42,10 +43,13 @@ const BAR_H = 64; // desktop: room for the centred country bar
 const LEAN = 24;
 const LEAN_NARROW = 14;
 /** Extra turn at the edge of the box when following the mouse (deg) */
-const TILT_X = 1.2;
-const TILT_Y = 1.8;
+const TILT_X = 0.8;
+const TILT_Y = 1.2;
 /** Over-damped: eases towards the mouse and never swings past it */
 const TILT_SPRING = { stiffness: 30, damping: 20, mass: 1 };
+
+/** Keep the hover label this long after the mouse leaves a country (ms) */
+const HOVER_LINGER = 80;
 
 type Box = { w: number; h: number };
 const isNarrow = (b: Box) => b.w < 640;
@@ -58,11 +62,11 @@ const fitScale = (b: Box) => Math.min(b.w / ATLAS.w, mapArea(b).h / ATLAS.h);
 
 /** Close-up frames [centre x, centre y, width, height] (frame px) */
 const SE_ASIA = [1212, 408, 250, 250] as const;
-const JAPAN = [1245, 330, 270, 330] as const;
+const EAST_ASIA = [1180, 285, 350, 300] as const;
 const WHOLE = { z: 1, x: ATLAS.w / 2, y: ATLAS.h / 2 };
 function focusOf(k: string, b: Box) {
   if (k === "eu" || k === "us" || (k === "th" && !isNarrow(b))) return WHOLE;
-  const [x, y, w, h] = k === "jp" ? JAPAN : SE_ASIA;
+  const [x, y, w, h] = ["cn", "tw", "jp"].includes(k) ? EAST_ASIA : SE_ASIA;
   const z = Math.min(b.w / w, mapArea(b).h / h) / fitScale(b);
   return { z: Math.min(isNarrow(b) ? ZMAX_NARROW : 1.9, Math.max(1, z)), x, y };
 }
@@ -72,6 +76,8 @@ type Key = (typeof ATLAS_ZONES)[number]["key"];
 /** Card data: code (flag + bar), English name, capital coordinates (regions: none) */
 const INFO: Record<string, { code: string; en: string; lat?: number; lon?: number }> = {
   th: { code: "TH", en: "Thailand", lat: 13.7563, lon: 100.5018 },
+  cn: { code: "CN", en: "China", lat: 39.9042, lon: 116.4074 },
+  tw: { code: "TW", en: "Taiwan", lat: 25.033, lon: 121.5654 },
   mm: { code: "MM", en: "Myanmar", lat: 19.7633, lon: 96.0785 },
   la: { code: "LA", en: "Laos", lat: 17.9757, lon: 102.6331 },
   kh: { code: "KH", en: "Cambodia", lat: 11.5564, lon: 104.9282 },
@@ -83,6 +89,8 @@ const INFO: Record<string, { code: string; en: string; lat?: number; lon?: numbe
   eu: { code: "EU", en: "Europe" },
   us: { code: "US", en: "America" },
 };
+/** Too small to point at on their own: their pin takes the mouse as well */
+const PIN_TARGETS = ["sg", "tw"];
 /** Card photo for the HQ (the other cards show a flag) */
 const HQ_IMAGE = "/img/charoensin-group-entrance.webp";
 
@@ -128,12 +136,19 @@ export default function FootprintMap() {
   const [key, setKey] = useState<Key>("th");
   /** Country under the mouse: tint + name label, nothing else */
   const [hover, setHover] = useState<Key | null>(null);
+  const hoverEnd = useRef<number | undefined>(undefined);
   const hoverProps = (k: Key) => ({
     onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType === "mouse") setHover(k);
+      if (e.pointerType !== "mouse") return;
+      window.clearTimeout(hoverEnd.current);
+      setHover(k);
     },
-    onPointerLeave: () => setHover((h) => (h === k ? null : h)),
+    onPointerLeave: () => {
+      window.clearTimeout(hoverEnd.current);
+      hoverEnd.current = window.setTimeout(() => setHover(null), HOVER_LINGER);
+    },
   });
+  useEffect(() => () => window.clearTimeout(hoverEnd.current), []);
   const zone = ATLAS_ZONES.find((z) => z.key === key)!;
   const index = ATLAS_ZONES.indexOf(zone);
   const info = INFO[key];
@@ -361,7 +376,7 @@ export default function FootprintMap() {
   const bar = (
     <div role="tablist" aria-label={copy.choose} className={narrow ? "px-3 pt-3" : "absolute inset-x-0 top-3 z-20 px-3 pointer-events-none"}>
       <div className="mx-auto w-fit max-w-full pointer-events-auto">
-        <div ref={barRef} className="relative flex justify-start gap-1 overflow-x-auto rounded-2xl border border-[#a28757]/20 bg-white/90 p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={barRef} className="relative flex justify-start gap-0.5 overflow-x-auto rounded-2xl border border-[#a28757]/20 bg-white/90 p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {zones.map((zz) => {
             const on = zz.key === key;
             return (
@@ -372,7 +387,7 @@ export default function FootprintMap() {
                 data-key={zz.key}
                 aria-selected={on}
                 onClick={() => select(zz.key)}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-kanit text-sm leading-snug transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 font-kanit text-sm leading-snug transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a28757] ${
                   on ? "bg-[#17295e] text-white" : "text-[#14171F]/75 hover:bg-[#a28757]/10 hover:text-[#14171F]"
                 }`}
               >
@@ -531,8 +546,9 @@ export default function FootprintMap() {
                       </>
                     )}
                     <span className={`pointer-events-none absolute rounded-full border-[1.5px] border-white ${on ? "-left-[5px] -top-[5px] h-2.5 w-2.5 bg-[#17295e]" : "-left-1 -top-1 h-2 w-2 bg-[#A28757]"}`} />
-                    {/* Pointer target */}
-                    <span className="absolute -left-2.5 -top-2.5 h-5 w-5 cursor-pointer rounded-full" onClick={() => select(zz.key)} {...hoverProps(zz.key)} />
+                    {PIN_TARGETS.includes(zz.key) && (
+                      <span className={`absolute cursor-pointer rounded-full ${narrow ? "-left-2.5 -top-2.5 h-5 w-5" : "-left-1.5 -top-1.5 h-3 w-3"}`} onClick={() => select(zz.key)} {...hoverProps(zz.key)} />
+                    )}
                     {/* Name label while pointing (the selected one has its emblem) */}
                     {!on && hover === zz.key && (
                       <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ transform: `rotateX(${-lean}deg) translateZ(24px)` }}>

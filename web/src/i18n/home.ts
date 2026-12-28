@@ -32,6 +32,8 @@ const pillarsTh = Object.fromEntries(heroPillars.map((p) => [p.id, { name: p.nam
     this list, so adding or removing one keeps them in step. */
 const countriesTh: Record<string, { name: string; desc: string }> = {
   th: { name: "ไทย", desc: "สำนักงานใหญ่และฐานธุรกิจหลักของกลุ่มเจริญสิน" },
+  cn: { name: "จีน", desc: "ตลาดส่งออก" },
+  tw: { name: "ไต้หวัน", desc: "ตลาดส่งออก" },
   mm: { name: "พม่า", desc: "ตลาดส่งออก" },
   la: { name: "ลาว", desc: "ตลาดส่งออก" },
   kh: { name: "กัมพูชา", desc: "ตลาดส่งออก" },
@@ -45,7 +47,7 @@ const countriesTh: Record<string, { name: string; desc: string }> = {
 };
 /** Shown on the map as export regions, not counted as countries */
 const REGIONS = ["eu", "us"];
-/** Countries on the map including Thailand (9), and its two-digit form for the stats band ("09") */
+/** Countries on the map including Thailand (11), and its two-digit form for the stats band ("11") */
 const COUNTRY_COUNT = Object.keys(countriesTh).filter((k) => !REGIONS.includes(k)).length;
 const countryCount2 = String(COUNTRY_COUNT).padStart(2, "0");
 /** Countries exported to (without Thailand) */
@@ -184,6 +186,8 @@ const en: DeepPartial<HomeDict> = {
       reset: "Reset view",
       countries: {
         th: { name: "Thailand", desc: "Headquarters and the Group's main business base" },
+        cn: { name: "China", desc: "Export market" },
+        tw: { name: "Taiwan", desc: "Export market" },
         mm: { name: "Myanmar", desc: "Export market" },
         la: { name: "Laos", desc: "Export market" },
         kh: { name: "Cambodia", desc: "Export market" },
@@ -255,7 +259,7 @@ const zhCN: DeepPartial<HomeDict> = {
     statsLabel: "陳振誠集團数据一览",
     strengths: [
       { label: "产业支柱" },
-      { label: "个国家，并覆盖欧洲与美国" },
+      { label: "个国家和地区，并覆盖欧洲与美国" },
       { label: "旗下公司与品牌" },
     ],
     stats: [
@@ -268,7 +272,7 @@ const zhCN: DeepPartial<HomeDict> = {
   global: {
     eyebrow: "全球业务网络",
     title: "陳振誠集團业务版图",
-    lead: `从泰国出口至亚洲${EXPORT_COUNT}个国家，以及欧洲和美国`,
+    lead: `从泰国出口至亚洲${EXPORT_COUNT}个国家和地区，以及欧洲和美国`,
     sub: "连接跨洲的合作伙伴与经销商，在国际上建立稳定与信任。",
     growthTitle: "集团业务增长概览",
     growthSub: "稳健、可持续的持续增长",
@@ -286,6 +290,8 @@ const zhCN: DeepPartial<HomeDict> = {
       reset: "重置视图",
       countries: {
         th: { name: "泰国", desc: "集团总部与核心业务基地" },
+        cn: { name: "中国", desc: "出口市场" },
+        tw: { name: "台湾", desc: "出口市场" },
         mm: { name: "缅甸", desc: "出口市场" },
         la: { name: "老挝", desc: "出口市场" },
         kh: { name: "柬埔寨", desc: "出口市场" },
@@ -358,7 +364,7 @@ const zhTW: DeepPartial<HomeDict> = {
     statsLabel: "陳振誠集團數據一覽",
     strengths: [
       { label: "產業支柱" },
-      { label: "個國家，並涵蓋歐洲與美國" },
+      { label: "個國家和地區，並涵蓋歐洲與美國" },
       { label: "旗下公司與品牌" },
     ],
     stats: [
@@ -371,7 +377,7 @@ const zhTW: DeepPartial<HomeDict> = {
   global: {
     eyebrow: "全球事業網絡",
     title: "陳振誠集團事業版圖",
-    lead: `從泰國出口至亞洲${EXPORT_COUNT}個國家，以及歐洲和美國`,
+    lead: `從泰國出口至亞洲${EXPORT_COUNT}個國家和地區，以及歐洲和美國`,
     sub: "連結跨洲的合作夥伴與經銷商，在國際間建立穩定與信任。",
     growthTitle: "集團事業成長概覽",
     growthSub: "穩健、永續的持續成長",
@@ -389,6 +395,8 @@ const zhTW: DeepPartial<HomeDict> = {
       reset: "重設檢視",
       countries: {
         th: { name: "泰國", desc: "集團總部與核心事業基地" },
+        cn: { name: "中國", desc: "出口市場" },
+        tw: { name: "台灣", desc: "出口市場" },
         mm: { name: "緬甸", desc: "出口市場" },
         la: { name: "寮國", desc: "出口市場" },
         kh: { name: "柬埔寨", desc: "出口市場" },
@@ -491,6 +499,8 @@ const ja: DeepPartial<HomeDict> = {
       reset: "表示をリセット",
       countries: {
         th: { name: "タイ", desc: "本社およびグループの中核事業拠点" },
+        cn: { name: "中国", desc: "輸出市場" },
+        tw: { name: "台湾", desc: "輸出市場" },
         mm: { name: "ミャンマー", desc: "輸出市場" },
         la: { name: "ラオス", desc: "輸出市場" },
         kh: { name: "カンボジア", desc: "輸出市場" },
