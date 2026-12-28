@@ -164,7 +164,7 @@ export function aboutSections(state: AboutState): Section[] {
     {
       title: "Hero และรูปปก",
       href: "/about/",
-      note: "จอแรกของหน้า /about/ — รูปอาคารสำนักงานและพาดหัว",
+      note: "จอแรกของหน้า /about/ — ภาพ 3D อาคารและพาดหัว",
       entities: [
         {
           id: "about-hero",
@@ -175,7 +175,7 @@ export function aboutSections(state: AboutState): Section[] {
             text("hero.headline", "พาดหัว", 80, aboutHeroData.headline, enOf(aboutHeroData.headline)),
             text("hero.subheadline", "คำโปรยรอง", 160, aboutHeroData.subheadline, enOf(aboutHeroData.subheadline)),
           ],
-          media: [image(ABOUT_SLOT.hero, "รูปอาคารสำนักงาน (รูปปก)", ABOUT_HERO_IMAGE, { note: "แนะนำ 1920 x 1080 px (แนวนอน 16:9) JPG หรือ WebP ไม่เกิน 5 MB — แยกจากรูป Hero ของหน้าแรก" })],
+          media: [image(ABOUT_SLOT.hero, "ภาพ 3D อาคาร (รูปปก)", ABOUT_HERO_IMAGE, { note: "แนะนำ 1600 x 1020 px พื้นหลังโปร่งใส PNG หรือ WebP ไม่เกิน 5 MB — แยกจากรูป Hero ของหน้าแรก" })],
         },
       ],
     },
@@ -207,7 +207,7 @@ export function aboutSections(state: AboutState): Section[] {
     {
       title: "ไทม์ไลน์เส้นทางการเติบโต",
       href: "/about/#history",
-      short: "ไทม์ไลน์ 80 ปี",
+      short: "ไทม์ไลน์ 90 ปี",
       note: "เพิ่ม ลบ หรือเลื่อนลำดับได้ — หน้าเว็บแสดงตามลำดับในรายการนี้ ปีกรอกเป็น พ.ศ. (ภาษาอื่นแปลงเป็น ค.ศ. ให้เอง)",
       ...list("timeline", TIMELINE_BUILTIN, "เพิ่มรายการในไทม์ไลน์", timelineEntity),
     },

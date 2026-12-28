@@ -28,7 +28,8 @@ import { useSiteContent } from "@/lib/site-content";
    ========================================================================== */
 
 export const ABOUT_SLOT = {
-  hero: "about/hero",
+  // New slot: the old "about/hero" may still hold an opaque photo
+  hero: "about/hero-3d",
   vision: "about/vision",
   valuesPhoto: "about/values/photo",
   conduct: "about/conduct",
@@ -84,7 +85,8 @@ export const TIMELINE_BUILTIN = TIMELINE_ROWS.map((r) => ({
 }));
 
 export const PRESENT_IMAGE = "/img/charoensin-group-entrance.webp";
-export const ABOUT_HERO_IMAGE = "/img/charoensin-building-hq.webp";
+export const ABOUT_HERO_IMAGE = "/img/about/hq-iso.webp";
+export const ABOUT_HERO_IMAGE_SMALL = "/img/about/hq-iso-m.webp";
 export const VISION_IMAGE = "/img/about/vision-cutout.webp";
 
 const L = leadershipData;
