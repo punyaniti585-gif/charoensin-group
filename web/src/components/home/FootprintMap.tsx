@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type Variants } from "framer-motion";
 import { Minus, Plus, RotateCcw } from "lucide-react";
@@ -255,6 +255,22 @@ export default function FootprintMap() {
   };
 
   const barRef = useRef<HTMLDivElement>(null);
+  /** Long names (Japanese, English) can push the last tabs out of the bar:
+      drop the two-letter codes when it does not fit. Phones scroll the bar. */
+  useLayoutEffect(() => {
+    const fit = () => {
+      const list = barRef.current;
+      if (!list) return;
+      delete list.dataset.compact;
+      if (!narrow && list.scrollWidth > list.clientWidth) list.dataset.compact = "true";
+    };
+    fit();
+    let live = true;
+    document.fonts?.ready.then(() => live && fit());
+    return () => {
+      live = false;
+    };
+  }, [box.w, narrow, copy]);
   const select = (k: Key) => {
     setKey(k);
     keyRef.current = k;
@@ -376,7 +392,7 @@ export default function FootprintMap() {
   const bar = (
     <div role="tablist" aria-label={copy.choose} className={narrow ? "px-3 pt-3" : "absolute inset-x-0 top-3 z-20 px-3 pointer-events-none"}>
       <div className="mx-auto w-fit max-w-full pointer-events-auto">
-        <div ref={barRef} className="relative flex justify-start gap-0.5 overflow-x-auto rounded-2xl border border-[#a28757]/20 bg-white/90 p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={barRef} className="group/bar relative flex justify-start gap-0.5 overflow-x-auto rounded-2xl border border-[#a28757]/20 bg-white/90 p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {zones.map((zz) => {
             const on = zz.key === key;
             return (
@@ -391,7 +407,7 @@ export default function FootprintMap() {
                   on ? "bg-[#17295e] text-white" : "text-[#14171F]/75 hover:bg-[#a28757]/10 hover:text-[#14171F]"
                 }`}
               >
-                <span className={`font-inter text-[12px] tracking-[0.14em] ${on ? "text-[#cfc29f]" : "text-[#7D6532]"}`}>{INFO[zz.key].code}</span>
+                <span className={`font-inter text-[12px] tracking-[0.14em] group-data-[compact]/bar:hidden ${on ? "text-[#cfc29f]" : "text-[#7D6532]"}`}>{INFO[zz.key].code}</span>
                 {copy.countries[zz.key]?.name ?? INFO[zz.key].en}
               </button>
             );

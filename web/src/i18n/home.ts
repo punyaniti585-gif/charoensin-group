@@ -149,7 +149,7 @@ const en: DeepPartial<HomeDict> = {
     tag: "ABOUT CHAROENSIN GROUP",
     title: "About Charoensin Group",
     vision:
-      "Charoensin Group began doing business in Thailand in 1932 as a family business grounded in integrity, honesty and perseverance. Starting out in trading and leather tanning, the Group has since grown and diversified into a wide range of businesses spanning manufacturing, real estate and consumer products, including food and beverage.",
+      "Charoensin Group began doing business in Thailand in 1932 as a family business grounded in integrity, honesty and perseverance. Starting out in trading and leather tanning, the Group has since grown and diversified into a wide range of businesses spanning manufacturing, real estate and consumer goods.",
     story:
       "Drawing on long-accumulated experience and expertise, the Group is committed to strengthening its business capabilities, applying technology and innovation, and building partnerships to elevate its products and services — creating value for customers, business partners, employees and society, and driving the organisation toward stable and sustainable growth.",
     cta: "Learn more about us",
@@ -468,7 +468,7 @@ const ja: DeepPartial<HomeDict> = {
     statsLabel: "数字で見るチャルンシン",
     strengths: [
       { label: "産業分野" },
-      { label: "か国、さらに欧州・米国" },
+      { label: "か国・地域、さらに欧州・米国" },
       { label: "グループ企業・ブランド" },
     ],
     stats: [
@@ -481,7 +481,7 @@ const ja: DeepPartial<HomeDict> = {
   global: {
     eyebrow: "グローバルネットワーク",
     title: "チャルンシン・グループの事業拠点",
-    lead: `タイからアジア${EXPORT_COUNT}か国、さらにヨーロッパとアメリカへ輸出しています`,
+    lead: `タイからアジア${EXPORT_COUNT}か国・地域、さらにヨーロッパとアメリカへ輸出しています`,
     sub: "大陸を越えてパートナーと販売代理店を結び、国際的な安定と信頼を築いています。",
     growthTitle: "グループ事業の成長",
     growthSub: "着実で持続的な成長",
