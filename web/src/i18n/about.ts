@@ -211,7 +211,7 @@ const en: Over<AboutDict> = {
     kicker: "Our Core Values",
     title: "The Charoensin Way of Working",
     subtitle:
-      "Four values passed down through generations — the principles that guide our business and have kept us growing steadily for more than 80 years.",
+      "Four values passed down through generations — the principles that guide our business and have kept us growing steadily for more than 90 years.",
     intro: "These values have been woven into the way our executives and employees at every level work, together with governance-based management, to strengthen efficiency, effectiveness and success in every dimension of the business.",
     photoCaption: "Archival photo of the group's early staff and pioneers",
     items: [
@@ -357,7 +357,7 @@ const zhCN: Over<AboutDict> = {
   values: {
     kicker: "核心价值观",
     title: "陳振誠集團的工作理念",
-    subtitle: "代代相传的四项价值，是我们的精神支柱与经营准则，支撑集团稳健发展逾 80 年。",
+    subtitle: "代代相传的四项价值，是我们的精神支柱与经营准则，支撑集团稳健发展逾 90 年。",
     intro: "这些价值观已融入各级管理层与员工的工作方式，并与遵循公司治理原则的管理相结合，以提升业务各方面的效率、效能与成功。",
     photoCaption: "集团早期员工与创业先驱的历史照片",
     items: [
@@ -493,7 +493,7 @@ const zhTW: Over<AboutDict> = {
   values: {
     kicker: "核心價值觀",
     title: "陳振誠集團的工作理念",
-    subtitle: "代代相傳的四項價值，是我們的精神支柱與經營準則，支撐集團穩健發展逾 80 年。",
+    subtitle: "代代相傳的四項價值，是我們的精神支柱與經營準則，支撐集團穩健發展逾 90 年。",
     intro: "這些價值觀已融入各層級管理者與員工的工作方式，並與遵循公司治理原則的管理相結合，以提升事業各面向的效率、效能與成功。",
     photoCaption: "集團早期員工與創業先驅的歷史照片",
     items: [
@@ -628,7 +628,7 @@ const ja: Over<AboutDict> = {
   values: {
     kicker: "コアバリュー",
     title: "チャルンシンの仕事の哲学",
-    subtitle: "世代を超えて受け継がれてきた4つの価値観。80年以上にわたる着実な成長を支えてきた、心の拠り所であり経営の指針です。",
+    subtitle: "世代を超えて受け継がれてきた4つの価値観。90年以上にわたる着実な成長を支えてきた、心の拠り所であり経営の指針です。",
     intro: "これらの価値観は、あらゆる階層の経営陣と従業員の行動指針として根づいており、ガバナンスを重視した経営とともに、事業のあらゆる面で効率・有効性・成功を高めています。",
     photoCaption: "グループ創成期の社員と先駆者たちの歴史写真",
     items: [
@@ -657,7 +657,7 @@ const ja: Over<AboutDict> = {
     title: "名誉会長メッセージ",
     role: "名誉会長",
     paragraphs: [
-      "チャルンシン・グループは、誠実さと勤勉さ、そしてタイ社会に価値を生み出すという志を礎に成長してきました。80年以上にわたり、経済と社会の変化の中でも柔軟に適応し、揺るがずに歩んできました。",
+      "チャルンシン・グループは、誠実さと勤勉さ、そしてタイ社会に価値を生み出すという志を礎に成長してきました。90年以上にわたり、経済と社会の変化の中でも柔軟に適応し、揺るがずに歩んできました。",
       "ビジネス環境がますます複雑で厳しさを増す今日も、受け継いできた仕事の哲学を守りながら、イノベーション、テクノロジー、新しい経営手法を積極的に取り入れ、不動産、皮革・靴、繊維、化学品、新規投資のすべての事業を持続的に前進させています。",
       "取締役会、経営陣、全従業員の協力、そしてパートナーとお客様の温かいご支援により、チャルンシン・グループはこれからも力強く成長し、タイ社会とともに価値を創り続けると確信しています。",
     ],

@@ -1,15 +1,46 @@
-/* /about — shared page motion (transform / opacity only) */
+/* /about — hero surface and slow float (transform only) */
 
-/* Slow Ken Burns on the hero building photo: 1.0 → 1.06 and back */
-@keyframes csg-kenburns {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
+.csg-about-hero {
+  background:
+    radial-gradient(60% 80% at 74% 48%, #fff 0, rgb(255 255 255 / 0) 100%),
+    linear-gradient(180deg, #fdfbf6, #f9f5ec 55%, #f4f0e8);
 }
-.csg-kenburns {
-  animation: csg-kenburns 18s ease-in-out infinite alternate;
-  transform-origin: 50% 40%;
-  will-change: transform;
+
+@keyframes csg-float {
+  50% { transform: translate3d(0, -12px, 0); }
+}
+@keyframes csg-float-card {
+  50% { transform: translate3d(0, -8px, 0); }
+}
+.csg-float { animation: csg-float 7s ease-in-out infinite; }
+.csg-float-card { animation: csg-float-card 6s ease-in-out infinite; }
+
+/* Logo card: resting shadow, and a deeper one that fades in on hover (opacity only) */
+.csg-logo-card::before,
+.csg-logo-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.csg-logo-card::before { box-shadow: 0 1px 2px rgb(31 23 8 / 0.06), 0 16px 30px -16px rgb(23 41 94 / 0.4); }
+.csg-logo-card::after {
+  box-shadow: 0 30px 50px -18px rgb(23 41 94 / 0.45);
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+.csg-logo-card:hover::after,
+.csg-logo-card:focus-visible::after { opacity: 1; }
+
+@media (max-width: 1023px) {
+  @keyframes csg-float-soft {
+    50% { transform: translate3d(0, -6px, 0); }
+  }
+  .csg-float { animation-name: csg-float-soft; }
+  .csg-float-card { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .csg-kenburns { animation: none; }
+  .csg-float, .csg-float-card { animation: none; }
 }

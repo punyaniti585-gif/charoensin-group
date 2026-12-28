@@ -14,14 +14,14 @@ import LeadershipTeam from "./LeadershipTeam";
 /* ==========================================================================
    /about — one continuous page, five sections, anchor scroll-spy
    --------------------------------------------------------------------------
-   Under the V.1 hero, in order:
+   Under the hero, in order:
      #history     ประวัติความเป็นมา — sticky scroll timeline (2488 → ปัจจุบัน)
      #vision      วิสัยทัศน์ — pop-out arch
      #mission     พันธกิจ — scroll-pinned compass
      #values      ปรัชญาการทำงาน — partner / employee toggle
      #leadership  ผู้นำของเรา — honorary chairman's message, board, advisors
    then the footer. Section cards alternate warm cream / champagne cream with
-   a thin gold edge. The hero's five jump cards lead in; once the timeline
+   a thin gold edge. The hero's two jump buttons lead in; once the timeline
    reaches the reading line, the floating pill lists the five sections
    (until the footer): a button smooth-scrolls to its section; one rAF-throttled
    scroll handler marks the section being read as active and fills a thin
@@ -90,7 +90,7 @@ export default function AboutTabs() {
         });
       }
       setActive((prev) => (prev === current ? prev : current));
-      // the pill takes over from the hero's jump cards once the timeline is being read
+      // the pill takes over from the hero's jump buttons once the timeline is being read
       const first = document.getElementById(VIEW_ORDER[0]);
       if (first) setPastHero(first.getBoundingClientRect().top <= line);
       const footer = document.querySelector("footer");
