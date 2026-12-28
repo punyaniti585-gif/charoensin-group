@@ -30,7 +30,7 @@ export default function CompanySummary({ company: builtInCompany, group: builtIn
 
   const rise = (delay = 0) =>
     reduce
-      ? {}
+      ? { initial: false as const, animate: { opacity: 1, y: 0 } } // the static HTML is hidden, so show it
       : {
           initial: { opacity: 0, y: 20 },
           animate: { opacity: 1, y: 0 },

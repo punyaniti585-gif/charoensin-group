@@ -8,6 +8,7 @@ import {
   animate,
   HTMLMotionProps,
 } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 
 /**
  * Standard slow, stately easing curve for Charoensin Group brand motion.
@@ -39,13 +40,9 @@ export function FadeUp({
 }: FadeUpProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  const initial = shouldReduceMotion
-    ? { opacity: 0 }
-    : { opacity: 0, y: distance };
-
-  const animateTarget = shouldReduceMotion
-    ? { opacity: 1 }
-    : { opacity: 1, y: 0 };
+  // Reduced motion: y: 0 also clears the offset already in the static HTML
+  const initial = { opacity: 0, y: shouldReduceMotion ? 0 : distance };
+  const animateTarget = { opacity: 1, y: 0 };
 
   return (
     <motion.div
@@ -105,8 +102,9 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-20px" });
   const shouldReduceMotion = useReducedMotion();
+  const stillView = useHydratedReducedMotion(); // decides what is rendered
   const [displayValue, setDisplayValue] = useState<string>(() =>
-    formatNumber(shouldReduceMotion ? target : from, decimals, separator)
+    formatNumber(from, decimals, separator)
   );
 
   useEffect(() => {
@@ -128,7 +126,7 @@ export function CountUp({
     return () => controls.stop();
   }, [isInView, from, target, duration, delay, decimals, separator, shouldReduceMotion]);
 
-  const shown = shouldReduceMotion ? formatNumber(target, decimals, separator) : displayValue;
+  const shown = stillView ? formatNumber(target, decimals, separator) : displayValue;
 
   return (
     <span ref={ref} className={className}>
