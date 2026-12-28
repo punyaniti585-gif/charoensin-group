@@ -13,16 +13,6 @@ function star(cx: number, cy: number, R: number, points = 5, inner = 0.382, rot 
 }
 
 const FLAGS: Record<string, React.ReactNode> = {
-  CN: (
-    <>
-      <rect width="30" height="20" fill="#DE2910" />
-      <polygon points={star(5, 5, 3)} fill="#FFDE00" />
-      <polygon points={star(10, 2, 1)} fill="#FFDE00" />
-      <polygon points={star(12, 4, 1)} fill="#FFDE00" />
-      <polygon points={star(12, 7, 1)} fill="#FFDE00" />
-      <polygon points={star(10, 9, 1)} fill="#FFDE00" />
-    </>
-  ),
   JP: (
     <>
       <rect width="30" height="20" fill="#fff" />
@@ -39,15 +29,6 @@ const FLAGS: Record<string, React.ReactNode> = {
     <>
       <rect width="30" height="20" fill="#DA251D" />
       <polygon points={star(15, 10.4, 6)} fill="#FFFF00" />
-    </>
-  ),
-  TW: (
-    <>
-      <rect width="30" height="20" fill="#FE0000" />
-      <rect width="15" height="10" fill="#000095" />
-      <polygon points={star(7.5, 5, 3.8, 12, 0.62)} fill="#fff" />
-      <circle cx="7.5" cy="5" r="2.1" fill="#000095" />
-      <circle cx="7.5" cy="5" r="1.7" fill="#fff" />
     </>
   ),
   LA: (
@@ -77,6 +58,53 @@ const FLAGS: Record<string, React.ReactNode> = {
         <path d="M10.9 10.6V9.4l1-1.7 1 1.7v1.2z" />
         <path d="M17.1 10.6V9.4l1-1.7 1 1.7v1.2z" />
       </g>
+    </>
+  ),
+  MY: (
+    <>
+      <rect width="30" height="20" fill="#fff" />
+      {[0, 2, 4, 6, 8, 10, 12].map((i) => (
+        <rect key={i} y={(i * 20) / 14} width="30" height={20 / 14} fill="#CC0001" />
+      ))}
+      <rect width="15" height={(8 * 20) / 14} fill="#010066" />
+      <circle cx="6" cy="5.7" r="3.8" fill="#FFCC00" />
+      <circle cx="7.1" cy="5.7" r="3.3" fill="#010066" />
+      <polygon points={star(9.8, 5.7, 2.9, 14, 0.55)} fill="#FFCC00" />
+    </>
+  ),
+  SG: (
+    <>
+      <rect width="30" height="10" fill="#EE2536" />
+      <rect y="10" width="30" height="10" fill="#fff" />
+      <circle cx="6" cy="5" r="3.6" fill="#fff" />
+      <circle cx="7.9" cy="5" r="3.6" fill="#EE2536" />
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = ((i * 72 - 90) * Math.PI) / 180;
+        return <polygon key={i} points={star(9.2 + 2 * Math.cos(a), 5.1 + 2 * Math.sin(a), 0.85)} fill="#fff" />;
+      })}
+    </>
+  ),
+  EU: (
+    <>
+      <rect width="30" height="20" fill="#003399" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i * Math.PI) / 6;
+        return <polygon key={i} points={star(15 + 6.4 * Math.cos(a), 10 + 6.4 * Math.sin(a), 1.15)} fill="#FFCC00" />;
+      })}
+    </>
+  ),
+  US: (
+    <>
+      <rect width="30" height="20" fill="#fff" />
+      {[0, 2, 4, 6, 8, 10, 12].map((i) => (
+        <rect key={i} y={(i * 20) / 13} width="30" height={20 / 13} fill="#B22234" />
+      ))}
+      <rect width="12" height={(7 * 20) / 13} fill="#3C3B6E" />
+      {Array.from({ length: 9 }, (_, r) =>
+        Array.from({ length: r % 2 ? 5 : 6 }, (_, c) => (
+          <polygon key={`${r}-${c}`} points={star((r % 2 ? 2 : 1) + c * 2, 1.08 * (r + 1), 0.55)} fill="#fff" />
+        )),
+      )}
     </>
   ),
 };
