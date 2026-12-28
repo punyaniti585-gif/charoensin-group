@@ -9,8 +9,8 @@ import { Reveal, VIEWPORT, fadeUp } from "./motion";
 
 /**
  * Section 3 — ฐานธุรกิจและเครือข่ายระดับสากล
- * Clean vector world map + a horizontal pill selector for the 10 countries
- * (select → pin + info card), then 3 growth milestones joined by a gold line
+ * 3D export map with a country bar (select → route from Bangkok, pin, info
+ * card), then 3 growth milestones joined by a gold line
  * that draws across as it scrolls into view. Transform/opacity only.
  */
 export default function GlobalSection() {

@@ -203,17 +203,6 @@ h1, h2, h3, h4, h5, h6 {
    instead of a JS animation loop on the main thread.
    ======================================================== */
 
-/* Global-presence map (StatsAndGlobal): flowing route dashes + HQ pulse.
-   CSS instead of a JS loop; paused whenever the map is off screen
-   (svg[data-map-active="false"]) so they cost nothing while scrolling past. */
-@keyframes map-dash-flow {
-  to { stroke-dashoffset: -22; }
-}
-@keyframes map-hub-pulse {
-  from { transform: scale(1); opacity: 0.85; }
-  to { transform: scale(3.25); opacity: 0; }
-}
-.map-dash-flow { animation: map-dash-flow 2.8s linear infinite; }
 /* Growth S-curve comet: a short dash rides the whole path (2566 → 2568), loops.
    --len = path length, --seg = comet length (set inline on the parent <g>). */
 @keyframes growth-comet {
@@ -225,14 +214,8 @@ h1, h2, h3, h4, h5, h6 {
   stroke-dashoffset: var(--seg);
   animation: growth-comet 3.4s cubic-bezier(0.45, 0, 0.25, 1) 1.4s infinite;
 }
-.map-hub-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: map-hub-pulse 2.4s ease-out infinite;
-}
-svg[data-map-active="false"] .growth-comet,
-svg[data-map-active="false"] .map-dash-flow,
-svg[data-map-active="false"] .map-hub-pulse {
+/* Paused while its chart is off screen */
+svg[data-map-active="false"] .growth-comet {
   animation-play-state: paused;
 }
 
@@ -386,9 +369,7 @@ svg[data-map-active="false"] .map-hub-pulse {
   .hero-mask,
   .hero-kenburns,
   .hero-card-in,
-  .map-dash-flow,
-  .growth-comet,
-  .map-hub-pulse { animation: none; }
+  .growth-comet { animation: none; }
 }
 
 /* ========================================================
@@ -450,6 +431,26 @@ svg[data-map-active="false"] .map-hub-pulse {
 }
 svg[data-map-active="false"] ~ div .atlas-float { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .atlas-float { animation: none; } }
+/* Pin rings: lie on the tilted map plane, so they read as 3D ripples */
+.map-pin-ring {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1.5px solid #a28757;
+  pointer-events: none;
+  opacity: 0;
+  animation: map-pin-ring 2.6s ease-out infinite;
+}
+.map-pin-ring.is-on { left: -30px; top: -30px; width: 60px; height: 60px; border-width: 2px; }
+@keyframes map-pin-ring {
+  from { transform: scale(0.2); opacity: 0.8; }
+  to { transform: scale(1); opacity: 0; }
+}
+svg[data-map-active="false"] ~ div .map-pin-ring { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .map-pin-ring { animation: none; } }
 
 /* /foundation hero headline (FoundationHero)
    - .foundation-foil: champagne gold foil on the accent line. A soft highlight
