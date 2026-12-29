@@ -46,7 +46,7 @@ export interface MonthReport {
 }
 
 /** PostgREST returns at most 1,000 rows a request: read page by page */
-async function everything<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+export async function everything<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
   const all: T[] = [];
   for (let start = 0; start < 100_000; start += 1000) {
     const { data, error } = await page(start, start + 999);

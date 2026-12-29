@@ -27,9 +27,11 @@ import {
   type TaskCategory,
   type TaskStatus,
 } from "@/lib/eservice/onboarding";
+import { fetchStaff } from "@/lib/eservice/staff";
 import { bangkokToday, formatDate } from "@/lib/eservice/types";
 import { BTN_ACCENT, BTN_OUTLINE, CARD, DateField, Field, PILL } from "./fields";
 import { ConfirmDialog, Modal } from "./overlay";
+import StaffFormDialog from "./StaffForm";
 
 /* /eservice/hr/onboarding — one checklist per new employee, with the 30-day
    social security deadline, and the standard list they start from. */
@@ -47,6 +49,7 @@ export default function OnboardingPage() {
   const { data, error, loading, reload, setData } = useLoad(fetchOnboarding);
   const [tab, setTab] = useState<Tab>("open");
   const [form, setForm] = useState<{ checklist: Checklist | null } | null>(null);
+  const [hiring, setHiring] = useState<Checklist | null>(null);
   const today = bangkokToday();
 
   const run: Run = async (work, done) => {
@@ -115,7 +118,7 @@ export default function OnboardingPage() {
               {rows.length === 0 && <p className={`${CARD} text-[#5F6A80]`}>{tab === "closed" ? "ยังไม่มีเช็กลิสต์ที่ปิดแล้ว" : "ไม่มีพนักงานใหม่ที่กำลังดำเนินการ"}</p>}
               <ul className="space-y-3">
                 {rows.map((c) => (
-                  <ChecklistCard key={c.id} checklist={c} department={data.departments.find((d) => d.id === c.department_id)?.name_th} today={today} run={run} onTick={tick} onEdit={() => setForm({ checklist: c })} />
+                  <ChecklistCard key={c.id} checklist={c} department={data.departments.find((d) => d.id === c.department_id)?.name_th} today={today} run={run} onTick={tick} onEdit={() => setForm({ checklist: c })} onHire={() => setHiring(c)} />
                 ))}
               </ul>
             </>
@@ -123,6 +126,7 @@ export default function OnboardingPage() {
         </>
       )}
       {form && data && <PersonForm checklist={form.checklist} departments={data.departments} run={run} onClose={() => setForm(null)} />}
+      {hiring && <HireDialog checklist={hiring} run={run} onClose={() => setHiring(null)} />}
     </>
   );
 }
@@ -143,7 +147,7 @@ function Deadline({ checklist, today }: { checklist: Checklist; today: string })
   );
 }
 
-function ChecklistCard({ checklist: c, department, today, run, onTick, onEdit }: { checklist: Checklist; department?: string; today: string; run: Run; onTick: (task: OnboardingTask, status: TaskStatus) => Promise<boolean>; onEdit: () => void }) {
+function ChecklistCard({ checklist: c, department, today, run, onTick, onEdit, onHire }: { checklist: Checklist; department?: string; today: string; run: Run; onTick: (task: OnboardingTask, status: TaskStatus) => Promise<boolean>; onEdit: () => void; onHire: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [confirming, setConfirming] = useState<{ title: string; text: string; label: string; work: () => Promise<void>; done: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -230,6 +234,7 @@ function ChecklistCard({ checklist: c, department, today, run, onTick, onEdit }:
           ) : (
             <>
               <button type="button" className={BTN_ACCENT} disabled={settled < c.tasks.length} onClick={() => run(() => closeChecklist(c.id, true), "ปิดเช็กลิสต์แล้ว")}>ปิดเช็กลิสต์</button>
+              {!c.employee && <button type="button" className={BTN_OUTLINE} onClick={onHire}>สร้างข้อมูลพนักงาน</button>}
               <button type="button" className={LINK} onClick={onEdit}>แก้ไขข้อมูล</button>
             </>
           )}
@@ -333,6 +338,33 @@ function StandardList({ items, run }: { items: OnboardingItem[]; run: Run }) {
   );
 }
 
+/** The employee record, filled in from the checklist; the two are linked once it is saved */
+function HireDialog({ checklist: c, run, onClose }: { checklist: Checklist; run: Run; onClose: () => void }) {
+  const { data, error, loading, reload } = useLoad(fetchStaff);
+  if (!data) {
+    return (
+      <Modal title="เพิ่มพนักงาน" onClose={onClose}>
+        {error ? <ErrorNote message={error} onRetry={reload} /> : loading ? <Spinner /> : <p className="text-[15px]">หน้าจัดการพนักงานยังไม่เปิดใช้งาน (รอติดตั้งฐานข้อมูล)</p>}
+      </Modal>
+    );
+  }
+  return (
+    <StaffFormDialog
+      member={null}
+      data={data}
+      start={{ nameTh: c.full_name, position: c.position ?? "", departmentId: c.department_id ?? "", hireDate: c.start_date }}
+      onClose={onClose}
+      onSaved={async (employeeCode) => {
+        await run(
+          () => saveChecklist(c.id, { fullName: c.full_name, position: c.position ?? "", departmentId: c.department_id ?? "", startDate: c.start_date, employeeCode }),
+          `เพิ่มพนักงาน ${employeeCode} และเชื่อมกับเช็กลิสต์แล้ว`,
+        );
+        onClose();
+      }}
+    />
+  );
+}
+
 function PersonForm({ checklist, departments, run, onClose }: { checklist: Checklist | null; departments: OnboardingData["departments"]; run: Run; onClose: () => void }) {
   const [fullName, setFullName] = useState(checklist?.full_name ?? "");
   const [position, setPosition] = useState(checklist?.position ?? "");
@@ -374,7 +406,7 @@ function PersonForm({ checklist, departments, run, onClose }: { checklist: Check
             <DateField id="onb-start" label="เลือกวันที่" value={startDate} onChange={setStartDate} invalid={Boolean(errors.start)} />
           </Field>
           <Field id="onb-code" label="รหัสพนักงาน (ถ้ามีแล้ว)">
-            <input id="onb-code" className={PILL} maxLength={30} autoComplete="off" placeholder="เช่น CSG-004" value={employeeCode} onChange={(e) => setEmployeeCode(e.target.value)} />
+            <input id="onb-code" className={PILL} maxLength={30} autoComplete="off" placeholder="เช่น 330388" value={employeeCode} onChange={(e) => setEmployeeCode(e.target.value)} />
           </Field>
         </div>
         <p className="rounded-xl bg-[#EEF1F8] px-4 py-2.5 text-[14px]">ระบบเก็บแค่สถานะของงาน ห้ามใส่เลขบัตรประชาชน เลขบัญชี หรือข้อมูลสุขภาพในช่องใด ๆ</p>
