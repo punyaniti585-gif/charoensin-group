@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, Users, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, UserPlus, Users, Wrench, X } from "lucide-react";
 import { BADGE_EVENT } from "@/components/admin/session";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, canAccess, isAppRole, type AppRole } from "@/lib/admin/types";
+import { countUrgentOnboarding } from "@/lib/eservice/onboarding";
 import type { Employee } from "@/lib/eservice/types";
 import TopBar, { type SearchEntry } from "./TopBar";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "@/components/admin/ui";
@@ -31,6 +32,7 @@ const HR_ROLES: AppRole[] = ["admin", "super_admin", "hr"];
 const IDLE_MS = 30 * 60_000;
 const HOME = "/eservice/";
 const APPLICATIONS = "/eservice/hr/applications/";
+const ONBOARDING = "/eservice/hr/onboarding/";
 const BADGE_REFRESH_MS = 60_000;
 /** Menus that start folded unless the current page is inside them */
 const FOLDED = ["บริการ"];
@@ -98,6 +100,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { href: APPLICATIONS, label: "ใบสมัครงาน", icon: Users, show: (s) => s.hr, keywords: "ผู้สมัคร เรซูเม่ resume recruitment สมัครงาน" },
       { href: "/eservice/hr/careers/", label: "ตำแหน่งงาน", icon: Briefcase, show: (s) => s.hr, keywords: "เปิดรับสมัคร ประกาศงาน careers recruitment" },
+      { href: ONBOARDING, label: "พนักงานใหม่", icon: UserPlus, show: (s) => s.hr, keywords: "เช็กลิสต์ checklist onboarding ประกันสังคม เริ่มงาน เอกสาร ปฐมนิเทศ" },
     ],
   },
   {
@@ -135,6 +138,8 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   const toggle = useCallback((key: string) => setClosed((c) => ({ ...c, [key]: !c[key] })), []);
   /** Job applications with status "new", shown on the menu */
   const [newApplications, setNewApplications] = useState(0);
+  /** New employees whose social security deadline is near or past */
+  const [urgentOnboarding, setUrgentOnboarding] = useState(0);
 
   useEffect(() => {
     if (!adminConfigured) return;
@@ -224,8 +229,10 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
     if (!countsApplications) return;
     let alive = true;
     const run = async () => {
-      const { count, error } = await getSupabase().from("job_applications").select("id", { count: "exact", head: true }).eq("status", "new");
-      if (alive) setNewApplications(error ? 0 : (count ?? 0));
+      const [{ count, error }, urgent] = await Promise.all([getSupabase().from("job_applications").select("id", { count: "exact", head: true }).eq("status", "new"), countUrgentOnboarding()]);
+      if (!alive) return;
+      setNewApplications(error ? 0 : (count ?? 0));
+      setUrgentOnboarding(urgent);
     };
     run();
     const timer = window.setInterval(() => document.visibilityState === "visible" && run(), BADGE_REFRESH_MS);
@@ -384,6 +391,11 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                               {href === APPLICATIONS && newApplications > 0 && (
                                 <span aria-label={`ใบสมัครใหม่ ${newApplications} รายการ`} className="min-w-[22px] shrink-0 rounded-full bg-[#C8A96A] px-1.5 text-center font-sarabun text-[12px] font-bold leading-[20px] text-[#17295E]">
                                   {newApplications > 99 ? "99+" : newApplications}
+                                </span>
+                              )}
+                              {href === ONBOARDING && urgentOnboarding > 0 && (
+                                <span aria-label={`ใกล้หรือเลยกำหนดประกันสังคม ${urgentOnboarding} คน`} className="min-w-[22px] shrink-0 rounded-full bg-[#D64545] px-1.5 text-center font-sarabun text-[12px] font-bold leading-[20px] text-white">
+                                  {urgentOnboarding > 99 ? "99+" : urgentOnboarding}
                                 </span>
                               )}
                               {soon && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>}
