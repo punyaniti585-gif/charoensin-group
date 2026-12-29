@@ -161,27 +161,27 @@ const en: Over<AboutDict> = {
       {
         title: "Safety footwear factory",
         description:
-          "Production lines and a dedicated safety footwear factory were added to fully meet international industrial safety standards.",
-      },
-      {
-        title: "Apply DB (ADB)",
-        description:
-          "Apply DB Public Company Limited (ADB) was formed through the merger of D.B. Chemical Industrial Co., Ltd. (Thailand) and Apply Chemical Industry Co., Ltd. (Taiwan), producing adhesives and plastic compounds. It listed on the stock exchange in 2017.",
+          "Safety Footwear Co., Ltd. was founded with registered capital of 10 million baht. In 2002 production capacity was expanded to support business growth, and the business moved into safety helmets, adding a helmet production line under the Pangolin brand. In 2011 Pangolin Safety Products Co., Ltd. was founded with registered capital of 20 million baht, and in 2017 it merged into CPL Group Public Company Limited through a transfer of its entire business.",
       },
       {
         title: "Charoensin Asset",
         description:
-          "The group entered property development as Charoensin Asset Co., Ltd., building Thailand's first five-storey vertical rental housing. The first project, Sam Huang Condo, offered 1,700 rooms for workers at the Bangpoo Industrial Estate. Today Charoensin Asset runs 25 projects with more than 40,000 rooms across ten provinces: Samut Prakan, Chonburi, Chachoengsao, Prachinburi, Samut Sakhon, Lamphun, Phetchaburi, Rayong, Nakhon Ratchasima and Phuket.",
+          "Charoensin Asset Co., Ltd. was founded, starting with rental rooms. Its first project, Charoensin Thani Bang Pu (the Sam Huang project), served people on low incomes and employees of the Bangpoo Industrial Estate. It grew into services for large residential communities in several provinces, such as Samut Prakan, Chonburi, Chachoengsao and Phuket, as well as property for sale and hotels and serviced apartments.",
       },
       {
         title: "CPL Group (Public)",
         description:
-          "In 1994 the Charoensin tannery listed on the Stock Exchange of Thailand as CPL Group Public Company Limited — a turning point that reflected its readiness to take the business to an international level.",
+          "Becoming a public company: the Charoensin tannery listed on the Stock Exchange of Thailand as CPL Group Public Company Limited — a turning point that reflected its readiness to take the business to an international level.",
       },
       {
         title: "International standards",
         description:
           "Group companies hold internationally recognised standards, including ISO 9001:2015 (quality management), ISO 14001:2004 (environmental management) and ISO/TS 16949 (automotive quality management).",
+      },
+      {
+        title: "Applied DB (ADB)",
+        description:
+          "Applied DB Public Company Limited (ADB) was officially established as a collaboration between Applied Chemical Industry Co., Ltd. and D.B. Chemical Industrial Co., Ltd. Its core business is the manufacture and sale of PVC compounds, industrial adhesives, sealants and related products.",
       },
     ],
   },
@@ -310,25 +310,30 @@ const zhCN: Over<AboutDict> = {
           "1945 年，集团以家族企业形式创办了第一家制革厂，为泰国制造业的发展奠定了重要基础。在第二代的努力下，事业稳步成长，并进入成品鞋领域，拥有两大知名品牌：以耐穿正装皮鞋见长的 Manwood，以及以高品质安全鞋闻名的 Pangolin。此后，集团进一步拓展至合成纤维、化工、橡胶及消费品等相关产业，并成功进入海外市场。",
       },
       { title: "Pangolin 安全用品", description: "成立 Pangolin Safety 有限公司，生产并销售符合国际标准的全系列个人防护装备。" },
-      { title: "创建安全鞋工厂", description: "扩充生产线并建立安全鞋工厂，全面满足国际工业安全标准。" },
       {
-        title: "Apply DB（ADB）",
+        title: "创建安全鞋工厂",
         description:
-          "Apply DB 大众有限公司（ADB）由泰国 D.B. Chemical Industrial 有限公司与台湾 Apply Chemical Industry 有限公司合并成立，生产胶黏剂与塑料改性粒料，并于 2017 年在证券交易所上市。",
+          "成立安全鞋有限公司，注册资本 1,000 万泰铢。2002 年扩大产能以支持业务增长，并拓展至安全帽领域，增设 Pangolin 品牌安全帽生产线。2011 年成立 Pangolin Safety Products 有限公司，注册资本 2,000 万泰铢；2017 年通过整体业务转让并入 CPL Group 大众有限公司。",
       },
       {
         title: "陳振誠资产",
         description:
-          "集团以陳振誠资产有限公司进军房地产开发，建成泰国首座五层楼高的垂直式出租公寓。首个项目 Sam Huang Condo 拥有 1,700 间客房，服务邦浦工业区的员工。如今公司已拥有 25 个项目、逾 40,000 间客房，覆盖北榄、春武里、北柳、巴真、龙仔厝、南奔、碧武里、罗勇、呵叻及普吉十个府。",
+          "成立陳振誠资产有限公司，以出租房业务起步。首个项目为邦浦 Charoensin Thani（三环项目），服务低收入人群及邦浦工业区员工，其后发展为大型住宅社区服务，覆盖北榄、春武里、北柳、普吉等多个府，并涉足出售型房地产以及酒店和服务式公寓业务。",
       },
       {
         title: "CPL 集团（大众公司）",
-        description: "1994 年，集团制革厂以 CPL Group 大众有限公司之名在泰国证券交易所上市，标志着企业迈向国际化的重要转折。",
+        description:
+          "迈向大众公司：集团制革厂以 CPL Group 大众有限公司之名在泰国证券交易所上市，这一重要转折体现了企业迈向国际化的准备。",
       },
       {
         title: "国际标准",
         description:
           "集团旗下企业重视国际标准，包括 ISO 9001:2015 质量管理体系、ISO 14001:2004 环境管理体系，以及 ISO/TS 16949 汽车行业质量管理体系。",
+      },
+      {
+        title: "Applied DB（ADB）",
+        description:
+          "Applied DB 大众有限公司（ADB）在 Applied Chemical Industry 有限公司与 D.B. Chemical Industrial 有限公司的合作下正式成立，主营 PVC 塑料粒料、工业胶黏剂、填缝密封产品及相关产品的生产与销售。",
       },
     ],
   },
@@ -446,25 +451,30 @@ const zhTW: Over<AboutDict> = {
           "1945 年，集團以家族企業形式創辦第一家製革廠，為泰國製造業的發展奠定重要基礎。在第二代的努力下，事業穩步成長，並進入成品鞋領域，擁有兩大知名品牌：以耐穿正裝皮鞋見長的 Manwood，以及以高品質安全鞋聞名的 Pangolin。此後，集團進一步拓展至合成纖維、化工、橡膠及消費品等相關產業，並成功進入海外市場。",
       },
       { title: "Pangolin 安全用品", description: "成立 Pangolin Safety 有限公司，生產並銷售符合國際標準的全系列個人防護裝備。" },
-      { title: "創建安全鞋工廠", description: "擴充生產線並建立安全鞋工廠，全面符合國際工業安全標準。" },
       {
-        title: "Apply DB（ADB）",
+        title: "創建安全鞋工廠",
         description:
-          "Apply DB 大眾有限公司（ADB）由泰國 D.B. Chemical Industrial 有限公司與台灣 Apply Chemical Industry 有限公司合併成立，生產膠黏劑與塑膠改質粒料，並於 2017 年在證券交易所上市。",
+          "成立安全鞋有限公司，註冊資本 1,000 萬泰銖。2002 年擴大產能以支持業務成長，並拓展至安全帽領域，增設 Pangolin 品牌安全帽生產線。2011 年成立 Pangolin Safety Products 有限公司，註冊資本 2,000 萬泰銖；2017 年透過整體業務轉讓併入 CPL Group 大眾有限公司。",
       },
       {
         title: "陳振誠資產",
         description:
-          "集團以陳振誠資產有限公司進軍不動產開發，建成泰國首座五層樓高的垂直式出租公寓。首個專案 Sam Huang Condo 擁有 1,700 間客房，服務邦浦工業區的員工。如今公司已擁有 25 個專案、逾 40,000 間客房，涵蓋北欖、春武里、北柳、巴真、龍仔厝、南奔、碧武里、羅勇、呵叻及普吉十個府。",
+          "成立陳振誠資產有限公司，以出租房業務起步。首個專案為邦浦 Charoensin Thani（三環專案），服務低收入族群及邦浦工業區員工，其後發展為大型住宅社區服務，涵蓋北欖、春武里、北柳、普吉等多個府，並涉足出售型不動產以及飯店和服務式公寓業務。",
       },
       {
         title: "CPL 集團（大眾公司）",
-        description: "1994 年，集團製革廠以 CPL Group 大眾有限公司之名在泰國證券交易所上市，標誌著企業邁向國際化的重要轉折。",
+        description:
+          "邁向大眾公司：集團製革廠以 CPL Group 大眾有限公司之名在泰國證券交易所上市，這一重要轉折體現了企業邁向國際化的準備。",
       },
       {
         title: "國際標準",
         description:
           "集團旗下企業重視國際標準，包括 ISO 9001:2015 品質管理系統、ISO 14001:2004 環境管理系統，以及 ISO/TS 16949 汽車產業品質管理系統。",
+      },
+      {
+        title: "Applied DB（ADB）",
+        description:
+          "Applied DB 大眾有限公司（ADB）在 Applied Chemical Industry 有限公司與 D.B. Chemical Industrial 有限公司的合作下正式成立，主營 PVC 塑膠粒料、工業膠黏劑、填縫密封產品及相關產品的生產與銷售。",
       },
     ],
   },
@@ -581,25 +591,30 @@ const ja: Over<AboutDict> = {
           "1945年、家族経営として最初のなめし革工場を創業し、タイの製造業発展の礎を築きました。第二世代のもとで事業は着実に成長し、完成品の靴へと進出。耐久性の高いフォーマル革靴のManwoodと、高品質な安全靴で知られるPangolinの二大ブランドを擁します。その後、合成繊維、化学品、ゴム、消費財などの関連産業へ事業を広げ、海外市場でも成功を収めました。",
       },
       { title: "パンゴリン・セーフティ", description: "Pangolin Safety Co., Ltd.を設立し、国際規格に適合した個人用保護具を総合的に製造・販売。" },
-      { title: "安全靴工場を設立", description: "生産ラインを拡充し、国際的な産業安全基準に完全対応する安全靴工場を設立。" },
       {
-        title: "アプライDB（ADB）",
+        title: "安全靴工場を設立",
         description:
-          "タイのD.B. Chemical Industrial Co., Ltd.と台湾のApply Chemical Industry Co., Ltd.の合併によりApply DB Public Company Limited（ADB）を設立。接着剤とプラスチックコンパウンドを製造し、2017年に証券取引所へ上場。",
+          "資本金1,000万バーツで安全靴の会社を設立。2002年には事業の成長に対応するため生産能力を拡大し、安全ヘルメット分野へ展開してPangolinブランドのヘルメット生産ラインを増設しました。2011年に資本金2,000万バーツでPangolin Safety Products Co., Ltd.を設立し、2017年に全事業の譲渡によりCPL Group Public Company Limitedに統合されました。",
       },
       {
         title: "チャルンシン・アセット",
         description:
-          "チャルンシン・アセット社として不動産開発に進出し、タイ初となる5階建ての縦型賃貸住宅を建設。第1号プロジェクトのSam Huang Condoはバンプー工業団地の従業員向けに1,700室を提供しました。現在は25プロジェクト、4万室以上を、サムットプラーカーン、チョンブリー、チャチューンサオ、プラーチーンブリー、サムットサーコーン、ランプーン、ペッチャブリー、ラヨーン、ナコーンラーチャシーマー、プーケットの10県で展開しています。",
+          "チャルンシン・アセット社を設立し、賃貸住宅事業から出発しました。第1号プロジェクトのCharoensin Thani Bang Pu（サムフアン・プロジェクト）は、低所得者とバンプー工業団地の従業員に住まいを提供。その後、サムットプラーカーン、チョンブリー、チャチューンサオ、プーケットなど複数の県で大規模な住宅コミュニティのサービスへと発展し、分譲不動産やホテル・サービスアパートメント事業にも展開しています。",
       },
       {
         title: "CPLグループ（上場）",
-        description: "1994年、チャルンシンのなめし革工場がCPL Group Public Company Limitedとしてタイ証券取引所に上場。国際水準への飛躍を示す大きな転機となりました。",
+        description:
+          "上場企業への移行：チャルンシンのなめし革工場がCPL Group Public Company Limitedとしてタイ証券取引所に上場。国際水準へ事業を高める準備が整ったことを示す大きな転機となりました。",
       },
       {
         title: "国際規格",
         description:
           "グループ各社は、ISO 9001:2015（品質マネジメント）、ISO 14001:2004（環境マネジメント）、ISO/TS 16949（自動車産業品質マネジメント）などの国際規格を重視しています。",
+      },
+      {
+        title: "アプライドDB（ADB）",
+        description:
+          "Applied Chemical Industry Co., Ltd.とD.B. Chemical Industrial Co., Ltd.の協力のもと、Applied DB Public Company Limited（ADB）が正式に設立されました。PVCコンパウンド、工業用接着剤、シーリング材および関連製品の製造・販売を主な事業としています。",
       },
     ],
   },

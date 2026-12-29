@@ -9,6 +9,8 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
+  useTransform,
 } from "framer-motion";
 import { useT } from "@/i18n";
 import { PRESENT_IMAGE, useAboutContent } from "@/lib/about-content";
@@ -42,6 +44,13 @@ const STEP_VH = 60;
 /** Extra scroll after the last era before the pin releases */
 const HOLD_VH = 25;
 const EASE = [0.22, 1, 0.36, 1] as const;
+/** An era this long gets a wider card (and a narrower photo) on large screens */
+const LONG_TEXT = 500;
+/** 3D tilt of the photo frame, in degrees */
+const TILT = 6;
+const TILT_SPRING = { stiffness: 180, damping: 20 };
+const BODY = "whitespace-pre-line font-sarabun text-base leading-[1.7] text-[#334155]";
+const READ_MORE: Record<string, string> = { th: "อ่านต่อ", en: "Read more", "zh-CN": "阅读全文", "zh-TW": "閱讀全文", ja: "続きを読む" };
 /** Founding year: start mark of the rail (its story is told in the group introduction) */
 const FOUNDED_BE = 2475;
 
@@ -54,8 +63,8 @@ const cardMotion = {
 
 /** Logo eras (2518 Pangolin, 2532 CS Asset, 2537 CPL): just the logo, large
     (~76% of the frame width) and centred on flat light cream — no arch, no
-    plate — plus the year badge. multiply drops the logo files' white box. */
-function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: boolean }) {
+    plate (the year is on the text card). multiply drops the logo files' white box. */
+function LogoFrame({ era, eager }: { era: Era; eager: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#FAF8F3]">
       <div className="absolute inset-0 grid place-items-center">
@@ -64,16 +73,144 @@ function LogoFrame({ era, badge, eager }: { era: Era; badge: string; eager: bool
           <Image src={/^\/img\/about\/l-[^/]+\.webp$/.test(era.src) && !era.src.endsWith("-trim.webp") ? era.src.replace(/\.webp$/, "-trim.webp") : era.src} alt={era.title} fill sizes="(max-width: 1024px) 80vw, 560px" className="object-contain mix-blend-multiply" loading={eager ? "eager" : "lazy"} />
         </div>
       </div>
-      <span className="absolute right-3 top-3 rounded-full bg-[#17295e] px-3 py-1 font-kanit text-sm text-[#C8A96A] sm:right-4 sm:top-4 sm:text-sm">
-        {badge}
-      </span>
     </div>
   );
 }
 
-function Visual({ era, badge, eager = false }: { era: Era; badge: string; eager?: boolean }) {
-  if (era.isLogo) return <LogoFrame era={era} badge={badge} eager={eager} />;
+function Visual({ era, eager = false }: { era: Era; eager?: boolean }) {
+  if (era.isLogo) return <LogoFrame era={era} eager={eager} />;
   return <Image src={era.src} alt={era.title} fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" loading={eager ? "eager" : "lazy"} />;
+}
+
+/** The photo frame as a 3D card: it leans towards the mouse (at most ±TILT°),
+    a soft sheen follows the pointer and the picture grows a little. Mouse on
+    large screens only; off with reduced motion. Transform / opacity only. */
+function TiltFrame({ children, className }: { children: React.ReactNode; className: string }) {
+  const reduce = useReducedMotion();
+  // pointer position inside the frame, -0.5 … 0.5
+  const px = useMotionValue(0), py = useMotionValue(0), over = useMotionValue(0);
+  const x = useSpring(px, TILT_SPRING), y = useSpring(py, TILT_SPRING), hover = useSpring(over, TILT_SPRING);
+  const rotateX = useTransform(y, [-0.5, 0.5], [TILT, -TILT]);
+  const rotateY = useTransform(x, [-0.5, 0.5], [-TILT, TILT]);
+  const scale = useTransform(hover, [0, 1], [1, 1.05]);
+  const glareX = useTransform(x, (v) => `${v * 100}%`);
+  const glareY = useTransform(y, (v) => `${v * 100}%`);
+
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType !== "mouse" || !window.matchMedia("(min-width: 1024px)").matches) return;
+    // measured on the outer box, which does not tilt
+    const r = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - r.left) / r.width - 0.5);
+    py.set((e.clientY - r.top) / r.height - 0.5);
+    over.set(1);
+  };
+  const leave = () => { px.set(0); py.set(0); over.set(0); };
+
+  return (
+    <div className={`perspective-[1000px] ${className}`} onPointerMove={move} onPointerLeave={leave}>
+      <motion.div
+        style={{ rotateX, rotateY }}
+        className="relative h-full w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(23,41,94,0.45)] lg:rounded-[24px]"
+      >
+        <motion.div className="absolute inset-0" style={{ scale }}>
+          {children}
+        </motion.div>
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.35),transparent_55%)]"
+          style={{ x: glareX, y: glareY, opacity: hover }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+/** The era's text on the card. What does not fit is faded out and "read more"
+    opens the whole text, so the card never scrolls inside itself. */
+function EraText({ text, label, onMore }: { text: string; label: string; onMore: () => void }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const [clipped, setClipped] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // the button takes room from the text, so count that room as free: the
+    // button goes away again once the text would fit without it
+    const check = () => {
+      const freed = button.current ? button.current.offsetHeight + parseFloat(getComputedStyle(button.current).marginTop) : 0;
+      setClipped(el.scrollHeight > el.clientHeight + freed + 2);
+    };
+    const watch = new ResizeObserver(check);
+    watch.observe(el);
+    check();
+    return () => watch.disconnect();
+  }, [text]);
+
+  return (
+    <>
+      <div className="relative mt-2 flex min-h-0 flex-col">
+        <p ref={ref} className={`min-h-0 overflow-hidden ${BODY}`}>{text}</p>
+        {clipped && <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white/95 to-transparent" />}
+      </div>
+      {clipped && (
+        <button
+          ref={button}
+          type="button"
+          onClick={onMore}
+          aria-haspopup="dialog"
+          className="mt-2 shrink-0 self-start rounded-full border border-[#C8A96A] px-4 py-1 font-kanit text-sm text-[#17295e] hover:bg-[#C8A96A]/15 focus-visible:ring-2 focus-visible:ring-[#17295e]/40 focus-visible:outline-none"
+        >
+          {label}
+        </button>
+      )}
+    </>
+  );
+}
+
+type Story = { pill: string; title: string; text: string };
+
+/** The whole text of one era, over the page (native modal: Esc, focus trap) */
+function StoryDialog({ story, closeLabel, onClose }: { story: Story; closeLabel: string; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    dialog.showModal();
+    return () => {
+      html.style.overflow = before;
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      data-lenis-prevent
+      aria-labelledby="era-story-title"
+      // close() first, so focus returns to the "read more" button
+      onClose={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+      className="m-auto max-h-[85svh] w-[min(92vw,640px)] overflow-y-auto overscroll-contain rounded-[24px] border border-[#C8A96A]/40 bg-white p-0 backdrop:bg-[#17295e]/55"
+    >
+      <div className="p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <span className="rounded-full bg-[#17295e] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{story.pill}</span>
+          <button
+            type="button"
+            onClick={() => ref.current?.close()}
+            className="shrink-0 rounded-full border border-[#17295e]/20 px-4 py-1 font-kanit text-sm text-[#17295e] hover:bg-[#17295e]/5"
+          >
+            {closeLabel}
+          </button>
+        </div>
+        <h3 id="era-story-title" className="mt-3 font-kanit text-xl font-semibold leading-snug text-[#17295e] sm:text-2xl">{story.title}</h3>
+        <p className={`mt-3 ${BODY}`}>{story.text}</p>
+      </div>
+    </dialog>
+  );
 }
 
 export default function HistoryTimeline() {
@@ -110,6 +247,7 @@ export default function HistoryTimeline() {
   const lead = (eras[0].be ?? Infinity) > FOUNDED_BE ? 1 : 0;
   const marks = n + lead;
   const rail = useMotionValue(0);
+  const [story, setStory] = useState<Story | null>(null);
 
   /** Scroll position where the stage pins, and the px length of one step */
   const metrics = useCallback(() => {
@@ -178,8 +316,8 @@ export default function HistoryTimeline() {
             </div>
 
             {/* Photo + card */}
-            <div className="grid min-h-0 grid-cols-1 items-center gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-              <div className="relative h-[24svh] w-full [@media(max-height:720px)]:h-[19svh] lg:[@media(max-height:720px)]:h-[40vh] overflow-hidden rounded-[20px] bg-white shadow-[0_30px_60px_-30px_rgba(23,41,94,0.45)] sm:h-[30svh] lg:h-[min(48vh,540px)] lg:rounded-[24px]">
+            <div className={`grid min-h-0 grid-cols-1 items-center gap-4 lg:gap-14 ${era.description.length > LONG_TEXT ? "lg:grid-cols-[1fr_1.25fr]" : "lg:grid-cols-[1.05fr_1fr]"}`}>
+              <TiltFrame className="h-[24svh] w-full [@media(max-height:720px)]:h-[19svh] lg:[@media(max-height:720px)]:h-[40vh] sm:h-[30svh] lg:h-[min(48vh,540px)]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={era.id}
@@ -189,10 +327,10 @@ export default function HistoryTimeline() {
                     exit={{ opacity: 0 }}
                     transition={{ duration: dur(0.8), ease: EASE }}
                   >
-                    <Visual era={era} badge={pill} eager={active === 0} />
+                    <Visual era={era} eager={active === 0} />
                   </motion.div>
                 </AnimatePresence>
-              </div>
+              </TiltFrame>
 
               <div className="relative min-h-0">
                 {/* large faint year, rising */}
@@ -220,14 +358,11 @@ export default function HistoryTimeline() {
                     animate="show"
                     exit="leave"
                     transition={{ duration: dur(0.45), ease: EASE }}
-                    className="relative flex max-h-[34svh] [@media(max-height:720px)]:max-h-[31svh] lg:[@media(max-height:720px)]:max-h-[44vh] flex-col rounded-[20px] border border-[#C8A96A]/30 bg-white/85 p-5 sm:max-h-[36svh] sm:p-7 lg:max-h-[52vh] lg:rounded-[24px] xl:p-9"
+                    className="relative flex max-h-[34svh] [@media(max-height:720px)]:max-h-[31svh] lg:[@media(max-height:720px)]:max-h-[44vh] flex-col rounded-[20px] border border-[#C8A96A]/30 bg-white/85 p-5 sm:max-h-[36svh] sm:p-7 lg:max-h-[52vh] lg:rounded-[24px] xl:p-9 lg:[@media(max-height:720px)]:py-4"
                   >
                     <span className="inline-block self-start rounded-full bg-[#17295e] px-3.5 py-1 font-kanit text-sm text-[#C8A96A]">{pill}</span>
                     <h3 className="mt-3 font-kanit text-xl font-semibold text-[#17295e] sm:text-2xl xl:text-3xl leading-snug">{era.title}</h3>
-                    {/* long eras scroll inside the card instead of overflowing the pinned screen */}
-                    <p className="mt-2 min-h-0 overflow-y-auto overscroll-contain pr-1 font-sarabun text-[14px] leading-[1.75] text-[#5C564E] sm:text-[15px] xl:text-base [@media(max-height:780px)]:text-[14px] whitespace-pre-line">
-                      {era.description}
-                    </p>
+                    <EraText text={era.description} label={READ_MORE[lang] ?? READ_MORE.en} onMore={() => setStory({ pill, title: era.title, text: era.description })} />
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -291,6 +426,7 @@ export default function HistoryTimeline() {
           </div>
         </div>
       </div>
+      {story && <StoryDialog story={story} closeLabel={t("ปิด")} onClose={() => setStory(null)} />}
     </section>
   );
 }
