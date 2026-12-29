@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, UserPlus, Users, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, Contact, ExternalLink, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, UserPlus, Users, Wrench, X } from "lucide-react";
 import { BADGE_EVENT } from "@/components/admin/session";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, canAccess, isAppRole, type AppRole } from "@/lib/admin/types";
@@ -96,11 +96,12 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "สรรหาบุคลากร",
+    title: "สรรหาและพนักงาน",
     items: [
       { href: APPLICATIONS, label: "ใบสมัครงาน", icon: Users, show: (s) => s.hr, keywords: "ผู้สมัคร เรซูเม่ resume recruitment สมัครงาน" },
       { href: "/eservice/hr/careers/", label: "ตำแหน่งงาน", icon: Briefcase, show: (s) => s.hr, keywords: "เปิดรับสมัคร ประกาศงาน careers recruitment" },
       { href: ONBOARDING, label: "พนักงานใหม่", icon: UserPlus, show: (s) => s.hr, keywords: "เช็กลิสต์ checklist onboarding ประกันสังคม เริ่มงาน เอกสาร ปฐมนิเทศ" },
+      { href: "/eservice/hr/employees/", label: "จัดการพนักงาน", icon: Contact, show: (s) => s.hr, keywords: "เพิ่มพนักงาน รหัสพนักงาน รายชื่อ แผนก หัวหน้า บัญชี ลาออก employees staff" },
     ],
   },
   {
