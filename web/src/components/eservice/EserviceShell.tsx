@@ -4,10 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, Users, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, ExternalLink, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, Users, Wrench, X } from "lucide-react";
 import { BADGE_EVENT } from "@/components/admin/session";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
-import { ROLE_LABEL, isAppRole, type AppRole } from "@/lib/admin/types";
+import { ROLE_LABEL, canAccess, isAppRole, type AppRole } from "@/lib/admin/types";
 import type { Employee } from "@/lib/eservice/types";
 import TopBar, { type SearchEntry } from "./TopBar";
 import { Spinner, ToastProvider, btnGhost, btnPrimary } from "@/components/admin/ui";
@@ -109,7 +109,14 @@ const GROUPS: NavGroup[] = [
     ],
   },
   { title: "บริการ", collapsible: Wrench, tree: SERVICES, items: pages(SERVICES) },
-  { title: "ระบบ", items: [{ href: "/eservice/settings/", label: "ตั้งค่า", icon: Settings, soon: true }] },
+  {
+    title: "ระบบ",
+    items: [
+      // A page of the back office; the same rule as its own menu there (admin / super_admin)
+      { href: "/admin/audit-logs/", label: "ประวัติการใช้งาน", icon: History, show: (s) => s.role !== null && canAccess(s.role, "audit"), keywords: "audit log บันทึก ใครทำอะไร ตรวจสอบ ผู้ดูแลระบบ" },
+      { href: "/eservice/settings/", label: "ตั้งค่า", icon: Settings, soon: true },
+    ],
+  },
 ];
 /** A link at the foot of the menu */
 const FOOT = "flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[14px] text-[#C9D3EE] hover:bg-white/[0.07] hover:text-white";
