@@ -5,11 +5,11 @@ import { Plus, Search } from "lucide-react";
 import { ErrorNote, Spinner, useLoad, useToast } from "@/components/admin/ui";
 import { isTopRole } from "@/lib/admin/types";
 import { fetchStaff, linkAccount, setStaffActive, staffErrorText, type StaffMember } from "@/lib/eservice/staff";
-import { formatDate } from "@/lib/eservice/types";
+import { bangkokToday, formatDate } from "@/lib/eservice/types";
 import { Pager } from "./BookingMonth";
 import { useEservice } from "./EserviceShell";
-import { BTN_ACCENT, CARD, PILL } from "./fields";
-import { ConfirmDialog } from "./overlay";
+import { BTN_ACCENT, BTN_OUTLINE, CARD, DateField, Field, PILL } from "./fields";
+import { ConfirmDialog, Modal } from "./overlay";
 import StaffFormDialog from "./StaffForm";
 
 /* /eservice/hr/employees — the staff list. HR and admin add, change and close
@@ -33,10 +33,14 @@ export default function EmployeesPage() {
   const [page, setPage] = useState(1);
   const [form, setForm] = useState<{ member: StaffMember | null } | null>(null);
   const [action, setAction] = useState<Action | null>(null);
+  const [leftOn, setLeftOn] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Migration 030: there is a leaving date to keep */
+  const dated = Boolean(data?.companies);
 
   const staff = data?.staff ?? [];
   const byId = new Map(staff.map((s) => [s.id, s]));
+  const companies = new Map((data?.companies ?? []).map((c) => [c.id, c.name]));
   const departments = new Map((data?.departments ?? []).map((d) => [d.id, d.name_th]));
   const emails = new Map<string, number>();
   for (const s of staff) if (s.is_active) emails.set(s.email, (emails.get(s.email) ?? 0) + 1);
@@ -57,13 +61,13 @@ export default function EmployeesPage() {
   const dialog = (a: Action) => {
     const { full_name_th: name, email, id } = a.member;
     if (a.kind === "link") return { title: "เชื่อมบัญชีเข้าระบบ?", text: `บัญชี ${email} จะเข้าใช้ E-Service ในชื่อ ${name} เห็นวันลาและเงินเดือนของคนนี้ เชื่อมแล้วเปลี่ยนที่หน้านี้ไม่ได้`, label: "เชื่อมบัญชี", run: () => linkAccount(id), done: "เชื่อมบัญชีแล้ว" };
-    if (a.kind === "reopen") return { title: "เปิดใช้อีกครั้ง?", text: `${name} จะกลับมาอยู่ในรายงาน และเข้า E-Service ได้ถ้ามีบัญชี`, label: "เปิดใช้", run: () => setStaffActive(id, true), done: "เปิดใช้แล้ว" };
+    if (a.kind === "reopen") return { title: "เปิดใช้อีกครั้ง?", text: `${name} จะกลับมาอยู่ในรายงาน และเข้า E-Service ได้ถ้ามีบัญชี`, label: "เปิดใช้", run: () => setStaffActive(id, true, dated ? null : undefined), done: "เปิดใช้แล้ว" };
     const team = staff.filter((s) => s.manager_id === id && s.is_active).length;
     return {
       title: "ปิดสถานะพนักงาน?",
       text: `${name} จะเข้า E-Service ไม่ได้ แต่ประวัติยังอยู่ครบ${team ? ` ใบลาที่รออนุมัติของลูกทีม ${team} คนจะไปที่ HR ควรเปลี่ยนหัวหน้าให้ด้วย` : ""}${a.member.user_id ? " ถ้ามีสิทธิ์หลังบ้าน ให้ผู้ดูแลระบบถอนสิทธิ์ด้วย" : ""}`,
       label: "ปิดสถานะ",
-      run: () => setStaffActive(id, false),
+      run: () => setStaffActive(id, false, dated ? leftOn : undefined),
       done: "ปิดสถานะแล้ว",
     };
   };
@@ -136,9 +140,9 @@ export default function EmployeesPage() {
                       <p className="break-all text-[13.5px] text-[#5F6A80]">{s.employee_code} · {s.email}</p>
                     </div>
                     <div className="min-w-0 text-[14px]">
-                      <p className="break-words">{[s.position, departments.get(s.department_id ?? "") ?? "ไม่ระบุแผนก"].filter(Boolean).join(" · ")}</p>
+                      <p className="break-words">{[s.position, departments.get(s.department_id ?? "") ?? "ไม่ระบุแผนก", companies.get(s.company_id ?? "")].filter(Boolean).join(" · ")}</p>
                       <p className="break-words text-[13.5px] text-[#5F6A80]">
-                        {[manager && `หัวหน้า ${manager.full_name_th}${manager.is_active ? "" : " (ปิดสถานะ)"}`, s.hire_date && `เริ่มงาน ${formatDate(s.hire_date)}`, s.scan_code && `สแกนนิ้ว ${s.scan_code}`, s.card_no && `บัตร ${s.card_no}`].filter(Boolean).join(" · ")}
+                        {[manager && `หัวหน้า ${manager.full_name_th}${manager.is_active ? "" : " (ปิดสถานะ)"}`, s.hire_date && `เริ่มงาน ${formatDate(s.hire_date)}`, s.left_on && `ออก ${formatDate(s.left_on)}`, s.scan_code && `สแกนนิ้ว ${s.scan_code}`, s.card_no && `บัตร ${s.card_no}`].filter(Boolean).join(" · ")}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-1.5 lg:w-[130px]">
@@ -159,7 +163,7 @@ export default function EmployeesPage() {
                           {admin && s.is_active && !s.user_id && !shared(s) && <button type="button" className={LINK} aria-label={`เชื่อมบัญชี ${s.full_name_th}`} onClick={() => setAction({ kind: "link", member: s })}>เชื่อมบัญชี</button>}
                           <button type="button" className={LINK} aria-label={`แก้ไข ${s.full_name_th}`} onClick={() => setForm({ member: s })}>แก้ไข</button>
                           {s.is_active ? (
-                            <button type="button" className={`${LINK} !text-[#A3271B]`} aria-label={`ปิดสถานะ ${s.full_name_th}`} onClick={() => setAction({ kind: "close", member: s })}>ปิดสถานะ</button>
+                            <button type="button" className={`${LINK} !text-[#A3271B]`} aria-label={`ปิดสถานะ ${s.full_name_th}`} onClick={() => { setLeftOn(bangkokToday()); setAction({ kind: "close", member: s }); }}>ปิดสถานะ</button>
                           ) : (
                             <button type="button" className={LINK} aria-label={`เปิดใช้ ${s.full_name_th}`} onClick={() => setAction({ kind: "reopen", member: s })}>เปิดใช้</button>
                           )}
@@ -189,7 +193,21 @@ export default function EmployeesPage() {
           }}
         />
       )}
-      {box && <ConfirmDialog title={box.title} text={box.text} confirmLabel={box.label} busy={busy} onConfirm={confirm} onCancel={() => setAction(null)} />}
+      {box && action?.kind === "close" && dated ? (
+        <Modal title={box.title} onClose={() => !busy && setAction(null)}>
+          <p className="text-[15px]">{box.text}</p>
+          <div className="mt-4">
+            <Field id="staff-close-date" label="วันสุดท้ายที่ทำงาน" required>
+              <DateField id="staff-close-date" label="เลือกวันที่" value={leftOn} onChange={setLeftOn} />
+            </Field>
+            <p className="mt-1 text-[13.5px] text-[#5F6A80]">ใช้คำนวณกำหนดแจ้งประกันสังคม (สปส.6-09)</p>
+          </div>
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <button type="button" className={BTN_OUTLINE} onClick={() => setAction(null)} disabled={busy}>กลับ</button>
+            <button type="button" className={BTN_ACCENT} onClick={confirm} disabled={busy || !leftOn}>{box.label}</button>
+          </div>
+        </Modal>
+      ) : box && <ConfirmDialog title={box.title} text={box.text} confirmLabel={box.label} busy={busy} onConfirm={confirm} onCancel={() => setAction(null)} />}
     </>
   );
 }

@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, Contact, ExternalLink, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, UserPlus, Users, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, Clock, Contact, ExternalLink, Landmark, History, LayoutDashboard, LogOut, Send, Settings, ShieldAlert, Upload, UserPlus, Users, Wrench, X } from "lucide-react";
 import { BADGE_EVENT } from "@/components/admin/session";
 import { adminConfigured, errorText, getSupabase } from "@/lib/admin/supabase";
 import { ROLE_LABEL, canAccess, isAppRole, type AppRole } from "@/lib/admin/types";
+import { countUrgentFilings } from "@/lib/eservice/filings";
 import { countUrgentOnboarding } from "@/lib/eservice/onboarding";
 import type { Employee } from "@/lib/eservice/types";
 import TopBar, { type SearchEntry } from "./TopBar";
@@ -33,6 +34,7 @@ const IDLE_MS = 30 * 60_000;
 const HOME = "/eservice/";
 const APPLICATIONS = "/eservice/hr/applications/";
 const ONBOARDING = "/eservice/hr/onboarding/";
+const FILINGS = "/eservice/hr/filings/";
 const BADGE_REFRESH_MS = 60_000;
 /** Menus that start folded unless the current page is inside them */
 const FOLDED = ["บริการ"];
@@ -102,6 +104,7 @@ const GROUPS: NavGroup[] = [
       { href: "/eservice/hr/careers/", label: "ตำแหน่งงาน", icon: Briefcase, show: (s) => s.hr, keywords: "เปิดรับสมัคร ประกาศงาน careers recruitment" },
       { href: ONBOARDING, label: "พนักงานใหม่", icon: UserPlus, show: (s) => s.hr, keywords: "เช็กลิสต์ checklist onboarding ประกันสังคม เริ่มงาน เอกสาร ปฐมนิเทศ" },
       { href: "/eservice/hr/employees/", label: "จัดการพนักงาน", icon: Contact, show: (s) => s.hr, keywords: "เพิ่มพนักงาน รหัสพนักงาน รายชื่อ แผนก หัวหน้า บัญชี ลาออก employees staff" },
+      { href: FILINGS, label: "ยื่นแบบราชการ", icon: Landmark, show: (s) => s.hr, keywords: "ปฏิทิน คร.11 ประกันสังคม สปส กองทุนสงเคราะห์ลูกจ้าง ใบเสร็จ กำหนดส่ง" },
     ],
   },
   {
@@ -141,6 +144,8 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
   const [newApplications, setNewApplications] = useState(0);
   /** New employees whose social security deadline is near or past */
   const [urgentOnboarding, setUrgentOnboarding] = useState(0);
+  /** Government filings that are late or due within a week */
+  const [urgentFilings, setUrgentFilings] = useState(0);
 
   useEffect(() => {
     if (!adminConfigured) return;
@@ -245,6 +250,21 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
     };
     // pathname: count again whenever the person moves to another page
   }, [countsApplications, pathname]);
+
+  // Several tables are read for this one, and deadlines change by the day: every ten minutes will do
+  useEffect(() => {
+    if (!countsApplications) return;
+    let alive = true;
+    const run = () => countUrgentFilings().then((n) => alive && setUrgentFilings(n));
+    run();
+    const timer = window.setInterval(() => document.visibilityState === "visible" && run(), 10 * BADGE_REFRESH_MS);
+    window.addEventListener(BADGE_EVENT, run);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener(BADGE_EVENT, run);
+    };
+  }, [countsApplications]);
 
   if (auth.status === "unconfigured") {
     return (
@@ -397,6 +417,11 @@ export default function EserviceShell({ children }: { children: ReactNode }) {
                               {href === ONBOARDING && urgentOnboarding > 0 && (
                                 <span aria-label={`ใกล้หรือเลยกำหนดประกันสังคม ${urgentOnboarding} คน`} className="min-w-[22px] shrink-0 rounded-full bg-[#D64545] px-1.5 text-center font-sarabun text-[12px] font-bold leading-[20px] text-white">
                                   {urgentOnboarding > 99 ? "99+" : urgentOnboarding}
+                                </span>
+                              )}
+                              {href === FILINGS && urgentFilings > 0 && (
+                                <span aria-label={`แบบที่ใกล้หรือเลยกำหนด ${urgentFilings} รายการ`} className="min-w-[22px] shrink-0 rounded-full bg-[#D64545] px-1.5 text-center font-sarabun text-[12px] font-bold leading-[20px] text-white">
+                                  {urgentFilings > 99 ? "99+" : urgentFilings}
                                 </span>
                               )}
                               {soon && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#C8A96A]/20 px-[7px] text-[11px] leading-[18px] text-[#E7D3A6]">เร็วๆ นี้</span>}

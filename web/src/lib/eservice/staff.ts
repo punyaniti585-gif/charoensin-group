@@ -1,5 +1,6 @@
 import { getSupabase } from "@/lib/admin/supabase";
 import { eserviceErrorText } from "./api";
+import type { Company } from "./filings";
 import { everything, type Department } from "./hr";
 import type { Employee } from "./types";
 
@@ -13,11 +14,16 @@ export interface StaffMember extends Employee {
   /** Code in the fingerprint scanner; null = the same as employee_code */
   scan_code: string | null;
   card_no: string | null;
+  /** The two columns of migration 030; absent before it has been run */
+  company_id?: string | null;
+  left_on?: string | null;
 }
 
 export interface StaffData {
   staff: StaffMember[];
   departments: Department[];
+  /** Null = migration 030 has not been run: no company and no leaving date yet */
+  companies: Company[] | null;
 }
 
 export interface StaffForm {
@@ -31,6 +37,9 @@ export interface StaffForm {
   hireDate: string;
   scanCode: string;
   cardNo: string;
+  companyId: string;
+  /** Last day of employment, only for someone who has left */
+  leftOn: string;
 }
 
 const COLUMNS = "id, user_id, employee_code, full_name_th, full_name_en, email, department_id, position, manager_id, hire_date, is_active, scan_code, card_no";
@@ -38,14 +47,20 @@ const COLUMNS = "id, user_id, employee_code, full_name_th, full_name_en, email, 
 /** Null = the columns of migration 029 are not there yet */
 export async function fetchStaff(): Promise<StaffData | null> {
   const db = getSupabase();
+  const missing = (error: unknown) => ["42703", "42P01", "PGRST205"].includes((error as { code?: string }).code ?? "");
+  const readStaff = (columns: string) => everything<StaffMember>((a, b) => db.from("employees").select(columns).order("employee_code").range(a, b));
   try {
-    const [staff, departments] = await Promise.all([
-      everything<StaffMember>((a, b) => db.from("employees").select(COLUMNS).order("employee_code").range(a, b)),
+    const [departments, companies] = await Promise.all([
       everything<Department>((a, b) => db.from("departments").select("id, code, name_th").order("code").range(a, b)),
+      everything<Company>((a, b) => db.from("eservice_companies").select("id, name, is_active").order("name").range(a, b)).catch((error) => {
+        if (missing(error)) return null;
+        throw error;
+      }),
     ]);
-    return { staff, departments };
+    const staff = await readStaff(companies ? `${COLUMNS}, company_id, left_on` : COLUMNS);
+    return { staff, departments, companies };
   } catch (error) {
-    if ((error as { code?: string }).code === "42703") return null;
+    if (missing(error)) return null;
     throw error;
   }
 }
@@ -72,7 +87,7 @@ export function staffErrorText(error: unknown): string {
 const orNull = (text: string) => text.trim() || null;
 
 /** `id` null = a new employee. Codes are kept in capitals, so pgl-1 and PGL-1 are one code. */
-export async function saveStaff(id: string | null, f: StaffForm): Promise<void> {
+export async function saveStaff(id: string | null, f: StaffForm, extended: boolean): Promise<void> {
   const row = {
     employee_code: f.code.trim().toUpperCase(),
     full_name_th: f.nameTh.trim(),
@@ -84,6 +99,7 @@ export async function saveStaff(id: string | null, f: StaffForm): Promise<void> 
     hire_date: f.hireDate || null,
     scan_code: orNull(f.scanCode),
     card_no: orNull(f.cardNo.toUpperCase()),
+    ...(extended && { company_id: f.companyId || null, left_on: f.leftOn || null }),
   };
   if (id) return update(id, row);
   const { error } = await getSupabase().from("employees").insert(row);
@@ -97,7 +113,8 @@ async function update(id: string, row: Record<string, unknown>): Promise<void> {
   if (!data || data.length === 0) throw new Error("CSG_STAFF_OWN");
 }
 
-export const setStaffActive = (id: string, active: boolean) => update(id, { is_active: active });
+/** `leftOn`: the last day of employment, null when coming back, undefined before migration 030 */
+export const setStaffActive = (id: string, active: boolean, leftOn?: string | null) => update(id, { is_active: active, ...(leftOn !== undefined && { left_on: leftOn }) });
 
 export async function linkAccount(id: string): Promise<void> {
   const { error } = await getSupabase().rpc("eservice_link_account", { p_employee: id });
