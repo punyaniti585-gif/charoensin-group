@@ -23,6 +23,8 @@ export default function StaffFormDialog({ member, start, data, onSaved, onClose 
     hireDate: member?.hire_date ?? "",
     scanCode: member?.scan_code ?? "",
     cardNo: member?.card_no ?? "",
+    companyId: member?.company_id ?? "",
+    leftOn: member?.left_on ?? "",
     ...start,
   });
   const [errors, setErrors] = useState<Errors>({});
@@ -49,7 +51,7 @@ export default function StaffFormDialog({ member, start, data, onSaved, onClose 
     if (Object.keys(found).length > 0) return;
     setBusy(true);
     try {
-      await saveStaff(member?.id ?? null, form);
+      await saveStaff(member?.id ?? null, form, data.companies !== null);
       await onSaved(form.code.trim().toUpperCase());
     } catch (err) {
       toast(false, staffErrorText(err));
@@ -88,6 +90,16 @@ export default function StaffFormDialog({ member, start, data, onSaved, onClose 
             ))}
           </select>
         </Field>
+        {data.companies && (
+          <Field id="staff-companyId" label="บริษัท">
+            <select id="staff-companyId" className={PILL} value={form.companyId} onChange={(e) => set("companyId")(e.target.value)}>
+              <option value="">ไม่ระบุ</option>
+              {data.companies.filter((c) => c.is_active || c.id === form.companyId).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field id="staff-managerId" label="หัวหน้า (ผู้อนุมัติใบลา)">
           <select id="staff-managerId" className={PILL} value={form.managerId} onChange={(e) => set("managerId")(e.target.value)}>
             <option value="">ไม่มี (HR อนุมัติแทน)</option>
@@ -99,6 +111,11 @@ export default function StaffFormDialog({ member, start, data, onSaved, onClose 
         <Field id="staff-hireDate" label="วันเริ่มงาน">
           <DateField id="staff-hireDate" label="เลือกวันที่" value={form.hireDate} onChange={set("hireDate")} />
         </Field>
+        {data.companies && member && !member.is_active && (
+          <Field id="staff-leftOn" label="วันสุดท้ายที่ทำงาน">
+            <DateField id="staff-leftOn" label="เลือกวันที่" value={form.leftOn} onChange={set("leftOn")} />
+          </Field>
+        )}
         <Field id="staff-scanCode" label="รหัสสแกนนิ้ว" error={errors.scanCode}>
           {text("scanCode", 30, "เว้นว่างถ้าตรงกับรหัสพนักงาน")}
           {same.scan && !same.code && warn(`ตรงกับรหัสสแกนนิ้วของ ${same.scan.full_name_th}`)}
