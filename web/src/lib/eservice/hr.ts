@@ -128,8 +128,3 @@ export async function logHrExport(month: string, count: number, kind: ExportKind
   if (error?.code === "PGRST202" || error?.code === "42883") ({ error } = await db.rpc("eservice_log_hr_export", { p_month: month, p_count: count }));
   if (error) throw error;
 }
-
-/** Everyone on file, to check the codes of an import against */
-export async function everyEmployee(): Promise<Employee[]> {
-  return everything<Employee>((a, b) => getSupabase().from("employees").select("*").order("employee_code").range(a, b));
-}

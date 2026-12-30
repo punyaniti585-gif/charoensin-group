@@ -4,9 +4,10 @@ import { useCallback, useRef, useState, type DragEvent, type ReactNode } from "r
 import { Download, Upload } from "lucide-react";
 import { ErrorNote, Spinner, useLoad, useToast } from "@/components/admin/ui";
 import { downloadCsv } from "@/lib/admin/csv";
-import { everyEmployee } from "@/lib/eservice/hr";
 import { REASON_LABEL, fetchImportEnabled, fetchImportLogs, importErrorText, runImport, type ImportLog, type ImportResult } from "@/lib/eservice/importApi";
 import { MAX_ENTRIES, buildEntries, guessMapping, mappingReady, readScanFile, toPayload, type DateOrder, type Entry, type Mapping, type Table } from "@/lib/eservice/scanFile";
+import { MATCH_LABEL, scanMatcher, type MatchBy } from "@/lib/eservice/scanMatch";
+import { fetchStaff, type StaffData } from "@/lib/eservice/staff";
 import { bangkokToday, formatDate, formatTime } from "@/lib/eservice/types";
 import { addDays } from "./BookingMonth";
 import { useEservice } from "./EserviceShell";
@@ -23,6 +24,8 @@ type Level = "ok" | "warn" | "bad";
 const TONE: Record<Level, string> = { ok: "bg-[#E3F6EA] text-[#14532D]", warn: "bg-[#FBF1CF] text-[#6B4E05]", bad: "bg-[#FCEBEB] text-[#8A1F1F]" };
 
 interface Checked extends Entry {
+  /** Who the code stands for, for HR to look over */
+  person: string;
   level: Level;
   messages: string[];
 }
@@ -34,11 +37,13 @@ export default function ImportPage() {
   const [fileName, setFileName] = useState("");
   const [table, setTable] = useState<Table | null>(null);
   const [mapping, setMapping] = useState<Mapping | null>(null);
+  const [by, setBy] = useState<MatchBy>("scan");
+  const [companyId, setCompanyId] = useState("");
   const [onlyProblems, setOnlyProblems] = useState(false);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const staff = useLoad(useCallback(() => everyEmployee(), []));
+  const staff = useLoad(fetchStaff);
   const logs = useLoad(useCallback(() => fetchImportLogs(), []));
   const enabled = useLoad(useCallback(() => fetchImportEnabled(), []));
   const off = !logs.loading && !logs.error && logs.data === null;
@@ -48,21 +53,20 @@ export default function ImportPage() {
   const entries: Checked[] = [];
   if (step >= 3 && table && mapping) {
     const today = bangkokToday();
-    const known = new Map((staff.data ?? []).map((e) => [e.employee_code, e]));
+    const match = scanMatcher(staff.data?.staff ?? [], by, companyId);
     for (const e of buildEntries(table, mapping)) {
       const bad: string[] = [];
       const warn: string[] = [];
-      const person = known.get(e.code);
+      const { person, problem } = match(e.code);
       if (!e.date) bad.push(...e.notes);
       else {
-        if (!person) bad.push("ไม่พบรหัสพนักงานนี้ในระบบ");
-        else if (!person.is_active) bad.push("พนักงานถูกปิดใช้งาน");
-        else if (person.id === employee?.id) bad.push("แถวของคุณเอง ระบบจะข้าม (ให้ HR อีกคนนำเข้า)");
+        if (problem) bad.push(problem);
+        else if (person && person.id === employee?.id) bad.push("แถวของคุณเอง ระบบจะข้าม (ให้ HR อีกคนนำเข้า)");
         if (e.date > today || e.date < addDays(today, -400)) bad.push("วันที่อยู่นอกช่วงที่นำเข้าได้");
         if (!e.in) bad.push("ไม่มีเวลาเข้า");
         warn.push(...e.notes);
       }
-      entries.push({ ...e, level: bad.length ? "bad" : warn.length ? "warn" : "ok", messages: bad.length ? bad : warn });
+      entries.push({ ...e, person: person?.full_name_th ?? "", level: bad.length ? "bad" : warn.length ? "warn" : "ok", messages: bad.length ? bad : warn });
     }
     // Problems first, so they are seen within the preview
     entries.sort((a, b) => ({ bad: 0, warn: 1, ok: 2 })[a.level] - ({ bad: 0, warn: 1, ok: 2 })[b.level] || a.line - b.line);
@@ -97,7 +101,7 @@ export default function ImportPage() {
   const send = async () => {
     setBusy(true);
     try {
-      setResult(await runImport(fileName, toPayload(entries), !live));
+      setResult(await runImport(fileName, toPayload(entries), !live, by, companyId));
       setStep(4);
       logs.reload();
     } catch (err) {
@@ -109,9 +113,9 @@ export default function ImportPage() {
   };
 
   const template = () =>
-    downloadCsv("attendance-scan-template", ["employee_code", "date", "time", "type"], [
-      ["CSG-001", "2026-12-01", "08:55", "in"],
-      ["CSG-001", "2026-12-01", "17:40", "out"],
+    downloadCsv("attendance-scan-template", ["scan_code", "date", "time", "type"], [
+      ["330388", "2026-12-01", "08:55", "in"],
+      ["330388", "2026-12-01", "17:40", "out"],
     ]);
 
   return (
@@ -141,7 +145,8 @@ export default function ImportPage() {
             <p className="mb-4 break-words text-[15px]">
               ไฟล์ <b>{fileName}</b> · พบ {table.headers.length} คอลัมน์ · {table.rows.length.toLocaleString()} แถว
             </p>
-            <MappingForm table={table} mapping={mapping} onChange={setMapping} />
+            <MatchForm by={by} onBy={setBy} companies={staff.data?.companies ?? []} companyId={companyId} onCompany={setCompanyId} />
+            <MappingForm table={table} mapping={mapping} codeLabel={MATCH_LABEL[by]} onChange={setMapping} />
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button type="button" className={BTN_OUTLINE} onClick={reset}>ย้อนกลับ</button>
               <button type="button" className={BTN_ACCENT} disabled={!mappingReady(mapping)} onClick={() => setStep(3)}>ตรวจสอบข้อมูล</button>
@@ -160,11 +165,12 @@ export default function ImportPage() {
                 แสดงเฉพาะที่ต้องดู
               </label>
             </div>
-            <Grid head={["แถวในไฟล์", "รหัส", "วันที่", "เข้า", "ออก", "ผลตรวจ"]}>
+            <Grid head={["แถวในไฟล์", "รหัส", "พนักงาน", "วันที่", "เข้า", "ออก", "ผลตรวจ"]}>
               {shown.map((e) => (
                 <tr key={e.key} className="border-b border-[#EEF0F6]">
                   <td className="px-3 py-2">{e.line}</td>
                   <td className="whitespace-nowrap px-3 py-2">{e.code || "–"}</td>
+                  <td className="whitespace-nowrap px-3 py-2">{e.person || "–"}</td>
                   <td className="whitespace-nowrap px-3 py-2">{e.date ? formatDate(e.date) : e.raw || "–"}</td>
                   <td className="px-3 py-2">{e.in ?? "–"}</td>
                   <td className="px-3 py-2">{e.out ?? "–"}</td>
@@ -175,7 +181,7 @@ export default function ImportPage() {
               ))}
             </Grid>
             <p className="mt-2 text-[13px] text-[#5F6A80]">
-              หนึ่งรายการ = หนึ่งคนต่อหนึ่งวัน · ทั้งหมด {entries.length.toLocaleString()} รายการ แสดง {shown.length} · รายการที่มีปัญหาจะไม่ถูกนำเข้า · เวลาที่บันทึกไว้แล้วจะไม่ถูกเขียนทับ
+              จับคู่ด้วย{MATCH_LABEL[by]}{companyId && ` ของ ${staff.data?.companies?.find((c) => c.id === companyId)?.name ?? ""}`} โปรดตรวจว่าชื่อตรงกับรหัส · หนึ่งรายการ = หนึ่งคนต่อหนึ่งวัน · ทั้งหมด {entries.length.toLocaleString()} รายการ แสดง {shown.length} · รายการที่มีปัญหาจะไม่ถูกนำเข้า · เวลาที่บันทึกไว้แล้วจะไม่ถูกเขียนทับ
             </p>
             {entries.length > MAX_ENTRIES && <p className="mt-2 text-[14px] text-[#A3271B]" role="alert">เกิน {MAX_ENTRIES.toLocaleString()} รายการต่อครั้ง กรุณาแบ่งไฟล์</p>}
             <div className="mt-5 flex flex-wrap justify-end gap-2">
@@ -204,7 +210,7 @@ export default function ImportPage() {
       {confirming && (
         <ConfirmDialog
           title={live ? "นำเข้าลงบันทึกเวลาจริง?" : "ทดลองนำเข้า?"}
-          text={`${fileName} · ใช้ได้ ${usable.toLocaleString()} รายการ${count("bad") ? ` (ไม่นำเข้า ${count("bad")})` : ""}`}
+          text={`${fileName} · จับคู่ด้วย${MATCH_LABEL[by]} · ใช้ได้ ${usable.toLocaleString()} รายการ${count("bad") ? ` (ไม่นำเข้า ${count("bad")})` : ""}`}
           confirmLabel="ยืนยัน"
           busy={busy}
           onConfirm={send}
@@ -247,7 +253,37 @@ function Upload1({ busy, onFile, onTemplate }: { busy: boolean; onFile: (file: F
   );
 }
 
-function MappingForm({ table, mapping, onChange }: { table: Table; mapping: Mapping; onChange: (m: Mapping) => void }) {
+function MatchForm({ by, onBy, companies, companyId, onCompany }: { by: MatchBy; onBy: (by: MatchBy) => void; companies: NonNullable<StaffData["companies"]>; companyId: string; onCompany: (id: string) => void }) {
+  return (
+    <div className="mb-4 grid gap-3 rounded-2xl bg-[#F6F5FC] p-4 sm:grid-cols-2 sm:gap-x-5">
+      <div>
+        <Field id="match-by" label="รหัสในไฟล์คือ">
+          <select id="match-by" className={PILL} value={by} onChange={(e) => onBy(e.target.value as MatchBy)}>
+            {(Object.keys(MATCH_LABEL) as MatchBy[]).map((key) => (
+              <option key={key} value={key}>{MATCH_LABEL[key]}</option>
+            ))}
+          </select>
+        </Field>
+        <p className="mt-1 text-[13px] text-[#5F6A80]">{by === "scan" ? "คนที่ไม่ได้กรอกรหัสสแกนนิ้ว ระบบใช้รหัสพนักงานแทน" : "ไม่ใช้รหัสสแกนนิ้วในการจับคู่"}</p>
+      </div>
+      {companies.length > 0 && (
+        <div>
+          <Field id="match-company" label="ไฟล์ของบริษัท">
+            <select id="match-company" className={PILL} value={companyId} onChange={(e) => onCompany(e.target.value)}>
+              <option value="">ทุกบริษัท</option>
+              {companies.filter((c) => c.is_active || c.id === companyId).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </Field>
+          <p className="mt-1 text-[13px] text-[#5F6A80]">เลือกเมื่อหลายบริษัทใช้เลขซ้ำกัน จะจับคู่เฉพาะคนที่ระบุบริษัทนี้ไว้</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MappingForm({ table, mapping, codeLabel, onChange }: { table: Table; mapping: Mapping; codeLabel: string; onChange: (m: Mapping) => void }) {
   const column = (id: string, label: string, key: "code" | "date" | "time" | "stamp" | "type", required?: boolean) => (
     <Field id={id} label={label} required={required}>
       <select id={id} className={PILL} value={mapping[key]} onChange={(e) => onChange({ ...mapping, [key]: Number(e.target.value) })}>
@@ -263,7 +299,7 @@ function MappingForm({ table, mapping, onChange }: { table: Table; mapping: Mapp
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-x-5">
-        {column("map-code", "รหัสพนักงาน", "code", true)}
+        {column("map-code", `คอลัมน์${codeLabel}`, "code", true)}
         <Field id="map-mode" label="รูปแบบวันเวลา">
           <select id="map-mode" className={PILL} value={mapping.mode} onChange={(e) => onChange({ ...mapping, mode: e.target.value as Mapping["mode"] })}>
             <option value="split">แยกคอลัมน์ วันที่ + เวลา</option>
@@ -337,6 +373,7 @@ function History({ state }: { state: { data: ImportLog[] | null; error: string |
       )}
       {detail && (
         <Panel title={detail.file_name} onClose={close}>
+          {detail.matched_by && <p className="mb-2 text-[14px] text-[#5F6A80]">จับคู่ด้วย{MATCH_LABEL[detail.matched_by]}{detail.company_name && ` ของ ${detail.company_name}`}</p>}
           {detail.problems.length === 0 ? <p className="text-[#5F6A80]">ไม่มีรายการที่ข้ามหรือผิดพลาด</p> : (
             <ul className="divide-y divide-[#EEF0F6] text-[14px]">
               {detail.problems.map((p, i) => (

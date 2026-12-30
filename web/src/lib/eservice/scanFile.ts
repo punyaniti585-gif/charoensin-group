@@ -118,7 +118,7 @@ export interface Mapping {
 
 export function guessMapping({ headers, rows }: Table): Mapping {
   const find = (pattern: RegExp) => headers.findIndex((h) => pattern.test(h));
-  const code = find(/employee.?code|emp.?(id|code|no)|รหัส/i);
+  const code = find(/scan.?(code|id)|employee.?code|emp.?(id|code|no)|user.?id|ac.?no|รหัส/i);
   const stamp = find(/time.?stamp|date.?time|วันเวลา/i);
   const date = find(/^(scan.?)?date$|วันที่/i);
   const time = find(/^(scan.?)?time$|^เวลา/i);
@@ -197,7 +197,7 @@ export function buildEntries(table: Table, m: Mapping): Entry[] {
     const date = parseDate(dateText.trim(), m.order);
     const time = parseTime(timeText);
     if (!code || !date || !time) {
-      broken.push({ key: `line-${i}`, code, date: null, raw: `${dateText} ${timeText}`.trim(), in: null, out: null, line: i + 2, notes: [!code ? "ไม่มีรหัสพนักงาน" : !date ? "รูปแบบวันที่ผิด" : "รูปแบบเวลาผิด"] });
+      broken.push({ key: `line-${i}`, code, date: null, raw: `${dateText} ${timeText}`.trim(), in: null, out: null, line: i + 2, notes: [!code ? "ไม่มีรหัส" : !date ? "รูปแบบวันที่ผิด" : "รูปแบบเวลาผิด"] });
       return;
     }
     const key = `${code}|${date}`;
